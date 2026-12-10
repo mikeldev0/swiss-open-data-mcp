@@ -852,9 +852,6 @@ h1 span {
     transform-origin: center;
     transform-box: fill-box;
   }
-  :is(a, button, label):is(:hover, :focus-visible) .la-lens {
-    animation: lens 1s var(--ease-out);
-  }
 }
 @keyframes draw {
   from {
@@ -881,14 +878,6 @@ h1 span {
   }
   to {
     transform: translateY(-3px);
-  }
-}
-@keyframes lens {
-  33% {
-    transform: translate(0, -4px);
-  }
-  66% {
-    transform: translate(-3px, 0);
   }
 }
 @keyframes ray {

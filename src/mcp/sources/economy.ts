@@ -74,11 +74,11 @@ export const economy: Record<string, SourceOperations> = {
       { months },
       async (api, { months: n }) => {
         const series = await cube(api, 'plkopr', monthsAgo(n + publicationLag));
-        const inflation = pick(series, 'VVP');
+        const inflation = new Map(pick(series, 'VVP').map(({ date, value }) => [date, value]));
         return recent(pick(series, 'LD2010100'), n).map(({ date, value }) => ({
           month: date,
           index: value,
-          inflation_percent: inflation.find((x) => x.date === date)?.value,
+          inflation_percent: inflation.get(date),
         }));
       },
     ),

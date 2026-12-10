@@ -1,3 +1,4 @@
+import { coreTools, type Profile } from '../names';
 import { economy } from './economy';
 import { local } from './local';
 import { mobility } from './mobility';
@@ -25,3 +26,9 @@ export interface Action extends Operation {
 export const actions: Action[] = Object.entries(adapters).flatMap(([source, ops]) =>
   Object.entries(ops).map(([name, op]) => ({ ...op, source, operation: name })),
 );
+
+/** The actions each profile lists as their own tools; the rest of lite goes through the gateway. */
+export const listedActions: Record<Profile, Action[]> = {
+  lite: actions.filter((action) => coreTools.includes(action.tool)),
+  full: actions,
+};

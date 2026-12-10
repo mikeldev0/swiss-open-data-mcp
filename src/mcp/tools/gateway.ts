@@ -5,9 +5,8 @@ import { result, toolError } from '../http';
 import type { Registry } from '../server';
 import { term } from '../schema';
 import { findActions, findSources } from '../discovery';
-import { adapters, type Action } from '../sources';
+import { adapters, listedActions, type Action } from '../sources';
 import {
-  coreTools,
   describeTool,
   findActionsTool,
   findTool,
@@ -87,7 +86,7 @@ const citation = (action: Action) => action.citation ?? sourceUrl(action.source)
 const provenance = ({ coverage, freshness }: Action) => ({ coverage, freshness });
 /** How to call an action on this profile: its own tool, or the gateway with source and operation. */
 function howToCall(action: Action, profile: Profile) {
-  if (profile === 'full' || coreTools.includes(action.tool)) return { tool: action.tool };
+  if (listedActions[profile].includes(action)) return { tool: action.tool };
   return {
     tool: queryTool,
     source: action.source,

@@ -3,8 +3,8 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { z } from 'zod';
 import { version } from '../../package.json';
 import { createApi, InputError, toolError, type Api, type Fetcher } from './http';
-import { closedWorldTools, coreTools, findActionsTool, gatewayTools, type Profile } from './names';
-import { actions } from './sources';
+import { closedWorldTools, findActionsTool, gatewayTools, type Profile } from './names';
+import { listedActions } from './sources';
 import { registerCatalog } from './tools/catalog';
 import { registerAction, registerActionFinder, registerGateway } from './tools/gateway';
 
@@ -77,11 +77,7 @@ export function makeServer(fetcher: Fetcher = fetch, profile: Profile = 'lite'):
     );
   };
   const registry: Registry = { tool, api: createApi(fetcher), server };
-  const listed =
-    profile === 'full'
-      ? actions
-      : coreTools.flatMap((name) => actions.filter((a) => a.tool === name));
-  for (const action of listed) registerAction(registry, action);
+  for (const action of listedActions[profile]) registerAction(registry, action);
   registerCatalog(registry);
   registerActionFinder(registry, profile);
   if (profile === 'lite') registerGateway(registry);
