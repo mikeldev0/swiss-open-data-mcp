@@ -29,7 +29,7 @@ const text = localize(messages[locale]);
 <Layout locale={locale} text={text}>
   <main id="main">
     <Hero text={text} />
-    <Demo text={text} />
+    <Demo text={text} locale={locale} />
     <Actions text={text} />
     <Faq text={text} />
   </main>

@@ -9,15 +9,21 @@ Usage: python make_film.py <out-dir> [t ...]
 """
 
 import math
+import re
+import subprocess
 import sys
+import tempfile
 import wave
+from functools import lru_cache
 from array import array
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
 W, H, FPS = 1200, 676, 30  # even height for yuv420p
-FONTS = Path(__file__).resolve().parents[2] / "public" / "fonts"
+ROOT = Path(__file__).resolve().parents[2]
+FONTS = ROOT / "public" / "fonts"
+LUCIDE = (ROOT / "src" / "icons" / "LucideIcon.astro").read_text()
 
 # DESIGN.md, dark values.
 BG, PANEL, RAISED, LINE = "#08090a", "#0f1011", "#16171a", "#1e1f22"
@@ -111,10 +117,37 @@ def appear(t, start):
     return f, round((1 - f) * 8)
 
 
+@lru_cache(maxsize=None)
+def svg_image(markup, size):
+    """An SVG rasterised by ImageMagick at 8x and scaled down, so strokes stay crisp."""
+    with tempfile.TemporaryDirectory() as tmp:
+        src, out = Path(tmp, "i.svg"), Path(tmp, "i.png")
+        src.write_text(markup)
+        subprocess.run(["convert", "-background", "none", "-density", str(72 * 8 * size // 24),
+                        str(src), str(out)], check=True)
+        return Image.open(out).convert("RGBA").resize((size, size), Image.LANCZOS)
+
+
+def lucide(name, size, colour):
+    """The site's own Lucide icon (src/icons/LucideIcon.astro), in `colour`."""
+    body = re.search(r"\n  '?%s'?:\s*'([^']*)'" % re.escape(name), LUCIDE).group(1)
+    return svg_image(f'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
+                     f'fill="none" stroke="{colour}" stroke-width="2" stroke-linecap="round" '
+                     f'stroke-linejoin="round">{body}</svg>', size)
+
+
+def paste(draw, image, x, y, f=1.0):
+    """Composites `image` at (x, y), faded by f."""
+    if f < 1:
+        image = image.copy()
+        image.putalpha(image.getchannel("A").point(lambda a: round(a * f)))
+    draw._image.paste(image, (round(x), round(y)), image)  # ImageDraw keeps its target here
+
+
 def draw_thinking(draw, x, y, t):
-    """A brain-ish dot and "Thinking…" with a light band sweeping across it."""
+    """The brain icon and "Thinking…" with a light band sweeping across it."""
     face = sans(19)
-    draw.ellipse([x + 2, y + 6, x + 14, y + 18], outline=FAINT, width=2)
+    paste(draw, lucide("brain", 18, FAINT), x, y + 3)
     cx = x + 26
     band = (t % 1.0) * 1.5 - 0.25  # band centre, 0..1 across the word
     word = "Thinking…"
@@ -130,8 +163,7 @@ def draw_thinking(draw, x, y, t):
 def draw_tool(draw, x, y, right, tool, done, t, f):
     """Wrench, tool name and a state pill: Running (pulsing clock) or Completed (green check)."""
     small = mono(17, 500)
-    draw.line([(x + 2, y + 18), (x + 11, y + 9)], fill=blend(PANEL, MUTED, f), width=2)
-    draw.ellipse([x + 8, y + 3, x + 17, y + 12], outline=blend(PANEL, MUTED, f), width=2)
+    paste(draw, lucide("wrench", 17, MUTED), x + 1, y + 2, f)
     draw.text((x + 28, y), tool, font=small, fill=blend(PANEL, INK, f))
     label = "Completed" if done else "Running"
     face = sans(15, 500)
@@ -139,12 +171,10 @@ def draw_tool(draw, x, y, right, tool, done, t, f):
     px = right - w
     draw.rounded_rectangle([px, y - 2, right, y + 24], radius=13, fill=blend(PANEL, RAISED, f))
     if done:
-        draw.ellipse([px + 8, y + 4, px + 22, y + 18], outline=LIVE, width=2)
-        draw.line([(px + 11, y + 11), (px + 14, y + 14), (px + 19, y + 8)], fill=LIVE, width=2)
+        paste(draw, lucide("circle-check", 15, LIVE), px + 8, y + 4, f)
     else:
         on = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(t * 6.3))
-        draw.ellipse([px + 8, y + 4, px + 22, y + 18], outline=blend(PANEL, MUTED, on * f), width=2)
-        draw.line([(px + 15, y + 7), (px + 15, y + 11), (px + 18, y + 13)], fill=blend(PANEL, MUTED, on * f), width=2)
+        paste(draw, lucide("clock", 15, MUTED), px + 8, y + 4, on * f)
     draw.text((px + 28, y + 2), label, font=face, fill=blend(PANEL, MUTED, f))
 
 
@@ -175,8 +205,10 @@ def draw_conversation(draw, chat, t, box):
             draw_thinking(draw, x, y, t - b["think"])
         else:
             seconds = math.ceil(b["rows"] - b["think"])
-            draw.ellipse([x + 2, y + 6, x + 14, y + 18], outline=FAINT, width=2)
-            draw.text((x + 26, y), f"Thought for {seconds} s", font=sans(19), fill=MUTED)
+            label = f"Thought for {seconds} s"
+            paste(draw, lucide("brain", 18, FAINT), x, y + 3)
+            draw.text((x + 26, y), label, font=sans(19), fill=MUTED)
+            paste(draw, lucide("chevron-down", 16, FAINT), x + 34 + draw.textlength(label, font=sans(19)), y + 4)
         f, rise = appear(t, b["think"] + 0.25)
         if f > 0:
             draw_tool(draw, x, y + 42 + rise, right, chat["tool"], t >= b["rows"], t, f)

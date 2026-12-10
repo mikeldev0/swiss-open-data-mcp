@@ -7,9 +7,29 @@ import SectionContainer from './SectionContainer.astro';
 
 interface Props {
   text: Messages;
+  locale: string;
 }
 
-const { text } = Astro.props;
+const { text, locale } = Astro.props;
+// Romansh has no Intl data everywhere; German dates read naturally next to it.
+const intl = locale === 'rm' ? 'de-CH' : locale;
+const day = new Intl.DateTimeFormat(intl, {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+const month = new Intl.DateTimeFormat(intl, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const wasteKind = {
+  waste: text.wasteBags,
+  cardboard: text.wasteCardboard,
+  organic: text.wasteOrganic,
+};
+const say = {
+  commute: { ...commute, question: text.qCommute, coverage: text.covSwitzerland },
+  waste: { ...waste, question: text.qWaste, coverage: text.covZurich },
+  money: { ...money, question: text.qMoney, coverage: text.covSwitzerland },
+};
 ---
 
 <SectionContainer id="demo" title={text.demoTitle} intro={text.demoP}>
@@ -27,7 +47,7 @@ const { text } = Astro.props;
         </button>
       </div>
     </div>
-    <DemoItem call={commute} text={text}>
+    <DemoItem call={say.commute} text={text}>
       <table>
         <thead>
           <tr>
@@ -52,19 +72,19 @@ const { text } = Astro.props;
         </tbody>
       </table>
     </DemoItem>
-    <DemoItem call={waste} text={text}>
+    <DemoItem call={say.waste} text={text}>
       <table>
         <tbody>
           {waste.rows.map((row) => (
             <tr>
-              <th scope="row">{row.date}</th>
-              <td>{row.waste}</td>
+              <th scope="row">{day.format(new Date(row.date))}</th>
+              <td>{row.waste.map((kind) => wasteKind[kind]).join(' · ')}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </DemoItem>
-    <DemoItem call={money} text={text}>
+    <DemoItem call={say.money} text={text}>
       <table>
         <tbody>
           <tr>
@@ -73,11 +93,11 @@ const { text } = Astro.props;
           </tr>
           <tr>
             <th scope="row">{text.thMonth}</th>
-            <td>{money.answer.month}</td>
+            <td>{month.format(new Date(money.answer.month))}</td>
           </tr>
           <tr>
             <th scope="row">{text.thBy}</th>
-            <td>{money.answer.publisher}</td>
+            <td>{text.snb}</td>
           </tr>
         </tbody>
       </table>

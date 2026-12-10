@@ -1,4 +1,7 @@
 /**
+ * Words (questions, coverage, waste kinds, publisher) are translated in src/i18n/messages.ts;
+ * dates and months are formatted per locale from the recorded ISO values.
+ *
  * Three questions someone moving to Switzerland asks, recorded against the live providers on
  * 2026-12-10 at 23:45 CET through /mcp/full. The values are copied verbatim from the tool results;
  * re-record rather than edit.
@@ -28,9 +31,9 @@ export const waste = {
   freshness: 'published',
   // The next collections after the day of recording, as returned (dates are local).
   rows: [
-    { date: 'Fri 11 Dec', waste: 'Rubbish bags' },
-    { date: 'Tue 15 Dec', waste: 'Rubbish bags' },
-    { date: 'Thu 17 Dec', waste: 'Cardboard · Organic' },
+    { date: '2026-12-11', waste: ['waste'] },
+    { date: '2026-12-15', waste: ['waste'] },
+    { date: '2026-12-17', waste: ['cardboard', 'organic'] },
   ],
 } as const;
 
@@ -42,9 +45,8 @@ export const money = {
   coverage: 'Switzerland',
   freshness: 'published',
   answer: {
-    month: 'November 2026',
+    month: '2026-11',
     chf: '0.91978',
     per: 'EUR 1',
-    publisher: 'Swiss National Bank',
   },
 } as const;

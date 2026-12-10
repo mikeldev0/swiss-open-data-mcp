@@ -37,17 +37,12 @@ def rise(t, start, length=0.5):
     return f, round((1 - f) * 14)
 
 
-def mark(draw, x, y, size, colour):
-    """The app icon's mark (public/favicon-*.svg), drawn at `size` px."""
-    s = size / 19
-    pts = [(5, 17), (11, 7), (16, 15), (19, 15)]
-    pts = [(x + (px - 3) * s, y + (py - 3) * s) for px, py in pts]
-    draw.line(pts, fill=colour, width=max(2, round(2.4 * s)), joint="curve")
-    for px, py in (pts[0], pts[1], pts[2]):
-        r = 1.2 * s
-        draw.ellipse([px - r, py - r, px + r, py + r], fill=colour)
-    cx, cy, r = pts[3][0], pts[3][1], 1.8 * s
-    draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=colour)
+def mark(draw, x, y, size, f, colour=demo.ACCENT):
+    """The app icon's mark (src/icons/BrandIcon.astro), rasterised from its SVG."""
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="3 3 19 19" fill="none">'
+           f'<path d="M5 17L11 7L16 15H19" stroke="{colour}" stroke-width="2.4" stroke-linecap="round" '
+           f'stroke-linejoin="round"/><circle cx="19" cy="15" r="1.8" fill="{colour}"/></svg>')
+    demo.paste(draw, demo.svg_image(svg, size), x, y, f)
 
 
 def hook_frame(t):
@@ -134,7 +129,7 @@ def end_frame(t):
     draw = ImageDraw.Draw(frame)
     f, r = rise(t, 0.0)
     if f > 0:
-        mark(draw, W / 2 - 34, 150 + r, 68, blend(BG, ACCENT, f))
+        mark(draw, W / 2 - 40, 140 + r, 80, f)
     f, r = rise(t, 0.25)
     centred(draw, 260 + r, "Swiss public data for your agent.", sans(54, 600), blend(BG, INK, f))
     f, r = rise(t, 0.7)
