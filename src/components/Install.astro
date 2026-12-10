@@ -16,7 +16,14 @@ const manual = JSON.stringify(
   null,
   2,
 );
+// Show only the chosen agent's prompt, without JS. Without :has support every prompt stays
+// visible, which still works. Generated from the agent list so a new agent needs no CSS.
+const switching = agents
+  .map(({ id }) => `.install:has(input[value='${id}']:not(:checked)) [data-agent='${id}']`)
+  .join(',');
 ---
+
+<style is:inline set:html={`${switching}{display:none}`}></style>
 
 <div class="install">
   <fieldset class="agents">

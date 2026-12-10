@@ -39,6 +39,8 @@ const actionAliases: Readonly<Record<string, string>> = {
     'connection|journey|route from|how do i get|verbindung|von nach|itinéraire|correspondance|collegamento|itinerario|conexión|cómo llego',
   swiss_basel_toilets:
     'toilet|public toilet|accessible toilet|wheelchair toilet|wc|toilette|rollstuhlgängig|toilettes accessibles|bagno|servizi igienici|baño|baño accesible|aseo',
+  swiss_zurich_toilets:
+    'toilet zurich|toilet in zurich|zürich wc|züri wc|toilette zürich|toilettes zurich|bagno zurigo|baño zúrich|aseo zúrich',
   swiss_basel_dog_areas:
     'dog|dog park|off leash|dog zone|hund|hundezone|freilauf|leinenpflicht|chien|zone canine|cane|area cani|perro|zona canina|pipican',
   swiss_exchange_rates:

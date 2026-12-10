@@ -30,6 +30,7 @@ describe('action finder', () => {
     ['Verbindung von Basel nach Chur', 'swiss_transport_connections'],
     ['wheelchair accessible toilet near Basel SBB', 'swiss_basel_toilets'],
     ['baño accesible en Basilea', 'swiss_basel_toilets'],
+    ['Züri WC', 'swiss_zurich_toilets'],
     ['where can my dog run off leash in Basel', 'swiss_basel_dog_areas'],
     ['Hundezone Freilauf', 'swiss_basel_dog_areas'],
     ['euro to franc exchange rate', 'swiss_exchange_rates'],
@@ -155,6 +156,51 @@ describe('Basel nearby actions', () => {
           distance_m: 987,
         },
       ]);
+    } finally {
+      await client.close();
+    }
+  });
+});
+
+const toilet = (name: string, lon: number, lat: number, kategorie: string) => ({
+  geometry: { coordinates: [lon, lat] },
+  properties: { name, adresse: null, kategorie, gebuehren: 'Gebührenfrei', oeffnungsz: null },
+});
+
+describe('Zürich toilets', () => {
+  it('asks only the accessible layers and returns the nearest within the radius', async () => {
+    const urls: URL[] = [];
+    const client = await connect(async (input) => {
+      urls.push(new URL(String(input)));
+      return Response.json({
+        features: [
+          toilet('Far', 8.6, 47.4, 'WC (rollstuhlgängig)'),
+          toilet('Near', 8.5407, 47.3667, 'WC (rollstuhlgängig)'),
+          toilet('Nearer', 8.5401, 47.3664, 'Mobile Toiletten (rollstuhlgängig)'),
+        ],
+      });
+    }, 'full');
+    try {
+      const res = await call(client, 'swiss_zurich_toilets', {
+        latitude: 47.3664,
+        longitude: 8.54,
+      });
+      const data = res.structuredContent?.data as { name: string; distance_m: number }[];
+      expect(data.map((t) => t.name)).toEqual(['Nearer', 'Near']);
+      expect(data[0]?.distance_m).toBeLessThan(data[1]?.distance_m ?? 0);
+      expect(urls[0]?.hostname).toBe('www.ogd.stadt-zuerich.ch');
+      expect(urls[0]?.searchParams.get('TYPENAME')).not.toContain('poi_zueriwc_view,');
+      expect(res.structuredContent?.coverage).toBe('City of Zürich only');
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('reports an empty list when nothing is within the radius', async () => {
+    const client = await connect(async () => Response.json({ features: [] }), 'full');
+    try {
+      const res = await call(client, 'swiss_zurich_toilets', { latitude: 47.37, longitude: 8.54 });
+      expect(res.structuredContent?.data).toEqual([]);
     } finally {
       await client.close();
     }

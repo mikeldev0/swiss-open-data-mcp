@@ -36,6 +36,7 @@
 }
 
 :root {
+  interpolate-size: allow-keywords;
   /* Linear-like: hierarchy by luminance, hairline borders, one red brand accent. Each colour holds
      its light and dark value; the device decides unless data-theme (header toggle) pins one. */
   color-scheme: light dark;
@@ -246,7 +247,11 @@ h2 {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   gap: 56px;
   padding-block: 88px 24px;
-  align-items: center;
+  /* Top-aligned so opening the manual block grows the panel without moving the headline. */
+  align-items: start;
+}
+.pitch {
+  padding-top: 72px;
 }
 h1 {
   font-size: clamp(2.4rem, 4.6vw, 3.6rem);
@@ -346,14 +351,6 @@ h1 span {
 .prompt {
   border-top: 1px solid var(--line);
   background: var(--soft);
-}
-/* Without :has support every prompt stays visible, which still works. */
-.install:has(input[value='claude-code']:not(:checked)) [data-agent='claude-code'],
-.install:has(input[value='opencode']:not(:checked)) [data-agent='opencode'],
-.install:has(input[value='codex']:not(:checked)) [data-agent='codex'],
-.install:has(input[value='antigravity']:not(:checked)) [data-agent='antigravity'],
-.install:has(input[value='hermes']:not(:checked)) [data-agent='hermes'] {
-  display: none;
 }
 .prompt-head {
   display: flex;
@@ -918,5 +915,19 @@ h1 span {
   }
   80% {
     transform: rotate(5deg);
+  }
+}
+
+/* Disclosures open smoothly where ::details-content is supported, instantly elsewhere. */
+@media (prefers-reduced-motion: no-preference) {
+  details::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size 0.35s var(--ease-out),
+      content-visibility 0.35s allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
   }
 }

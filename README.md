@@ -103,14 +103,14 @@ Sources reached through `swiss_query_source`:
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | Places          | `ortsnamen` (gazetteer), `geo-layers` (radon, solar roofs, building zones)                                                          |
 | Mobility        | `shared-mobility` (bikes, scooters, cars nearby)                                                                                    |
-| Local services  | `basel` (accessible toilets, dog areas; Basel-Stadt only)                                                                           |
+| Local services  | `basel` (accessible toilets, dog areas), `zurich` (toilets)                                                                         |
 | Economy         | `snb` (exchange rates, consumer prices, policy rate)                                                                                |
 | Weather, nature | `meteoswiss` (station measurements), `rivers` (FOEN temperature and flow), `gbif`, `sun`                                            |
 | Society         | `energy-charts` (spot price), `parliament` (Curia Vista), `openerz` (Zürich waste), `openfoodfacts`, `als-wikipedia`, `coinpaprika` |
 
 The full directory is in [`src/mcp/catalog.ts`](src/mcp/catalog.ts) and is served at `/llms.txt`. It includes sources that do not have an integration yet.
 
-Not covered yet: federal law text search (Fedlex SPARQL answers in 6–11 s, above the time limit), procedures per municipality (no reliable public source) and Zürich toilets (the published GeoJSON returns HTML).
+Not covered yet: federal law text search (Fedlex SPARQL answers in 6–11 s, above the time limit), procedures per municipality (no reliable public source).
 
 ## Self-hosting
 
