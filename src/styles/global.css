@@ -1001,6 +1001,8 @@ h1 span {
 }
 .replay {
   position: absolute;
+  /* Above the answer, whose animated parts form their own layers. */
+  z-index: 1;
   right: 14px;
   bottom: 16px;
   display: inline-flex;
