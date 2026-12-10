@@ -3,6 +3,7 @@ import BrandIcon from '../icons/BrandIcon.astro';
 import { version } from '../../package.json';
 import { repositoryUrl, supportUrl } from '../../site.config';
 import type { Messages } from '../i18n/messages';
+import LucideIcon from '../icons/LucideIcon.astro';
 import FooterItem from './FooterItem.astro';
 
 interface Props {
@@ -37,7 +38,6 @@ const columns = [
     links: [
       { label: text.spec, href: 'https://modelcontextprotocol.io/' },
       { label: 'opendata.swiss', href: 'https://opendata.swiss/' },
-      { label: text.support, href: supportUrl },
     ],
   },
 ];
@@ -51,6 +51,10 @@ const columns = [
         Swiss Open Data MCP
       </a>
       <p>{text.footer}</p>
+      <a class="support" href={supportUrl}>
+        <LucideIcon name="coffee" />
+        {text.support}
+      </a>
       <p class="foot-meta">
         <a href={`${repositoryUrl}/blob/main/LICENSE`}>MIT</a>
         <span>v{version}</span>

@@ -1,6 +1,7 @@
 // Progressive enhancement only: nothing is hidden in the markup, so the page is complete if this
-// never runs. One authored moment: each recorded conversation plays as it happened. The question
-// is typed, the agent thinks, the tool call lands, then the rows and the source arrive. The
+// never runs. Each recorded conversation arrives in order when it scrolls in; its replay button
+// plays it as it happened: the question is typed, the agent thinks, the tool call lands, then the
+// rows and the source arrive. The
 // Layout head adds `motion` only when motion is allowed.
 
 const ease = 'cubic-bezier(0.16, 1, 0.3, 1)';
@@ -30,12 +31,26 @@ async function typeQuestion(question: HTMLElement): Promise<void> {
   }
 }
 
+/** Each answer row as its cells (collapsed-table borders belong to cells), then the source. */
+function answerSteps(chat: Element): Element[][] {
+  const rows = [...chat.querySelectorAll('.answer tr')].map((row) => [...row.children]);
+  return [...rows, [...chat.querySelectorAll('.src')]];
+}
+
+/** On first view: the parts arrive in order, nothing typed. */
+function enter(chat: Element): void {
+  const steps = [[chat.querySelector('.q')], [chat.querySelector('.call')], ...answerSteps(chat)];
+  for (const [i, step] of steps.entries()) for (const node of step) if (node) show(node, i * 110);
+}
+
+/** On replay: the conversation as it happened. */
 async function play(chat: Element): Promise<void> {
   const question = chat.querySelector<HTMLElement>('.q');
   const call = chat.querySelector('.call');
-  const rest = [...chat.querySelectorAll('.answer tr, .src')];
+  const rest = answerSteps(chat);
   // Hidden only once the card is about to scroll in, never in the markup.
-  for (const node of [question, call, ...rest]) node?.animate({ opacity: 0 }, { fill: 'forwards' });
+  for (const node of [question, call, ...rest.flat()])
+    node?.animate({ opacity: 0 }, { fill: 'forwards' });
   if (question) await typeQuestion(question);
   await wait(350);
   if (call) {
@@ -44,7 +59,7 @@ async function play(chat: Element): Promise<void> {
     await wait(900);
     call.classList.remove('thinking');
   }
-  for (const [i, node] of rest.entries()) show(node, 120 + i * 110);
+  for (const [i, step] of rest.entries()) for (const node of step) show(node, 120 + i * 110);
 }
 
 export function choreograph(): void {
@@ -54,11 +69,21 @@ export function choreograph(): void {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         observer.unobserve(entry.target);
-        void play(entry.target);
+        enter(entry.target);
       }
     },
-    // Starts as a card comes into view, so the conversation is watched from its first word.
-    { threshold: 0.35 },
+    // Starts just before a card scrolls in, so nothing visible blinks out.
+    { rootMargin: '0px 0px 20% 0px' },
   );
-  for (const chat of document.querySelectorAll('.chat')) observer.observe(chat);
+  for (const chat of document.querySelectorAll('.chat')) {
+    observer.observe(chat);
+    const replay = chat.querySelector<HTMLButtonElement>('.replay');
+    if (!replay) continue;
+    replay.hidden = false;
+    replay.addEventListener('click', () => {
+      if (chat.hasAttribute('data-playing')) return;
+      chat.setAttribute('data-playing', '');
+      void play(chat).finally(() => chat.removeAttribute('data-playing'));
+    });
+  }
 }

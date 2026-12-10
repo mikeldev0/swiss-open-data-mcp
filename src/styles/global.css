@@ -584,6 +584,7 @@ h1 span {
   color: var(--accent-ink);
 }
 .src {
+  padding-right: 96px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -991,5 +992,85 @@ h1 span {
 @keyframes think {
   to {
     clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Replay of a recorded conversation: a quiet text button beside the source line (JS only). */
+.chat {
+  position: relative;
+}
+.replay {
+  position: absolute;
+  right: 14px;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--faint);
+  font: 500 13px var(--sans);
+  cursor: pointer;
+}
+.replay[hidden] {
+  display: none;
+}
+.replay:hover {
+  color: var(--ink);
+  background: var(--raised);
+}
+.replay .lucide-icon {
+  width: 15px;
+  height: 15px;
+}
+[data-playing] .replay {
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .replay:is(:hover, :focus-visible) .la-spin,
+  [data-playing] .la-spin {
+    animation: spin 0.8s var(--ease-out);
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* Support link: a small coffee-cup chip under the footer brand. */
+.support {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  font: 500 13px var(--sans);
+  text-decoration: none;
+}
+.bottom a.support:hover {
+  border-color: var(--line-strong);
+  background: var(--raised);
+}
+.support .lucide-icon {
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .support:is(:hover, :focus-visible) .la-steam {
+    animation: steam 1.2s ease-in-out infinite;
+  }
+}
+@keyframes steam {
+  50% {
+    transform: translateY(-1.5px);
+    opacity: 0.4;
   }
 }
