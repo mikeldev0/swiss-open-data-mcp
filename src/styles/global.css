@@ -975,3 +975,21 @@ h1 span {
   opacity: 1;
   transform: none;
 }
+
+/* While the agent is calling the tool, three dots pulse after its name (only runs with motion). */
+.call.thinking code::after {
+  content: '';
+  display: inline-block;
+  width: 1.4em;
+  margin-left: 4px;
+  background: radial-gradient(circle, currentColor 1.5px, transparent 2px) 0 50% / 0.45em 100%
+    repeat-x;
+  height: 0.6em;
+  animation: think 0.9s steps(3, jump-none) infinite;
+  clip-path: inset(0 100% 0 0);
+}
+@keyframes think {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
