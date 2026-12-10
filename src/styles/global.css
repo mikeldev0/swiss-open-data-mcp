@@ -1209,13 +1209,13 @@ h1 span {
   }
 }
 
-/* Back to top, after AI Elements' ConversationScrollButton: a round outline icon button,
-   centred, shown once the visitor is a screen or more down the page. */
+/* Back to top, after AI Elements' ConversationScrollButton: a round outline icon button in the
+   bottom-right corner, shown once the visitor has scrolled a little. */
 .to-top {
   position: fixed;
   z-index: 5;
-  left: 50%;
-  bottom: 20px;
+  right: 24px;
+  bottom: 24px;
   display: grid;
   place-items: center;
   width: 36px;
@@ -1226,7 +1226,6 @@ h1 span {
   color: var(--ink);
   box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
   cursor: pointer;
-  transform: translateX(-50%);
   transition:
     opacity 0.2s var(--ease-out),
     translate 0.2s var(--ease-out);

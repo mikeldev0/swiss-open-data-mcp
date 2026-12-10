@@ -54,12 +54,12 @@ async function copy(button: HTMLButtonElement, feedback: HTMLElement | null): Pr
 }
 
 /** The header button flips between light and dark and remembers the choice on this device. */
-/** Back to top appears once the visitor is a screen down. */
+/** Back to top appears once the visitor has scrolled a little. */
 function toTop(): void {
   const button = document.querySelector<HTMLButtonElement>('.to-top');
   if (!button) return;
   button.hidden = false;
-  const update = () => button.classList.toggle('away', scrollY < innerHeight);
+  const update = () => button.classList.toggle('away', scrollY < 400);
   addEventListener('scroll', update, { passive: true });
   update();
   button.addEventListener('click', () => scrollTo({ top: 0 }));
