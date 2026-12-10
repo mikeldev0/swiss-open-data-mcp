@@ -551,7 +551,9 @@ h1 span {
 }
 .answer table {
   width: 100%;
-  border-collapse: collapse;
+  /* Separate borders belong to their cells, so each row's line fades in with the row. */
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
