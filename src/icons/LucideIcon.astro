@@ -1,19 +1,27 @@
 ---
-// SVG geometry from Lucide Icons. License: licenses/lucide.txt.
+// SVG geometry from Lucide Icons (licenses/lucide.txt). Icons with a version in lucide-animated
+// (licenses/lucide-animated.txt) mark their moving parts with classes; global.css replays those
+// motions in CSS when the surrounding link, button or label is hovered or focused.
 const icons = {
-  'arrow-up-right': '<path d="M7 7h10v10" /> <path d="M7 17 17 7" />',
-  'arrow-down-right': '<path d="m7 7 10 10" /> <path d="M17 7v10H7" />',
-  'map-pin':
-    '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" />',
-  'train-front':
-    '<path d="M8 3.1V7a4 4 0 0 0 8 0V3.1" /> <path d="m9 15-1-1" /> <path d="m15 15 1-1" /> <path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z" /> <path d="m8 19-2 3" /> <path d="m16 19 2 3" />',
-  database:
-    '<ellipse cx="12" cy="5" rx="9" ry="3" /> <path d="M3 5v14a9 3 0 0 0 18 0V5" /> <path d="M3 12a9 3 0 0 0 18 0" />',
-  mountain: '<path d="m8 3 4 8 5-5 5 15H2z" />',
-  zap: '<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" />',
-  search: '<path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" />',
-  copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />',
-  check: '<path d="M20 6 9 17l-5-5" />',
+  'arrow-up': '<path d="m5 12 7-7 7 7" /><path d="M12 19V5" />',
+  'arrow-up-right': '<g class="la-arrow"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></g>',
+  'arrow-down-right':
+    '<path class="la-shaft" d="m7 7 10 10" /><path class="la-head" d="M17 7v10H7" />',
+  copy: '<rect class="la-front" width="14" height="14" x="8" y="8" rx="2" ry="2" /><path class="la-back" d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />',
+  check: '<path class="la-tick" d="M20 6 9 17l-5-5" pathLength="1" />',
+  'rotate-ccw':
+    '<g class="la-spin"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></g>',
+  coffee:
+    '<g class="la-steam"><path d="M10 2v2" /><path d="M14 2v2" /><path d="M6 2v2" /></g><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />',
+  brain:
+    '<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" /><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" /><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" /><path d="M17.599 6.5a3 3 0 0 0 .399-1.375" /><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" /><path d="M3.477 10.896a4 4 0 0 1 .585-.396" /><path d="M19.938 10.5a4 4 0 0 1 .585.396" /><path d="M6 18a4 4 0 0 1-1.967-.516" /><path d="M19.967 17.484A4 4 0 0 1 18 18" />',
+  wrench:
+    '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />',
+  clock: '<circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />',
+  'circle-check': '<circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" />',
+  'chevron-down': '<path d="m6 9 6 6 6-6" />',
+  sun: '<circle cx="12" cy="12" r="4" /><path class="la-ray" style="animation-delay:0.00s" d="M12 2v2" /><path class="la-ray" style="animation-delay:0.05s" d="M12 20v2" /><path class="la-ray" style="animation-delay:0.10s" d="m4.93 4.93 1.41 1.41" /><path class="la-ray" style="animation-delay:0.15s" d="m17.66 17.66 1.41 1.41" /><path class="la-ray" style="animation-delay:0.20s" d="M2 12h2" /><path class="la-ray" style="animation-delay:0.25s" d="M20 12h2" /><path class="la-ray" style="animation-delay:0.30s" d="m6.34 17.66-1.41 1.41" /><path class="la-ray" style="animation-delay:0.35s" d="m19.07 4.93-1.41 1.41" />',
+  moon: '<path class="la-moon" d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />',
 } as const;
 
 interface Props {

@@ -1,0 +1,90 @@
+{
+  "swiss_geo_search": {
+    "args": {
+      "query": "Bundesplatz Bern",
+      "limit": 2
+    },
+    "url": "https://api3.geo.admin.ch/rest/services/ech/SearchServer?type=locations&searchText=Bundesplatz+Bern&origins=gg25&limit=2",
+    "body": "{\"fuzzy\":\"true\",\"results\":[{\"attrs\":{\"detail\":\"bern be\",\"featureId\":\"351\",\"geom_quadindex\":\"021\",\"geom_st_box2d\":\"BOX(589007.9131503501 196443.06028180436,604334.286252565 204343.49982960348)\",\"label\":\"<b>Bern (BE)</b>\",\"lat\":46.954559326171875,\"lon\":7.420684814453125,\"num\":1,\"objectclass\":\"\",\"origin\":\"gg25\",\"rank\":2,\"x\":200386.703125,\"y\":598633.6875,\"zoomlevel\":4294967295},\"id\":195,\"weight\":1576},{\"attrs\":{\"detail\":\"berna be\",\"featureId\":\"351\",\"geom_quadindex\":\"021\",\"geom_st_box2d\":\"BOX(589007.9131503501 196443.06028180436,604334.286252565 204343.49982960348)\",\"label\":\"<b>Berna (BE)</b>\",\"lat\":46.954559326171875,\"lon\":7.420684814453125,\"num\":1,\"objectclass\":\"\",\"origin\":\"gg25\",\"rank\":2,\"x\":200386.703125,\"y\":598633.6875,\"zoomlevel\":4294967295},\"id\":196,\"weight\":1576}]}\n"
+  },
+  "swiss_place_names": {
+    "args": {
+      "query": "Matterhorn",
+      "limit": 2
+    },
+    "url": "https://api3.geo.admin.ch/rest/services/ech/SearchServer?type=locations&origins=gazetteer&searchText=Matterhorn&limit=2",
+    "body": "{\"results\":[{\"attrs\":{\"detail\":\"matterhorn-express ii furi-schwarzsee zermatt\",\"geom_quadindex\":\"023123\",\"geom_st_box2d\":\"BOX(620943.3721788074 93431.53604613207,622738.1657752808 94501.96216520431)\",\"label\":\"<i>Gondola lift</i> <b>Matterhorn-Express II Furi-Schwarzsee</b> (VS) - Zermatt\",\"lat\":45.996910095214844,\"lon\":7.7205281257629395,\"num\":1,\"objectclass\":\"TLM_UEBRIGE_BAHN\",\"origin\":\"gazetteer\",\"rank\":6,\"x\":93967.2421875,\"y\":621840.5,\"zoomlevel\":9},\"id\":102554,\"weight\":1},{\"attrs\":{\"detail\":\"matterhorn-express iii schwarzsee-furgg-trockener steg zermatt\",\"geom_quadindex\":\"02312323\",\"geom_st_box2d\":\"BOX(620941.8182275139 91150.15623937633,621938.1423201882 93431.53604613207)\",\"label\":\"<i>Gondola lift</i> <b>Matterhorn-Express III Schwarzsee-Furgg-Trockener Steg</b> (VS) - Zermatt\",\"lat\":45.98167037963867,\"lon\":7.714638710021973,\"num\":1,\"objectclass\":\"TLM_UEBRIGE_BAHN\",\"origin\":\"gazetteer\",\"rank\":6,\"x\":92271.53125,\"y\":621390.1875,\"zoomlevel\":9},\"id\":102563,\"weight\":1}]}\n"
+  },
+  "swiss_weather_now": {
+    "args": {
+      "station": "SMA"
+    },
+    "url": "https://data.geo.admin.ch/ch.meteoschweiz.messwerte-aktuell/VQHA80.csv",
+    "body": "Station/Location;Date;tre200s0;rre150z0;sre000z0;gre000z0;ure200s0;tde200s0;dkl010z0;fu3010z0;fu3010z1;prestas0;pp0qffs0;pp0qnhs0;ppz850s0;ppz700s0;dv1towz0;fu3towz0;fu3towz1;ta1tows0;uretows0;tdetows0\nTAE;202612102310;6.10;0.00;0.00;1.00;86.00;3.90;233.00;16.90;33.50;945.60;1009.50;1008.50;-;-;-;-;-;-;-;-\nBER;202612102310;6.20;0.40;0.00;0.00;92.30;5.00;233.00;16.20;31.70;947.30;1013.10;1012.10;-;-;-;-;-;-;-;-\nSMA;202612102310;5.10;0.10;0.00;0.00;94.80;4.30;236.00;32.40;67.30;938.40;1009.90;1008.70;-;-;-;-;-;4.50;93.20;3.50\n"
+  },
+  "swiss_river_stations": {
+    "args": {
+      "query": "Aare",
+      "limit": 2
+    },
+    "url": "https://api.existenz.ch/apiv1/hydro/locations",
+    "body": "{\"source\": \"Swiss Federal Office for the Environment FOEN / BAFU, Hydrology\", \"apiurl\": \"https://api.existenz.ch#hydro\", \"opendata\": \"https://opendata.swiss/en/dataset/wassertemperatur-der-flusse\", \"license\": \"https://www.bafu.admin.ch/dam/bafu/de/dokumente/wasser/fachinfo-daten/liefer-nutzungsbedingungen-hydrologische-daten.pdf.download.pdf/Liefer-%20und%20Nutzungsbedingungen%20hydrologische%20Daten%20BAFU%202020.pdf\", \"payload\": {\"2016\": {\"id\": 6, \"name\": \"2016\", \"details\": {\"id\": \"2016\", \"name\": \"Brugg\", \"water-body-name\": \"Aare\", \"water-body-type\": \"river\", \"chx\": 657000, \"chy\": 259360, \"lat\": 47.4825, \"lon\": 8.1949}}, \"2019\": {\"id\": 9, \"name\": \"2019\", \"details\": {\"id\": \"2019\", \"name\": \"Brienzwiler\", \"water-body-name\": \"Aare\", \"water-body-type\": \"river\", \"chx\": 649930, \"chy\": 177380, \"lat\": 46.7457, \"lon\": 8.092}}, \"2029\": {\"id\": 18, \"name\": \"2029\", \"details\": {\"id\": \"2029\", \"name\": \"Br\\u00fcgg, Aegerten\", \"water-body-name\": \"Aare\", \"water-body-type\": \"river\", \"chx\": 588220, \"chy\": 219020, \"lat\": 47.1221, \"lon\": 7.2834}}, \"2004\": {\"id\": 1, \"name\": \"2004\", \"details\": {\"id\": \"2004\", \"name\": \"Murten\", \"water-body-name\": \"Murtensee\", \"water-body-type\": \"lake\", \"chx\": 575500, \"chy\": 197790, \"lat\": 46.9308, \"lon\": 7.1169}}, \"2007\": {\"id\": 2, \"name\": \"2007\", \"details\": {\"id\": \"2007\", \"name\": \"Le Pont\", \"water-body-name\": \"Lac de Joux\", \"water-body-type\": \"lake\", \"chx\": 514700, \"chy\": 168840, \"lat\": 46.6653, \"lon\": 6.324}}}}"
+  },
+  "swiss_species_count": {
+    "args": {
+      "taxon_key": 2433433
+    },
+    "url": "https://api.gbif.org/v1/occurrence/search?country=CH&taxonKey=2433433&limit=0",
+    "body": "{\"offset\":0,\"limit\":0,\"endOfRecords\":false,\"count\":1995,\"results\":[],\"facets\":[]}"
+  },
+  "swiss_sun_times": {
+    "args": {
+      "latitude": 47.3779,
+      "longitude": 8.5403
+    },
+    "url": "https://api.sunrise-sunset.org/json?lat=47.3779&lng=8.5403&formatted=0",
+    "body": "{\"results\":{\"sunrise\":\"2026-12-10T07:01:56+00:00\",\"sunset\":\"2026-12-10T15:35:15+00:00\",\"solar_noon\":\"2026-12-10T11:18:36+00:00\",\"day_length\":30799,\"civil_twilight_begin\":\"2026-12-10T06:26:32+00:00\",\"civil_twilight_end\":\"2026-12-10T16:10:40+00:00\",\"nautical_twilight_begin\":\"2026-12-10T05:47:37+00:00\",\"nautical_twilight_end\":\"2026-12-10T16:49:34+00:00\",\"astronomical_twilight_begin\":\"2026-12-10T05:10:23+00:00\",\"astronomical_twilight_end\":\"2026-12-10T17:26:48+00:00\"},\"status\":\"OK\",\"tzid\":\"UTC\"}"
+  },
+  "swiss_electricity_spot_price": {
+    "args": {},
+    "url": "https://api.energy-charts.info/price?bzn=CH",
+    "body": "{\"license_info\":\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\",\"unix_seconds\":[1796857200,1796858100,1796859000,1796859900,1796860800,1796861700,1796862600,1796863500,1796864400,1796865300,1796866200,1796867100,1796868000,1796868900,1796869800,1796870700,1796871600,1796872500,1796873400,1796874300,1796875200,1796876100,1796877000,1796877900,1796878800,1796879700,1796880600,1796881500,1796882400,1796883300,1796884200,1796885100,1796886000,1796886900,1796887800,1796888700,1796889600,1796890500,1796891400,1796892300,1796893200,1796894100,1796895000,1796895900,1796896800,1796897700,1796898600,1796899500,1796900400,1796901300,1796902200,1796903100,1796904000,1796904900,1796905800,1796906700,1796907600,1796908500,1796909400,1796910300,1796911200,1796912100,1796913000,1796913900,1796914800,1796915700,1796916600,1796917500,1796918400,1796919300,1796920200,1796921100,1796922000,1796922900,1796923800,1796924700,1796925600,1796926500,1796927400,1796928300,1796929200,1796930100,1796931000,1796931900,1796932800,1796933700,1796934600,1796935500,1796936400,1796937300,1796938200,1796939100,1796940000,1796940900,1796941800,1796942700],\"price\":[232.12,229.71,228.07,214.1,229.71,229.7,229.34,211.24,229.7,228.04,219.8,210.0,229.7,229.7,220.89,212.0,217.0,212.0,221.32,229.7,206.7,222.27,229.7,237.1,223.85,233.96,244.88,255.79,243.6,250.7,264.48,268.62,262.45,265.1,264.5,255.8,271.14,264.63,262.2,260.79,270.15,262.2,262.2,255.8,255.39,253.43,255.79,255.4,241.69,237.11,237.1,237.1,237.11,237.24,237.29,237.3,260.19,256.41,260.2,259.44,256.63,264.85,271.67,272.81,255.8,260.71,271.52,274.5,261.81,255.8,263.66,257.25,265.09,262.05,258.32,255.67,270.29,265.09,260.81,248.54,267.85,258.54,249.98,243.6,253.03,246.68,239.61,230.87,241.7,237.29,230.35,222.75,235.2,229.7,229.69,206.48],\"unit\":\"EUR / MWh\",\"deprecated\":false}"
+  },
+  "swiss_parliament_search": {
+    "args": {
+      "query": "Klima",
+      "limit": 2
+    },
+    "url": "https://ws.parlament.ch/odata.svc/Business?%24filter=substringof%28%27Klima%27%2CTitle%29+and+Language+eq+%27DE%27&%24orderby=SubmissionDate+desc&%24top=2&%24select=ID%2CBusinessShortNumber%2CTitle%2CBusinessTypeName%2CBusinessStatusText%2CSubmissionDate&%24format=json",
+    "body": "{\"d\":[{\"__metadata\":{\"id\":\"https://ws.parlament.ch/OData.svc/Business(ID=20268217,Language='DE')\",\"uri\":\"https://ws.parlament.ch/OData.svc/Business(ID=20268217,Language='DE')\",\"type\":\"itsystems.Pd.DataServices.DataModel.Business\"},\"ID\":20268217,\"BusinessShortNumber\":\"26.8217\",\"BusinessTypeName\":\"Fragestunde. Frage\",\"Title\":\"Die Schweiz begr\\u00fcsst den Fonds f\\u00fcr klimabedingte Verluste und Sch\\u00e4den, leistet aber keinen Beitrag: Welches Signal sendet sie damit aus?\",\"BusinessStatusText\":\"Eingereicht\",\"SubmissionDate\":\"\\/Date(1796688000000)\\/\"},{\"__metadata\":{\"id\":\"https://ws.parlament.ch/OData.svc/Business(ID=20268219,Language='DE')\",\"uri\":\"https://ws.parlament.ch/OData.svc/Business(ID=20268219,Language='DE')\",\"type\":\"itsystems.Pd.DataServices.DataModel.Business\"},\"ID\":20268219,\"BusinessShortNumber\":\"26.8219\",\"BusinessTypeName\":\"Fragestunde. Frage\",\"Title\":\"Klimapolitik: Ziell\\u00fccke 2030 inklusiv Landnutzung\",\"BusinessStatusText\":\"Eingereicht\",\"SubmissionDate\":\"\\/Date(1796688000000)\\/\"}]}"
+  },
+  "swiss_bitcoin_chf": {
+    "args": {},
+    "url": "https://api.coinpaprika.com/v1/tickers/btc-bitcoin?quotes=CHF",
+    "body": "{\"id\":\"btc-bitcoin\",\"name\":\"Bitcoin\",\"symbol\":\"BTC\",\"rank\":1,\"total_supply\":20123081,\"max_supply\":21000000,\"beta_value\":1.11056,\"first_data_at\":\"2010-07-17T00:00:00Z\",\"last_updated\":\"2026-12-10T23:17:05Z\",\"quotes\":{\"CHF\":{\"price\":40755.99176112819,\"volume_24h\":18067456797.32174,\"volume_24h_change_24h\":-26.28,\"market_cap\":820136123443.8026,\"market_cap_change_24h\":-4.83,\"percent_change_15m\":0.38,\"percent_change_30m\":0.07,\"percent_change_1h\":-0.61,\"percent_change_6h\":-1.11,\"percent_change_12h\":-2.29,\"percent_change_24h\":-4.83,\"percent_change_7d\":-8.96,\"percent_change_30d\":-33.31,\"percent_change_1y\":-45.08,\"ath_price\":109185.97848563365,\"ath_date\":\"2025-10-06T19:00:40Z\",\"percent_from_price_ath\":-62.64}}}\n"
+  },
+  "swiss_food_product": {
+    "args": {
+      "barcode": "7613035974685"
+    },
+    "url": "https://world.openfoodfacts.org/api/v2/product/7613035974685.json?fields=code%2Cproduct_name%2Cbrands%2Cnutrition_grades%2Cnutriments",
+    "body": "{\"code\":\"7613035974685\",\"product\":{\"brands\":\"Nestlé, Hépar, Nestlé Waters\",\"code\":\"7613035974685\",\"nutriments\":{\"added-sugars\":0,\"added-sugars_100g\":0,\"added-sugars_modifier\":\"~\",\"added-sugars_serving\":0,\"added-sugars_unit\":\"g\",\"added-sugars_value\":0,\"alcohol\":0,\"alcohol_100g\":0,\"alcohol_serving\":0,\"alcohol_unit\":\"% vol\",\"alcohol_value\":0,\"bicarbonate\":0.03837,\"bicarbonate_100g\":0.03837,\"bicarbonate_serving\":0.384,\"bicarbonate_unit\":\"g\",\"bicarbonate_value\":0.03837,\"calcium\":0.0549,\"calcium_100g\":0.0549,\"calcium_serving\":0.549,\"calcium_unit\":\"g\",\"calcium_value\":0.0549,\"carbohydrates\":0.0001,\"carbohydrates_100g\":0.0001,\"carbohydrates_serving\":0.001,\"carbohydrates_unit\":\"g\",\"carbohydrates_value\":0.0001,\"energy\":0.0001,\"energy-kcal\":0.0001,\"energy-kcal_100g\":0.0001,\"energy-kcal_serving\":0.001,\"energy-kcal_unit\":\"kcal\",\"energy-kcal_value\":0.0001,\"energy-kj\":0.0001,\"energy-kj_100g\":0.0001,\"energy-kj_serving\":0.001,\"energy-kj_unit\":\"kJ\",\"energy-kj_value\":0.0001,\"energy_100g\":0.0001,\"energy_serving\":0.001,\"energy_unit\":\"kJ\",\"energy_value\":0.0001,\"fat\":0.0001,\"fat_100g\":0.0001,\"fat_serving\":0.001,\"fat_unit\":\"g\",\"fat_value\":0.0001,\"fiber\":0.0001,\"fiber_100g\":0.0001,\"fiber_serving\":0.001,\"fiber_unit\":\"g\",\"fiber_value\":0.0001,\"fruits-vegetables-legumes-estimate-from-ingredients_100g\":0,\"fruits-vegetables-nuts\":0,\"fruits-vegetables-nuts_100g\":0,\"fruits-vegetables-nuts_serving\":0,\"fruits-vegetables-nuts_unit\":\"%\",\"fruits-vegetables-nuts_value\":0,\"magnesium\":0.0119,\"magnesium_100g\":0.0119,\"magnesium_serving\":0.119,\"magnesium_unit\":\"g\",\"magnesium_value\":0.0119,\"nitrate\":0.00043,\"nitrate_100g\":0.00043,\"nitrate_serving\":0.0043,\"nitrate_unit\":\"g\",\"nitrate_value\":0.00043,\"proteins\":0.0001,\"proteins_100g\":0.0001,\"proteins_serving\":0.001,\"proteins_unit\":\"g\",\"proteins_value\":0.0001,\"salt\":0.0001,\"salt_100g\":0.0001,\"salt_serving\":0.001,\"salt_unit\":\"g\",\"salt_value\":0.0001,\"saturated-fat\":0.0001,\"saturated-fat_100g\":0.0001,\"saturated-fat_serving\":0.001,\"saturated-fat_unit\":\"g\",\"saturated-fat_value\":0.0001,\"sodium\":4e-05,\"sodium_100g\":4e-05,\"sodium_serving\":0.0004,\"sodium_unit\":\"g\",\"sodium_value\":4e-05,\"sugars\":0.0001,\"sugars_100g\":0.0001,\"sugars_serving\":0.001,\"sugars_unit\":\"g\",\"sugars_value\":0.0001,\"sulphate\":0.153,\"sulphate_100g\":0.153,\"sulphate_serving\":1.53,\"sulphate_unit\":\"g\",\"sulphate_value\":0.153},\"nutrition_data\":\"on\",\"nutrition_data_per\":\"100ml\",\"nutrition_data_prepared_per\":\"100g\",\"nutrition_grades\":\"a\",\"product_name\":\"hepar\"},\"status\":1,\"status_verbose\":\"product found\"}"
+  },
+  "swiss_alemannic_wikipedia": {
+    "args": {
+      "query": "Zürich",
+      "limit": 2
+    },
+    "url": "https://als.wikipedia.org/w/api.php?action=query&list=search&srsearch=Z%C3%BCrich&srlimit=2&format=json",
+    "body": "{\"batchcomplete\":\"\",\"continue\":{\"sroffset\":2,\"continue\":\"-||\"},\"query\":{\"searchinfo\":{\"totalhits\":1831},\"search\":[{\"ns\":0,\"title\":\"Z\\u00fcrich\",\"pageid\":2632,\"size\":128997,\"wordcount\":15910,\"snippet\":\"Z\\u00fcri (hoocht\\u00fc\\u00fctsch: <span class=\\\"searchmatch\\\">Z\\u00fcrich</span>; latynisch: Turicum; r\\u00e4toromanisch Turitg(info), iteli\\u00e4nisch Zurigo) isch d Hauptstadt vom Kanton Z\\u00fcri und di gr\\u00f6\\u00f6scht Stadt\",\"timestamp\":\"2026-07-06T08:19:01Z\"},{\"ns\":0,\"title\":\"Bezirk Z\\u00fcrich\",\"pageid\":41906,\"size\":5076,\"wordcount\":95,\"snippet\":\"De Bezirk <span class=\\\"searchmatch\\\">Z\\u00fcrich</span> isch en Bezirk im Kanton Z\\u00fcri i de Schwiz und bestoot sit em 1.Juli 1989 nu no us de Stadt Z\\u00fcri. \\u00c4s best\\u00f6nd w\\u00e4ge de n\\u00f6ie Kantonsverfassig\",\"timestamp\":\"2026-07-13T18:33:28Z\"}]}}"
+  },
+  "swiss_shared_mobility_nearby": {
+    "args": {
+      "latitude": 47.3779,
+      "longitude": 8.5403,
+      "limit": 2
+    },
+    "url": "https://api.sharedmobility.ch/v1/sharedmobility/identify?Geometry=8.5403%2C47.3779&Tolerance=300&offset=0&geometryFormat=esrijson",
+    "body": "[{\"geometry\": {\"x\": 8.541694, \"y\": 47.37689, \"spatialReference\": {\"wkid\": 4326}}, \"attributes\": {\"provider_id\": \"2em_cars\", \"provider_name\": \"2EM Car Sharing\", \"provider_phone\": \"0041 58 255 28 66\", \"provider_timezone\": \"Europe/Zurich\", \"provider_apps_ios_store_uri\": \"https://apps.apple.com/fr/app/2em-car-sharing/id1517096697\", \"provider_apps_android_store_uri\": \"https://play.google.com/store/apps/details?id=ch.app2em\", \"id\": \"2em_cars:4556\", \"available\": true, \"pickup_type\": \"station_based\", \"station_name\": \"Mercedes A 45s AMG 2020\", \"station_address\": \"Zurich, Suisse\", \"station_status_installed\": true, \"station_status_renting\": true, \"station_status_returning\": true, \"station_status_num_vehicle_available\": 1, \"station_region_id\": \"2em_cars:null\", \"vehicle_type\": [\"Car\"]}, \"featureId\": \"2em_cars:4556\", \"id\": \"2em_cars:4556\", \"layerBodId\": \"ch.bfe.sharedmobility\", \"layerName\": \"Shared Mobility Angebote\"}, {\"geometry\": {\"x\": 8.541694, \"y\": 47.37689, \"spatialReference\": {\"wkid\": 4326}}, \"attributes\": {\"provider_id\": \"2em_cars\", \"provider_name\": \"2EM Car Sharing\", \"provider_phone\": \"0041 58 255 28 66\", \"provider_timezone\": \"Europe/Zurich\", \"provider_apps_ios_store_uri\": \"https://apps.apple.com/fr/app/2em-car-sharing/id1517096697\", \"provider_apps_android_store_uri\": \"https://play.google.com/store/apps/details?id=ch.app2em\", \"id\": \"2em_cars:7194\", \"available\": true, \"pickup_type\": \"station_based\", \"station_name\": \"Mercedes V220d 2019\", \"station_address\": \"Z\\u00fcrich, Schweiz\", \"station_status_installed\": true, \"station_status_renting\": true, \"station_status_returning\": true, \"station_status_num_vehicle_available\": 1, \"station_region_id\": \"2em_cars:null\", \"vehicle_type\": [\"Car\"]}, \"featureId\": \"2em_cars:7194\", \"id\": \"2em_cars:7194\", \"layerBodId\": \"ch.bfe.sharedmobility\", \"layerName\": \"Shared Mobility Angebote\"}, {\"geometry\": {\"x\": 8.540252, \"y\": 47.378147, \"spatialReference\": {\"wkid\": 4326}}, \"attributes\": {\"provider_id\": \"2em_cars\", \"provider_name\": \"2EM Car Sharing\", \"provider_phone\": \"0041 58 255 28 66\", \"provider_timezone\": \"Europe/Zurich\", \"provider_apps_ios_store_uri\": \"https://apps.apple.com/fr/app/2em-car-sharing/id1517096697\", \"provider_apps_android_store_uri\": \"https://play.google.com/store/apps/details?id=ch.app2em\", \"id\": \"2em_cars:8418\", \"available\": true, \"pickup_type\": \"station_based\", \"station_name\": \"Porsche Cayenne 2019\", \"station_address\": \"Bahnhofpl., 8001 Z\\u00fcrich, Suisse\", \"station_status_installed\": true, \"station_status_renting\": true, \"station_status_returning\": true, \"station_status_num_vehicle_available\": 1, \"station_region_id\": \"2em_cars:null\", \"vehicle_type\": [\"Car\"]}, \"featureId\": \"2em_cars:8418\", \"id\": \"2em_cars:8418\", \"layerBodId\": \"ch.bfe.sharedmobility\", \"layerName\": \"Shared Mobility Angebote\"}]"
+  }
+}

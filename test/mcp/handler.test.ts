@@ -45,7 +45,7 @@ describe('Streamable HTTP', () => {
     await client.connect(transport);
     try {
       const { tools } = await client.listTools();
-      expect(tools).toHaveLength(10);
+      expect(tools).toHaveLength(11);
       expect(tools.every((tool) => tool.annotations?.readOnlyHint)).toBe(true);
       const found = await client.callTool({
         name: 'swiss_find_sources',

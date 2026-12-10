@@ -1,12 +1,20 @@
 import { z } from 'zod';
 import { stripTags } from '../../lib/text';
 import { geoAdmin } from '../geo';
+import { InputError } from '../http';
 import { coords, resultLimit, term } from '../schema';
 import { operation, type SourceOperations } from './operation';
 
 /** geo.admin labels pack DE##FR##IT##EN##RM; keep the English one. */
 const english = (text: string) => text.split('##')[3] ?? text;
 
+interface Locality {
+  postalCode: string;
+  name: string;
+}
+interface SearchHit {
+  attrs: { label?: string; lat: number; lon: number; detail: string };
+}
 interface GazetteerHit {
   attrs: { label: string; objectclass: string; lat: number; lon: number };
 }
@@ -51,9 +59,88 @@ type Layer = keyof typeof layers;
 const layerNames = Object.keys(layers) as [Layer, ...Layer[]];
 
 export const places: Record<string, SourceOperations> = {
+  openplz: {
+    localities: operation(
+      {
+        tool: 'swiss_postal_codes',
+        description: 'Find Swiss localities by postcode and/or name.',
+        coverage: 'Switzerland',
+        freshness: 'published',
+      },
+      {
+        postcode: z
+          .string()
+          .regex(/^\d{4}$/)
+          .optional(),
+        locality: term.optional(),
+        limit: resultLimit,
+      },
+      async (api, { postcode, locality, limit }) => {
+        if (!postcode && !locality) throw new InputError('Enter a postcode or locality.');
+        const localities = await api<Locality[]>('https://openplzapi.org/ch/Localities', {
+          postalCode: postcode,
+          name: locality,
+          pageSize: limit,
+        });
+        return localities.slice(0, limit);
+      },
+    ),
+  },
+  'geo-admin': {
+    search: operation(
+      {
+        tool: 'swiss_geo_search',
+        description:
+          'Search Swiss localities and addresses on the federal geoportal, without personal lookups.',
+        coverage: 'Switzerland',
+        freshness: 'published',
+      },
+      {
+        query: term,
+        kind: z.enum(['localities', 'addresses']).default('localities'),
+        limit: resultLimit,
+      },
+      async (api, { query, kind, limit }) => {
+        const { results } = await api<{ results: SearchHit[] }>(`${geoAdmin}/ech/SearchServer`, {
+          type: 'locations',
+          searchText: query,
+          origins: kind === 'addresses' ? 'address' : 'gg25',
+          limit,
+        });
+        return results.map(({ attrs: a }) => ({
+          label: a.label && stripTags(a.label),
+          latitude: a.lat,
+          longitude: a.lon,
+          detail: a.detail,
+        }));
+      },
+    ),
+    elevation: operation(
+      {
+        tool: 'swiss_elevation',
+        description:
+          'Get ground elevation in metres at Swiss LV95 (EPSG:2056) coordinates from the federal geoportal.',
+        coverage: 'Switzerland',
+        freshness: 'published',
+        citation: 'https://docs.geo.admin.ch/access-data/get-point-height.html',
+      },
+      {
+        easting: z.number().min(2_385_000).max(2_935_000),
+        northing: z.number().min(974_000).max(1_404_000),
+      },
+      async (api, { easting, northing }) =>
+        api<{ height: string }>(`${geoAdmin}/height`, { easting, northing, sr: 2056 }),
+    ),
+  },
   ortsnamen: {
     search: operation(
-      'Find Swiss place names, including hamlets, fields and landmarks (swisstopo gazetteer).',
+      {
+        tool: 'swiss_place_names',
+        description:
+          'Find Swiss place names, including hamlets, fields and landmarks (swisstopo gazetteer).',
+        coverage: 'Switzerland',
+        freshness: 'published',
+      },
       { query: term, limit: resultLimit },
       async (api, { query, limit }) =>
         (
@@ -73,7 +160,13 @@ export const places: Record<string, SourceOperations> = {
   },
   'geo-layers': {
     at_point: operation(
-      'Read a federal map layer at a point: radon probability, solar roof suitability or building zone.',
+      {
+        tool: 'swiss_map_layer_at_point',
+        description:
+          'Read a federal map layer at a point: radon probability, solar roof suitability or building zone.',
+        coverage: 'Switzerland',
+        freshness: 'estimated',
+      },
       { layer: z.enum(layerNames), ...coords },
       async (api, { layer, latitude, longitude }) => {
         const d = 0.002;

@@ -1,0 +1,106 @@
+---
+import type { Messages } from '../i18n/messages';
+import { commute, money, waste } from '../lib/demo';
+import LucideIcon from '../icons/LucideIcon.astro';
+import DemoItem from './DemoItem.astro';
+import SectionContainer from './SectionContainer.astro';
+
+interface Props {
+  text: Messages;
+  locale: string;
+}
+
+const { text, locale } = Astro.props;
+// Romansh has no Intl data everywhere; German dates read naturally next to it.
+const intl = locale === 'rm' ? 'de-CH' : locale;
+const day = new Intl.DateTimeFormat(intl, {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+const month = new Intl.DateTimeFormat(intl, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const wasteKind = {
+  waste: text.wasteBags,
+  cardboard: text.wasteCardboard,
+  organic: text.wasteOrganic,
+};
+const say = {
+  commute: { ...commute, question: text.qCommute, coverage: text.covSwitzerland },
+  waste: { ...waste, question: text.qWaste, coverage: text.covZurich },
+  money: { ...money, question: text.qMoney, coverage: text.covSwitzerland },
+};
+---
+
+<SectionContainer id="demo" title={text.demoTitle} intro={text.demoP}>
+  <div class="chat" data-thinking={text.thinking}>
+    <div class="chat-head">
+      <span>{text.chatTitle}</span>
+      <div class="prompts" hidden>
+        {[text.topicTrains, text.topicWaste, text.topicMoney].map((topic, i) => (
+          <button type="button" data-turn={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {topic}
+          </button>
+        ))}
+        <button class="replay" type="button" aria-label={text.replay}>
+          <LucideIcon name="rotate-ccw" />
+        </button>
+      </div>
+    </div>
+    <DemoItem call={say.commute} text={text}>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{text.thDeparts}</th>
+            <th scope="col">{text.thArrives}</th>
+            <th scope="col">{text.thLine}</th>
+            <th scope="col">{text.thPlatform}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {commute.rows.map((row) => (
+            <tr>
+              <td>
+                {row.departs}
+                {row.delay > 0 && <small>+{row.delay}′</small>}
+              </td>
+              <td>{row.arrives}</td>
+              <td>{row.train}</td>
+              <td>{row.platform}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </DemoItem>
+    <DemoItem call={say.waste} text={text}>
+      <table>
+        <tbody>
+          {waste.rows.map((row) => (
+            <tr>
+              <th scope="row">{day.format(new Date(row.date))}</th>
+              <td>{row.waste.map((kind) => wasteKind[kind]).join(' · ')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </DemoItem>
+    <DemoItem call={say.money} text={text}>
+      <table>
+        <tbody>
+          <tr>
+            <th scope="row">{money.answer.per}</th>
+            <td>CHF {money.answer.chf}</td>
+          </tr>
+          <tr>
+            <th scope="row">{text.thMonth}</th>
+            <td>{month.format(new Date(money.answer.month))}</td>
+          </tr>
+          <tr>
+            <th scope="row">{text.thBy}</th>
+            <td>{text.snb}</td>
+          </tr>
+        </tbody>
+      </table>
+    </DemoItem>
+  </div>
+</SectionContainer>

@@ -1,0 +1,28 @@
+---
+import type { Messages } from '../i18n/messages';
+import { installPrompt, type Agent } from '../lib/agents';
+import CopyButton from './CopyButton.astro';
+
+interface Props {
+  agent: Agent;
+  text: Messages;
+}
+
+const { agent, text } = Astro.props;
+const id = `prompt-${agent.id}`;
+---
+
+<div class="prompt" data-agent={agent.id}>
+  <div class="prompt-head">
+    <p>{text.promptHint}</p>
+    <CopyButton target={id} label={text.copyPrompt} copiedMessage={text.copiedMsg} text={text} />
+  </div>
+  <textarea
+    id={id}
+    readonly
+    rows="12"
+    spellcheck="false"
+    aria-label={`${text.promptFor} ${agent.name}`}
+    data-agent-prompt={agent.id}
+  >{installPrompt(agent, Astro.site?.origin ?? '')}</textarea>
+</div>

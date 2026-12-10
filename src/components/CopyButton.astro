@@ -3,19 +3,23 @@ import LucideIcon from '../icons/LucideIcon.astro';
 import type { Messages } from '../i18n/messages';
 
 interface Props {
-  /** id of the input or textarea whose value is copied */
+  /** id of the input, textarea or text block whose content is copied */
   target: string;
+  /** Icon-only button: the label becomes its tooltip (and stays its accessible name). */
+  iconOnly?: boolean;
   label: string;
   copiedMessage: string;
   text: Messages;
 }
 
-const { target, label, copiedMessage, text } = Astro.props;
+const { target, label, copiedMessage, text, iconOnly = false } = Astro.props;
 ---
 
 <button
   type="button"
   hidden
+  class:list={{ 'copy-icon': iconOnly }}
+  data-label={label}
   data-copy={target}
   data-copied={text.copied}
   data-copied-msg={copiedMessage}
@@ -24,5 +28,7 @@ const { target, label, copiedMessage, text } = Astro.props;
 >
   <LucideIcon name="copy" />
   <LucideIcon name="check" />
-  <span data-copy-label>{label}</span>
+  <span data-copy-label class:list={{ tip: iconOnly }}>
+    {label}
+  </span>
 </button>

@@ -25,7 +25,8 @@
 
 Switzerland publishes a lot of useful public data, but every provider has its own API, format and terms. Swiss Open Data MCP puts them behind one remote [Model Context Protocol](https://modelcontextprotocol.io/) endpoint. An assistant can then answer _"When is the next train from Zürich HB?"_ or _"How warm is the Aare right now?"_ without you wiring up each API.
 
-- **Ten tools, 23 live sources.** Seven core tools cover frequent questions. Three gateway tools (`swiss_find_sources`, `swiss_describe_source`, `swiss_query_source`) reach everything else.
+- **One catalogue, two endpoints.** `/mcp` stays light: 11 tools (five core actions, two catalogue tools, `swiss_find_actions` and the three gateway tools). `/mcp/full` exposes all 24 actions as their own small, typed tools (27 in total) for clients that load tools on demand. Both share the same validators, adapters and limits.
+- **Every answer says what it is.** Each action reports its coverage, its source and whether the data is `live`, `published` or `estimated`.
 - **Small context footprint.** Operation schemas are loaded only when an agent asks for a source, not with `tools/list`.
 - **Read-only and bounded.** Provider hosts are fixed, inputs are validated with Zod, and responses, timeouts and per-IP requests are capped.
 - **Cited results.** Every result links to its source.
@@ -36,17 +37,21 @@ One Astro project on Cloudflare Workers serves both the MCP endpoint (`/mcp`) an
 
 ## Quick start
 
-Add the hosted server, `https://swissdatamcp.ch/mcp`, to your MCP client as a remote Streamable HTTP server.
+The easiest way is **one prompt**: open [swissdatamcp.ch](https://swissdatamcp.ch), choose your agent and press **Copy install prompt**. Paste it into the agent. The prompt makes the agent:
+
+1. check its own version and MCP config;
+2. pick one endpoint: `/mcp/full` only if that client proves it loads tools on demand (Claude Code Tool Search, OpenCode Code Mode, Codex deferred MCP tools, Antigravity lazy loading), otherwise `/mcp`;
+3. add a single Streamable HTTP connection, without touching or duplicating others;
+4. make a real read-only call (`swiss_departures` for Zürich HB) and report the result and its source before saying it worked.
+
+It never installs software, changes permissions or asks for credentials.
+
+By hand, add `https://swissdatamcp.ch/mcp` as a remote Streamable HTTP server:
 
 ```bash
-# Claude Code
-claude mcp add --transport http swiss-open-data https://swissdatamcp.ch/mcp
-
-# Codex CLI
+claude mcp add --transport http --scope user swiss-open-data https://swissdatamcp.ch/mcp
 codex mcp add swiss-open-data --url https://swissdatamcp.ch/mcp
 ```
-
-For Cursor, VS Code, Windsurf and other clients that use a JSON config:
 
 ```json
 {
@@ -56,14 +61,25 @@ For Cursor, VS Code, Windsurf and other clients that use a JSON config:
 }
 ```
 
-> [!TIP]
-> The landing page has a **Copy prompt** button. Paste the prompt into any agent: it installs the server and checks that it works.
+### Client support
+
+| Client                     | Version checked | Install prompt                                                                                                | `/mcp/full` on demand                                                                                      |
+| -------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Claude Code                | 2.1.341         | Tested on a clean profile and on re-install (one entry)                                                       | **Tested in a real session**: Tool Search loaded `swiss_departures` on demand and answered with its source |
+| Codex CLI                  | 0.174.0         | Tested on a clean profile and on re-install                                                                   | Documented (`codex features list`), not tested end to end                                                  |
+| OpenCode                   | 2.4.5           | Tested (documented `opencode.json` edit; `opencode mcp add --global` writes a key its own `mcp list` ignores) | Documented (Code Mode), not tested                                                                         |
+| Google Antigravity (`agy`) | 1.5.25          | Tested on a clean profile and on re-install                                                                   | Documented (lazy by default), not tested                                                                   |
+| Hermes Agent               | 0.18.0          | Tested (`config.yaml` edit; `hermes mcp add` asks an interactive question)                                    | Not used: the prompt always picks `/mcp`                                                                   |
+
+| VS Code (Copilot) | not installed | Documented only (user `mcp.json`, `servers` with `type: "http"`) | Not used: virtual tools are experimental, so the prompt picks `/mcp` |
+| Grok Build (formerly Cursor) | not installed | Documented only (`~/.cursor/mcp.json`) | Not used: no documented on-demand loading |
+| OpenClaw | 2026.3.8 installed has no `mcp` command | Documented only (`openclaw mcp add … --transport streamable-http`, newer versions) | Not used: no documented setting |
 
 Then try:
 
 - "What are the next three departures from Zürich HB?"
-- "Find open datasets about public toilets in Basel."
-- "What is the radon risk at 46.95, 7.44?"
+- "Is there a wheelchair-accessible toilet near Basel SBB?"
+- "What is the EUR to CHF rate this month?"
 - "How warm is the Aare right now?"
 
 ## Tools
@@ -76,6 +92,7 @@ Then try:
 | `swiss_departures`, `swiss_transport_connections` | Stop boards and connections                                                                    |
 | `swiss_catalog_search`                            | Search opendata.swiss, Zürich, Basel, St. Gallen, Basel-Landschaft, Thurgau and SBB catalogues |
 | `swiss_open_dataset_records`                      | Read records from an Opendatasoft portal                                                       |
+| `swiss_find_actions`                              | Find the right action; returns up to 3 short cards                                             |
 | `swiss_find_sources`                              | Search the directory of 57 sources                                                             |
 | `swiss_describe_source`                           | One source's link, terms, operations and JSON Schemas                                          |
 | `swiss_query_source`                              | Run one operation of a live source                                                             |
@@ -86,10 +103,14 @@ Sources reached through `swiss_query_source`:
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | Places          | `ortsnamen` (gazetteer), `geo-layers` (radon, solar roofs, building zones)                                                          |
 | Mobility        | `shared-mobility` (bikes, scooters, cars nearby)                                                                                    |
+| Local services  | `basel` (accessible toilets, dog areas), `zurich` (toilets)                                                                         |
+| Economy         | `snb` (exchange rates, consumer prices, policy rate)                                                                                |
 | Weather, nature | `meteoswiss` (station measurements), `rivers` (FOEN temperature and flow), `gbif`, `sun`                                            |
 | Society         | `energy-charts` (spot price), `parliament` (Curia Vista), `openerz` (Zürich waste), `openfoodfacts`, `als-wikipedia`, `coinpaprika` |
 
 The full directory is in [`src/mcp/catalog.ts`](src/mcp/catalog.ts) and is served at `/llms.txt`. It includes sources that do not have an integration yet.
+
+Not covered yet: federal law text search (Fedlex SPARQL answers in 6–11 s, above the time limit), procedures per municipality (no reliable public source).
 
 ## Self-hosting
 

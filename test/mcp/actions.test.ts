@@ -1,0 +1,279 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { monthsAgo } from '../../src/mcp/sources/economy';
+import { call, connect, noUpstream } from '../helpers';
+
+interface Card {
+  action: string;
+  purpose: string;
+  coverage: string;
+  freshness: string;
+  source: string;
+  call: { tool: string; source?: string; operation?: string };
+}
+
+describe('action finder', () => {
+  let client: Awaited<ReturnType<typeof connect>>;
+  beforeAll(async () => {
+    client = await connect(noUpstream);
+  });
+  afterAll(async () => {
+    await client.close();
+  });
+  const find = async (query: string, limit?: number) =>
+    (await call(client, 'swiss_find_actions', { query, ...(limit && { limit }) })).structuredContent
+      ?.data as Card[];
+
+  it.each([
+    ['next trains from Zürich HB', 'swiss_departures'],
+    ['Wann fährt der nächste Zug ab Bern?', 'swiss_departures'],
+    ['How do I get from Bern to Lausanne?', 'swiss_transport_connections'],
+    ['Verbindung von Basel nach Chur', 'swiss_transport_connections'],
+    ['wheelchair accessible toilet near Basel SBB', 'swiss_basel_toilets'],
+    ['baño accesible en Basilea', 'swiss_basel_toilets'],
+    ['Züri WC', 'swiss_zurich_toilets'],
+    ['where can my dog run off leash in Basel', 'swiss_basel_dog_areas'],
+    ['Hundezone Freilauf', 'swiss_basel_dog_areas'],
+    ['euro to franc exchange rate', 'swiss_exchange_rates'],
+    ['taux de change', 'swiss_exchange_rates'],
+    ['inflation in Switzerland', 'swiss_consumer_prices'],
+    ['Teuerung Landesindex', 'swiss_consumer_prices'],
+    ['SNB Leitzins', 'swiss_policy_rate'],
+    ['how warm is the Aare', 'swiss_river_latest'],
+    ['radon at my house', 'swiss_map_layer_at_point'],
+    ['código postal de Bellinzona', 'swiss_postal_codes'],
+  ])('routes %s to %s', async (query, expected) => {
+    expect((await find(query))[0]?.action).toBe(expected);
+  });
+
+  it('returns at most three short cards by default, without schemas', async () => {
+    const cards = await find('train');
+    expect(cards.length).toBeLessThanOrEqual(3);
+    expect(JSON.stringify(cards)).not.toContain('"properties"');
+    expect(cards[0]).toMatchObject({ coverage: 'Switzerland', freshness: 'live' });
+    expect(await find('train', 1)).toHaveLength(1);
+    expect(await find('qzxvbnm')).toEqual([]);
+  });
+
+  it('tells the lite client how to reach a non-core action', async () => {
+    const [card] = await find('accessible toilet Basel');
+    expect(card?.call).toMatchObject({
+      tool: 'swiss_query_source',
+      source: 'basel',
+      operation: 'toilets_nearby',
+    });
+    expect(card?.coverage).toMatch(/Basel-Stadt only/);
+    const [core] = await find('next departures');
+    expect(core?.call).toEqual({ tool: 'swiss_departures' });
+  });
+
+  it('describes only the chosen operation', async () => {
+    const res = await call(client, 'swiss_describe_source', {
+      source: 'basel',
+      operation: 'dog_areas',
+    });
+    const text = JSON.stringify(res.structuredContent);
+    expect(text).toContain('"off_leash"');
+    expect(text).not.toContain('toilets_nearby');
+    const unknown = await call(client, 'swiss_describe_source', {
+      source: 'basel',
+      operation: 'x',
+    });
+    expect(unknown.isError).toBe(true);
+  });
+
+  it('calls actions directly on the full profile', async () => {
+    const full = await connect(noUpstream, 'full');
+    try {
+      const res = await call(full, 'swiss_find_actions', { query: 'accessible toilet Basel' });
+      const card = (res.structuredContent?.data as Card[] | undefined)?.[0];
+      expect(card?.call).toEqual({ tool: 'swiss_basel_toilets' });
+    } finally {
+      await full.close();
+    }
+  });
+});
+
+describe('Basel nearby actions', () => {
+  it('filter by distance with validated numbers and report an empty result as such', async () => {
+    const urls: URL[] = [];
+    const client = await connect(async (input) => {
+      urls.push(new URL(String(input)));
+      return Response.json({ results: [] });
+    }, 'full');
+    try {
+      const res = await call(client, 'swiss_basel_toilets', {
+        latitude: 47.5476,
+        longitude: 7.5896,
+      });
+      expect(res.isError).not.toBe(true);
+      expect(res.structuredContent).toMatchObject({
+        data: [],
+        source: 'https://data.bs.ch/explore/dataset/100031/',
+        coverage: expect.stringMatching(/Basel-Stadt/),
+        freshness: 'published',
+      });
+      expect(urls[0]?.hostname).toBe('data.bs.ch');
+      expect(urls[0]?.searchParams.get('where')).toBe(
+        "within_distance(geo_point_2d, geom'POINT(7.5896 47.5476)', 1000m) and typ = 'rollstuhlgängig'",
+      );
+      const injected = await call(client, 'swiss_basel_dog_areas', {
+        latitude: 47.55,
+        longitude: 7.59,
+        rule: "off_leash' or '1'='1",
+      });
+      expect(injected.isError).toBe(true);
+      expect(urls).toHaveLength(1);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('map records to plain fields with rounded distances', async () => {
+    const client = await connect(
+      async () =>
+        Response.json({
+          results: [
+            {
+              geo_point_2d: { lat: 47.5556, lon: 7.5845 },
+              distance_m: 987.46,
+              hs_beschreibung: 'eingezäuntes Freilauf-Hundeareal',
+              hs_beschraenkung: 'ganzjährig',
+              hs_bemerkung: null,
+            },
+          ],
+        }),
+      'full',
+    );
+    try {
+      const res = await call(client, 'swiss_basel_dog_areas', { latitude: 47.55, longitude: 7.59 });
+      expect(res.structuredContent?.data).toEqual([
+        {
+          rule: 'eingezäuntes Freilauf-Hundeareal',
+          period: 'ganzjährig',
+          note: null,
+          latitude: 47.5556,
+          longitude: 7.5845,
+          distance_m: 987,
+        },
+      ]);
+    } finally {
+      await client.close();
+    }
+  });
+});
+
+const toilet = (name: string, lon: number, lat: number, kategorie: string) => ({
+  geometry: { coordinates: [lon, lat] },
+  properties: { name, adresse: null, kategorie, gebuehren: 'Gebührenfrei', oeffnungsz: null },
+});
+
+describe('Zürich toilets', () => {
+  it('asks only the accessible layers and returns the nearest within the radius', async () => {
+    const urls: URL[] = [];
+    const client = await connect(async (input) => {
+      urls.push(new URL(String(input)));
+      return Response.json({
+        features: [
+          toilet('Far', 8.6, 47.4, 'WC (rollstuhlgängig)'),
+          toilet('Near', 8.5407, 47.3667, 'WC (rollstuhlgängig)'),
+          toilet('Nearer', 8.5401, 47.3664, 'Mobile Toiletten (rollstuhlgängig)'),
+        ],
+      });
+    }, 'full');
+    try {
+      const res = await call(client, 'swiss_zurich_toilets', {
+        latitude: 47.3664,
+        longitude: 8.54,
+      });
+      const data = res.structuredContent?.data as { name: string; distance_m: number }[];
+      expect(data.map((t) => t.name)).toEqual(['Nearer', 'Near']);
+      expect(data[0]?.distance_m).toBeLessThan(data[1]?.distance_m ?? 0);
+      expect(urls[0]?.hostname).toBe('www.ogd.stadt-zuerich.ch');
+      expect(urls[0]?.searchParams.get('TYPENAME')).not.toContain('poi_zueriwc_view,');
+      expect(res.structuredContent?.coverage).toBe('City of Zürich only');
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('reports an empty list when nothing is within the radius', async () => {
+    const client = await connect(async () => Response.json({ features: [] }), 'full');
+    try {
+      const res = await call(client, 'swiss_zurich_toilets', { latitude: 47.37, longitude: 8.54 });
+      expect(res.structuredContent?.data).toEqual([]);
+    } finally {
+      await client.close();
+    }
+  });
+});
+
+const series = (key: string, values: [string, number][]) => ({
+  metadata: { key: `EPB@SNB.${key}` },
+  values: values.map(([date, value]) => ({ date, value })),
+});
+
+describe('SNB actions', () => {
+  it('read exchange rates per unit, reject unknown currencies and surface provider failures', async () => {
+    let failing = false;
+    const client = await connect(async () =>
+      failing
+        ? new Response('', { status: 503 })
+        : Response.json({
+            timeseries: [
+              series('devkum{M0,EUR1}', [['2026-11', 0.91978]]),
+              series('devkum{M0,JPY100}', [['2026-11', 0.53]]),
+            ],
+          }),
+    );
+    const rate = (currency: string) =>
+      call(client, 'swiss_query_source', {
+        source: 'snb',
+        operation: 'exchange_rates',
+        params: { currency, months: 1 },
+      });
+    try {
+      expect((await rate('eur')).structuredContent?.data).toEqual([
+        { month: '2026-11', chf: 0.91978, per: 1 },
+      ]);
+      expect((await rate('JPY')).structuredContent?.data).toEqual([
+        { month: '2026-11', chf: 0.53, per: 100 },
+      ]);
+      const unknown = await rate('XYZ');
+      expect(unknown.isError).toBe(true);
+      expect(unknown.content[0]?.text).toMatch(/does not publish/);
+      failing = true;
+      expect((await rate('EUR')).content[0]?.text).toBe('Provider HTTP 503');
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('joins the price index with annual inflation by month', async () => {
+    const client = await connect(async () =>
+      Response.json({
+        timeseries: [
+          series('plkopr{LD2010100}', [['2026-10', 101.68]]),
+          series('plkopr{VVP}', [['2026-10', 1.456]]),
+        ],
+      }),
+    );
+    try {
+      const res = await call(client, 'swiss_query_source', {
+        source: 'snb',
+        operation: 'consumer_prices',
+        params: {},
+      });
+      expect(res.structuredContent?.data).toEqual([
+        { month: '2026-10', index: 101.68, inflation_percent: 1.456 },
+      ]);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('computes the first month of the window', () => {
+    expect(monthsAgo(3, new Date('2026-12-10'))).toBe('2026-10');
+    expect(monthsAgo(1, new Date('2026-01-31'))).toBe('2026-01');
+    expect(monthsAgo(2, new Date('2026-01-15'))).toBe('2025-12');
+  });
+});

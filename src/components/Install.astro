@@ -1,0 +1,67 @@
+---
+import type { Messages } from '../i18n/messages';
+import LucideIcon from '../icons/LucideIcon.astro';
+import { agents, manualConfig } from '../lib/agents';
+import { endpointPath } from '../mcp/names';
+import CopyButton from './CopyButton.astro';
+import InstallItem from './InstallItem.astro';
+
+interface Props {
+  text: Messages;
+}
+
+const { text } = Astro.props;
+const endpoint = new URL(endpointPath.lite, Astro.site).href;
+const manual = manualConfig(Astro.site!);
+// Show only the chosen agent's prompt, without JS. Without :has support every prompt stays
+// visible, which still works. Generated from the agent list so a new agent needs no CSS.
+const switching = agents
+  .map(({ id }) => `.install:has(input[value='${id}']:not(:checked)) [data-agent='${id}']`)
+  .join(',');
+---
+
+<style is:inline set:html={`${switching}{display:none}`}></style>
+
+<div class="install">
+  <fieldset class="agents">
+    <legend>{text.chooseH}</legend>
+    {agents.map((agent, i) => (
+      <label for={`agent-${agent.id}`}>
+        <input
+          id={`agent-${agent.id}`}
+          type="radio"
+          name="agent"
+          value={agent.id}
+          checked={i === 0}
+        />
+        <span>{agent.name}</span>
+      </label>
+    ))}
+  </fieldset>
+  {agents.map((agent) => (
+    <InstallItem agent={agent} text={text} />
+  ))}
+  <span class="sr" id="feedback" role="status"></span>
+  <details class="manual">
+    <summary>
+      {text.manualH}
+      <LucideIcon name="chevron-down" />
+    </summary>
+    <p>{text.manualP}</p>
+    <label for="endpoint">{text.urlLabel}</label>
+    <div class="copyrow">
+      <input id="endpoint" readonly value={endpoint} spellcheck="false" />
+      <CopyButton target="endpoint" label={text.copy} copiedMessage={text.copiedMsg} text={text} />
+    </div>
+    <div class="code">
+      <pre id="manual-json">{manual}</pre>
+      <CopyButton
+        target="manual-json"
+        label={text.copy}
+        copiedMessage={text.copiedMsg}
+        text={text}
+        iconOnly
+      />
+    </div>
+  </details>
+</div>

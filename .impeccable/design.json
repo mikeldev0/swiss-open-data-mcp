@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T23:38:16+01:00",
+  "title": "Design System: Swiss Open Data MCP",
+  "extensions": {
+    "colorMeta": {
+      "signal-red-dark": {
+        "role": "primary",
+        "displayName": "Signal Red"
+      },
+      "ground-dark": {
+        "role": "neutral",
+        "displayName": "Night Ground"
+      },
+      "ground-light": {
+        "role": "neutral",
+        "displayName": "Paper Ground"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero headline only."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Tool names, prompts and table data."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Entrances, theme reveal and icon motions."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "900px"
+      },
+      {
+        "name": "phone",
+        "value": "560px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Copy Install Prompt",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The page's one primary action.",
+      "html": "<button class=\"ds-btn\">Copy install prompt</button>",
+      "css": ".ds-btn{background:#f7f8f8;color:#08090a;border:0;border-radius:8px;padding:10px 14px;font:600 14px 'Hanken Grotesk',system-ui,sans-serif;cursor:pointer}.ds-btn:hover{background:#fff}.ds-btn:focus-visible{outline:2px solid #e5484d;outline-offset:2px}.ds-btn:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Agent Chip",
+      "kind": "chip",
+      "refersTo": "agent-chip",
+      "description": "One agent in the installer's radio group.",
+      "html": "<span class=\"ds-chip\">Codex</span> <span class=\"ds-chip ds-on\">Claude Code</span>",
+      "css": ".ds-chip{display:inline-block;border:1px solid rgb(255 255 255 / .08);border-radius:999px;padding:7px 12px;color:#a1a6ae;font:500 14px 'Hanken Grotesk',sans-serif;background:#08090a}.ds-chip:hover{color:#f7f8f8;border-color:rgb(255 255 255 / .14)}.ds-on{background:#f7f8f8;color:#08090a;border-color:#f7f8f8}"
+    },
+    {
+      "name": "Freshness Tag",
+      "kind": "chip",
+      "refersTo": "tag-live",
+      "description": "Says whether data is live, published or estimated.",
+      "html": "<span class=\"ds-tag ds-live\">live</span> <span class=\"ds-tag ds-pub\">published</span> <span class=\"ds-tag ds-est\">estimated</span>",
+      "css": ".ds-tag{font:500 11px/1 'JetBrains Mono',monospace;padding:4px 8px;border-radius:999px;border:1px solid}.ds-live{color:#4cc38a;border-color:rgb(76 195 138 / .3);background:rgb(76 195 138 / .08)}.ds-pub{color:#8b97f7;border-color:rgb(139 151 247 / .3);background:rgb(139 151 247 / .08)}.ds-est{color:#f5a524;border-color:rgb(245 165 36 / .3);background:rgb(245 165 36 / .08)}"
+    },
+    {
+      "name": "Recorded Chat Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A real recorded call: question, tool, data, source.",
+      "html": "<div class=\"ds-card\"><p class=\"ds-q\">Next departures from Zürich HB?</p><p class=\"ds-call\">called <code>swiss_departures</code></p></div>",
+      "css": ".ds-card{background:#0f1011;border:1px solid rgb(255 255 255 / .08);border-radius:14px;padding:22px;color:#f7f8f8;font:15px 'Hanken Grotesk',sans-serif}.ds-q{margin:0 0 14px auto;width:max-content;background:#16171a;border:1px solid rgb(255 255 255 / .08);border-radius:12px 12px 4px;padding:10px 14px}.ds-call{color:#8a8f98;font:12px 'JetBrains Mono',monospace}.ds-call code{background:#16171a;border-radius:6px;padding:2px 7px;color:#f7f8f8}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The category standard for developer tools, executed at the craft level of Linear and Raycast.",
+    "overview": "The page sells one action, copying an install prompt, and proves the product with real recorded calls. Hierarchy comes from luminance and weight, not from colour or decoration. The page follows the device's light or dark scheme; the header toggle pins one.",
+    "keyCharacteristics": [
+      "One near-black and one white ground; every surface steps by luminance.",
+      "Hairline borders, translucent in dark mode.",
+      "One red signal accent, reserved for the brand mark and delays.",
+      "Mono for anything an agent reads: tool names, prompts, table data, freshness tags."
+    ],
+    "rules": [
+      {
+        "name": "The Freshness Rule",
+        "body": "Green, indigo and amber mean only `live`, `published` and `estimated`. They appear only as tinted mono tags, never as decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Button Rule",
+        "body": "The primary action is an ink-filled button (inverted ground); red is never used for a button.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do show only data recorded from real calls, with its source and date.",
+      "Do keep motion to entrances and icon micro-motions, and switch it all off under reduced motion.",
+      "Do derive every counter from the tested catalogue."
+    ],
+    "donts": [
+      "Don't add eyebrow labels, gradient text or a hero metric band; counts read inline in a sentence.",
+      "Don't use red for anything except the mark, delays and selection.",
+      "Don't use brand logos for agents; use their names."
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+---
+import type { Messages } from '../i18n/messages';
+import LucideIcon from '../icons/LucideIcon.astro';
+
+interface Props {
+  call: {
+    question: string;
+    tool: string;
+    input: Record<string, string | number>;
+    source: string;
+    coverage: string;
+    freshness: 'live' | 'published' | 'estimated';
+  };
+  text: Messages;
+}
+
+const { call, text } = Astro.props;
+---
+
+<article class="turn">
+  <p class="q">{call.question}</p>
+  <!-- Reasoning and tool states after AI Elements (Vercel, Apache-2.0; licenses/ai-elements.txt). -->
+  <details class="reasoning">
+    <summary>
+      <LucideIcon name="brain" />
+      <span class="thought" data-thought-for={text.thoughtFor}>
+        {text.thoughtFew}
+      </span>
+      <LucideIcon name="chevron-down" />
+    </summary>
+    <div class="call">
+      <LucideIcon name="wrench" />
+      <code>{call.tool}</code>
+      <span class="state running" hidden>
+        <LucideIcon name="clock" />
+        <span class="state-label">{text.stateRunning}</span>
+      </span>
+      <span class="state done">
+        <LucideIcon name="circle-check" />
+        <span class="state-label">{text.stateDone}</span>
+      </span>
+    </div>
+    <pre class="params" lang="en">{JSON.stringify(call.input, null, 2)}</pre>
+  </details>
+  <div class="answer">
+    <slot />
+  </div>
+  <p class="src">
+    <span class:list={['tag', call.freshness]}>{text[call.freshness]}</span>
+    <a href={call.source}>{new URL(call.source).host}</a>
+    <span>{call.coverage}</span>
+  </p>
+</article>

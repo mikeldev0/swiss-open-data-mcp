@@ -1,0 +1,30 @@
+---
+import type { Messages } from '../i18n/messages';
+import { actions } from '../mcp/sources';
+import ActionItem from './ActionItem.astro';
+import SectionContainer from './SectionContainer.astro';
+
+interface Props {
+  text: Messages;
+}
+
+const { text } = Astro.props;
+/** The first rows stay visible; the rest fold away so the page keeps its rhythm on phones. */
+const shown = 8;
+---
+
+<SectionContainer id="actions" title={text.actionsTitle} intro={text.actionsP}>
+  <ul class="actions" lang="en">
+    {actions.slice(0, shown).map((action) => (
+      <ActionItem action={action} text={text} />
+    ))}
+  </ul>
+  <details class="more">
+    <summary>{text.actionsMore}</summary>
+    <ul class="actions" lang="en">
+      {actions.slice(shown).map((action) => (
+        <ActionItem action={action} text={text} />
+      ))}
+    </ul>
+  </details>
+</SectionContainer>

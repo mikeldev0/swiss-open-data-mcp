@@ -1,26 +1,37 @@
 ---
 import type { Messages } from '../i18n/messages';
-import ArrowIcon from '../icons/ArrowIcon.astro';
-import SurveyMap from './SurveyMap.astro';
+import LucideIcon from '../icons/LucideIcon.astro';
+import SwissCrossIcon from '../icons/SwissCrossIcon.astro';
+import Install from './Install.astro';
+import Metrics from './Metrics.astro';
 
 interface Props {
   text: Messages;
 }
 
 const { text } = Astro.props;
+const facts = [text.factRead, text.factAccount, text.factOpen];
 ---
 
-<section class="hero">
-  <div class="intro">
-    <p class="label">
-      <i></i> <span>{text.kicker}</span>
-    </p>
-    <h1 set:html={text.title} />
+<section class="hero wrap" id="install" aria-labelledby="hero-title">
+  <div class="pitch">
+    <h1 id="hero-title">
+      {text.title} <span>{text.titleSub}</span>
+    </h1>
     <p class="lead">{text.lead}</p>
-    <a class="button" href="#connect">
-      <span>{text.cta}</span>
-      <ArrowIcon direction="south-east" />
-    </a>
+    <ul class="facts">
+      <li>
+        <SwissCrossIcon />
+        {text.factSwiss}
+      </li>
+      {facts.map((fact) => (
+        <li>
+          <LucideIcon name="check" />
+          {fact}
+        </li>
+      ))}
+    </ul>
+    <Metrics text={text} />
   </div>
-  <SurveyMap alt={text.mapAlt} />
+  <Install text={text} />
 </section>

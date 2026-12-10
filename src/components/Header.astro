@@ -1,8 +1,9 @@
 ---
+import BrandIcon from '../icons/BrandIcon.astro';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import type { Locale } from '../i18n/locales';
 import type { Messages } from '../i18n/messages';
-import ArrowIcon from '../icons/ArrowIcon.astro';
+import LucideIcon from '../icons/LucideIcon.astro';
 import LanguageSelector from './LanguageSelector.astro';
 
 interface Props {
@@ -16,17 +17,27 @@ const { locale, text } = Astro.props;
 <a class="skip" href="#main">
   {text.skip}
 </a>
-<header>
-  <a class="brand" href={getRelativeLocaleUrl(locale)}>
-    <img src="/mark.svg" alt="" width="24" height="24" />
-    Swiss Open Data MCP
-  </a>
-  <nav aria-label="Primary">
-    <a href="#tools">{text.navTools}</a>
-    <a href="#connect">
-      <span>{text.navConnect}</span>
-      <ArrowIcon direction="north-east" />
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href={getRelativeLocaleUrl(locale)}>
+      <BrandIcon />
+      Swiss Open Data MCP
     </a>
-    <LanguageSelector current={locale} />
-  </nav>
+    <nav aria-label="Primary">
+      <a href="#install">{text.navInstall}</a>
+      <a href="#demo">{text.navDemo}</a>
+      <a href="#actions">{text.navActions}</a>
+      <LanguageSelector current={locale} />
+      <button
+        class="theme"
+        type="button"
+        hidden
+        aria-label={text.themeToggle}
+        title={text.themeToggle}
+      >
+        <LucideIcon name="sun" />
+        <LucideIcon name="moon" />
+      </button>
+    </nav>
+  </div>
 </header>

@@ -1,6 +1,9 @@
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 export type Fetcher = typeof fetch;
+
+/** A problem with the caller's input; its message is safe to return verbatim. */
+export class InputError extends Error {}
 type Params = Record<string, string | number | boolean | undefined>;
 /** Calls one fixed provider URL. Pass the expected JSON shape, or 'text' for CSV feeds. */
 export interface Api {
@@ -39,9 +42,15 @@ export function createApi(fetcher: Fetcher): Api {
   }) as Api;
 }
 
-/** Wraps provider data with its citation link, as text and structured content. */
-export function result(source: string, data: unknown): CallToolResult {
-  const structuredContent = { source, data };
+/** Where the data applies and how current it is, sent with each action's result. */
+export interface Provenance {
+  coverage: string;
+  freshness: string;
+}
+
+/** Wraps provider data with its citation link (and provenance), as text and structured content. */
+export function result(source: string, data: unknown, provenance?: Provenance): CallToolResult {
+  const structuredContent = { source, data, ...provenance };
   const text = JSON.stringify(structuredContent);
   if (text.length > maxResultChars) throw new Error('Result too large; lower the limit');
   return { content: [{ type: 'text', text }], structuredContent };

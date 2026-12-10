@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Renders the 24-second launch cut for X (1280x720, H.264 + AAC). Run render.sh first for base.png.
-# Usage: docs/film/render-x.sh <work-dir-from-render.sh>
+# Renders the 25-second launch cut for X (1280x720, H.264 + AAC).
+# Usage: KOKORO_DIR=<model dir> [PYTHON=<python with kokoro-onnx>] docs/film/render-x.sh <work-dir>
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$1"
-PYTHONPATH="$here" python3 "$here/make_x_film.py" "$work/base.png" "$work"
+mkdir -p "$work"
+PYTHONPATH="$here" python3 "$here/make_x_film.py" "$work"
 # Voice-over: Kokoro model files in $KOKORO_DIR (kokoro-v1.0.onnx, voices-v1.0.bin).
-PYTHONPATH="$here" python3 "$here/voice.py" "$KOKORO_DIR/kokoro-v1.0.onnx" "$KOKORO_DIR/voices-v1.0.bin" "$work/voice.wav"
+PYTHONPATH="$here" "${PYTHON:-python3}" "$here/voice.py" "$KOKORO_DIR/kokoro-v1.0.onnx" "$KOKORO_DIR/voices-v1.0.bin" "$work/voice.wav"
 # The score sits under the voice; the mix is normalised for social video.
 ffmpeg -y -v error -framerate 30 -i "$work/x-frames/%04d.png" -i "$work/x-score.wav" -i "$work/voice.wav" \
   -filter_complex "[1:a]aresample=44100,volume=0.35[m];[2:a]aresample=44100,volume=1.0[v];[m][v]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[a]" \

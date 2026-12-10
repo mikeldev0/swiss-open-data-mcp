@@ -4,30 +4,32 @@ import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import type { Messages } from '../i18n/messages';
 import { sources } from '../mcp/catalog';
 import { makeServer } from '../mcp/server';
-import { gatewayTools } from '../mcp/names';
+import type { Profile } from '../mcp/names';
+import { actions } from '../mcp/sources';
 
-/** The tool list comes from the server itself, so the site cannot drift from it. */
-async function listTools(): Promise<Tool[]> {
+/** The tool lists come from the server itself, so the site cannot drift from it. */
+async function listTools(profile: Profile): Promise<Tool[]> {
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'site-build', version: '1.0.0' });
-  await makeServer().connect(serverSide);
+  await makeServer(fetch, profile).connect(serverSide);
   await client.connect(clientSide);
   const { tools } = await client.listTools();
   await client.close();
   return tools;
 }
 
-export const tools = await listTools();
+export const [tools, fullTools] = await Promise.all([listTools('lite'), listTools('full')]);
 export const liveSources = sources.filter((s) => s.status === 'live');
+/** Only what the catalogue verifies: tools each endpoint lists, actions and sources. */
 export const counts = {
   tools: tools.length,
-  core: tools.length - gatewayTools.length,
-  gateway: gatewayTools.length,
+  fullTools: fullTools.length,
+  actions: actions.length,
   live: liveSources.length,
   sources: sources.length,
 };
 
-/** Fills {tools}, {core}, {gateway}, {live} and {sources} in translated copy. */
+/** Fills {tools}, {fullTools}, {actions}, {live} and {sources} in translated copy. */
 const fill = (value: string) =>
   value.replace(/\{(\w+)\}/g, (_, name: keyof typeof counts) => String(counts[name]));
 

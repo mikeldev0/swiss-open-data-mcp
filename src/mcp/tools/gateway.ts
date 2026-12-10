@@ -4,10 +4,16 @@ import { sources } from '../catalog';
 import { result, toolError } from '../http';
 import type { Registry } from '../server';
 import { term } from '../schema';
-import { findSources } from '../discovery';
-import { adapters } from '../sources';
-
-import { describeTool, findTool, gatewayTools, queryTool } from '../names';
+import { findActions, findSources } from '../discovery';
+import { adapters, listedActions, type Action } from '../sources';
+import {
+  describeTool,
+  findActionsTool,
+  findTool,
+  gatewayTools,
+  queryTool,
+  type Profile,
+} from '../names';
 
 const catalogue = 'Swiss Open Data MCP catalogue';
 const sourceIds = sources.map((s) => s.id) as [string, ...string[]];
@@ -20,7 +26,10 @@ function withOperations(source: (typeof sources)[number]) {
     ...source,
     operations: Object.entries(adapters[source.id] ?? {}).map(([name, op]) => ({
       name,
+      tool: op.tool,
       description: op.description,
+      coverage: op.coverage,
+      freshness: op.freshness,
       params: z.toJSONSchema(op.input, { io: 'input' }),
     })),
   };
@@ -72,6 +81,49 @@ function registerResources({ server }: Registry): void {
   );
 }
 
+const sourceUrl = (id: string) => sources.find((s) => s.id === id)?.url ?? catalogue;
+const citation = (action: Action) => action.citation ?? sourceUrl(action.source);
+const provenance = ({ coverage, freshness }: Action) => ({ coverage, freshness });
+/** How to call an action on this profile: its own tool, or the gateway with source and operation. */
+function howToCall(action: Action, profile: Profile) {
+  if (listedActions[profile].includes(action)) return { tool: action.tool };
+  return {
+    tool: queryTool,
+    source: action.source,
+    operation: action.operation,
+    schema: `${describeTool} {"source":"${action.source}","operation":"${action.operation}"}`,
+  };
+}
+
+/** Registers one action as its own MCP tool, with the same validation and limits as the gateway. */
+export function registerAction({ tool, api }: Registry, action: Action): void {
+  tool(action.tool, action.description, action.input.shape, async (params) =>
+    result(citation(action), await action.run(api, params), provenance(action)),
+  );
+}
+
+/** Action search: short cards first, schemas only when the agent picks one. */
+export function registerActionFinder({ tool }: Registry, profile: Profile): void {
+  tool(
+    findActionsTool,
+    'Find the Swiss data actions that answer a question: name, purpose, coverage, freshness and source.',
+    { query: term, limit: z.number().int().min(1).max(10).default(3) },
+    async ({ query, limit }) =>
+      result(
+        catalogue,
+        findActions(query, limit).map((action) => ({
+          action: action.tool,
+          purpose: action.description,
+          coverage: action.coverage,
+          freshness: action.freshness,
+          source: sources.find((s) => s.id === action.source)?.name,
+          source_url: citation(action),
+          call: howToCall(action, profile),
+        })),
+      ),
+  );
+}
+
 export function registerGateway(registry: Registry): void {
   const { tool, api } = registry;
   tool(
@@ -98,9 +150,22 @@ export function registerGateway(registry: Registry): void {
   );
   tool(
     describeTool,
-    `Show a source: link, terms and its operations with parameter schemas for ${queryTool}.`,
-    { source: z.enum(sourceIds) },
-    async ({ source }) => result(catalogue, describeSource(source)),
+    `Show a source: link, terms and its operations with parameter schemas for ${queryTool}. Pass operation to get only that one.`,
+    {
+      source: z.enum(sourceIds),
+      operation: z
+        .string()
+        .regex(/^[a-z_]{1,40}$/)
+        .optional(),
+    },
+    async ({ source, operation }) => {
+      const card = describeSource(source);
+      if (!operation) return result(catalogue, card);
+      const op = card?.operations.find((o) => o.name === operation);
+      return op
+        ? result(catalogue, { source, url: card?.url, ...op })
+        : toolError(`Unknown operation. Call ${describeTool} for "${source}".`);
+    },
   );
   tool(
     queryTool,
@@ -115,8 +180,8 @@ export function registerGateway(registry: Registry): void {
       if (!op) return toolError(`Unknown operation. Call ${describeTool} for "${source}".`);
       const parsed = op.input.safeParse(params);
       if (!parsed.success) return toolError(z.prettifyError(parsed.error));
-      const url = sources.find((s) => s.id === source)?.url ?? catalogue;
-      return result(url, await op.run(api, parsed.data));
+      const action = { ...op, source, operation };
+      return result(citation(action), await op.run(api, parsed.data), provenance(action));
     },
   );
   registerResources(registry);
