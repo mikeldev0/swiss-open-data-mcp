@@ -28,7 +28,7 @@
 
 Switzerland publishes a lot of useful public data, but every provider has its own API, format and terms. Swiss Open Data MCP puts them behind one remote [Model Context Protocol](https://modelcontextprotocol.io/) endpoint. An assistant can then answer _"When is the next train from Zürich HB?"_ or _"How warm is the Aare right now?"_ without you wiring up each API.
 
-- **One catalogue, two endpoints.** `/mcp` stays light: 11 tools (five core actions, two catalogue tools, `swiss_find_actions` and the three gateway tools). `/mcp/full` exposes all 24 actions as their own small, typed tools (27 in total) for clients that load tools on demand. Both share the same validators, adapters and limits.
+- **One catalogue, two endpoints.** `/mcp` stays light: 11 tools (five core actions, two catalogue tools, `swiss_find_actions` and the three gateway tools). `/mcp/full` exposes all 25 actions as their own small, typed tools (28 in total, with the catalogue tools and `swiss_find_actions`) for clients that load tools on demand. Both share the same validators, adapters and limits.
 - **Every answer says what it is.** Each action reports its coverage, its source and whether the data is `live`, `published` or `estimated`.
 - **Small context footprint.** Operation schemas are loaded only when an agent asks for a source, not with `tools/list`.
 - **Read-only and bounded.** Provider hosts are fixed, inputs are validated with Zod, and responses, timeouts and per-IP requests are capped.
@@ -66,17 +66,16 @@ codex mcp add swiss-open-data --url https://swissdatamcp.ch/mcp
 
 ### Client support
 
-| Client                     | Version checked | Install prompt                                                                                                | `/mcp/full` on demand                                                                                      |
-| -------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Claude Code                | 2.1.341         | Tested on a clean profile and on re-install (one entry)                                                       | **Tested in a real session**: Tool Search loaded `swiss_departures` on demand and answered with its source |
-| Codex CLI                  | 0.174.0         | Tested on a clean profile and on re-install                                                                   | Documented (`codex features list`), not tested end to end                                                  |
-| OpenCode                   | 2.4.5           | Tested (documented `opencode.json` edit; `opencode mcp add --global` writes a key its own `mcp list` ignores) | Documented (Code Mode), not tested                                                                         |
-| Google Antigravity (`agy`) | 1.5.25          | Tested on a clean profile and on re-install                                                                   | Documented (lazy by default), not tested                                                                   |
-| Hermes Agent               | 0.18.0          | Tested (`config.yaml` edit; `hermes mcp add` asks an interactive question)                                    | Not used: the prompt always picks `/mcp`                                                                   |
-
-| VS Code (Copilot) | not installed | Documented only (user `mcp.json`, `servers` with `type: "http"`) | Not used: virtual tools are experimental, so the prompt picks `/mcp` |
-| Grok Build (formerly Cursor) | not installed | Documented only (`~/.cursor/mcp.json`) | Not used: no documented on-demand loading |
-| OpenClaw | 2026.3.8 installed has no `mcp` command | Documented only (`openclaw mcp add … --transport streamable-http`, newer versions) | Not used: no documented setting |
+| Client                       | Version checked                         | Install prompt                                                                                                | `/mcp/full` on demand                                                                                      |
+| ---------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Claude Code                  | 2.1.341                                 | Tested on a clean profile and on re-install (one entry)                                                       | **Tested in a real session**: Tool Search loaded `swiss_departures` on demand and answered with its source |
+| Codex CLI                    | 0.174.0                                 | Tested on a clean profile and on re-install                                                                   | Documented (`codex features list`), not tested end to end                                                  |
+| OpenCode                     | 2.4.5                                   | Tested (documented `opencode.json` edit; `opencode mcp add --global` writes a key its own `mcp list` ignores) | Documented (Code Mode), not tested                                                                         |
+| Google Antigravity (`agy`)   | 1.5.25                                  | Tested on a clean profile and on re-install                                                                   | Documented (lazy by default), not tested                                                                   |
+| Hermes Agent                 | 0.18.0                                  | Tested (`config.yaml` edit; `hermes mcp add` asks an interactive question)                                    | Not used: the prompt always picks `/mcp`                                                                   |
+| VS Code (Copilot)            | not installed                           | Documented only (user `mcp.json`, `servers` with `type: "http"`)                                              | Not used: virtual tools are experimental, so the prompt picks `/mcp`                                       |
+| Grok Build (formerly Cursor) | not installed                           | Documented only (`~/.cursor/mcp.json`)                                                                        | Not used: no documented on-demand loading                                                                  |
+| OpenClaw                     | 2026.3.8 installed has no `mcp` command | Documented only (`openclaw mcp add … --transport streamable-http`, newer versions)                            | Not used: no documented setting                                                                            |
 
 Then try:
 
@@ -140,24 +139,29 @@ To deploy:
 src/
 ├── mcp/                  # MCP server, framework-free TypeScript
 │   ├── handler.ts        # Streamable HTTP endpoint: origin, method, rate and body limits
+│   ├── http.ts           # Provider client: fixed hosts, timeouts and size limits
+│   ├── catalog.ts        # Directory of 57 sources (live or catalogue_only)
 │   ├── server.ts         # Tool registration, annotations and error policy
 │   ├── tools/            # Core and gateway tools
 │   └── sources/          # Operations behind swiss_query_source
-├── pages/                # [...locale].astro composes the home page; /mcp, /health, /llms.txt
+├── pages/                # [...locale].astro composes the home page; /mcp, /mcp/full, /health, /llms.txt, /robots.txt
 ├── layouts/Layout.astro  # Head, SEO metadata and Header
 ├── components/           # One component per section (Hero, Tools, Connect, Faq…) and its items
 ├── i18n/                 # Locales and typed translations
 └── lib/                  # Build-time facts, install prompt and client enhancement
+test/                     # Vitest by domain (mcp, site) with recorded provider fixtures
+docs/                     # Showcase notes and the script that renders the README demo GIF
 ```
 
 | Command          | What it does                                                       |
 | ---------------- | ------------------------------------------------------------------ |
-| `npm run dev`    | Local server on `workerd`                                          |
+| `npm run dev`    | Generate Worker types, then local server on `workerd`              |
+| `npm run deploy` | Build and deploy with Wrangler                                     |
 | `npm run verify` | Lint, format check, `astro check`, tests, build and Worker dry-run |
 | `npm test`       | Vitest only                                                        |
 | `npm run format` | Prettier                                                           |
 
-Husky runs lint-staged on commit, commitlint on the message, and lint, type checks and tests before each push. Tests mock every provider, so CI never calls a live API.
+Husky runs lint-staged on commit, commitlint on the message, and lint, type checks and tests before each push. Tests replay recorded provider responses, so CI never calls a live API.
 
 > [!NOTE]
 > Contributions are welcome, especially new Swiss sources. See [ways to make a first contribution](CONTRIBUTING.md#your-first-contribution). Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) first. Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
