@@ -124,12 +124,17 @@ export function choreograph(): void {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         observer.unobserve(entry.target);
-        enter(entry.target);
+        const turn = entry.target.querySelector('.turn:not([hidden])');
+        if (turn) enter(turn);
       }
     },
     // Starts just before a turn scrolls in, so nothing visible blinks out.
     { rootMargin: '0px 0px 20% 0px' },
   );
-  for (const turn of document.querySelectorAll('.turn')) observer.observe(turn);
-  for (const chat of document.querySelectorAll<HTMLElement>('.chat')) conversation(chat);
+  // Watch the chat, not each turn: a turn unhidden by a suggestion would otherwise "enter" on top
+  // of its own replay and show the answer while the agent is still thinking.
+  for (const chat of document.querySelectorAll<HTMLElement>('.chat')) {
+    conversation(chat);
+    observer.observe(chat);
+  }
 }

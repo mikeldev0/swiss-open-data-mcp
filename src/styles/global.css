@@ -1113,6 +1113,11 @@ h1 span {
     column-gap: 56px;
     align-items: start;
   }
+  /* The pitch stays beside the conversation while it plays. */
+  #demo > h2,
+  #demo > .intro {
+    grid-column: 1;
+  }
   #demo > .chat {
     grid-column: 2;
     grid-row: 1 / span 2;
