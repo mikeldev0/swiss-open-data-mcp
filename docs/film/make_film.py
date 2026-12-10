@@ -31,6 +31,7 @@ INK, MUTED, FAINT, ACCENT = "#f7f8f8", "#a1a6ae", "#8a8f98", "#e5484d"
 LIVE, PUBLISHED = "#4cc38a", "#8b97f7"
 
 
+@lru_cache(maxsize=None)
 def font(name, size, weight):
     face = ImageFont.truetype(str(FONTS / name), size)
     face.set_variation_by_axes([weight])
@@ -128,6 +129,7 @@ def svg_image(markup, size):
         return Image.open(out).convert("RGBA").resize((size, size), Image.LANCZOS)
 
 
+@lru_cache(maxsize=None)
 def lucide(name, size, colour):
     """The site's own Lucide icon (src/icons/LucideIcon.astro), in `colour`."""
     body = re.search(r"\n  '?%s'?:\s*'([^']*)'" % re.escape(name), LUCIDE).group(1)

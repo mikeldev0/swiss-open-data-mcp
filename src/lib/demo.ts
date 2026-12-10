@@ -6,8 +6,6 @@
  * 2026-12-10 at 23:45 CET through /mcp/full. The values are copied verbatim from the tool results;
  * re-record rather than edit.
  */
-export const recordedAt = '2026-12-10T23:45:23+01:00';
-
 export const commute = {
   question: 'How do I get from Zürich HB to Winterthur?',
   tool: 'swiss_transport_connections',

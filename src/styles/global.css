@@ -708,7 +708,7 @@ h1 span {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 12px;
-  margin-top: auto !important;
+  margin-top: auto;
   padding-top: 12px;
   border-top: 1px dashed var(--line);
   font-size: 12px;

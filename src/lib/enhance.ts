@@ -59,7 +59,11 @@ function toTop(): void {
   const button = document.querySelector<HTMLButtonElement>('.to-top');
   if (!button) return;
   button.hidden = false;
-  const update = () => button.classList.toggle('away', scrollY < 400);
+  let away: boolean | undefined;
+  const update = () => {
+    if (away === (away = scrollY < 400)) return;
+    button.classList.toggle('away', away);
+  };
   addEventListener('scroll', update, { passive: true });
   update();
   button.addEventListener('click', () => scrollTo({ top: 0 }));
