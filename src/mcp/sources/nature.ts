@@ -49,7 +49,12 @@ interface SunTimes {
 export const nature: Record<string, SourceOperations> = {
   meteoswiss: {
     current: operation(
-      'Latest 10-minute weather measurements at a MeteoSwiss station.',
+      {
+        tool: 'swiss_weather_now',
+        description: 'Latest 10-minute weather measurements at a MeteoSwiss station.',
+        coverage: 'Switzerland, MeteoSwiss automatic stations',
+        freshness: 'live',
+      },
       { station: stationCode },
       async (api, { station }) =>
         meteoRow(
@@ -64,7 +69,12 @@ export const nature: Record<string, SourceOperations> = {
   },
   rivers: {
     stations: operation(
-      'Find FOEN river and lake gauging stations by name or water body.',
+      {
+        tool: 'swiss_river_stations',
+        description: 'Find FOEN river and lake gauging stations by name or water body.',
+        coverage: 'Switzerland, FOEN gauging stations',
+        freshness: 'published',
+      },
       { query: term, limit: resultLimit },
       async (api, { query, limit }) => {
         const q = query.toLowerCase();
@@ -78,7 +88,12 @@ export const nature: Record<string, SourceOperations> = {
       },
     ),
     latest: operation(
-      'Latest water temperature, flow and level at a FOEN gauging station.',
+      {
+        tool: 'swiss_river_latest',
+        description: 'Latest water temperature, flow and level at a FOEN gauging station.',
+        coverage: 'Switzerland, FOEN gauging stations',
+        freshness: 'live',
+      },
       {
         station: z
           .string()
@@ -100,7 +115,13 @@ export const nature: Record<string, SourceOperations> = {
   },
   gbif: {
     species_count: operation(
-      'Count GBIF observations in Switzerland for a taxon key. No specimen coordinates.',
+      {
+        tool: 'swiss_species_count',
+        description:
+          'Count GBIF observations in Switzerland for a taxon key, without specimen coordinates.',
+        coverage: 'Switzerland',
+        freshness: 'published',
+      },
       { taxon_key: z.number().int().positive().max(999_999_999) },
       async (api, { taxon_key }) => {
         const { count } = await api<{ count: number }>(
@@ -117,7 +138,12 @@ export const nature: Record<string, SourceOperations> = {
   },
   sun: {
     times: operation(
-      'Sunrise and sunset in UTC for Swiss coordinates.',
+      {
+        tool: 'swiss_sun_times',
+        description: 'Sunrise and sunset in UTC for Swiss coordinates.',
+        coverage: 'Switzerland',
+        freshness: 'estimated',
+      },
       { ...coords, date: isoDate.optional() },
       async (api, { latitude, longitude, date }) => {
         const x = await api<SunTimes>('https://api.sunrise-sunset.org/json', {

@@ -2,13 +2,14 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { z } from 'zod';
 import type { Fetcher } from '../src/mcp/http';
+import type { Profile } from '../src/mcp/names';
 import { makeServer } from '../src/mcp/server';
 
 /** An MCP client wired in memory to a server whose providers are mocked by `fetcher`. */
-export async function connect(fetcher: Fetcher): Promise<Client> {
+export async function connect(fetcher: Fetcher, profile: Profile = 'lite'): Promise<Client> {
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'test', version: '1' });
-  await makeServer(fetcher).connect(serverSide);
+  await makeServer(fetcher, profile).connect(serverSide);
   await client.connect(clientSide);
   return client;
 }
@@ -19,7 +20,14 @@ export const noUpstream: Fetcher = () => Promise.reject(new Error('no upstream c
 const toolOutput = z.object({
   isError: z.boolean().optional(),
   content: z.array(z.object({ type: z.literal('text'), text: z.string() })),
-  structuredContent: z.object({ source: z.string(), data: z.unknown() }).optional(),
+  structuredContent: z
+    .object({
+      source: z.string(),
+      data: z.unknown(),
+      coverage: z.string().optional(),
+      freshness: z.enum(['live', 'published', 'estimated']).optional(),
+    })
+    .optional(),
 });
 
 export async function call(client: Client, name: string, args: Record<string, unknown>) {

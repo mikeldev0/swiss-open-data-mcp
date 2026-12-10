@@ -1,0 +1,124 @@
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import { describe, expect, it } from 'vitest';
+import { handleMcp } from '../../src/mcp/handler';
+import { coreTools, gatewayTools, type Profile } from '../../src/mcp/names';
+import { actions } from '../../src/mcp/sources';
+import { noUpstream } from '../helpers';
+
+const origin = 'https://swiss-mcp.test';
+const path: Record<Profile, string> = { lite: '/mcp', full: '/mcp/full' };
+
+async function open(profile: Profile, fetcher = noUpstream) {
+  const client = new Client({ name: 'profile-test', version: '1' });
+  const transport = new StreamableHTTPClientTransport(new URL(path[profile], origin), {
+    fetch: (input, init) => handleMcp(new Request(input, init), { fetcher, profile }),
+  });
+  await client.connect(transport);
+  return client;
+}
+
+/** A raw initialize, as a client pinned to an older protocol version sends it. */
+async function initialize(profile: Profile, protocolVersion: string) {
+  const response = await handleMcp(
+    new Request(origin + path[profile], {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: { protocolVersion, capabilities: {}, clientInfo: { name: 'old', version: '1' } },
+      }),
+    }),
+    { profile },
+  );
+  return (await response.json()) as { result: { protocolVersion: string } };
+}
+
+describe.each(['lite', 'full'] as const)('%s profile', (profile) => {
+  it.each(['2025-03-26', '2025-06-18'])('negotiates protocol %s', async (version) => {
+    expect((await initialize(profile, version)).result.protocolVersion).toBe(version);
+  });
+
+  it('lists read-only tools with small typed schemas and calls one', async () => {
+    const urls: string[] = [];
+    const client = await open(profile, async (input) => {
+      urls.push(String(input));
+      return Response.json({ station: { id: '8503000', name: 'Zürich HB' }, stationboard: [] });
+    });
+    try {
+      const { tools } = await client.listTools();
+      expect(tools.every((t) => t.annotations?.readOnlyHint)).toBe(true);
+      expect(tools.every((t) => t.name.startsWith('swiss_'))).toBe(true);
+      expect(tools.every((t) => (t.description ?? '').length <= 140)).toBe(true);
+      const res = await client.callTool({
+        name: 'swiss_departures',
+        arguments: { station: 'Zürich HB', limit: 1 },
+      });
+      expect(res.structuredContent).toMatchObject({
+        source: 'https://transport.opendata.ch/',
+        freshness: 'live',
+        data: { station: { name: 'Zürich HB' }, departures: [] },
+      });
+      expect(urls).toHaveLength(1);
+    } finally {
+      await client.close();
+    }
+  });
+});
+
+const reply = () =>
+  Promise.resolve(Response.json({ results: [{ attributes: { probability_prozent: 7 } }] }));
+
+describe('one catalogue, two endpoints', () => {
+  it('keeps /mcp small and unchanged, and lists every action on /mcp/full', async () => {
+    const lite = await open('lite');
+    const full = await open('full');
+    try {
+      const liteNames = (await lite.listTools()).tools.map((t) => t.name);
+      const fullNames = (await full.listTools()).tools.map((t) => t.name);
+      expect(liteNames).toEqual(
+        expect.arrayContaining([...coreTools, ...gatewayTools, 'swiss_catalog_search']),
+      );
+      expect(fullNames).toEqual(expect.arrayContaining(actions.map((a) => a.tool)));
+      expect(fullNames).not.toContain('swiss_query_source');
+      expect(new Set(fullNames).size).toBe(fullNames.length);
+    } finally {
+      await Promise.all([lite.close(), full.close()]);
+    }
+  });
+
+  it('runs the same action with the same result through both paths', async () => {
+    const lite = await open('lite', reply);
+    const full = await open('full', reply);
+    const params = { layer: 'radon', latitude: 46.95, longitude: 7.44 };
+    try {
+      const viaGateway = await lite.callTool({
+        name: 'swiss_query_source',
+        arguments: { source: 'geo-layers', operation: 'at_point', params },
+      });
+      const direct = await full.callTool({ name: 'swiss_map_layer_at_point', arguments: params });
+      expect(direct.structuredContent).toEqual(viaGateway.structuredContent);
+      const invalid = await full.callTool({
+        name: 'swiss_map_layer_at_point',
+        arguments: { ...params, latitude: 52 },
+      });
+      expect(invalid.isError).toBe(true);
+    } finally {
+      await Promise.all([lite.close(), full.close()]);
+    }
+  });
+
+  it('gives every action a unique tool name and a one-sentence card', () => {
+    expect(new Set(actions.map((a) => a.tool)).size).toBe(actions.length);
+    for (const a of actions) {
+      expect(a.tool, a.tool).toMatch(/^swiss_[a-z_]+$/);
+      expect(a.description.match(/\. /g), a.tool).toBeNull();
+      expect(a.coverage.length, a.tool).toBeGreaterThan(0);
+    }
+  });
+});

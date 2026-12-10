@@ -57,7 +57,12 @@ export function summarizePrices({ unix_seconds: times, price, unit }: Prices) {
 export const society: Record<string, SourceOperations> = {
   'energy-charts': {
     spot_price: operation(
-      'Swiss day-ahead electricity spot price today: latest, min, max and mean.',
+      {
+        tool: 'swiss_electricity_spot_price',
+        description: 'Swiss day-ahead electricity spot price today: latest, min, max and mean.',
+        coverage: 'Switzerland bidding zone',
+        freshness: 'published',
+      },
       {},
       async (api) =>
         summarizePrices(await api<Prices>('https://api.energy-charts.info/price', { bzn: 'CH' })),
@@ -65,7 +70,12 @@ export const society: Record<string, SourceOperations> = {
   },
   parliament: {
     search_business: operation(
-      'Search Federal Parliament business (motions, questions, bills) by title.',
+      {
+        tool: 'swiss_parliament_search',
+        description: 'Search Federal Parliament business (motions, questions, bills) by title.',
+        coverage: 'Federal Parliament',
+        freshness: 'published',
+      },
       { query: term, language: z.enum(['DE', 'FR', 'IT']).default('DE'), limit: resultLimit },
       async (api, { query, language, limit }) =>
         (
@@ -89,17 +99,35 @@ export const society: Record<string, SourceOperations> = {
     ),
   },
   coinpaprika: {
-    bitcoin_chf: operation('Bitcoin price in Swiss francs.', {}, async (api) => {
-      const x = await api<Ticker>('https://api.coinpaprika.com/v1/tickers/btc-bitcoin', {
-        quotes: 'CHF',
-      });
-      const { price, percent_change_24h } = x.quotes.CHF;
-      return { price_chf: price, change_24h_percent: percent_change_24h, updated: x.last_updated };
-    }),
+    bitcoin_chf: operation(
+      {
+        tool: 'swiss_bitcoin_chf',
+        description: 'Bitcoin price in Swiss francs.',
+        coverage: 'Global market, quoted in CHF',
+        freshness: 'live',
+      },
+      {},
+      async (api) => {
+        const x = await api<Ticker>('https://api.coinpaprika.com/v1/tickers/btc-bitcoin', {
+          quotes: 'CHF',
+        });
+        const { price, percent_change_24h } = x.quotes.CHF;
+        return {
+          price_chf: price,
+          change_24h_percent: percent_change_24h,
+          updated: x.last_updated,
+        };
+      },
+    ),
   },
   openerz: {
     waste_calendar: operation(
-      'Upcoming waste collection dates in Zürich by postcode.',
+      {
+        tool: 'swiss_zurich_waste_calendar',
+        description: 'Upcoming waste collection dates in Zürich by postcode.',
+        coverage: 'City of Zürich',
+        freshness: 'published',
+      },
       { zip: z.string().regex(/^80\d{2}$/), limit: resultLimit },
       async (api, { zip, limit }) =>
         (
@@ -112,7 +140,13 @@ export const society: Record<string, SourceOperations> = {
   },
   openfoodfacts: {
     product: operation(
-      'Food product name, brand, Nutri-Score and nutrients per 100 g by barcode. Check labels for allergens.',
+      {
+        tool: 'swiss_food_product',
+        description:
+          'Get a food product’s name, brand, Nutri-Score and nutrients per 100 g by barcode; check labels for allergens.',
+        coverage: 'Products listed in Open Food Facts',
+        freshness: 'published',
+      },
       { barcode: z.string().regex(/^\d{8,14}$/) },
       async (api, { barcode }) => {
         const { product: p } = await api<FoodProduct>(
@@ -131,7 +165,12 @@ export const society: Record<string, SourceOperations> = {
   },
   'als-wikipedia': {
     search: operation(
-      'Search articles in Alemannic (Swiss German) Wikipedia.',
+      {
+        tool: 'swiss_alemannic_wikipedia',
+        description: 'Search articles in Alemannic (Swiss German) Wikipedia.',
+        coverage: 'Alemannic Wikipedia',
+        freshness: 'published',
+      },
       { query: term, limit: resultLimit },
       async (api, { query, limit }) =>
         (

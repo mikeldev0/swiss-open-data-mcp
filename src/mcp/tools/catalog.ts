@@ -79,7 +79,7 @@ export function registerCatalog({ tool, api }: Registry): void {
   );
   tool(
     'swiss_open_dataset_records',
-    'Read the first records of a dataset from the Basel, St. Gallen, Basel-Landschaft, Thurgau or SBB portal. Dataset ID only; no arbitrary URLs or queries.',
+    'Read the first records of a Basel, St. Gallen, Basel-Landschaft, Thurgau or SBB dataset by its ID.',
     { portal: z.enum(odsPortals), dataset: datasetId, limit: resultLimit },
     async ({ portal, dataset, limit }) => {
       const base = ods[portal];

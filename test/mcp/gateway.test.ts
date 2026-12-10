@@ -50,6 +50,8 @@ describe('gateway tools', () => {
       expect(ok.structuredContent).toEqual({
         source: 'https://docs.geo.admin.ch/',
         data: [{ radon_probability_percent: 12 }],
+        coverage: 'Switzerland',
+        freshness: 'estimated',
       });
       expect(urls[0]?.searchParams.get('layers')).toBe('all:ch.bag.radonkarte');
 
