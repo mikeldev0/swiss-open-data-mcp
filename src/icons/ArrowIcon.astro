@@ -1,11 +1,14 @@
 ---
+import LucideIcon from './LucideIcon.astro';
+
 interface Props {
   direction: 'north-east' | 'south-east';
 }
 
-const glyphs = { 'north-east': '↗', 'south-east': '↘' };
+const { direction } = Astro.props;
 ---
 
-<span class="arrow" aria-hidden="true">
-  {glyphs[Astro.props.direction]}
-</span>
+<LucideIcon
+  name={direction === 'north-east' ? 'arrow-up-right' : 'arrow-down-right'}
+  class="arrow"
+/>

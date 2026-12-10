@@ -499,10 +499,10 @@ nav .langs a[aria-current='page'] {
     display: inline-block;
     transition: transform 0.2s;
   }
-  .button:hover .arrow {
+  .button:is(:hover, :focus-visible) .arrow {
     transform: translate(2px, 2px);
   }
-  nav a:hover .arrow {
+  nav a:is(:hover, :focus-visible) .arrow {
     transform: translate(2px, -2px);
   }
   .button,
@@ -574,4 +574,49 @@ nav .langs a[aria-current='page'] {
 /* Link arrows keep their gap without relying on whitespace; the button lays out its own. */
 nav .arrow {
   margin-inline-start: 0.3em;
+}
+
+.lucide-icon {
+  width: 1em;
+  height: 1em;
+  display: inline-block;
+  vertical-align: -0.125em;
+  flex: none;
+}
+.tool-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--red);
+}
+.tool-kicker .lucide-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+[data-copy]:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+}
+[data-copy] [data-icon='check'],
+[data-copy-success] [data-icon='copy'] {
+  display: none;
+}
+[data-copy-success] [data-icon='check'] {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  article:hover .tool-kicker .lucide-icon {
+    animation: icon-nudge 380ms ease-out;
+  }
+  [data-copy]:is(:hover, :focus-visible) [data-icon='copy'],
+  [data-copy-success] [data-icon='check'] {
+    animation: icon-nudge 280ms ease-out;
+  }
+}
+@keyframes icon-nudge {
+  45% {
+    transform: translateY(-2px) scale(1.13);
+  }
 }

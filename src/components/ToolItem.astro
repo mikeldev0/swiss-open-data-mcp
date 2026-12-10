@@ -1,16 +1,23 @@
 ---
+import type { ComponentProps } from 'astro/types';
+import LucideIcon from '../icons/LucideIcon.astro';
+
 interface Props {
+  icon: ComponentProps<typeof LucideIcon>['name'];
   kicker: string;
   title: string;
   description: string;
   tags: readonly string[];
 }
 
-const { kicker, title, description, tags } = Astro.props;
+const { icon, kicker, title, description, tags } = Astro.props;
 ---
 
 <article class="reveal">
-  <small>{kicker}</small>
+  <div class="tool-kicker">
+    <LucideIcon name={icon} />
+    <small>{kicker}</small>
+  </div>
   <h3>{title}</h3>
   <p>{description}</p>
   {tags.map((tag) => (

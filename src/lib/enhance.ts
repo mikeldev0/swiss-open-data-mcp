@@ -14,7 +14,9 @@ function useCurrentOrigin(): void {
 /** Shows the outcome on the button and announces it to screen readers. */
 function report(button: HTMLButtonElement, feedback: HTMLElement | null, copied: boolean): void {
   const { dataset } = button;
-  button.textContent = (copied ? dataset['copied'] : dataset['selected']) ?? '';
+  const label = button.querySelector('[data-copy-label]');
+  if (label) label.textContent = (copied ? dataset['copied'] : dataset['selected']) ?? '';
+  button.toggleAttribute('data-copy-success', copied);
   if (feedback)
     feedback.textContent = (copied ? dataset['copiedMsg'] : dataset['selectedMsg']) ?? '';
 }

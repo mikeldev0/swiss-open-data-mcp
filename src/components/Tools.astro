@@ -11,21 +11,31 @@ const { text } = Astro.props;
 const groups = [
   {
     n: 1,
+    icon: 'map-pin',
     tags: ['swiss_postal_codes', 'swiss_geo_search', 'swiss_elevation', 'ortsnamen', 'geo-layers'],
   },
-  { n: 2, tags: ['swiss_departures', 'swiss_transport_connections', 'shared-mobility'] },
-  { n: 3, tags: ['swiss_catalog_search', 'swiss_open_dataset_records'] },
-  { n: 4, tags: ['meteoswiss', 'rivers', 'gbif', 'sun'] },
-  { n: 5, tags: ['energy-charts', 'parliament', 'openerz', 'openfoodfacts'] },
-  { n: 6, tags: ['swiss_find_sources', 'swiss_describe_source', 'swiss_query_source'] },
+  {
+    n: 2,
+    icon: 'train-front',
+    tags: ['swiss_departures', 'swiss_transport_connections', 'shared-mobility'],
+  },
+  { n: 3, icon: 'database', tags: ['swiss_catalog_search', 'swiss_open_dataset_records'] },
+  { n: 4, icon: 'mountain', tags: ['meteoswiss', 'rivers', 'gbif', 'sun'] },
+  { n: 5, icon: 'zap', tags: ['energy-charts', 'parliament', 'openerz', 'openfoodfacts'] },
+  {
+    n: 6,
+    icon: 'search',
+    tags: ['swiss_find_sources', 'swiss_describe_source', 'swiss_query_source'],
+  },
 ] as const;
 ---
 
 <SectionContainer id="tools" label={text.capLabel} title={text.toolsTitle}>
   <p class="summary">{text.toolsSummary}</p>
   <div class="grid">
-    {groups.map(({ n, tags }) => (
+    {groups.map(({ n, icon, tags }) => (
       <ToolItem
+        icon={icon}
         kicker={text[`c${n}k`]}
         title={text[`c${n}h`]}
         description={text[`c${n}p`]}
