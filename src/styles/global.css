@@ -459,8 +459,12 @@ h1 span {
   color: var(--ink);
   background: var(--soft);
 }
-.manual pre {
+.code {
+  position: relative;
   margin-bottom: 20px;
+}
+.code pre {
+  margin: 0;
   padding: 12px;
   border-radius: 8px;
   background: var(--soft);
@@ -942,4 +946,46 @@ h1 span {
   details[open]::details-content {
     block-size: auto;
   }
+}
+
+/* Icon-only copy button on a code block, with its label as a tooltip. */
+[data-copy].copy-icon:not([hidden]) {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  justify-content: center;
+  background: var(--panel);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+[data-copy].copy-icon:hover {
+  background: var(--raised);
+  color: var(--ink);
+}
+[data-copy].copy-icon[data-copy-success] {
+  color: var(--ok);
+}
+.tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--bg);
+  font: 500 12px/1.2 var(--sans);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.15s,
+    transform 0.15s var(--ease-out);
+}
+.copy-icon:is(:hover, :focus-visible, [data-copy-success]) .tip {
+  opacity: 1;
+  transform: none;
 }

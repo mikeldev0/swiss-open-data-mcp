@@ -26,20 +26,33 @@ function report(button: HTMLButtonElement, feedback: HTMLElement | null, copied:
   const label = button.querySelector('[data-copy-label]');
   if (label) label.textContent = (copied ? dataset['copied'] : dataset['selected']) ?? '';
   button.toggleAttribute('data-copy-success', copied);
+  // Back to the resting label and icon, so the next copy shows its feedback again.
+  clearTimeout(Number(dataset['reset']));
+  dataset['reset'] = String(
+    setTimeout(() => {
+      if (label) label.textContent = dataset['label'] ?? '';
+      button.removeAttribute('data-copy-success');
+    }, 2000),
+  );
   if (feedback)
     feedback.textContent = (copied ? dataset['copiedMsg'] : dataset['selectedMsg']) ?? '';
 }
 
 async function copy(button: HTMLButtonElement, feedback: HTMLElement | null): Promise<void> {
   const target = document.getElementById(button.dataset['copy'] ?? '');
-  if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
+  if (!target) return;
+  const field = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
   try {
-    await navigator.clipboard.writeText(target.value);
+    await navigator.clipboard.writeText(field ? target.value : (target.textContent ?? ''));
     report(button, feedback, true);
   } catch {
     // Clipboard access can be refused; select the text so the user can copy it.
-    target.focus();
-    target.select();
+    if (field) {
+      target.focus();
+      target.select();
+    } else {
+      getSelection()?.selectAllChildren(target);
+    }
     report(button, feedback, false);
   }
 }

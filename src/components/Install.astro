@@ -56,6 +56,15 @@ const switching = agents
       <input id="endpoint" readonly value={endpoint} spellcheck="false" />
       <CopyButton target="endpoint" label={text.copy} copiedMessage={text.copiedMsg} text={text} />
     </div>
-    <pre id="manual-json">{manual}</pre>
+    <div class="code">
+      <pre id="manual-json">{manual}</pre>
+      <CopyButton
+        target="manual-json"
+        label={text.copy}
+        copiedMessage={text.copiedMsg}
+        text={text}
+        iconOnly
+      />
+    </div>
   </details>
 </div>
