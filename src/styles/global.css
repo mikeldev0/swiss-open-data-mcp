@@ -273,8 +273,9 @@ dd,
 li {
   text-wrap: pretty;
 }
+/* The second line in a softened accent: red, but quieter than the claim before it. */
 h1 span {
-  color: var(--faint);
+  color: color-mix(in oklab, var(--accent-ink) 72%, var(--bg));
   font-weight: 500;
 }
 .lead {
