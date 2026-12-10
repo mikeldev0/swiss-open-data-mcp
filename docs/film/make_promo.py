@@ -22,7 +22,7 @@ W, H, FPS = 1920, 1080, 30
 BG, CARD, INK, MUTED, FAINT, LINE = "#f7f7f4", "#ffffff", "#111214", "#5f636b", "#8b9098", "#e7e6e2"
 RED, LIVE, PUBLISHED = "#e5484d", "#1f9d5c", "#4f5bd5"
 
-INTRO, PICKER, ASK, CLOSE, BRAND, BLACK = 4.6, 2.4, 5.2, 3.8, 3.0, 0.6
+INTRO, PICKER, ASK, CLOSE, BRAND, BLACK = 5.4, 2.4, 5.2, 3.8, 3.0, 0.6
 STARTS = {"intro": 0.0, "picker": INTRO, "ask": INTRO + PICKER}
 STARTS["close"] = STARTS["ask"] + 3 * ASK
 STARTS["brand"] = STARTS["close"] + CLOSE
@@ -83,20 +83,25 @@ def centred_words(frame, words, face, y, start, t, gap=0.16, colours=None):
 
 def intro(frame, t):
     out = 1 - ease((t - (INTRO - 0.45)) / 0.4)  # everything blurs away at the end
-    small = sans(40, 500)
+    # "Introducing" arrives first, large and alone, letter by letter; then it shrinks into the
+    # label above the title.
+    shrink = ease((t - 1.5) / 0.5)
+    size = round(120 + (40 - 120) * shrink)
+    face = sans(size, 600 if shrink < 0.5 else 500)
     word = "Introducing"
-    x = (W - width(word, small)) / 2
-    y = 300 if t < 1.0 else 300 - 70 * ease((t - 1.0) / 0.4)
+    x = (W - width(word, face)) / 2
+    y = 470 + (300 - 470) * shrink
+    colour = INK if shrink < 0.5 else MUTED
     for i, char in enumerate(word):
-        blur_in(frame, char, small, MUTED, x, y, min(ease((t - i * 0.05) / 0.4), out), blur=10)
-        x += small.getlength(char)
+        blur_in(frame, char, face, colour, x, y, min(ease((t - i * 0.06) / 0.45), out), blur=16)
+        x += face.getlength(char)
 
     big = sans(118, 650)
     words = ["Swiss", "public", "data,", "in", "MCP"]
-    places = centred_words(frame, words, big, 380, 1.1, t)
+    places = centred_words(frame, words, big, 380, 1.9, t)
     # "MCP" gets a red box that sweeps in under it, and its letters turn white.
     mx, mw = places[-1]
-    sweep = ease((t - 2.05) / 0.35)
+    sweep = ease((t - 2.85) / 0.35)
     if sweep > 0:
         draw = ImageDraw.Draw(frame)
         x0, y0 = mx - 16, 368
@@ -106,7 +111,7 @@ def intro(frame, t):
         frame.alpha_composite(crop, (round(mx - pad), round(380 - pad)))
     blur_in(frame, "Read-only. No API key. Every answer cites its source.", sans(40, 450), MUTED,
             (W - width("Read-only. No API key. Every answer cites its source.", sans(40, 450))) / 2,
-            575, ease((t - 2.6) / 0.6))
+            575, ease((t - 3.4) / 0.6))
     # The whole title block blurs away at the end.
     return fade_block(frame, out) if out < 1 else frame
 
@@ -357,7 +362,7 @@ def score(rate=44100):
 
     for beat in np.arange(0, STARTS["brand"], 60 / 100):
         ping(beat, 55, 0.25, 0.09, 9)
-    ping(2.05, 880, 0.9, 0.08, 4)  # MCP highlight
+    ping(2.85, 880, 0.9, 0.08, 4)  # MCP highlight
     ping(STARTS["picker"] + 1.35, 1320, 0.2, 0.06, 12)  # click
     for i, (chat, *_rest) in enumerate(ANSWERS):
         start = STARTS["ask"] + i * ASK
