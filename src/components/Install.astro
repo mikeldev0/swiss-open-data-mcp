@@ -29,8 +29,14 @@ const switching = agents
   <fieldset class="agents">
     <legend>{text.chooseH}</legend>
     {agents.map((agent, i) => (
-      <label>
-        <input type="radio" name="agent" value={agent.id} checked={i === 0} />
+      <label for={`agent-${agent.id}`}>
+        <input
+          id={`agent-${agent.id}`}
+          type="radio"
+          name="agent"
+          value={agent.id}
+          checked={i === 0}
+        />
         <span>{agent.name}</span>
       </label>
     ))}

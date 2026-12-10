@@ -185,10 +185,21 @@ h2 {
   z-index: 1;
 }
 /* No colour transitions while the snapshot is taken, so the reveal has nothing to wait for. */
-.switching *,
+.switching *:not(.theme *),
 .switching *::before,
 .switching *::after {
   transition: none !important;
+}
+.brand-icon rect {
+  fill: light-dark(#ffffff, #08090a);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.brand-icon path {
+  stroke: var(--accent);
+}
+.brand-icon circle {
+  fill: var(--accent);
 }
 .theme {
   display: inline-grid;
@@ -251,6 +262,7 @@ h2 {
   align-items: start;
 }
 .pitch {
+  /* Holds the headline where the centred layout used to put it. */
   padding-top: 72px;
 }
 h1 {

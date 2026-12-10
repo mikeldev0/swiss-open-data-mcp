@@ -6,6 +6,12 @@ import { operation, type SourceOperations } from './operation';
 const basel = 'https://data.bs.ch/api/explore/v2.1/catalog/datasets';
 const coverage = 'Basel-Stadt only (Basel, Riehen, Bettingen)';
 const radius = z.number().int().min(100).max(5000).default(1000);
+const toiletInput = {
+  ...coords,
+  radius_m: radius,
+  accessible_only: z.boolean().default(true),
+  limit: resultLimit,
+};
 
 interface Point {
   lat: number;
@@ -104,12 +110,7 @@ export const local: Record<string, SourceOperations> = {
         freshness: 'published',
         citation: 'https://data.stadt-zuerich.ch/dataset/geo_zueri_wc',
       },
-      {
-        ...coords,
-        radius_m: radius,
-        accessible_only: z.boolean().default(true),
-        limit: resultLimit,
-      },
+      toiletInput,
       async (api, { latitude, longitude, radius_m, accessible_only, limit }) => {
         // The city publishes about 140 toilets, so distance is computed here.
         const { features } = await api<{ features: ZurichToilet[] }>(zurichWc, {
@@ -122,27 +123,23 @@ export const local: Record<string, SourceOperations> = {
         });
         const here = { lat: latitude, lon: longitude };
         return features
-          .map(
-            ({
-              geometry: {
-                coordinates: [lon, lat],
-              },
-              properties: p,
-            }) => ({
-              name: p.name,
-              address: p.adresse,
-              wheelchair_accessible: !p.kategorie.includes('nicht rollstuhlgängig'),
-              kind: p.kategorie,
-              fee: p.gebuehren,
-              opening_hours: p.oeffnungsz,
-              latitude: lat,
-              longitude: lon,
-              distance_m: Math.round(metresBetween(here, { lat, lon })),
-            }),
-          )
-          .filter((t) => t.distance_m <= radius_m)
+          .map((toilet) => {
+            const [lon, lat] = toilet.geometry.coordinates;
+            const geo_point_2d = { lat, lon };
+            return { toilet, geo_point_2d, distance_m: metresBetween(here, geo_point_2d) };
+          })
+          .filter((near) => near.distance_m <= radius_m)
           .toSorted((a, b) => a.distance_m - b.distance_m)
-          .slice(0, limit);
+          .slice(0, limit)
+          .map(({ toilet: { properties: p }, ...near }) => ({
+            name: p.name,
+            address: p.adresse,
+            wheelchair_accessible: !p.kategorie.includes('nicht rollstuhlgängig'),
+            type: p.kategorie,
+            fee: p.gebuehren,
+            opening_hours: p.oeffnungsz,
+            ...place(near),
+          }));
       },
     ),
   },
@@ -155,12 +152,7 @@ export const local: Record<string, SourceOperations> = {
         freshness: 'published',
         citation: 'https://data.bs.ch/explore/dataset/100031/',
       },
-      {
-        ...coords,
-        radius_m: radius,
-        accessible_only: z.boolean().default(true),
-        limit: resultLimit,
-      },
+      toiletInput,
       async (api, { accessible_only, ...near }) =>
         (
           await nearby<Toilet>(

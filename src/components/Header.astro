@@ -1,4 +1,5 @@
 ---
+import BrandIcon from '../icons/BrandIcon.astro';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import type { Locale } from '../i18n/locales';
 import type { Messages } from '../i18n/messages';
@@ -19,7 +20,7 @@ const { locale, text } = Astro.props;
 <header class="top">
   <div class="wrap">
     <a class="brand" href={getRelativeLocaleUrl(locale)}>
-      <img src="/mark.svg" alt="" width="22" height="22" />
+      <BrandIcon />
       Swiss Open Data MCP
     </a>
     <nav aria-label="Primary">
