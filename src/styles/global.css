@@ -52,7 +52,6 @@
   --prompt-ink: light-dark(#1f2937, #d0d6e0);
   --header-bg: light-dark(rgb(255 255 255 / 0.85), rgb(8 9 10 / 0.78));
   --primary-hover: light-dark(#000000, #ffffff);
-  --shadow: light-dark(rgb(17 24 39 / 0.14), rgb(0 0 0 / 0.7));
   --accent: light-dark(#c8281c, #e5484d);
   --accent-ink: light-dark(#a51f15, #ff6369);
   --ok: light-dark(#15803d, #4cc38a);
@@ -190,11 +189,6 @@ h2 {
 .switching *::after {
   transition: none !important;
 }
-.brand-icon rect {
-  fill: light-dark(#ffffff, #08090a);
-  stroke: var(--line-strong);
-  stroke-width: 1;
-}
 .brand-icon path {
   stroke: var(--accent);
 }
@@ -272,6 +266,11 @@ h1 {
   font-weight: 600;
   margin: 0 0 20px;
 }
+p,
+dd,
+li {
+  text-wrap: pretty;
+}
 h1 span {
   color: var(--faint);
   font-weight: 500;
@@ -304,9 +303,6 @@ h1 span {
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--panel);
-  box-shadow:
-    0 1px 0 0 rgb(255 255 255 / 0.04) inset,
-    0 24px 64px -24px var(--shadow);
   overflow: hidden;
 }
 .agents {
@@ -476,25 +472,20 @@ h1 span {
 .metrics {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 32px;
-  margin-top: 40px;
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
+  gap: 4px 20px;
+  margin-top: 28px;
+  font-size: 14px;
+  color: var(--muted);
 }
 .metrics p {
   margin: 0;
 }
+/* Counts read as part of the sentence, not as a stat band. */
 .metrics strong {
-  display: block;
-  font-size: 1.5rem;
+  margin-right: 0.3em;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-}
-.metrics span {
-  font-size: 13px;
-  color: var(--muted);
 }
 
 /* Sections */
@@ -816,7 +807,11 @@ h1 span {
     gap: 12px;
   }
   .langs a {
-    padding: 4px;
+    display: inline-grid;
+    place-items: center;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0 4px;
   }
   .prompt-head {
     flex-direction: column;
@@ -835,15 +830,6 @@ h1 span {
 
 /* Motion: Motion (src/lib/motion.ts) choreographs entrances; CSS keeps a fallback and replays
    the lucide-animated icon motions. */
-.motion :is(.pitch > *, .install) {
-  opacity: 0;
-  animation: reveal 0s 2s forwards;
-}
-@keyframes reveal {
-  to {
-    opacity: 1;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   .la-front,
   .la-back,

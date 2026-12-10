@@ -1,59 +1,31 @@
-// Progressive enhancement only: every element is visible without this module. The page head adds
-// the `motion` class (when motion is allowed) so the hero can start hidden; a CSS fallback reveals
-// it if this module never runs.
-import { animate, inView, stagger } from 'motion';
+// Progressive enhancement only: nothing starts hidden, so the page is complete if this never runs.
+// One authored moment: each recorded conversation replays once, question first, then the tool
+// call, the rows and the source. The Layout head adds `motion` only when motion is allowed.
 
-const ease = [0.16, 1, 0.3, 1] as const;
+const ease = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
-function hero(): void {
-  animate(
-    '.pitch > *',
-    { opacity: [0, 1], y: [14, 0], filter: ['blur(6px)', 'blur(0px)'] },
-    { delay: stagger(0.08), duration: 0.8, ease },
-  );
-  animate('.install', { opacity: [0, 1], y: [18, 0] }, { delay: 0.2, duration: 0.9, ease });
-}
-
-/** Counters run up to their real value once, from the number the server reported. */
-function counters(): void {
-  for (const node of document.querySelectorAll<HTMLElement>('.metrics strong')) {
-    const target = Number(node.textContent);
-    if (!Number.isFinite(target)) continue;
-    animate(0, target, {
-      delay: 0.5,
-      duration: 1.2,
-      ease,
-      onUpdate: (value) => (node.textContent = String(Math.round(value))),
-    });
+function replay(chat: Element): void {
+  const steps = chat.querySelectorAll('.q, .call, .answer tr, .src');
+  for (const [i, step] of steps.entries()) {
+    step.animate(
+      { opacity: [0, 1], transform: ['translateY(8px)', 'none'] },
+      { duration: 500, delay: i * 140, easing: ease, fill: 'backwards' },
+    );
   }
-}
-
-/** Each recorded conversation replays in order: question, tool call, rows, source. */
-function conversations(): void {
-  inView(
-    '.chat',
-    (chat) => {
-      const steps = chat.querySelectorAll('.q, .call, .answer tr, .src');
-      animate(steps, { opacity: [0, 1], y: [8, 0] }, { delay: stagger(0.16), duration: 0.5, ease });
-    },
-    { amount: 0.4 },
-  );
-}
-
-function sections(): void {
-  inView(
-    '.section > h2, .section > .intro, .actions li, .faq dl > div',
-    (node) => {
-      animate(node, { opacity: [0, 1], y: [12, 0] }, { duration: 0.6, ease });
-    },
-    { amount: 0.3 },
-  );
 }
 
 export function choreograph(): void {
   if (!document.documentElement.classList.contains('motion')) return;
-  hero();
-  counters();
-  conversations();
-  sections();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        replay(entry.target);
+      }
+    },
+    // Starts just before a card scrolls in, so nothing visible blinks out.
+    { rootMargin: '0px 0px 20% 0px' },
+  );
+  for (const chat of document.querySelectorAll('.chat')) observer.observe(chat);
 }

@@ -22,7 +22,7 @@ const id = `prompt-${agent.id}`;
     readonly
     rows="12"
     spellcheck="false"
-    aria-label={`${text.copyPrompt}: ${agent.name}`}
+    aria-label={`${text.promptFor} ${agent.name}`}
     data-agent-prompt={agent.id}
   >{installPrompt(agent, Astro.site?.origin ?? '')}</textarea>
 </div>

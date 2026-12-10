@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-10T23:29:29+01:00",
+  "generatedAt": "2026-12-10T23:38:16+01:00",
   "title": "Design System: Swiss Open Data MCP",
   "extensions": {
     "colorMeta": {
@@ -27,13 +27,7 @@
         "purpose": "Tool names, prompts and table data."
       }
     },
-    "shadows": [
-      {
-        "name": "installer",
-        "value": "0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 24px 64px -24px var(--shadow)",
-        "purpose": "Installer panel only."
-      }
-    ],
+    "shadows": [],
     "motion": [
       {
         "name": "ease-out",
@@ -113,7 +107,7 @@
       "Do derive every counter from the tested catalogue."
     ],
     "donts": [
-      "Don't add eyebrow labels, gradient text or a hero metric band.",
+      "Don't add eyebrow labels, gradient text or a hero metric band; counts read inline in a sentence.",
       "Don't use red for anything except the mark, delays and selection.",
       "Don't use brand logos for agents; use their names."
     ]

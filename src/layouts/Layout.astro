@@ -96,7 +96,7 @@ const structuredData = {
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <script is:inline>
       // Runs before first paint. A theme picked with the header button wins over the device's;
-      // the hero may start hidden for its entrance (global.css reveals it anyway after 2 s).
+      // the `motion` lets the demo replay and the theme switch animate.
       (() => {
         const root = document.documentElement;
         let saved = null;

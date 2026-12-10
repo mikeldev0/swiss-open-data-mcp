@@ -40,6 +40,21 @@ typography:
     fontFamily: 'Hanken Grotesk, system-ui, sans-serif'
     fontSize: '16px'
     lineHeight: 1.6
+  ui:
+    fontFamily: 'Hanken Grotesk, system-ui, sans-serif'
+    fontSize: '15px'
+  control:
+    fontFamily: 'Hanken Grotesk, system-ui, sans-serif'
+    fontSize: '14px'
+  meta:
+    fontFamily: 'Hanken Grotesk, system-ui, sans-serif'
+    fontSize: '13px'
+  caption:
+    fontFamily: 'Hanken Grotesk, system-ui, sans-serif'
+    fontSize: '12px'
+  compact:
+    fontFamily: 'JetBrains Mono, ui-monospace, monospace'
+    fontSize: '12.5px'
   data:
     fontFamily: 'JetBrains Mono, ui-monospace, monospace'
     fontSize: '13px'
@@ -48,8 +63,10 @@ typography:
     fontSize: '11px'
     fontWeight: 500
 rounded:
+  tail: '4px'
   tag: '6px'
   control: '8px'
+  bubble: '12px'
   card: '14px'
   pill: '999px'
 spacing:
@@ -121,6 +138,7 @@ Hanken Grotesk for the voice, JetBrains Mono for the data.
 - **Display:** 600 weight, tight tracking (-0.035em), two-tone headline (second line in faint ink, weight 500).
 - **Section:** 600 weight, -0.02em.
 - **Lead and body:** 1.125rem and 16px, 1.6 line height.
+- **UI text:** 15px chat and answers, 14px controls, 13px meta, 12px captions.
 - **Data and tags:** mono 11–13px.
 
 ## Layout
@@ -129,7 +147,7 @@ A centred wrap with a two-column hero (pitch beside the installer) that collapse
 
 ## Elevation & Depth
 
-Flat surfaces. Only the installer panel carries a soft, long shadow plus a 1px inner highlight in dark mode. Cards are separated by border and luminance, not shadow.
+Flat surfaces. Elevation is declared once, by a hairline border and a step in luminance; nothing carries a shadow.
 
 ## Shapes
 
@@ -152,6 +170,6 @@ Do's:
 
 Don'ts:
 
-- Don't add eyebrow labels, gradient text or a hero metric band.
+- Don't add eyebrow labels, gradient text or a hero metric band; counts read inline in a sentence.
 - Don't use red for anything except the mark, delays and selection.
 - Don't use brand logos for agents; use their names.
