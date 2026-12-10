@@ -17,6 +17,6 @@ describe.each(locales)('landing page (%s)', (locale) => {
     const json = /<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)?.[1] ?? '{}';
     expect(JSON.parse(json)['@graph'][1].mainEntity).toHaveLength(3);
     expect(html).toContain('claude mcp add --transport http --scope user swiss-open-data');
-    expect(html).toContain('swiss_basel_toilets');
+    expect(html).toContain('swiss_zurich_waste_calendar');
   });
 });

@@ -505,7 +505,7 @@ h1 span {
 }
 .chats {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 24px;
 }
 .chat {
@@ -579,7 +579,7 @@ h1 span {
 }
 .answer td:first-child {
   font: 500 13px var(--mono);
-  width: 3.6rem;
+  width: 5.5rem;
 }
 .answer small {
   margin-left: 4px;
