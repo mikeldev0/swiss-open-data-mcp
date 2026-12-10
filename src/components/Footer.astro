@@ -4,6 +4,7 @@ import { version } from '../../package.json';
 import { repositoryUrl, supportUrl } from '../../site.config';
 import type { Messages } from '../i18n/messages';
 import LucideIcon from '../icons/LucideIcon.astro';
+import SwissCrossIcon from '../icons/SwissCrossIcon.astro';
 import FooterItem from './FooterItem.astro';
 
 interface Props {
@@ -67,6 +68,10 @@ const columns = [
   </div>
   <div class="wrap foot-base">
     <span>© {year} Mikel Echeverria and contributors · MIT</span>
+    <span class="made-for">
+      <SwissCrossIcon />
+      {text.footMadeFor}
+    </span>
     <span>{text.footBuilt}</span>
   </div>
 </footer>

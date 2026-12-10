@@ -1,6 +1,7 @@
 ---
 import type { Messages } from '../i18n/messages';
 import LucideIcon from '../icons/LucideIcon.astro';
+import SwissCrossIcon from '../icons/SwissCrossIcon.astro';
 import Install from './Install.astro';
 import Metrics from './Metrics.astro';
 
@@ -19,6 +20,10 @@ const facts = [text.factRead, text.factAccount, text.factOpen];
     </h1>
     <p class="lead">{text.lead}</p>
     <ul class="facts">
+      <li>
+        <SwissCrossIcon />
+        {text.factSwiss}
+      </li>
       {facts.map((fact) => (
         <li>
           <LucideIcon name="check" />

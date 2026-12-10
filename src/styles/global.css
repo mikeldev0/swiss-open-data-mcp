@@ -96,6 +96,7 @@ a {
   text-decoration-thickness: 1px;
 }
 a:hover {
+  color: var(--accent-ink);
   text-decoration-color: var(--accent);
 }
 :focus-visible {
@@ -485,13 +486,22 @@ h1 span {
 .metrics strong {
   margin-right: 0.3em;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--accent-ink);
   font-variant-numeric: tabular-nums;
 }
 
 /* Sections */
 .section {
   padding-block: 96px 0;
+}
+.section h2::before {
+  content: '';
+  display: block;
+  width: 24px;
+  height: 2px;
+  margin-bottom: 18px;
+  border-radius: 2px;
+  background: var(--accent);
 }
 .section h2 {
   font-size: clamp(1.6rem, 2.6vw, 2.1rem);
@@ -1232,6 +1242,16 @@ h1 span {
 }
 .to-top:hover {
   background: var(--raised);
+  color: var(--accent-ink);
+}
+.swiss-cross {
+  flex: none;
+  border-radius: 3px;
+}
+.made-for {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 .to-top.away {
   opacity: 0;
