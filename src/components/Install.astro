@@ -1,7 +1,8 @@
 ---
 import type { Messages } from '../i18n/messages';
 import LucideIcon from '../icons/LucideIcon.astro';
-import { agents } from '../lib/agents';
+import { agents, manualConfig } from '../lib/agents';
+import { endpointPath } from '../mcp/names';
 import CopyButton from './CopyButton.astro';
 import InstallItem from './InstallItem.astro';
 
@@ -10,12 +11,8 @@ interface Props {
 }
 
 const { text } = Astro.props;
-const endpoint = new URL('/mcp', Astro.site).href;
-const manual = JSON.stringify(
-  { mcpServers: { 'swiss-open-data': { type: 'http', url: endpoint } } },
-  null,
-  2,
-);
+const endpoint = new URL(endpointPath.lite, Astro.site).href;
+const manual = manualConfig(Astro.site!);
 // Show only the chosen agent's prompt, without JS. Without :has support every prompt stays
 // visible, which still works. Generated from the agent list so a new agent needs no CSS.
 const switching = agents

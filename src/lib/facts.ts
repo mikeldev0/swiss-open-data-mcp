@@ -18,8 +18,7 @@ async function listTools(profile: Profile): Promise<Tool[]> {
   return tools;
 }
 
-export const tools = await listTools('lite');
-export const fullTools = await listTools('full');
+export const [tools, fullTools] = await Promise.all([listTools('lite'), listTools('full')]);
 export const liveSources = sources.filter((s) => s.status === 'live');
 /** Only what the catalogue verifies: tools each endpoint lists, actions and sources. */
 export const counts = {

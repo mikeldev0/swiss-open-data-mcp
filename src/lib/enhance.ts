@@ -1,19 +1,15 @@
 // Progressive enhancement only: the page is complete without JavaScript.
-import { agents, installPrompt } from './agents';
+import { endpointPath } from '../mcp/names';
+import { agents, installPrompt, manualConfig } from './agents';
 import { choreograph } from './motion';
 
 /** Points the endpoint and every install prompt at the origin serving the page (also local dev). */
 function useCurrentOrigin(): void {
   const field = document.querySelector<HTMLInputElement>('#endpoint');
   const manual = document.querySelector('#manual-json');
-  const endpoint = new URL('/mcp', location.origin).href;
+  const endpoint = new URL(endpointPath.lite, location.origin).href;
   if (field) field.value = endpoint;
-  if (manual)
-    manual.textContent = JSON.stringify(
-      { mcpServers: { 'swiss-open-data': { type: 'http', url: endpoint } } },
-      null,
-      2,
-    );
+  if (manual) manual.textContent = manualConfig(location.origin);
   for (const agent of agents) {
     const prompt = document.querySelector<HTMLTextAreaElement>(`[data-agent-prompt="${agent.id}"]`);
     if (prompt) prompt.value = installPrompt(agent, location.origin);
@@ -58,6 +54,17 @@ async function copy(button: HTMLButtonElement, feedback: HTMLElement | null): Pr
 }
 
 /** The header button flips between light and dark and remembers the choice on this device. */
+/** Back to top appears once the visitor is a screen down. */
+function toTop(): void {
+  const button = document.querySelector<HTMLButtonElement>('.to-top');
+  if (!button) return;
+  button.hidden = false;
+  const update = () => button.classList.toggle('away', scrollY < innerHeight);
+  addEventListener('scroll', update, { passive: true });
+  update();
+  button.addEventListener('click', () => scrollTo({ top: 0 }));
+}
+
 function themeToggle(): void {
   const button = document.querySelector<HTMLButtonElement>('.theme');
   if (!button) return;
@@ -97,6 +104,7 @@ function themeToggle(): void {
 
 export function enhance(): void {
   themeToggle();
+  toTop();
   useCurrentOrigin();
   const feedback = document.getElementById('feedback');
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {

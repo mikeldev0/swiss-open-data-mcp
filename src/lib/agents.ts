@@ -99,6 +99,12 @@ export const agents: Agent[] = [
 const fill = (text: string, url: string) => text.replace('{url}', url);
 
 /** The prompt a person pastes into their agent: detect, choose one endpoint, add once, prove it. */
+/** The JSON most clients accept when set up by hand. */
+export function manualConfig(origin: string | URL): string {
+  const url = new URL(endpointPath.lite, origin).href;
+  return JSON.stringify({ mcpServers: { 'swiss-open-data': { type: 'http', url } } }, null, 2);
+}
+
 export function installPrompt(agent: Agent, origin: string): string {
   const lite = new URL(endpointPath.lite, origin).href;
   const full = new URL(endpointPath.full, origin).href;

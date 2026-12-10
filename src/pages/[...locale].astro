@@ -7,6 +7,7 @@ import Footer from '../components/Footer.astro';
 import Hero from '../components/Hero.astro';
 import { defaultLocale, locales, type Locale } from '../i18n/locales';
 import { messages } from '../i18n/messages';
+import LucideIcon from '../icons/LucideIcon.astro';
 import Layout from '../layouts/Layout.astro';
 import { localize } from '../lib/facts';
 
@@ -33,6 +34,9 @@ const text = localize(messages[locale]);
     <Faq text={text} />
   </main>
   <Footer text={text} />
+  <button class="to-top away" type="button" aria-label={text.toTop} hidden>
+    <LucideIcon name="arrow-up" />
+  </button>
 </Layout>
 
 <script>

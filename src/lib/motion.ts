@@ -110,7 +110,6 @@ function conversation(chat: HTMLElement): void {
     );
   };
   for (const [i, turn] of turns.entries()) turn.hidden = i !== 0;
-  chat.setAttribute('data-single', '');
   prompts.hidden = false;
   for (const button of buttons)
     button.addEventListener('click', () => select(Number(button.dataset['turn'])));
