@@ -26,35 +26,46 @@
 
 ## Overview
 
-Switzerland publishes a lot of useful public data, but every provider has its own API, format and terms. Swiss Open Data MCP puts them behind one remote [Model Context Protocol](https://modelcontextprotocol.io/) endpoint. An assistant can then answer _"When is the next train from Zürich HB?"_ or _"How warm is the Aare right now?"_ without you wiring up each API.
+Switzerland publishes a lot of useful public data, but every provider has its own API, format and terms. Swiss Open Data MCP puts them behind **one remote [MCP](https://modelcontextprotocol.io/) endpoint**, so your assistant can answer questions like these without you wiring up any API:
 
-- **One catalogue, two endpoints.** `/mcp` stays light: 11 tools (five core actions, two catalogue tools, `swiss_find_actions` and the three gateway tools). `/mcp/full` exposes all 25 actions as their own small, typed tools (28 in total, with the catalogue tools and `swiss_find_actions`) for clients that load tools on demand. Both share the same validators, adapters and limits.
-- **Every answer says what it is.** Each action reports its coverage, its source and whether the data is `live`, `published` or `estimated`.
-- **Small context footprint.** Operation schemas are loaded only when an agent asks for a source, not with `tools/list`.
-- **Read-only and bounded.** Provider hosts are fixed, inputs are validated with Zod, and responses, timeouts and per-IP requests are capped.
-- **Cited results.** Every result links to its source.
-- **A directory of 57 Swiss sources.** Each one is marked `live` or `catalogue_only`. They are also exposed as MCP resources (`swiss://sources/{id}`), along with an `explore_swiss_data` prompt.
-- **No account or API key.**
+| You ask                                                   | The agent uses                         | Source                |
+| --------------------------------------------------------- | -------------------------------------- | --------------------- |
+| 🚆 _"What are the next three departures from Zürich HB?"_ | `swiss_departures`                     | transport.opendata.ch |
+| 🌊 _"How warm is the Aare right now?"_                    | `swiss_query_source` → `rivers`        | FOEN hydrology        |
+| 💱 _"What is the EUR to CHF rate this month?"_            | `swiss_query_source` → `snb`           | Swiss National Bank   |
+| ♿ _"Is there an accessible toilet near Basel SBB?"_      | `swiss_query_source` → `basel`         | Basel-Stadt open data |
+| 🏔️ _"What is the altitude of Zermatt?"_                   | `swiss_geo_search` → `swiss_elevation` | swisstopo             |
 
-One Astro project on Cloudflare Workers serves both the MCP endpoint (`/mcp`) and a landing page in English, German, French, Italian, Romansh and Spanish.
+**Why use it**
+
+| ✅                           |                                                                                              |
+| ---------------------------- | -------------------------------------------------------------------------------------------- |
+| **Free, no account, no key** | Add one URL and start asking.                                                                |
+| **Cited results**            | Every answer links to its source and says if the data is `live`, `published` or `estimated`. |
+| **Read-only and bounded**    | Fixed provider hosts, Zod-validated input, capped time, size and requests per IP.            |
+| **Small context footprint**  | `/mcp` lists 11 tools; source schemas load only when the agent asks for them.                |
+| **57 Swiss sources**         | 24 live, the rest catalogued. Also exposed as MCP resources (`swiss://sources/{id}`).        |
 
 ## Quick start
 
-The easiest way is **one prompt**: open [swissdatamcp.ch](https://swissdatamcp.ch), choose your agent and press **Copy install prompt**. Paste it into the agent. The prompt makes the agent:
+> [!TIP]
+> **Fastest:** open [swissdatamcp.ch](https://swissdatamcp.ch), pick your agent, press **Copy install prompt** and paste it into the agent. It configures the connection, makes one real test call and tells you the result. It never installs software or asks for credentials.
 
-1. check its own version and MCP config;
-2. pick one endpoint: `/mcp/full` only if that client proves it loads tools on demand (Claude Code Tool Search, OpenCode Code Mode, Codex deferred MCP tools, Antigravity lazy loading), otherwise `/mcp`;
-3. add a single Streamable HTTP connection, without touching or duplicating others;
-4. make a real read-only call (`swiss_departures` for Zürich HB) and report the result and its source before saying it worked.
+**Or add it by hand** (1 minute):
 
-It never installs software, changes permissions or asks for credentials.
-
-By hand, add `https://swissdatamcp.ch/mcp` as a remote Streamable HTTP server:
+**Claude Code**
 
 ```bash
 claude mcp add --transport http --scope user swiss-open-data https://swissdatamcp.ch/mcp
+```
+
+**Codex CLI**
+
+```bash
 codex mcp add swiss-open-data --url https://swissdatamcp.ch/mcp
 ```
+
+**Any other client** (JSON config)
 
 ```json
 {
@@ -64,7 +75,19 @@ codex mcp add swiss-open-data --url https://swissdatamcp.ch/mcp
 }
 ```
 
-### Client support
+**Check it works:** ask _"What are the next three departures from Zürich HB?"_. The answer should list trains and link to its source.
+
+### Which endpoint?
+
+| Endpoint    | Tools | Use it when                                                                                                                                                          |
+| ----------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/mcp`      | 11    | **Default.** Works everywhere. Long-tail sources go through `swiss_find_sources` → `swiss_describe_source` → `swiss_query_source`.                                   |
+| `/mcp/full` | 28    | Your client loads tools on demand (Claude Code Tool Search, OpenCode Code Mode, Codex deferred tools, Antigravity lazy loading). Every action is its own typed tool. |
+
+Both share the same validators, adapters and limits.
+
+<details>
+<summary><b>Tested clients</b></summary>
 
 | Client                       | Version checked                         | Install prompt                                                                                                | `/mcp/full` on demand                                                                                      |
 | ---------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -77,14 +100,11 @@ codex mcp add swiss-open-data --url https://swissdatamcp.ch/mcp
 | Grok Build (formerly Cursor) | not installed                           | Documented only (`~/.cursor/mcp.json`)                                                                        | Not used: no documented on-demand loading                                                                  |
 | OpenClaw                     | 2026.3.8 installed has no `mcp` command | Documented only (`openclaw mcp add … --transport streamable-http`, newer versions)                            | Not used: no documented setting                                                                            |
 
-Then try:
-
-- "What are the next three departures from Zürich HB?"
-- "Is there a wheelchair-accessible toilet near Basel SBB?"
-- "What is the EUR to CHF rate this month?"
-- "How warm is the Aare right now?"
+</details>
 
 ## Tools
+
+Core tools, available on both endpoints:
 
 | Tool                                              | What it does                                                                                   |
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -99,7 +119,8 @@ Then try:
 | `swiss_describe_source`                           | One source's link, terms, operations and JSON Schemas                                          |
 | `swiss_query_source`                              | Run one operation of a live source                                                             |
 
-Sources reached through `swiss_query_source`:
+<details>
+<summary><b>Live sources reached through <code>swiss_query_source</code></b></summary>
 
 | Area            | Sources                                                                                                                             |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -110,9 +131,12 @@ Sources reached through `swiss_query_source`:
 | Weather, nature | `meteoswiss` (station measurements), `rivers` (FOEN temperature and flow), `gbif`, `sun`                                            |
 | Society         | `energy-charts` (spot price), `parliament` (Curia Vista), `openerz` (Zürich waste), `openfoodfacts`, `als-wikipedia`, `coinpaprika` |
 
+</details>
+
 The full directory is in [`src/mcp/catalog.ts`](src/mcp/catalog.ts) and is served at `/llms.txt`. It includes sources that do not have an integration yet.
 
-Not covered yet: federal law text search (Fedlex SPARQL answers in 6–11 s, above the time limit), procedures per municipality (no reliable public source).
+> [!NOTE]
+> Not covered yet: federal law text search (Fedlex SPARQL answers in 6–11 s, above the time limit), procedures per municipality (no reliable public source).
 
 ## Self-hosting
 
