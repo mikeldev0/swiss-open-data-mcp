@@ -26,10 +26,14 @@ TOTAL = HOOK + CHAT + INSTALL + END
 SITE = "swissdatamcp.ch"
 REPO = "github.com/mikeldev0/swiss-open-data-mcp"
 AGENTS = ["Claude Code", "OpenCode", "Codex", "Google Antigravity", "VS Code (Copilot)"]
+# Lines quoted from installPrompt (src/lib/agents.ts) for Claude Code; "…" marks what is left out.
 PROMPT = [
-    "Install the Swiss Open Data MCP server in Claude Code and prove it",
-    "works. It is a read-only remote server over Streamable HTTP and",
-    "needs no API key.",
+    ("", "Install the Swiss Open Data MCP server in Claude Code and prove it works."),
+    ("1.", "Find out what you are running: `claude --version`, `claude mcp list`. …"),
+    ("3.", "… Never add a second connection to this server, and leave every"),
+    (" ", "other server untouched."),
+    ("6.", "Then call the swiss_departures tool with station \"Zürich HB\" …"),
+    ("", "Rules: do not install software, change permissions or ask me for credentials."),
 ]
 
 
@@ -78,10 +82,10 @@ def install_frame(t):
     frame = Image.new("RGB", (W, H), BG)
     draw = ImageDraw.Draw(frame)
     f, r = rise(t, 0.0)
-    centred(draw, 70 + r, "Paste one prompt. No API key.", sans(46, 600), blend(BG, INK, f))
+    centred(draw, 40 + r, "Paste one prompt. No API key.", sans(46, 600), blend(BG, INK, f))
 
-    x, y, width = 240, 170, 800
-    draw.rounded_rectangle([x, y, x + width, y + 330], radius=18, fill=PANEL, outline=LINE)
+    x, y, width = 200, 130, 880
+    draw.rounded_rectangle([x, y, x + width, y + 420], radius=18, fill=PANEL, outline=LINE)
     draw.text((x + 28, y + 24), "Choose your agent", font=sans(19, 600), fill=INK)
     cx = x + 28
     for i, name in enumerate(AGENTS):
@@ -94,8 +98,8 @@ def install_frame(t):
         cx += w + 10
     draw.line([x, y + 124, x + width, y + 124], fill=LINE)
 
-    copied = t > 1.8
-    pressed = 1.65 < t < 1.8
+    copied = t > 2.0
+    pressed = 1.85 < t < 2.0
     label = "Copied" if copied else "Copy install prompt"
     face = sans(18, 600)
     bw = draw.textlength(label, font=face) + 56
@@ -109,23 +113,29 @@ def install_frame(t):
     draw.text((x + 28, y + 152), "It checks its own setup, adds one", font=sans(17), fill=MUTED)
     draw.text((x + 28, y + 176), "connection and makes a test call.", font=sans(17), fill=MUTED)
 
-    # The prompt itself is on screen before it is copied (opening of installPrompt in agents.ts).
+    # The prompt itself is on screen before it is copied, so the viewer reads what gets pasted.
     shell = mono(16)
-    draw.rounded_rectangle([x + 24, y + 222, x + width - 24, y + 306], radius=10, fill=BG, outline=LINE)
-    for n, text in enumerate(PROMPT):
-        f, r = rise(t, 0.7 + n * 0.12, 0.3)
-        if f > 0:
-            draw.text((x + 42, y + 234 + n * 22), text, font=shell, fill=blend(BG, INK, f))
+    draw.rounded_rectangle([x + 24, y + 222, x + width - 24, y + 396], radius=10, fill=BG, outline=LINE)
+    for n, (step, text) in enumerate(PROMPT):
+        f, r = rise(t, 0.6 + n * 0.14, 0.3)
+        if f <= 0:
+            continue
+        ly = y + 238 + n * 25
+        if step:
+            draw.text((x + 44, ly), step, font=shell, fill=blend(BG, ACCENT, f))
+        weight = INK if n == 0 else MUTED
+        draw.text((x + 44 + (28 if step else 0), ly), text, font=mono(16, 500 if n == 0 else 400),
+                  fill=blend(BG, weight, f))
 
     # Then the agent's own check after the install, as `claude mcp list` printed it in our test.
     shell = mono(18)
-    f, r = rise(t, 2.3, 0.35)
+    f, r = rise(t, 2.5, 0.35)
     if f > 0:
-        ty = y + 350 + r
+        ty = y + 440 + r
         draw.rounded_rectangle([x, ty, x + width, ty + 92], radius=14, fill=blend(BG, PANEL, f),
                                outline=blend(BG, LINE, f))
         draw.text((x + 28, ty + 16), "$ claude mcp list", font=shell, fill=blend(BG, MUTED, f))
-    f, _ = rise(t, 2.9, 0.35)
+    f, _ = rise(t, 3.1, 0.35)
     if f > 0:
         line = "swiss-open-data: https://swissdatamcp.ch/mcp (HTTP) - "
         draw.text((x + 28, ty + 50), line, font=shell, fill=blend(BG, INK, f))
@@ -134,7 +144,7 @@ def install_frame(t):
 
     f, r = rise(t, 3.6)
     if f > 0:
-        centred(draw, 650 + r, "Claude Code · OpenCode · Codex · Antigravity · VS Code · Cursor · and more",
+        centred(draw, 680 + r, "Claude Code · OpenCode · Codex · Antigravity · VS Code · Cursor · and more",
                 sans(19), blend(BG, FAINT, f))
     return frame
 
