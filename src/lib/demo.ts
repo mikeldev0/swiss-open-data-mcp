@@ -8,6 +8,7 @@ export const recordedAt = '2026-12-10T23:45:23+01:00';
 export const commute = {
   question: 'How do I get from Zürich HB to Winterthur?',
   tool: 'swiss_transport_connections',
+  input: { from: 'Zürich HB', to: 'Winterthur', limit: 3 },
   source: 'https://transport.opendata.ch/',
   coverage: 'Switzerland',
   freshness: 'live',
@@ -21,6 +22,7 @@ export const commute = {
 export const waste = {
   question: 'When is rubbish collected in Zürich 8004?',
   tool: 'swiss_zurich_waste_calendar',
+  input: { zip: '8004', limit: 10 },
   source: 'https://openerz.metaodi.ch/',
   coverage: 'City of Zürich',
   freshness: 'published',
@@ -35,6 +37,7 @@ export const waste = {
 export const money = {
   question: 'How many francs is one euro?',
   tool: 'swiss_exchange_rates',
+  input: { currency: 'EUR', months: 1 },
   source: 'https://data.snb.ch/en/topics/ziredev/cube/devkum',
   coverage: 'Switzerland',
   freshness: 'published',

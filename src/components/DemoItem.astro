@@ -6,6 +6,7 @@ interface Props {
   call: {
     question: string;
     tool: string;
+    input: Record<string, string | number>;
     source: string;
     coverage: string;
     freshness: 'live' | 'published' | 'estimated';
@@ -16,31 +17,33 @@ interface Props {
 const { call, text } = Astro.props;
 ---
 
-<article class="chat">
-  <button class="replay" type="button" hidden aria-label={`${text.replay}: ${call.question}`}>
-    <LucideIcon name="rotate-ccw" />
-    <span>{text.replay}</span>
-  </button>
+<article class="turn">
   <p class="q" lang="en">
     {call.question}
   </p>
-  <!-- Thinking and tool states after AI Elements (Vercel, Apache-2.0; licenses/ai-elements.txt). -->
-  <p class="thinking" hidden>
-    <LucideIcon name="brain" />
-    <span class="shimmer">{text.thinking}</span>
-  </p>
-  <div class="call">
-    <LucideIcon name="wrench" />
-    <code>{call.tool}</code>
-    <span class="state running" hidden>
-      <LucideIcon name="clock" />
-      <span class="state-label">{text.stateRunning}</span>
-    </span>
-    <span class="state done">
-      <LucideIcon name="circle-check" />
-      <span class="state-label">{text.stateDone}</span>
-    </span>
-  </div>
+  <!-- Reasoning and tool states after AI Elements (Vercel, Apache-2.0; licenses/ai-elements.txt). -->
+  <details class="reasoning">
+    <summary>
+      <LucideIcon name="brain" />
+      <span class="thought" data-thought-for={text.thoughtFor}>
+        {text.thoughtFew}
+      </span>
+      <LucideIcon name="chevron-down" />
+    </summary>
+    <div class="call">
+      <LucideIcon name="wrench" />
+      <code>{call.tool}</code>
+      <span class="state running" hidden>
+        <LucideIcon name="clock" />
+        <span class="state-label">{text.stateRunning}</span>
+      </span>
+      <span class="state done">
+        <LucideIcon name="circle-check" />
+        <span class="state-label">{text.stateDone}</span>
+      </span>
+    </div>
+    <pre class="params" lang="en">{JSON.stringify(call.input, null, 2)}</pre>
+  </details>
   <div class="answer" lang="en">
     <slot />
   </div>

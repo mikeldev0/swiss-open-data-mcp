@@ -1,6 +1,7 @@
 ---
 import type { Messages } from '../i18n/messages';
 import { commute, money, waste } from '../lib/demo';
+import LucideIcon from '../icons/LucideIcon.astro';
 import DemoItem from './DemoItem.astro';
 import SectionContainer from './SectionContainer.astro';
 
@@ -12,7 +13,20 @@ const { text } = Astro.props;
 ---
 
 <SectionContainer id="demo" title={text.demoTitle} intro={text.demoP}>
-  <div class="chats">
+  <div class="chat" data-thinking={text.thinking}>
+    <div class="chat-head">
+      <span>{text.chatTitle}</span>
+      <div class="prompts" hidden>
+        {[text.topicTrains, text.topicWaste, text.topicMoney].map((topic, i) => (
+          <button type="button" data-turn={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {topic}
+          </button>
+        ))}
+        <button class="replay" type="button" aria-label={text.replay}>
+          <LucideIcon name="rotate-ccw" />
+        </button>
+      </div>
+    </div>
     <DemoItem call={commute} text={text}>
       <table>
         <thead>
