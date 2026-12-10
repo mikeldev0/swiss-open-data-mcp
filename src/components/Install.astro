@@ -1,0 +1,48 @@
+---
+import type { Messages } from '../i18n/messages';
+import LucideIcon from '../icons/LucideIcon.astro';
+import { agents } from '../lib/agents';
+import CopyButton from './CopyButton.astro';
+import InstallItem from './InstallItem.astro';
+
+interface Props {
+  text: Messages;
+}
+
+const { text } = Astro.props;
+const endpoint = new URL('/mcp', Astro.site).href;
+const manual = JSON.stringify(
+  { mcpServers: { 'swiss-open-data': { type: 'http', url: endpoint } } },
+  null,
+  2,
+);
+---
+
+<div class="install">
+  <fieldset class="agents">
+    <legend>{text.chooseH}</legend>
+    {agents.map((agent, i) => (
+      <label>
+        <input type="radio" name="agent" value={agent.id} checked={i === 0} />
+        <span>{agent.name}</span>
+      </label>
+    ))}
+  </fieldset>
+  {agents.map((agent) => (
+    <InstallItem agent={agent} text={text} />
+  ))}
+  <span class="sr" id="feedback" role="status"></span>
+  <details class="manual">
+    <summary>
+      {text.manualH}
+      <LucideIcon name="chevron-down" />
+    </summary>
+    <p>{text.manualP}</p>
+    <label for="endpoint">{text.urlLabel}</label>
+    <div class="copyrow">
+      <input id="endpoint" readonly value={endpoint} spellcheck="false" />
+      <CopyButton target="endpoint" label={text.copy} copiedMessage={text.copiedMsg} text={text} />
+    </div>
+    <pre id="manual-json">{manual}</pre>
+  </details>
+</div>

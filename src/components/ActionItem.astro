@@ -1,0 +1,20 @@
+---
+import type { Messages } from '../i18n/messages';
+import type { Action } from '../mcp/sources';
+
+interface Props {
+  action: Action;
+  text: Messages;
+}
+
+const { action, text } = Astro.props;
+---
+
+<li>
+  <code>{action.tool}</code>
+  <span>{action.description}</span>
+  <small>
+    <span class:list={['tag', action.freshness]}>{text[action.freshness]}</span>
+    {action.coverage}
+  </small>
+</li>

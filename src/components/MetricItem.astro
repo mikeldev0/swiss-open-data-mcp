@@ -1,13 +1,13 @@
 ---
 interface Props {
-  value: number | string;
+  value: number;
   label: string;
 }
 
 const { value, label } = Astro.props;
 ---
 
-<div class="reveal">
+<p>
   <strong>{value}</strong>
   <span>{label}</span>
-</div>
+</p>

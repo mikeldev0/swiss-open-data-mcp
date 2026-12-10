@@ -10,8 +10,8 @@ interface Props {
 const { text } = Astro.props;
 ---
 
-<section class="metrics" aria-label="Server at a glance">
+<div class="metrics">
   <MetricItem value={counts.tools} label={text.mTools} />
+  <MetricItem value={counts.actions} label={text.mActions} />
   <MetricItem value={counts.sources} label={text.mSources} />
-  <MetricItem value="01" label={text.mEndpoint} />
-</section>
+</div>

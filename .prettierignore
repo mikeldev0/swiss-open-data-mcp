@@ -6,3 +6,5 @@ package-lock.json
 public/
 .agents/
 .claude/skills/
+.impeccable/
+.claude/settings.local.json

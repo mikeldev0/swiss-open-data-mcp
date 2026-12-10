@@ -11,8 +11,8 @@ interface Props {
 const { text } = Astro.props;
 ---
 
-<SectionContainer id="faq" class="faq" label="03 / FAQ" title={text.faqTitle}>
-  <dl class="grid">
+<SectionContainer id="faq" class="faq" title={text.faqTitle}>
+  <dl>
     {faq(text).map(({ q, a }) => (
       <FaqItem question={q} answer={a} />
     ))}

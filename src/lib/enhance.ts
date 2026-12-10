@@ -1,14 +1,23 @@
 // Progressive enhancement only: the page is complete without JavaScript.
-import { agentPrompt } from './prompt';
+import { agents, installPrompt } from './agents';
+import { choreograph } from './motion';
 
-/** Points the endpoint and the agent prompt at the origin serving the page (also local dev). */
+/** Points the endpoint and every install prompt at the origin serving the page (also local dev). */
 function useCurrentOrigin(): void {
   const field = document.querySelector<HTMLInputElement>('#endpoint');
-  const prompt = document.querySelector<HTMLTextAreaElement>('#agent-prompt');
-  if (!field || !prompt) return;
+  const manual = document.querySelector('#manual-json');
   const endpoint = new URL('/mcp', location.origin).href;
-  prompt.value = agentPrompt(endpoint);
-  field.value = endpoint;
+  if (field) field.value = endpoint;
+  if (manual)
+    manual.textContent = JSON.stringify(
+      { mcpServers: { 'swiss-open-data': { type: 'http', url: endpoint } } },
+      null,
+      2,
+    );
+  for (const agent of agents) {
+    const prompt = document.querySelector<HTMLTextAreaElement>(`[data-agent-prompt="${agent.id}"]`);
+    if (prompt) prompt.value = installPrompt(agent, location.origin);
+  }
 }
 
 /** Shows the outcome on the button and announces it to screen readers. */
@@ -35,24 +44,52 @@ async function copy(button: HTMLButtonElement, feedback: HTMLElement | null): Pr
   }
 }
 
-function revealOnScroll(): void {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const observer = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting) continue;
-      target.classList.add('arrive');
-      observer.unobserve(target);
+/** The header button flips between light and dark and remembers the choice on this device. */
+function themeToggle(): void {
+  const button = document.querySelector<HTMLButtonElement>('.theme');
+  if (!button) return;
+  const root = document.documentElement;
+  const current = () =>
+    root.dataset['theme'] ??
+    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  root.dataset['theme'] = current();
+  button.hidden = false;
+  const apply = () => {
+    const next = current() === 'dark' ? 'light' : 'dark';
+    root.dataset['theme'] = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      // Private modes may refuse storage; the theme still applies to this page.
     }
+  };
+  button.addEventListener('click', () => {
+    if (!document.startViewTransition || !root.classList.contains('motion')) return apply();
+    // The new theme grows as a circle from the button until it covers the farthest corner.
+    const { left, top, width, height } = button.getBoundingClientRect();
+    const x = left + width / 2;
+    const y = top + height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    void document.startViewTransition(apply).ready.then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        {
+          duration: 550,
+          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        },
+      );
+    });
   });
-  for (const node of document.querySelectorAll('.reveal')) observer.observe(node);
 }
 
 export function enhance(): void {
+  themeToggle();
   useCurrentOrigin();
   const feedback = document.getElementById('feedback');
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
     button.hidden = false;
     button.addEventListener('click', () => void copy(button, feedback));
   }
-  revealOnScroll();
+  choreograph();
 }

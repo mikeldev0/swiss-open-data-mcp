@@ -2,20 +2,15 @@
 interface Props {
   id?: string;
   class?: string;
-  label: string;
   title: string;
+  intro?: string;
 }
 
-const { id, class: className, label, title } = Astro.props;
+const { id, class: className, title, intro } = Astro.props;
 ---
 
-<section id={id} class:list={['section', className]}>
-  <div>
-    <p class="label">{label}</p>
-    <h2>
-      <span>{title}</span>
-      <span class="dot">.</span>
-    </h2>
-  </div>
+<section id={id} class:list={['section', 'wrap', className]} aria-labelledby={id && `${id}-title`}>
+  <h2 id={id && `${id}-title`}>{title}</h2>
+  {intro && <p class="intro">{intro}</p>}
   <slot />
 </section>

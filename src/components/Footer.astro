@@ -1,32 +1,67 @@
 ---
+import { version } from '../../package.json';
 import { repositoryUrl, supportUrl } from '../../site.config';
 import type { Messages } from '../i18n/messages';
-import ArrowIcon from '../icons/ArrowIcon.astro';
+import FooterItem from './FooterItem.astro';
 
 interface Props {
   text: Messages;
 }
 
 const { text } = Astro.props;
+const year = new Date().getFullYear();
+const columns = [
+  {
+    title: text.footProject,
+    links: [
+      { label: text.source, href: repositoryUrl },
+      { label: text.footIssues, href: `${repositoryUrl}/issues` },
+      { label: text.footContribute, href: `${repositoryUrl}/blob/main/CONTRIBUTING.md` },
+      { label: text.footSecurity, href: `${repositoryUrl}/blob/main/SECURITY.md` },
+      { label: text.footReleases, href: `${repositoryUrl}/releases` },
+    ],
+  },
+  {
+    title: text.footUse,
+    links: [
+      { label: text.navInstall, href: '#install' },
+      { label: '/mcp', href: '/mcp', code: true },
+      { label: '/mcp/full', href: '/mcp/full', code: true },
+      { label: 'llms.txt', href: '/llms.txt', code: true },
+      { label: text.footStatus, href: '/health' },
+    ],
+  },
+  {
+    title: text.footResources,
+    links: [
+      { label: text.spec, href: 'https://modelcontextprotocol.io/' },
+      { label: 'opendata.swiss', href: 'https://opendata.swiss/' },
+      { label: text.support, href: supportUrl },
+    ],
+  },
+];
 ---
 
-<footer>
-  <div>
-    <b>Swiss Open Data MCP</b>
-    <p>{text.footer}</p>
+<footer class="bottom">
+  <div class="wrap">
+    <div class="foot-brand">
+      <a class="brand" href="#main">
+        <img src="/mark.svg" alt="" width="22" height="22" />
+        Swiss Open Data MCP
+      </a>
+      <p>{text.footer}</p>
+      <p class="foot-meta">
+        <a href={`${repositoryUrl}/blob/main/LICENSE`}>MIT</a>
+        <span>v{version}</span>
+        <a href={`${repositoryUrl}/releases`}>{text.footReleases}</a>
+      </p>
+    </div>
+    {columns.map((column) => (
+      <FooterItem title={column.title} links={column.links} />
+    ))}
   </div>
-  <nav aria-label="Project">
-    <a href={repositoryUrl}>
-      <span>{text.source}</span>
-      <ArrowIcon direction="north-east" />
-    </a>
-    <a href="https://modelcontextprotocol.io/">
-      <span>{text.spec}</span>
-      <ArrowIcon direction="north-east" />
-    </a>
-    <a href={supportUrl}>
-      <span>{text.support}</span>
-      <ArrowIcon direction="north-east" />
-    </a>
-  </nav>
+  <div class="wrap foot-base">
+    <span>© {year} Mikel Echeverria and contributors · MIT</span>
+    <span>{text.footBuilt}</span>
+  </div>
 </footer>

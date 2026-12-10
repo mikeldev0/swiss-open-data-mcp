@@ -4,7 +4,8 @@ import { repositoryUrl } from '../../site.config';
 import { stripTags } from '../lib/text';
 import { locales } from '../i18n/locales';
 import { messages } from '../i18n/messages';
-import { faq, liveSources, localize, tools } from '../lib/facts';
+import { actions } from '../mcp/sources';
+import { faq, localize, tools } from '../lib/facts';
 
 /** A plain-text map of the server for language models (https://llmstxt.org). */
 export const GET: APIRoute = ({ site }) => {
@@ -13,20 +14,23 @@ export const GET: APIRoute = ({ site }) => {
 
 > ${text.meta}
 
-- MCP endpoint: ${new URL('/mcp', site).href} (Streamable HTTP, POST, read-only, no API key)
+- MCP endpoint: ${new URL('/mcp', site).href} (Streamable HTTP, POST, read-only, no API key): core tools plus a search gateway.
+- Full endpoint: ${new URL('/mcp/full', site).href}: every action as its own tool, for clients that load MCP tools on demand. Connect one of the two, never both.
 - Source code: ${repositoryUrl} (MIT)
 - Requests are rate-limited per IP; results are capped and include a source link.
 - Data keeps each provider's licence and terms. Check original sources before relying on live departures.
 
-## Tools
+## Tools on /mcp
 
 ${tools.map((tool) => `- \`${tool.name}\`: ${tool.description}`).join('\n')}
 
-## Live sources (swiss_query_source)
+## Actions (tools on /mcp/full; on /mcp through swiss_find_actions and swiss_query_source)
 
-${liveSources
-  .filter((s) => s.operations)
-  .map((s) => `- \`${s.id}\` (${s.operations?.join(', ')}): ${s.name}`)
+${actions
+  .map(
+    (a) =>
+      `- \`${a.tool}\` (${a.source}.${a.operation}; ${a.freshness}; ${a.coverage}): ${a.description}`,
+  )
   .join('\n')}
 
 ## Pages

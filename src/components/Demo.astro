@@ -1,0 +1,60 @@
+---
+import type { Messages } from '../i18n/messages';
+import { departures, toilet } from '../lib/demo';
+import DemoItem from './DemoItem.astro';
+import SectionContainer from './SectionContainer.astro';
+
+interface Props {
+  text: Messages;
+}
+
+const { text } = Astro.props;
+---
+
+<SectionContainer id="demo" title={text.demoTitle} intro={text.demoP}>
+  <div class="chats">
+    <DemoItem call={departures} icon="train-front" text={text}>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{text.thLine}</th>
+            <th scope="col">{text.thTo}</th>
+            <th scope="col">{text.thTime}</th>
+            <th scope="col">{text.thPlatform}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {departures.rows.map((row) => (
+            <tr>
+              <td>{row.line}</td>
+              <td>{row.to}</td>
+              <td>
+                {row.time}
+                {row.delay > 0 && <small>+{row.delay}′</small>}
+              </td>
+              <td>{row.platform}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </DemoItem>
+    <DemoItem call={toilet} icon="map-pin" text={text}>
+      <table>
+        <tbody>
+          <tr>
+            <th scope="row">{text.thPlace}</th>
+            <td>{toilet.answer.name}</td>
+          </tr>
+          <tr>
+            <th scope="row">{text.thDistance}</th>
+            <td>{toilet.answer.distance_m} m</td>
+          </tr>
+          <tr>
+            <th scope="row">{text.thAccess}</th>
+            <td>Wheelchair · Eurokey · free</td>
+          </tr>
+        </tbody>
+      </table>
+    </DemoItem>
+  </div>
+</SectionContainer>
