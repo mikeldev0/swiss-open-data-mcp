@@ -1,0 +1,17 @@
+---
+interface Props {
+  alt: string;
+}
+---
+
+<figure>
+  <div class="maphead" aria-hidden="true">
+    <span>CH / Survey plate</span>
+    <span>Fig. 01</span>
+  </div>
+  <img class="terrain" src="/terrain.svg" width="600" height="370" alt={Astro.props.alt} />
+  <figcaption aria-hidden="true">
+    <span>Alpine relief study</span>
+    <span>Not to scale</span>
+  </figcaption>
+</figure>

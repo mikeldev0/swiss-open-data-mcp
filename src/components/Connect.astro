@@ -1,0 +1,48 @@
+---
+import type { Messages } from '../i18n/messages';
+import { agentPrompt } from '../lib/prompt';
+import CopyButton from './CopyButton.astro';
+import SectionContainer from './SectionContainer.astro';
+
+interface Props {
+  text: Messages;
+}
+
+const { text } = Astro.props;
+const endpoint = new URL('/mcp', Astro.site).href;
+---
+
+<SectionContainer id="connect" class="connect" label={text.startLabel} title={text.connectTitle}>
+  <div>
+    <h3>{text.connectH}</h3>
+    <p set:html={text.connectP} />
+    <label for="endpoint">{text.urlLabel}</label>
+    <div class="copyrow">
+      <input id="endpoint" readonly value={endpoint} spellcheck="false" />
+      <CopyButton target="endpoint" label={text.copy} copiedMessage={text.copiedMsg} text={text} />
+    </div>
+    <span class="sr" id="feedback" role="status"></span>
+    <h4>{text.tryH}</h4>
+    <ul class="prompts">
+      <li class="reveal">{text.q1}</li>
+      <li class="reveal">{text.q2}</li>
+    </ul>
+    <h4>{text.promptH}</h4>
+    <p class="hint">{text.promptP}</p>
+    <div class="promptbox">
+      <textarea
+        id="agent-prompt"
+        readonly
+        rows="9"
+        spellcheck="false"
+        aria-label={text.promptH}
+      >{agentPrompt(endpoint)}</textarea>
+      <CopyButton
+        target="agent-prompt"
+        label={text.copyPrompt}
+        copiedMessage={text.copied}
+        text={text}
+      />
+    </div>
+  </div>
+</SectionContainer>

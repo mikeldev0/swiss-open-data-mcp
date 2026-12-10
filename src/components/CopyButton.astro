@@ -1,0 +1,25 @@
+---
+import type { Messages } from '../i18n/messages';
+
+interface Props {
+  /** id of the input or textarea whose value is copied */
+  target: string;
+  label: string;
+  copiedMessage: string;
+  text: Messages;
+}
+
+const { target, label, copiedMessage, text } = Astro.props;
+---
+
+<button
+  type="button"
+  hidden
+  data-copy={target}
+  data-copied={text.copied}
+  data-copied-msg={copiedMessage}
+  data-selected={text.selected}
+  data-selected-msg={text.selectedMsg}
+>
+  {label}
+</button>

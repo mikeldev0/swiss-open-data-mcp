@@ -1,0 +1,23 @@
+import cloudflare from '@astrojs/cloudflare';
+import sitemap from '@astrojs/sitemap';
+import { defineConfig } from 'astro/config';
+import { siteUrl } from './site.config';
+import { defaultLocale, languageTags, locales } from './src/i18n/locales';
+
+export default defineConfig({
+  site: siteUrl,
+  // No sessions are used; this keeps the adapter from provisioning a KV namespace.
+  session: false,
+  // The site uses no astro:assets images, so skip the image runtime in the Worker.
+  adapter: cloudflare({ imageService: 'passthrough' }),
+  i18n: {
+    locales: [...locales],
+    defaultLocale,
+    routing: { prefixDefaultLocale: false },
+  },
+  integrations: [
+    sitemap({
+      i18n: { defaultLocale, locales: languageTags },
+    }),
+  ],
+});

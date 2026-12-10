@@ -1,0 +1,79 @@
+---
+import { getAbsoluteLocaleUrl } from 'astro:i18n';
+import { repositoryUrl } from '../../site.config';
+import type { Messages } from '../i18n/messages';
+import { languageTags, locales, ogLocales, type Locale } from '../i18n/locales';
+import { faq, tools } from '../lib/facts';
+import Header from '../components/Header.astro';
+import '../styles/global.css';
+
+interface Props {
+  locale: Locale;
+  text: Messages;
+}
+
+const { locale, text } = Astro.props;
+const canonical = getAbsoluteLocaleUrl(locale);
+const ogImage = new URL('/og.png', Astro.site).href;
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'SoftwareApplication',
+      name: 'Swiss Open Data MCP',
+      url: canonical,
+      description: text.meta,
+      inLanguage: locale,
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Any',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'CHF' },
+      license: 'https://opensource.org/license/mit',
+      codeRepository: repositoryUrl,
+      featureList: tools.map((tool) => tool.name),
+    },
+    {
+      '@type': 'FAQPage',
+      inLanguage: locale,
+      mainEntity: faq(text).map(({ q, a }) => ({
+        '@type': 'Question',
+        name: q,
+        acceptedAnswer: { '@type': 'Answer', text: a },
+      })),
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang={languageTags[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f2e9" />
+    <title>{text.docTitle}</title>
+    <meta name="description" content={text.meta} />
+    <link rel="canonical" href={canonical} />
+    {locales.map((code) => (
+      <link rel="alternate" hreflang={languageTags[code]} href={getAbsoluteLocaleUrl(code)} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl('en')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Swiss Open Data MCP" />
+    <meta property="og:title" content={text.docTitle} />
+    <meta property="og:description" content={text.meta} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocales[locale]} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </head>
+  <body>
+    <Header locale={locale} text={text} />
+    <slot />
+  </body>
+</html>

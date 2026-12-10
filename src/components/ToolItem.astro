@@ -1,0 +1,19 @@
+---
+interface Props {
+  kicker: string;
+  title: string;
+  description: string;
+  tags: readonly string[];
+}
+
+const { kicker, title, description, tags } = Astro.props;
+---
+
+<article class="reveal">
+  <small>{kicker}</small>
+  <h3>{title}</h3>
+  <p>{description}</p>
+  {tags.map((tag) => (
+    <code>{tag}</code>
+  ))}
+</article>

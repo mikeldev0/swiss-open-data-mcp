@@ -1,0 +1,25 @@
+name: Suggest a Swiss data source
+description: Propose a dataset for the directory or a read-only operation.
+title: 'Source: '
+body:
+  - type: input
+    id: provider
+    attributes:
+      label: Official dataset or API documentation
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: What question would it answer?
+      description: Give one example and say which fields or units you would expect back.
+    validations:
+      required: true
+  - type: textarea
+    id: terms
+    attributes:
+      label: Licence and access conditions
+      description: Link the terms if known. Mention attribution, API keys, rate limits or restrictions on proxying. Unknown is fine. Never paste a key.
+    validations:
+      required: true

@@ -1,0 +1,17 @@
+---
+import type { Messages } from '../i18n/messages';
+import { counts } from '../lib/facts';
+import MetricItem from './MetricItem.astro';
+
+interface Props {
+  text: Messages;
+}
+
+const { text } = Astro.props;
+---
+
+<section class="metrics" aria-label="Server at a glance">
+  <MetricItem value={counts.tools} label={text.mTools} />
+  <MetricItem value={counts.sources} label={text.mSources} />
+  <MetricItem value="01" label={text.mEndpoint} />
+</section>

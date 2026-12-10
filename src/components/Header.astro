@@ -1,0 +1,32 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import type { Locale } from '../i18n/locales';
+import type { Messages } from '../i18n/messages';
+import ArrowIcon from '../icons/ArrowIcon.astro';
+import LanguageSelector from './LanguageSelector.astro';
+
+interface Props {
+  locale: Locale;
+  text: Messages;
+}
+
+const { locale, text } = Astro.props;
+---
+
+<a class="skip" href="#main">
+  {text.skip}
+</a>
+<header>
+  <a class="brand" href={getRelativeLocaleUrl(locale)}>
+    <img src="/mark.svg" alt="" width="24" height="24" />
+    Swiss Open Data MCP
+  </a>
+  <nav aria-label="Primary">
+    <a href="#tools">{text.navTools}</a>
+    <a href="#connect">
+      <span>{text.navConnect}</span>
+      <ArrowIcon direction="north-east" />
+    </a>
+    <LanguageSelector current={locale} />
+  </nav>
+</header>

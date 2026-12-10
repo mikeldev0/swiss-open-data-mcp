@@ -1,0 +1,577 @@
+:root {
+  --ink: #22251e;
+  --paper: #f5f2e9;
+  --red: #a93422;
+  --line: #c5c6b8;
+  --muted: #52564b;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  scroll-behavior: smooth;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  max-width: 1392px;
+  margin: 0 auto;
+  padding: 0 17px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #2369a1;
+  outline-offset: 3px;
+}
+.skip,
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.skip:focus {
+  clip-path: none;
+  width: auto;
+  height: auto;
+  z-index: 5;
+  padding: 12px;
+  background: white;
+}
+header,
+nav,
+.brand,
+.maphead,
+figcaption,
+.button,
+.metrics,
+.copyrow,
+footer {
+  display: flex;
+  align-items: center;
+}
+header,
+footer,
+.maphead,
+figcaption,
+.button {
+  justify-content: space-between;
+}
+header {
+  min-height: 62px;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ink);
+}
+.brand {
+  font-weight: bold;
+  font-size: 0.83rem;
+  gap: 10px;
+  text-decoration: none;
+}
+.brand img {
+  display: block;
+}
+nav {
+  flex-wrap: wrap;
+  gap: clamp(16px, 3vw, 40px);
+  font-size: 0.8rem;
+}
+nav a {
+  text-decoration: none;
+  padding: 12px 0;
+}
+nav a:hover,
+footer a:hover {
+  text-decoration: underline;
+  color: var(--red);
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  align-items: center;
+  padding: clamp(42px, 6vw, 88px) 0;
+}
+.label,
+.maphead,
+figcaption,
+small,
+label,
+h4 {
+  font: 600 0.72rem/1.45 var(--mono);
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+.label {
+  margin: 0 0 24px;
+  color: var(--muted);
+}
+.label i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: var(--red);
+  margin-right: 5px;
+}
+.intro h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(3.9rem, 17vw, 5rem);
+  letter-spacing: -0.08em;
+  line-height: 0.91;
+  font-weight: 600;
+}
+h1 em {
+  color: var(--red);
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.075em;
+}
+.lead,
+.summary,
+.connect p:not(.label) {
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  line-height: 1.55;
+}
+.lead {
+  max-width: 44ch;
+  margin: 26px 0;
+}
+.button {
+  width: fit-content;
+  gap: 34px;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 14px 18px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.button:hover {
+  background: var(--red);
+}
+figure {
+  background: #e8e8d9;
+  border: 1px solid #aaa998;
+  overflow: hidden;
+}
+.maphead,
+figcaption {
+  padding: 10px 15px;
+  font-size: 0.63rem;
+  color: #414738;
+}
+.maphead {
+  border-bottom: 1px solid var(--line);
+}
+figcaption {
+  border-top: 1px solid var(--line);
+}
+.terrain {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+}
+.metrics {
+  border-block: 1px solid var(--ink);
+  padding: 18px 0;
+  gap: 0;
+}
+.metrics div {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 5px;
+  flex: 1;
+  padding-left: 4%;
+  border-left: 1px solid var(--line);
+}
+.metrics div:first-child {
+  padding: 0;
+  border: 0;
+}
+.metrics strong {
+  font-size: clamp(1.7rem, 3vw, 2.7rem);
+  font-weight: 500;
+  letter-spacing: -0.07em;
+}
+.metrics span {
+  font: 500 0.7rem var(--mono);
+  color: var(--muted);
+}
+.section {
+  padding: clamp(42px, 6vw, 86px) 0;
+  scroll-margin-top: 12px;
+}
+.section .label {
+  margin: 0 0 15px;
+}
+h2 {
+  font-size: clamp(2.6rem, 5vw, 4.7rem);
+  letter-spacing: -0.075em;
+  line-height: 1;
+  font-weight: 500;
+}
+h2 .dot,
+small {
+  color: var(--red);
+}
+.summary {
+  max-width: 61ch;
+  margin: 15px 0 32px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-top: 1px solid var(--ink);
+}
+.grid > * {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+article h3,
+.connect h3 {
+  margin: 15px 0 8px;
+  font-size: 1.4rem;
+  letter-spacing: -0.045em;
+}
+article p {
+  color: var(--muted);
+  font-size: 0.97rem;
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+code {
+  font: 0.84em var(--mono);
+}
+article code {
+  display: inline-block;
+  color: #424638;
+  background: #e6e5d9;
+  padding: 3px 5px;
+  margin: 2px 4px 2px 0;
+}
+.connect {
+  border-top: 1px solid var(--ink);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+.connect h3 {
+  margin-top: 0;
+}
+.connect label {
+  display: block;
+  margin: 20px 0 7px;
+}
+.copyrow {
+  border: 1px solid var(--ink);
+  background: #fffaf0;
+}
+.copyrow input {
+  width: 100%;
+  min-width: 0;
+  padding: 14px 9px;
+  border: 0;
+  background: transparent;
+  font: 0.9rem var(--mono);
+  color: var(--ink);
+}
+button {
+  cursor: pointer;
+  flex: none;
+  color: white;
+  background: var(--red);
+  border: 0;
+  align-self: stretch;
+  padding: 0 14px;
+  font-weight: bold;
+}
+button:hover {
+  background: #812817;
+}
+h4 {
+  margin: 25px 0 8px;
+}
+.prompts {
+  padding: 0;
+  list-style: none;
+  margin: 0;
+}
+.prompts li {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  line-height: 1.4;
+}
+footer {
+  border-top: 1px solid var(--ink);
+  padding: 23px 0 32px;
+  gap: 25px;
+  flex-direction: column;
+  align-items: flex-start;
+}
+footer p {
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 66ch;
+  margin-top: 8px;
+}
+footer nav {
+  flex: none;
+  font-size: 0.85rem;
+  gap: 20px;
+}
+/* Larger screens, from small up */
+@media (min-width: 481px) {
+  body {
+    padding: 0 clamp(20px, 5vw, 84px);
+  }
+  header {
+    min-height: 72px;
+  }
+  .brand {
+    font-size: 1rem;
+  }
+  nav {
+    font-size: 0.875rem;
+  }
+  h1 {
+    font-size: clamp(4.5rem, 8vw, 7.8rem);
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid > * {
+    padding: 18px 14px 18px 0;
+  }
+  .grid > :nth-child(even) {
+    padding-left: 14px;
+    border-left: 1px solid var(--line);
+  }
+  footer {
+    flex-direction: row;
+  }
+}
+@media (min-width: 621px) {
+  header,
+  nav {
+    flex-wrap: nowrap;
+  }
+  header {
+    padding: 0;
+  }
+}
+@media (min-width: 751px) {
+  .hero {
+    grid-template-columns: 1fr 0.95fr;
+    gap: clamp(30px, 5vw, 84px);
+  }
+  .terrain {
+    max-height: none;
+  }
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .grid > :nth-child(n) {
+    padding: 22px 24px 24px 0;
+    border-left: 0;
+  }
+  .grid > :nth-child(3n + 2),
+  .grid > :nth-child(3n) {
+    padding-left: 22px;
+    border-left: 1px solid var(--line);
+  }
+  .connect {
+    grid-template-columns: 1fr 1.15fr;
+    gap: 7%;
+  }
+  .metrics div {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+  .metrics span {
+    font-size: 0.78rem;
+  }
+  footer {
+    align-items: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+}
+
+/* Language switcher */
+.langs {
+  display: flex;
+  border: 1px solid var(--line);
+}
+nav .langs a {
+  color: var(--muted);
+  font: 600 0.68rem/1 var(--mono);
+  letter-spacing: 0.06em;
+  padding: 8px 7px;
+  text-decoration: none;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+nav .langs a:hover {
+  color: var(--ink);
+  background: #e8e8d9;
+  text-decoration: none;
+}
+nav .langs a[aria-current='page'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Subtle motion: hero entrance, reveals, hovers. Disabled for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .intro > *,
+  .hero figure {
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .intro > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .intro > :nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  .intro > :nth-child(4) {
+    animation-delay: 0.24s;
+  }
+  .hero figure {
+    animation-delay: 0.2s;
+  }
+  .label i {
+    animation: blink 2.4s ease-in-out 1s 3;
+  }
+  .arrive {
+    animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .grid > :nth-child(3n + 2) {
+    animation-delay: 0.06s;
+  }
+  .grid > :nth-child(3n) {
+    animation-delay: 0.12s;
+  }
+  article {
+    position: relative;
+    transition: background 0.25s;
+  }
+  article:hover {
+    background: #efece1;
+  }
+  article::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    height: 2px;
+    width: 100%;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s ease-out;
+  }
+  article:hover::before {
+    transform: none;
+  }
+  .button .arrow,
+  nav a .arrow {
+    display: inline-block;
+    transition: transform 0.2s;
+  }
+  .button:hover .arrow {
+    transform: translate(2px, 2px);
+  }
+  nav a:hover .arrow {
+    transform: translate(2px, -2px);
+  }
+  .button,
+  button {
+    transition: background 0.2s;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0.6;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+/* FAQ */
+.faq {
+  border-top: 1px solid var(--ink);
+}
+.faq dl {
+  margin: 32px 0 0;
+}
+.faq dt {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  margin-bottom: 10px;
+}
+.faq dd {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* Agent install prompt */
+.hint {
+  color: var(--muted);
+  font-size: 0.95rem !important;
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+.promptbox {
+  border: 1px solid var(--ink);
+  background: #fffaf0;
+  display: flex;
+  flex-direction: column;
+}
+.promptbox textarea {
+  border: 0;
+  background: transparent;
+  resize: vertical;
+  padding: 12px;
+  font: 0.8rem/1.55 var(--mono);
+  color: var(--ink);
+  min-height: 12rem;
+}
+.promptbox button {
+  align-self: stretch;
+  padding: 12px 14px;
+}
+
+/* Link arrows keep their gap without relying on whitespace; the button lays out its own. */
+nav .arrow {
+  margin-inline-start: 0.3em;
+}

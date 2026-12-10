@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "swiss-open-data-mcp",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "routes": [{ "pattern": "swissdatamcp.ch", "custom_domain": true }],
+  "compatibility_date": "2026-12-07",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  // Off on purpose: invocation logs would store request metadata, and this service keeps no user data.
+  "observability": { "enabled": false },
+  "assets": { "directory": "./dist", "binding": "ASSETS" },
+  // Per-IP limit at each Cloudflare location. Forks need a namespace_id unique to their account.
+  "ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "2001", "simple": { "limit": 24, "period": 60 } },
+  ],
+}

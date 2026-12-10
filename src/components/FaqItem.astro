@@ -1,0 +1,13 @@
+---
+interface Props {
+  question: string;
+  answer: string;
+}
+
+const { question, answer } = Astro.props;
+---
+
+<div class="reveal">
+  <dt>{question}</dt>
+  <dd>{answer}</dd>
+</div>

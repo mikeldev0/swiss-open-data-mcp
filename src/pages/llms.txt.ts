@@ -1,0 +1,43 @@
+import type { APIRoute } from 'astro';
+import { getAbsoluteLocaleUrl } from 'astro:i18n';
+import { repositoryUrl } from '../../site.config';
+import { stripTags } from '../lib/text';
+import { locales } from '../i18n/locales';
+import { messages } from '../i18n/messages';
+import { faq, liveSources, localize, tools } from '../lib/facts';
+
+/** A plain-text map of the server for language models (https://llmstxt.org). */
+export const GET: APIRoute = ({ site }) => {
+  const text = localize(messages.en);
+  const body = `# Swiss Open Data MCP
+
+> ${text.meta}
+
+- MCP endpoint: ${new URL('/mcp', site).href} (Streamable HTTP, POST, read-only, no API key)
+- Source code: ${repositoryUrl} (MIT)
+- Requests are rate-limited per IP; results are capped and include a source link.
+- Data keeps each provider's licence and terms. Check original sources before relying on live departures.
+
+## Tools
+
+${tools.map((tool) => `- \`${tool.name}\`: ${tool.description}`).join('\n')}
+
+## Live sources (swiss_query_source)
+
+${liveSources
+  .filter((s) => s.operations)
+  .map((s) => `- \`${s.id}\` (${s.operations?.join(', ')}): ${s.name}`)
+  .join('\n')}
+
+## Pages
+
+${locales.map((code) => `- [${messages[code].docTitle}](${getAbsoluteLocaleUrl(code)})`).join('\n')}
+
+## FAQ
+
+${faq(text)
+  .map(({ q, a }) => `### ${q}\n\n${stripTags(a)}`)
+  .join('\n\n')}
+`;
+  return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+};

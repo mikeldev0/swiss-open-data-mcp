@@ -1,0 +1,2 @@
+. "$(dirname "$0")/_node.sh"
+npx lint-staged

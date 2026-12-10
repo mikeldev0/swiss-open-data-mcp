@@ -1,0 +1,32 @@
+---
+import { repositoryUrl, supportUrl } from '../../site.config';
+import type { Messages } from '../i18n/messages';
+import ArrowIcon from '../icons/ArrowIcon.astro';
+
+interface Props {
+  text: Messages;
+}
+
+const { text } = Astro.props;
+---
+
+<footer>
+  <div>
+    <b>Swiss Open Data MCP</b>
+    <p>{text.footer}</p>
+  </div>
+  <nav aria-label="Project">
+    <a href={repositoryUrl}>
+      <span>{text.source}</span>
+      <ArrowIcon direction="north-east" />
+    </a>
+    <a href="https://modelcontextprotocol.io/">
+      <span>{text.spec}</span>
+      <ArrowIcon direction="north-east" />
+    </a>
+    <a href={supportUrl}>
+      <span>{text.support}</span>
+      <ArrowIcon direction="north-east" />
+    </a>
+  </nav>
+</footer>

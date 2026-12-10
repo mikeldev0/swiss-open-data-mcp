@@ -1,0 +1,67 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sources } from '../../src/mcp/catalog';
+import { call, connect, noUpstream } from '../helpers';
+
+describe('source discovery through the registered MCP tool', () => {
+  let client: Awaited<ReturnType<typeof connect>>;
+  beforeAll(async () => {
+    client = await connect(noUpstream);
+  });
+  afterAll(async () => {
+    await client.close();
+  });
+  async function find(args: Record<string, unknown> = {}) {
+    const res = await call(client, 'swiss_find_sources', args);
+    expect(res.isError).not.toBe(true);
+    return res.structuredContent?.data as {
+      id: string;
+      status: string;
+      tools?: string[];
+      operations?: string[];
+    }[];
+  }
+  it.each([
+    ['When is the next train to Bern?', 'transport'],
+    ['Zugabfahrten in Bern?', 'transport'],
+    ['Horaire train pour Genève ?', 'transport'],
+    ['Quali sono le partenze del treno?', 'transport'],
+    ['¿Cuáles son las salidas de tren a Berna?', 'transport'],
+    ['Traffic public da Turitg', 'transport'],
+    ['Quel est le débit du Rhône ?', 'rivers'],
+    ['Qual è il codice postale di Bellinzona?', 'openplz'],
+    ['precio de la electricidad', 'energy-charts'],
+    ['uras dal sulegl', 'sun'],
+    ['Zürich', 'zurich'],
+    ['Federal Parliament', 'parliament'],
+    ['Où trouver un vélo partagé ?', 'shared-mobility'],
+    ['Météo à Fribourg', 'meteoswiss'],
+    ['Solardach in Bern', 'geo-layers'],
+    ['recogida de basura en Zúrich', 'openerz'],
+    ['code barres', 'openfoodfacts'],
+    ['observaziuns da spezias', 'gbif'],
+    ['National datasets', 'opendata-swiss'],
+    ['geo-admin', 'geo-admin'],
+  ])('routes %s to %s', async (query, expected) => {
+    expect((await find({ query }))[0]?.id).toBe(expected);
+  });
+
+  it('returns five by default; browse lists all; filters stay active', async () => {
+    expect(await find()).toHaveLength(5);
+    expect(await find({ query: 'data' })).toHaveLength(5);
+    expect((await find({ query: 'data', browse: true })).length).toBeGreaterThan(5);
+    expect(await find({ browse: true })).toHaveLength(sources.length);
+    const group = await find({ category: 'nature', live_only: true, browse: true });
+    expect(group.map((s) => s.id)).toEqual(
+      sources.filter((s) => s.category === 'nature' && s.status === 'live').map((s) => s.id),
+    );
+    expect((await find({ query: 'zefix' }))[0]?.status).toBe('catalogue_only');
+    expect(await find({ query: 'zefix', live_only: true })).toEqual([]);
+    expect(await find({ query: 'qzxvbnm' })).toEqual([]);
+  });
+
+  it('returns the usable tool or operation without loading its schema', async () => {
+    expect((await find({ query: 'horaire train' }))[0]?.tools).toContain('swiss_departures');
+    expect((await find({ query: 'caudal del río' }))[0]?.operations).toContain('latest');
+    expect(await find({ query: 'débit' })).toEqual(await find({ query: 'debit' }));
+  });
+});

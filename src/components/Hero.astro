@@ -1,0 +1,26 @@
+---
+import type { Messages } from '../i18n/messages';
+import ArrowIcon from '../icons/ArrowIcon.astro';
+import SurveyMap from './SurveyMap.astro';
+
+interface Props {
+  text: Messages;
+}
+
+const { text } = Astro.props;
+---
+
+<section class="hero">
+  <div class="intro">
+    <p class="label">
+      <i></i> <span>{text.kicker}</span>
+    </p>
+    <h1 set:html={text.title} />
+    <p class="lead">{text.lead}</p>
+    <a class="button" href="#connect">
+      <span>{text.cta}</span>
+      <ArrowIcon direction="south-east" />
+    </a>
+  </div>
+  <SurveyMap alt={text.mapAlt} />
+</section>

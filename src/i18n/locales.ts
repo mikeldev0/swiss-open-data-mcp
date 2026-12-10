@@ -1,0 +1,23 @@
+/** Site languages; astro.config.ts reads them too. English is served at the root. */
+export const locales = ['en', 'de', 'fr', 'it', 'rm', 'es'] as const;
+export type Locale = (typeof locales)[number];
+export const defaultLocale: Locale = 'en';
+
+/** BCP 47 tags for hreflang and the sitemap. */
+export const languageTags: Record<Locale, string> = {
+  en: 'en',
+  de: 'de-CH',
+  fr: 'fr-CH',
+  it: 'it-CH',
+  rm: 'rm-CH',
+  es: 'es',
+};
+
+export const ogLocales: Record<Locale, string> = {
+  en: 'en',
+  de: 'de_CH',
+  fr: 'fr_CH',
+  it: 'it_CH',
+  rm: 'rm_CH',
+  es: 'es_ES',
+};

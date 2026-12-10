@@ -1,0 +1,11 @@
+---
+interface Props {
+  direction: 'north-east' | 'south-east';
+}
+
+const glyphs = { 'north-east': '↗', 'south-east': '↘' };
+---
+
+<span class="arrow" aria-hidden="true">
+  {glyphs[Astro.props.direction]}
+</span>

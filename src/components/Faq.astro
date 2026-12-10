@@ -1,0 +1,20 @@
+---
+import type { Messages } from '../i18n/messages';
+import { faq } from '../lib/facts';
+import FaqItem from './FaqItem.astro';
+import SectionContainer from './SectionContainer.astro';
+
+interface Props {
+  text: Messages;
+}
+
+const { text } = Astro.props;
+---
+
+<SectionContainer id="faq" class="faq" label="03 / FAQ" title={text.faqTitle}>
+  <dl class="grid">
+    {faq(text).map(({ q, a }) => (
+      <FaqItem question={q} answer={a} />
+    ))}
+  </dl>
+</SectionContainer>
