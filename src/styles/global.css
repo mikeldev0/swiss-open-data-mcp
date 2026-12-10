@@ -1141,7 +1141,8 @@ h1 span {
   color: var(--ink);
   border-color: var(--line-strong);
 }
-.prompts [aria-pressed='true'] {
+.prompts [aria-pressed='true'],
+.prompts [aria-pressed='true']:hover {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--bg);

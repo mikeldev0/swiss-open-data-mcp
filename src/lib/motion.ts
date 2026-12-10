@@ -74,7 +74,7 @@ async function think(turn: Element, thinking: string): Promise<void> {
   done.hidden = false;
   thought.classList.remove('shimmer');
   const seconds = Math.ceil((performance.now() - started) / 1000);
-  thought.textContent = (thought.dataset['thoughtFor'] ?? '').replace('{n}', String(seconds));
+  thought.textContent = (thought.dataset['thoughtFor'] ?? '').replace('#', String(seconds));
   // Folds away once the answer is in, and later returns to the recorded call's resting label.
   void wait(1600).then(() => (reasoning.open = false));
   void wait(4000).then(() => (thought.textContent = resting));
