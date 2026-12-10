@@ -1,0 +1,182 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`swiss_alemannic_wikipedia > maps the recorded provider response 1`] = `
+[
+  {
+    "link": "https://als.wikipedia.org/?curid=2632",
+    "title": "Zürich",
+  },
+  {
+    "link": "https://als.wikipedia.org/?curid=41906",
+    "title": "Bezirk Zürich",
+  },
+]
+`;
+
+exports[`swiss_bitcoin_chf > maps the recorded provider response 1`] = `
+{
+  "change_24h_percent": -4.83,
+  "price_chf": 40755.99176112819,
+  "updated": "2026-12-10T23:17:05Z",
+}
+`;
+
+exports[`swiss_electricity_spot_price > maps the recorded provider response 1`] = `
+{
+  "latest": {
+    "price": 206.48,
+    "time": "2026-12-10T22:45:00.000Z",
+  },
+  "max": 274.5,
+  "mean": 245.18,
+  "min": 206.48,
+  "unit": "EUR / MWh",
+}
+`;
+
+exports[`swiss_food_product > maps the recorded provider response 1`] = `
+{
+  "barcode": "7613035974685",
+  "brands": "Nestlé, Hépar, Nestlé Waters",
+  "name": "hepar",
+  "nutri_score": "a",
+  "per_100g": {
+    "carbohydrates": 0.0001,
+    "energy-kcal": 0.0001,
+    "fat": 0.0001,
+    "proteins": 0.0001,
+    "salt": 0.0001,
+    "saturated-fat": 0.0001,
+    "sugars": 0.0001,
+  },
+}
+`;
+
+exports[`swiss_geo_search > maps the recorded provider response 1`] = `
+[
+  {
+    "detail": "bern be",
+    "label": "Bern (BE)",
+    "latitude": 46.954559326171875,
+    "longitude": 7.420684814453125,
+  },
+  {
+    "detail": "berna be",
+    "label": "Berna (BE)",
+    "latitude": 46.954559326171875,
+    "longitude": 7.420684814453125,
+  },
+]
+`;
+
+exports[`swiss_parliament_search > maps the recorded provider response 1`] = `
+[
+  {
+    "link": "https://www.parlament.ch/de/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=20268217",
+    "number": "26.8217",
+    "status": "Eingereicht",
+    "submitted": "2026-12-08",
+    "title": "Die Schweiz begrüsst den Fonds für klimabedingte Verluste und Schäden, leistet aber keinen Beitrag: Welches Signal sendet sie damit aus?",
+    "type": "Fragestunde. Frage",
+  },
+  {
+    "link": "https://www.parlament.ch/de/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=20268219",
+    "number": "26.8219",
+    "status": "Eingereicht",
+    "submitted": "2026-12-08",
+    "title": "Klimapolitik: Ziellücke 2030 inklusiv Landnutzung",
+    "type": "Fragestunde. Frage",
+  },
+]
+`;
+
+exports[`swiss_place_names > maps the recorded provider response 1`] = `
+[
+  {
+    "kind": "TLM_UEBRIGE_BAHN",
+    "label": "Gondola lift Matterhorn-Express II Furi-Schwarzsee (VS) - Zermatt",
+    "latitude": 45.996910095214844,
+    "longitude": 7.7205281257629395,
+  },
+  {
+    "kind": "TLM_UEBRIGE_BAHN",
+    "label": "Gondola lift Matterhorn-Express III Schwarzsee-Furgg-Trockener Steg (VS) - Zermatt",
+    "latitude": 45.98167037963867,
+    "longitude": 7.714638710021973,
+  },
+]
+`;
+
+exports[`swiss_river_stations > maps the recorded provider response 1`] = `
+[
+  {
+    "id": "2016",
+    "name": "Brugg",
+    "water": "Aare",
+  },
+  {
+    "id": "2019",
+    "name": "Brienzwiler",
+    "water": "Aare",
+  },
+]
+`;
+
+exports[`swiss_shared_mobility_nearby > maps the recorded provider response 1`] = `
+[
+  {
+    "available": true,
+    "latitude": 47.37689,
+    "longitude": 8.541694,
+    "provider": "2EM Car Sharing",
+    "vehicle": [
+      "Car",
+    ],
+  },
+  {
+    "available": true,
+    "latitude": 47.37689,
+    "longitude": 8.541694,
+    "provider": "2EM Car Sharing",
+    "vehicle": [
+      "Car",
+    ],
+  },
+]
+`;
+
+exports[`swiss_species_count > maps the recorded provider response 1`] = `
+{
+  "count": 1995,
+  "country": "CH",
+  "taxon_key": 2433433,
+}
+`;
+
+exports[`swiss_sun_times > maps the recorded provider response 1`] = `
+{
+  "astronomical_twilight_begin": "2026-12-10T05:10:23+00:00",
+  "astronomical_twilight_end": "2026-12-10T17:26:48+00:00",
+  "civil_twilight_begin": "2026-12-10T06:26:32+00:00",
+  "civil_twilight_end": "2026-12-10T16:10:40+00:00",
+  "day_length": 30799,
+  "nautical_twilight_begin": "2026-12-10T05:47:37+00:00",
+  "nautical_twilight_end": "2026-12-10T16:49:34+00:00",
+  "solar_noon": "2026-12-10T11:18:36+00:00",
+  "sunrise": "2026-12-10T07:01:56+00:00",
+  "sunset": "2026-12-10T15:35:15+00:00",
+}
+`;
+
+exports[`swiss_weather_now > maps the recorded provider response 1`] = `
+{
+  "gust_kmh": 67.3,
+  "humidity_percent": 94.8,
+  "precipitation_mm_10min": 0.1,
+  "station": "SMA",
+  "sunshine_min_10min": 0,
+  "temperature_c": 5.1,
+  "time_utc": "202612102310",
+  "wind_kmh": 32.4,
+}
+`;
