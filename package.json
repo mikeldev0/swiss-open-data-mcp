@@ -1,6 +1,6 @@
 {
   "name": "swiss-open-data-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Read-only MCP server for Swiss public data, transport, maps and open-data catalogues, with its multilingual site.",
   "type": "module",
   "private": true,
