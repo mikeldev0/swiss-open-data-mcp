@@ -71,7 +71,9 @@ codex mcp add swiss-open-data --url https://swissdatamcp.ch/mcp
 | Google Antigravity (`agy`) | 1.5.25          | Tested on a clean profile and on re-install                                                                   | Documented (lazy by default), not tested                                                                   |
 | Hermes Agent               | 0.18.0          | Tested (`config.yaml` edit; `hermes mcp add` asks an interactive question)                                    | Not used: the prompt always picks `/mcp`                                                                   |
 
-Not included yet: OpenClaw (no documented MCP support), Cursor and VS Code/Copilot (not verified).
+| VS Code (Copilot) | not installed | Documented only (user `mcp.json`, `servers` with `type: "http"`) | Not used: virtual tools are experimental, so the prompt picks `/mcp` |
+| Grok Build (formerly Cursor) | not installed | Documented only (`~/.cursor/mcp.json`) | Not used: no documented on-demand loading |
+| OpenClaw | 2026.3.8 installed has no `mcp` command | Documented only (`openclaw mcp add … --transport streamable-http`, newer versions) | Not used: no documented setting |
 
 Then try:
 

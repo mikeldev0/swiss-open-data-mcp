@@ -180,12 +180,21 @@ h2 {
   animation: none;
   mix-blend-mode: normal;
 }
+::view-transition-new(root) {
+  z-index: 1;
+}
+/* No colour transitions while the snapshot is taken, so the reveal has nothing to wait for. */
+.switching *,
+.switching *::before,
+.switching *::after {
+  transition: none !important;
+}
 .theme {
   display: inline-grid;
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 8px;
   background: transparent;
   color: var(--muted);
@@ -193,7 +202,19 @@ h2 {
 }
 .theme:hover {
   color: var(--ink);
-  border-color: var(--line-strong);
+  background: var(--raised);
+}
+/* Sun and moon share one cell; the one for the next theme turns in, the other turns out. */
+.theme .lucide-icon {
+  grid-area: 1 / 1;
+  transition:
+    transform 0.4s var(--ease-out),
+    opacity 0.3s;
+}
+:root[data-theme='dark'] .theme [data-icon='moon'],
+:root[data-theme='light'] .theme [data-icon='sun'] {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.4);
 }
 .theme[hidden] {
   display: none;

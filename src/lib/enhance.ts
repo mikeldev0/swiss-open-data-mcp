@@ -70,16 +70,15 @@ function themeToggle(): void {
     const x = left + width / 2;
     const y = top + height / 2;
     const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    void document.startViewTransition(apply).ready.then(() => {
+    root.classList.add('switching');
+    const transition = document.startViewTransition(apply);
+    void transition.ready.then(() => {
       root.animate(
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        {
-          duration: 550,
-          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-          pseudoElement: '::view-transition-new(root)',
-        },
+        { duration: 400, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' },
       );
     });
+    void transition.finished.finally(() => root.classList.remove('switching'));
   });
 }
 

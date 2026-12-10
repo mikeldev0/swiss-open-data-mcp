@@ -67,6 +67,33 @@ export const agents: Agent[] = [
     add: 'in ~/.hermes/config.yaml, add swiss-open-data with url: {url} under the top-level mcp_servers key, keeping valid YAML',
     reload: 'Run `hermes mcp test swiss-open-data`, then tell me to run /reload mcp in my session.',
   },
+  // Documented only (not installed here): no verified on-demand loading, so /mcp only.
+  {
+    id: 'vscode',
+    name: 'VS Code (Copilot)',
+    docs: 'https://code.visualstudio.com/docs/copilot/customization/mcp-servers',
+    inspect: ['code --version'],
+    add: 'run the command palette action "MCP: Open User Configuration" (or edit the user-profile mcp.json) and add "swiss-open-data": { "type": "http", "url": "{url}" } inside the top-level "servers" object, keeping valid JSON; then check it with "MCP: List Servers"',
+    reload:
+      'Tell me to start the server from "MCP: List Servers" (or reload the window) and open a new chat in agent mode.',
+  },
+  {
+    id: 'grok-build',
+    name: 'Grok Build (Cursor)',
+    docs: 'https://docs.grok.com/build/agents-window/mcp',
+    inspect: ['cat ~/.cursor/mcp.json'],
+    add: 'in ~/.cursor/mcp.json add "swiss-open-data": { "url": "{url}" } inside the top-level "mcpServers" object, creating the file if it is missing and keeping valid JSON; then check the server under Customize in the Agents Window',
+    reload:
+      'Tell me to reload the editor or restart the Grok Build session; if the server fails, read the MCP Logs in the Output panel.',
+  },
+  {
+    id: 'openclaw',
+    name: 'OpenClaw',
+    docs: 'https://docs.openclaw.ai/tools/mcp',
+    inspect: ['openclaw --version', 'openclaw mcp status --verbose'],
+    add: 'run `openclaw mcp add swiss-open-data --url {url} --transport streamable-http` (if your OpenClaw has no `mcp` command, stop and tell me to update OpenClaw), then `openclaw mcp doctor swiss-open-data --probe`',
+    reload: 'Tell me to start a new OpenClaw session so the server is loaded.',
+  },
 ];
 
 const fill = (text: string, url: string) => text.replace('{url}', url);
