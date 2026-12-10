@@ -26,6 +26,11 @@ TOTAL = HOOK + CHAT + INSTALL + END
 SITE = "swissdatamcp.ch"
 REPO = "github.com/mikeldev0/swiss-open-data-mcp"
 AGENTS = ["Claude Code", "OpenCode", "Codex", "Google Antigravity", "VS Code (Copilot)"]
+PROMPT = [
+    "Install the Swiss Open Data MCP server in Claude Code and prove it",
+    "works. It is a read-only remote server over Streamable HTTP and",
+    "needs no API key.",
+]
 
 
 def centred(draw, y, text, face, fill):
@@ -89,8 +94,8 @@ def install_frame(t):
         cx += w + 10
     draw.line([x, y + 124, x + width, y + 124], fill=LINE)
 
-    copied = t > 1.6
-    pressed = 1.45 < t < 1.6
+    copied = t > 1.8
+    pressed = 1.65 < t < 1.8
     label = "Copied" if copied else "Copy install prompt"
     face = sans(18, 600)
     bw = draw.textlength(label, font=face) + 56
@@ -104,22 +109,32 @@ def install_frame(t):
     draw.text((x + 28, y + 152), "It checks its own setup, adds one", font=sans(17), fill=MUTED)
     draw.text((x + 28, y + 176), "connection and makes a test call.", font=sans(17), fill=MUTED)
 
-    # The agent's own check after the install, as `claude mcp list` printed it in our test.
-    shell = mono(18)
+    # The prompt itself is on screen before it is copied (opening of installPrompt in agents.ts).
+    shell = mono(16)
     draw.rounded_rectangle([x + 24, y + 222, x + width - 24, y + 306], radius=10, fill=BG, outline=LINE)
-    f, r = rise(t, 2.4, 0.35)
+    for n, text in enumerate(PROMPT):
+        f, r = rise(t, 0.7 + n * 0.12, 0.3)
+        if f > 0:
+            draw.text((x + 42, y + 234 + n * 22), text, font=shell, fill=blend(BG, INK, f))
+
+    # Then the agent's own check after the install, as `claude mcp list` printed it in our test.
+    shell = mono(18)
+    f, r = rise(t, 2.3, 0.35)
     if f > 0:
-        draw.text((x + 44, y + 236), "$ claude mcp list", font=shell, fill=blend(BG, MUTED, f))
-    f, r = rise(t, 3.0, 0.35)
+        ty = y + 350 + r
+        draw.rounded_rectangle([x, ty, x + width, ty + 92], radius=14, fill=blend(BG, PANEL, f),
+                               outline=blend(BG, LINE, f))
+        draw.text((x + 28, ty + 16), "$ claude mcp list", font=shell, fill=blend(BG, MUTED, f))
+    f, _ = rise(t, 2.9, 0.35)
     if f > 0:
         line = "swiss-open-data: https://swissdatamcp.ch/mcp (HTTP) - "
-        draw.text((x + 44, y + 266), line, font=shell, fill=blend(BG, INK, f))
-        lx = x + 44 + draw.textlength(line, font=shell)
-        draw.text((lx, y + 266), "Connected", font=shell, fill=blend(BG, LIVE, f))
+        draw.text((x + 28, ty + 50), line, font=shell, fill=blend(BG, INK, f))
+        lx = x + 28 + draw.textlength(line, font=shell)
+        draw.text((lx, ty + 50), "Connected", font=shell, fill=blend(BG, LIVE, f))
 
     f, r = rise(t, 3.6)
     if f > 0:
-        centred(draw, 560 + r, "Claude Code · OpenCode · Codex · Antigravity · VS Code · and more",
+        centred(draw, 650 + r, "Claude Code · OpenCode · Codex · Antigravity · VS Code · Cursor · and more",
                 sans(19), blend(BG, FAINT, f))
     return frame
 
