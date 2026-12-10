@@ -13,7 +13,7 @@ const { text } = Astro.props;
 
 <SectionContainer id="demo" title={text.demoTitle} intro={text.demoP}>
   <div class="chats">
-    <DemoItem call={commute} icon="train-front" text={text}>
+    <DemoItem call={commute} text={text}>
       <table>
         <thead>
           <tr>
@@ -38,7 +38,7 @@ const { text } = Astro.props;
         </tbody>
       </table>
     </DemoItem>
-    <DemoItem call={waste} icon="trash-2" text={text}>
+    <DemoItem call={waste} text={text}>
       <table>
         <tbody>
           {waste.rows.map((row) => (
@@ -50,7 +50,7 @@ const { text } = Astro.props;
         </tbody>
       </table>
     </DemoItem>
-    <DemoItem call={money} icon="banknote" text={text}>
+    <DemoItem call={money} text={text}>
       <table>
         <tbody>
           <tr>

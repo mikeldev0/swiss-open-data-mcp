@@ -1,5 +1,4 @@
 ---
-import type { ComponentProps } from 'astro/types';
 import type { Messages } from '../i18n/messages';
 import LucideIcon from '../icons/LucideIcon.astro';
 
@@ -11,11 +10,10 @@ interface Props {
     coverage: string;
     freshness: 'live' | 'published' | 'estimated';
   };
-  icon: ComponentProps<typeof LucideIcon>['name'];
   text: Messages;
 }
 
-const { call, icon, text } = Astro.props;
+const { call, text } = Astro.props;
 ---
 
 <article class="chat">
@@ -26,10 +24,23 @@ const { call, icon, text } = Astro.props;
   <p class="q" lang="en">
     {call.question}
   </p>
-  <p class="call">
-    <LucideIcon name={icon} />
-    {text.demoCalled} <code>{call.tool}</code>
+  <!-- Thinking and tool states after AI Elements (Vercel, Apache-2.0; licenses/ai-elements.txt). -->
+  <p class="thinking" hidden>
+    <LucideIcon name="brain" />
+    <span class="shimmer">{text.thinking}</span>
   </p>
+  <div class="call">
+    <LucideIcon name="wrench" />
+    <code>{call.tool}</code>
+    <span class="state running" hidden>
+      <LucideIcon name="clock" />
+      <span class="state-label">{text.stateRunning}</span>
+    </span>
+    <span class="state done">
+      <LucideIcon name="circle-check" />
+      <span class="state-label">{text.stateDone}</span>
+    </span>
+  </div>
   <div class="answer" lang="en">
     <slot />
   </div>

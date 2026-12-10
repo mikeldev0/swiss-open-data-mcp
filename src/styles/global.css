@@ -533,13 +533,96 @@ h1 span {
 }
 .call {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   font: 12px var(--mono);
   color: var(--muted);
 }
-.call code,
+.call > code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-weight: 500;
+}
+.call > .lucide-icon,
+.state {
+  flex: none;
+}
+.chat {
+  container-type: inline-size;
+}
+/* In a narrow card the state keeps its icon; the word stays for screen readers. */
+@container (max-width: 420px) {
+  .state {
+    padding: 3px;
+  }
+  .state-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 2px 8px 2px 6px;
+  border-radius: 999px;
+  background: var(--raised);
+  font: 500 12px var(--sans);
+  color: var(--muted);
+}
+.state[hidden] {
+  display: none;
+}
+.state .lucide-icon {
+  width: 13px;
+  height: 13px;
+}
+.state.done .lucide-icon {
+  color: var(--ok);
+}
+.thinking {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.thinking[hidden] {
+  display: none;
+}
+/* Text shimmer: a light band sweeps across muted text (after AI Elements' Shimmer). */
+.shimmer {
+  color: transparent;
+  background:
+    linear-gradient(90deg, #0000 40%, var(--ink) 50%, #0000 60%) 100% center / 250% 100% no-repeat,
+    linear-gradient(var(--faint), var(--faint));
+  background-clip: text;
+  animation: shimmer 1s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position:
+      0% center,
+      0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .state.running .lucide-icon {
+    animation: pulse 1s ease-in-out infinite;
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
 .actions code {
   background: var(--raised);
   border: 1px solid var(--line);
@@ -977,24 +1060,6 @@ h1 span {
 .copy-icon:is(:hover, :focus-visible, [data-copy-success]) .tip {
   opacity: 1;
   transform: none;
-}
-
-/* While the agent is calling the tool, three dots pulse after its name (only runs with motion). */
-.call.thinking code::after {
-  content: '';
-  display: inline-block;
-  width: 1.4em;
-  margin-left: 4px;
-  background: radial-gradient(circle, currentColor 1.5px, transparent 2px) 0 50% / 0.45em 100%
-    repeat-x;
-  height: 0.6em;
-  animation: think 0.9s steps(3, jump-none) infinite;
-  clip-path: inset(0 100% 0 0);
-}
-@keyframes think {
-  to {
-    clip-path: inset(0 0 0 0);
-  }
 }
 
 /* Replay of a recorded conversation: a quiet text button beside the source line (JS only). */

@@ -1,7 +1,7 @@
 // Progressive enhancement only: nothing is hidden in the markup, so the page is complete if this
 // never runs. Each recorded conversation arrives in order when it scrolls in; its replay button
-// plays it as it happened: the question is typed, the agent thinks, the tool call lands, then the
-// rows and the source arrive. The
+// plays it as it happened: the question is typed, the agent thinks, the tool runs and completes,
+// then the rows and the source arrive. The
 // Layout head adds `motion` only when motion is allowed.
 
 const ease = 'cubic-bezier(0.16, 1, 0.3, 1)';
@@ -53,11 +53,22 @@ async function play(chat: Element): Promise<void> {
     node?.animate({ opacity: 0 }, { fill: 'forwards' });
   if (question) await typeQuestion(question);
   await wait(350);
-  if (call) {
-    call.classList.add('thinking');
+  const thinking = chat.querySelector<HTMLElement>('.thinking');
+  if (thinking) {
+    thinking.hidden = false;
+    show(thinking);
+    await wait(1300);
+    thinking.hidden = true;
+  }
+  const [running, done] = chat.querySelectorAll<HTMLElement>('.state');
+  if (call && running && done) {
+    running.hidden = false;
+    done.hidden = true;
     show(call);
     await wait(900);
-    call.classList.remove('thinking');
+    running.hidden = true;
+    done.hidden = false;
+    show(done);
   }
   for (const [i, step] of rest.entries()) for (const node of step) show(node, 120 + i * 110);
 }
