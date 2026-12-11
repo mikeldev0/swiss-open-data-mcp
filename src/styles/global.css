@@ -442,6 +442,25 @@ h1 span {
   opacity: 0;
   cursor: pointer;
 }
+/* The panel fades and drops in on open and folds away on close. */
+@media (prefers-reduced-motion: no-preference) {
+  .picker::details-content {
+    opacity: 0;
+    translate: 0 -6px;
+    scale: 0.98;
+    transform-origin: top center;
+    transition:
+      opacity 0.18s var(--ease-out),
+      translate 0.22s var(--ease-out),
+      scale 0.22s var(--ease-out),
+      content-visibility 0.22s allow-discrete;
+  }
+  .picker[open]::details-content {
+    opacity: 1;
+    translate: 0;
+    scale: 1;
+  }
+}
 /* Desktop: the panel floats over the prompt instead of pushing the card open. */
 @media (min-width: 901px) {
   .picker-panel {
