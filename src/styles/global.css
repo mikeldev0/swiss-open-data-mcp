@@ -670,8 +670,7 @@ h1 span {
   color: var(--ink);
   font-weight: 500;
 }
-.call > .lucide-icon,
-.state {
+.call > .lucide-icon {
   flex: none;
 }
 .turn {
@@ -696,38 +695,6 @@ h1 span {
   border-bottom: 1px solid var(--line);
   font-size: 13px;
   color: var(--faint);
-}
-/* In a narrow card the state keeps its icon; the word stays for screen readers. */
-@container (max-width: 420px) {
-  .state {
-    padding: 3px;
-  }
-  .state-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-.state {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-left: auto;
-  padding: 2px 8px 2px 6px;
-  border-radius: 999px;
-  background: var(--raised);
-  font: 500 12px var(--sans);
-  color: var(--muted);
-}
-.state .lucide-icon {
-  width: 13px;
-  height: 13px;
-}
-.state.done .lucide-icon {
-  color: var(--ok);
 }
 .reasoning summary {
   display: flex;
@@ -763,32 +730,6 @@ h1 span {
   font: 12px/1.5 var(--mono);
   color: var(--muted);
   overflow-x: auto;
-}
-/* Text shimmer: a light band sweeps across muted text (after AI Elements' Shimmer). */
-.shimmer {
-  color: transparent;
-  background:
-    linear-gradient(90deg, #0000 40%, var(--ink) 50%, #0000 60%) 100% center / 250% 100% no-repeat,
-    linear-gradient(var(--faint), var(--faint));
-  background-clip: text;
-  animation: shimmer 1s linear infinite;
-}
-@keyframes shimmer {
-  to {
-    background-position:
-      0% center,
-      0 0;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .state.running .lucide-icon {
-    animation: pulse 1s ease-in-out infinite;
-  }
-}
-@keyframes pulse {
-  50% {
-    opacity: 0.35;
-  }
 }
 .actions code {
   background: var(--raised);
@@ -1123,13 +1064,9 @@ h1 span {
   .prompts button {
     min-height: 36px;
   }
-  .prompts .replay {
-    width: 36px;
-  }
 }
 
-/* Motion: Motion (src/lib/motion.ts) choreographs entrances; CSS keeps a fallback and replays
-   the lucide-animated icon motions. */
+/* Small, optional Lucide icon motions. */
 @media (prefers-reduced-motion: no-preference) {
   .la-front,
   .la-back,
@@ -1288,6 +1225,7 @@ h1 span {
 }
 .prompts {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
 }
@@ -1311,45 +1249,48 @@ h1 span {
   border-color: var(--ink);
   color: var(--bg);
 }
-.prompts .replay {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  padding: 0;
-}
-.replay {
-  position: relative;
-  /* Above the answer, whose animated parts form their own layers. */
-  z-index: 1;
+.prompts .demo-run {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 28px;
-  padding: 0 10px 0 8px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--faint);
-  font: 500 13px var(--sans);
-  cursor: pointer;
-}
-.replay:hover {
+  min-height: 36px;
   color: var(--ink);
-  background: var(--raised);
+  border-radius: 8px;
 }
-.replay .lucide-icon {
+.demo-run .lucide-icon {
   width: 15px;
   height: 15px;
 }
-[data-playing] .replay {
-  color: var(--ink);
+.demo-run[aria-disabled='true'] {
+  color: var(--faint);
+  cursor: wait;
+}
+.demo-status {
+  font: 500 13px var(--sans);
+  color: var(--muted);
+}
+.demo-status:empty {
+  display: none;
+}
+@media (max-width: 700px) {
+  .prompts button {
+    min-height: 44px;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .replay:is(:hover, :focus-visible) .la-spin,
-  [data-playing] .la-spin {
+  .demo-run:is(:hover, :focus-visible) .la-spin {
     animation: spin 0.8s var(--ease-out);
     transform-origin: center;
     transform-box: fill-box;
+  }
+  .turn:not([hidden]) .q {
+    animation: demo-enter 0.22s var(--ease-out);
+  }
+}
+@keyframes demo-enter {
+  from {
+    opacity: 0.65;
+    transform: translateY(3px);
   }
 }
 @keyframes spin {

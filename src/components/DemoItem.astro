@@ -19,35 +19,29 @@ const { call, text } = Astro.props;
 
 <article class="turn">
   <p class="q">{call.question}</p>
-  <!-- Reasoning and tool states after AI Elements (Vercel, Apache-2.0; licenses/ai-elements.txt). -->
   <details class="reasoning">
     <summary>
-      <LucideIcon name="brain" />
-      <span class="thought" data-thought-for={text.thoughtFor}>
-        {text.thoughtFew}
-      </span>
+      <LucideIcon name="wrench" />
+      <span>{text.demoTool}</span>
       <LucideIcon name="chevron-down" />
     </summary>
     <div class="call">
       <LucideIcon name="wrench" />
       <code>{call.tool}</code>
-      <span class="state running" hidden>
-        <LucideIcon name="clock" />
-        <span class="state-label">{text.stateRunning}</span>
-      </span>
-      <span class="state done">
-        <LucideIcon name="circle-check" />
-        <span class="state-label">{text.stateDone}</span>
-      </span>
     </div>
     <pre class="params" lang="en">{JSON.stringify(call.input, null, 2)}</pre>
   </details>
   <div class="answer">
     <slot />
+    <span data-empty hidden>
+      {text.demoEmpty}
+    </span>
   </div>
   <p class="src">
     <span class:list={['tag', call.freshness]}>{text[call.freshness]}</span>
     <a href={call.source}>{new URL(call.source).host}</a>
     <span>{call.coverage}</span>
+    <span data-demo-stamp>{text.demoRecorded}</span>
   </p>
+  <span class="demo-status" role="status" aria-atomic="true"></span>
 </article>
