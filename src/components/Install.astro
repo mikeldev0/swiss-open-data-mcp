@@ -1,7 +1,7 @@
 ---
 import type { Messages } from '../i18n/messages';
 import LucideIcon from '../icons/LucideIcon.astro';
-import { agents, manualConfig } from '../lib/agents';
+import { agents, isChatApp, manualConfig, type Agent } from '../lib/agents';
 import { endpointPath } from '../mcp/names';
 import CopyButton from './CopyButton.astro';
 import InstallItem from './InstallItem.astro';
@@ -18,6 +18,10 @@ const manual = manualConfig(Astro.site!);
 const switching = agents
   .map(({ id }) => `.install:has(input[value='${id}']:not(:checked)) [data-agent='${id}']`)
   .join(',');
+const groups: [string, Agent[]][] = [
+  [text.groupCode, agents.filter((a) => !isChatApp(a))],
+  [text.groupChat, agents.filter(isChatApp)],
+];
 ---
 
 <style is:inline set:html={`${switching}{display:none}`}></style>
@@ -25,20 +29,42 @@ const switching = agents
 <div class="install">
   <fieldset class="agents">
     <legend>{text.chooseH}</legend>
-    <div class="agent-list">
-      {agents.map((agent, i) => (
-        <label for={`agent-${agent.id}`}>
-          <input
-            id={`agent-${agent.id}`}
-            type="radio"
-            name="agent"
-            value={agent.id}
-            checked={i === 0}
-          />
-          <span>{agent.name}</span>
-        </label>
-      ))}
-    </div>
+    <details class="picker">
+      <summary>
+        {agents.map((agent) => (
+          <span class="current" data-agent={agent.id}>
+            <img src={agent.logo} alt="" width="20" height="20" />
+            {agent.name}
+          </span>
+        ))}
+        <span class="change">
+          {text.changeAgent}
+          <LucideIcon name="chevron-down" />
+        </span>
+      </summary>
+      <div class="picker-panel">
+        {groups.map(([title, list]) => (
+          <div class="picker-group">
+            <p>{title}</p>
+            <div class="agent-grid">
+              {list.map((agent) => (
+                <label for={`agent-${agent.id}`}>
+                  <input
+                    id={`agent-${agent.id}`}
+                    type="radio"
+                    name="agent"
+                    value={agent.id}
+                    checked={agent === agents[0]}
+                  />
+                  <img src={agent.logo} alt="" width="20" height="20" loading="lazy" />
+                  <span>{agent.name}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </details>
   </fieldset>
   {agents.map((agent) => (
     <InstallItem agent={agent} text={text} />

@@ -306,63 +306,150 @@ h1 span {
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--panel);
-  overflow: hidden;
+  /* Visible so the agent panel can float out; the last block rounds its own corners. */
+  overflow: visible;
+}
+.install > :last-child {
+  border-radius: 0 0 13px 13px;
 }
 .agents {
-  /* A fieldset grows to its content by default; this lets the agent row scroll on phones. */
   min-width: 0;
   margin: 0;
   padding: 16px 20px;
   border: 0;
-}
-.agent-list {
-  clear: both;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
 }
 .agents legend {
   float: left;
   width: 100%;
   font-size: 14px;
   font-weight: 600;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
-.agents label {
+/* One selector instead of a wall of chips: the chosen agent with its logo, and a panel of every
+   agent grouped by how it connects. Works without JS (details + radios + :has). */
+.picker {
+  clear: both;
   position: relative;
+}
+.picker summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 8px 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  list-style: none;
   cursor: pointer;
 }
-.agents input {
+.picker summary::-webkit-details-marker {
+  display: none;
+}
+.picker summary:hover {
+  border-color: var(--line-strong);
+}
+.current {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 6px 8px 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.picker summary:hover .change {
+  color: var(--ink);
+  background: var(--soft);
+}
+.change .lucide-icon {
+  width: 15px;
+  height: 15px;
+  transition: rotate 0.2s var(--ease-out);
+}
+.picker[open] .change .lucide-icon {
+  rotate: 180deg;
+}
+/* Logos sit on a white tile in both themes: vendor marks are drawn for light backgrounds. */
+.picker img {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  object-fit: contain;
+}
+.picker-panel {
+  display: grid;
+  gap: 14px;
+  margin-top: 8px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.picker-group p {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--faint);
+}
+.agent-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(140px, 40%), 1fr));
+  gap: 4px;
+}
+.agent-grid label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+}
+.agent-grid label:hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+.agent-grid label:has(:checked) {
+  background: var(--soft);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.agent-grid label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.agent-grid input {
   position: absolute;
   inset: 0;
   opacity: 0;
   cursor: pointer;
 }
-.agents span {
-  display: block;
-  font-size: 14px;
-  font-weight: 500;
-  padding: 7px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--muted);
-  transition:
-    border-color 0.15s,
-    color 0.15s,
-    background-color 0.15s;
-}
-.agents label:hover span {
-  color: var(--ink);
-  border-color: var(--line-strong);
-}
-.agents input:checked + span {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
-}
-.agents input:focus-visible + span {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+/* Desktop: the panel floats over the prompt instead of pushing the card open. */
+@media (min-width: 901px) {
+  .picker-panel {
+    position: absolute;
+    z-index: 4;
+    inset: 100% 0 auto;
+    box-shadow: 0 16px 40px rgb(0 0 0 / 0.14);
+  }
 }
 .prompt {
   border-top: 1px solid var(--line);
@@ -977,29 +1064,6 @@ h1 span {
   [data-copy] {
     justify-content: center;
     min-height: 44px;
-  }
-  /* Agents scroll sideways in one row instead of stacking five rows of chips. */
-  .agents {
-    padding: 14px 0 16px 16px;
-  }
-  .agent-list {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-right: 16px;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-    mask-image: linear-gradient(90deg, #000 85%, transparent);
-  }
-  .agent-list::-webkit-scrollbar {
-    display: none;
-  }
-  .agents label {
-    flex: none;
-    scroll-snap-align: start;
-  }
-  .agents span {
-    padding: 10px 14px;
-    white-space: nowrap;
   }
   .install {
     margin-top: 32px;

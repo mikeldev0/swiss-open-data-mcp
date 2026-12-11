@@ -69,6 +69,18 @@ function toTop(): void {
   button.addEventListener('click', () => scrollTo({ top: 0 }));
 }
 
+/** Picking an agent closes the picker; Escape closes it too. */
+function agentPicker(): void {
+  const picker = document.querySelector<HTMLDetailsElement>('.picker');
+  if (!picker) return;
+  picker.addEventListener('change', () => (picker.open = false));
+  picker.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !picker.open) return;
+    picker.open = false;
+    picker.querySelector('summary')?.focus();
+  });
+}
+
 function themeToggle(): void {
   const button = document.querySelector<HTMLButtonElement>('.theme');
   if (!button) return;
@@ -108,6 +120,7 @@ function themeToggle(): void {
 
 export function enhance(): void {
   themeToggle();
+  agentPicker();
   toTop();
   useCurrentOrigin();
   const feedback = document.getElementById('feedback');

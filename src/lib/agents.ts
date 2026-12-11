@@ -8,6 +8,8 @@ import { endpointPath } from '../mcp/names';
 export interface Agent {
   id: string;
   name: string;
+  /** Official mark in public/agents/ (Simple Icons, CC0, or the vendor's own favicon). */
+  logo: string;
   /** The client's own MCP documentation; omitted when only third-party guides exist. */
   docs?: string;
   /** Commands that print the version and the configured MCP servers. */
@@ -25,6 +27,7 @@ export interface Agent {
 export const agents: Agent[] = [
   {
     id: 'claude-code',
+    logo: '/agents/claude-code.svg',
     name: 'Claude Code',
     docs: 'https://code.claude.com/docs/en/mcp',
     inspect: ['claude --version', 'claude mcp list'],
@@ -34,6 +37,7 @@ export const agents: Agent[] = [
   },
   {
     id: 'opencode',
+    logo: '/agents/opencode.svg',
     name: 'OpenCode',
     docs: 'https://opencode.ai/docs/mcp-servers/',
     inspect: ['opencode --version', 'opencode mcp list'],
@@ -45,6 +49,7 @@ export const agents: Agent[] = [
   },
   {
     id: 'codex',
+    logo: '/agents/codex.svg',
     name: 'Codex',
     docs: 'https://learn.chatgpt.com/docs/extend/mcp?surface=cli',
     inspect: ['codex --version', 'codex mcp list', 'codex features list'],
@@ -54,6 +59,7 @@ export const agents: Agent[] = [
   },
   {
     id: 'antigravity',
+    logo: '/agents/antigravity.svg',
     name: 'Google Antigravity',
     docs: 'https://antigravity.google/docs/mcp',
     inspect: ['agy --version', 'agy mcp list'],
@@ -63,6 +69,7 @@ export const agents: Agent[] = [
   },
   {
     id: 'hermes',
+    logo: '/agents/hermes.png',
     name: 'Hermes Agent',
     docs: 'https://hermesagent.com/docs/user-guide/features/mcp',
     inspect: ['hermes --version', 'hermes mcp list'],
@@ -73,6 +80,7 @@ export const agents: Agent[] = [
   // Documented only (not installed here): no verified on-demand loading, so /mcp only.
   {
     id: 'vscode',
+    logo: '/agents/vscode.png',
     name: 'VS Code (Copilot)',
     docs: 'https://code.visualstudio.com/docs/copilot/customization/mcp-servers',
     inspect: ['code --version'],
@@ -82,6 +90,7 @@ export const agents: Agent[] = [
   },
   {
     id: 'grok-build',
+    logo: '/agents/grok-build.svg',
     name: 'Grok Build (Cursor)',
     docs: 'https://docs.grok.com/build/agents-window/mcp',
     inspect: ['cat ~/.cursor/mcp.json'],
@@ -91,6 +100,7 @@ export const agents: Agent[] = [
   },
   {
     id: 'openclaw',
+    logo: '/agents/openclaw.svg',
     name: 'OpenClaw',
     docs: 'https://docs.openclaw.ai/tools/mcp',
     inspect: ['openclaw --version', 'openclaw mcp status --verbose'],
@@ -101,6 +111,7 @@ export const agents: Agent[] = [
   // guides (README, "Client support"); none is verified here, so they use /mcp only.
   {
     id: 'dots',
+    logo: '/agents/dots.svg',
     name: 'OpenAI Dots',
     inspect: [],
     check:
@@ -110,6 +121,7 @@ export const agents: Agent[] = [
   },
   {
     id: 'muse',
+    logo: '/agents/muse.svg',
     name: 'Meta Muse',
     inspect: [],
     check: 'Check whether a connector named Swiss Open Data already exists in your connectors.',
@@ -118,6 +130,7 @@ export const agents: Agent[] = [
   },
   {
     id: 'grok-bot',
+    logo: '/agents/grok-bot.svg',
     name: 'Grok Bot',
     inspect: [],
     check:
@@ -127,6 +140,7 @@ export const agents: Agent[] = [
   },
   {
     id: 'claude-duet',
+    logo: '/agents/claude-duet.svg',
     name: 'Claude Duet',
     inspect: [],
     check:
@@ -136,6 +150,7 @@ export const agents: Agent[] = [
   },
   {
     id: 'instinct',
+    logo: '/agents/instinct.png',
     name: 'Instinct',
     inspect: [],
     check:
@@ -149,6 +164,9 @@ const fill = (text: string, url: string) => text.replace('{url}', url);
 
 /** The prompt a person pastes into their agent: detect, choose one endpoint, add once, prove it. */
 /** The JSON most clients accept when set up by hand. */
+/** Chat apps connect through custom connectors; the rest run a shell or edit a config file. */
+export const isChatApp = (agent: Agent): boolean => agent.check !== undefined;
+
 export function manualConfig(origin: string | URL): string {
   const url = new URL(endpointPath.lite, origin).href;
   return JSON.stringify({ mcpServers: { 'swiss-open-data': { type: 'http', url } } }, null, 2);
