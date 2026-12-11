@@ -55,3 +55,23 @@ describe('endpoint choice', () => {
     expect(check('opencode')).not.toMatch(/ENABLE_TOOL_SEARCH/);
   });
 });
+
+describe('evidence for installer choices', () => {
+  it('only offers a prompt for an identified client with official setup documentation', () => {
+    const ids = agents.map((agent) => agent.id);
+    for (const unverified of ['instinct', 'muse', 'dots', 'claude-duet'])
+      expect(ids).not.toContain(unverified);
+    for (const a of agents) expect(a.docs).toMatch(/^https:\/\//);
+    expect(
+      agents
+        .filter((a) => a.tested)
+        .map((a) => a.id)
+        .toSorted(),
+    ).toEqual(['antigravity', 'claude-code', 'codex', 'hermes', 'opencode']);
+    expect(agents.find((a) => a.id === 'grok-bot')).toMatchObject({
+      tested: false,
+      docs: 'https://docs.grok.com/grok-bot/computer-and-apps',
+    });
+    expect(agents.find((a) => a.id === 'openclaw')?.add).toContain('otherwise stop');
+  });
+});

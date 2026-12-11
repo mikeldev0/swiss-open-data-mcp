@@ -10,8 +10,10 @@ export interface Agent {
   name: string;
   /** Official mark in public/agents/ (Simple Icons, CC0, or the vendor's own favicon). */
   logo: string;
-  /** The client's own MCP documentation; omitted when only third-party guides exist. */
-  docs?: string;
+  /** The client's official MCP documentation. */
+  docs: string;
+  /** Whether this repo tested setup in a real client, not every tool or account. */
+  tested: boolean;
   /** Commands that print the version and the configured MCP servers. */
   inspect: string[];
   /** For chat apps without a shell: how the agent finds its connectors instead of `inspect`. */
@@ -27,6 +29,7 @@ export interface Agent {
 export const agents: Agent[] = [
   {
     id: 'claude-code',
+    tested: true,
     logo: '/agents/claude-code.svg',
     name: 'Claude Code',
     docs: 'https://code.claude.com/docs/en/mcp',
@@ -37,6 +40,7 @@ export const agents: Agent[] = [
   },
   {
     id: 'opencode',
+    tested: true,
     logo: '/agents/opencode.svg',
     name: 'OpenCode',
     docs: 'https://opencode.ai/docs/mcp-servers/',
@@ -49,6 +53,7 @@ export const agents: Agent[] = [
   },
   {
     id: 'codex',
+    tested: true,
     logo: '/agents/codex.svg',
     name: 'Codex',
     docs: 'https://learn.chatgpt.com/docs/extend/mcp?surface=cli',
@@ -59,6 +64,7 @@ export const agents: Agent[] = [
   },
   {
     id: 'antigravity',
+    tested: true,
     logo: '/agents/antigravity.svg',
     name: 'Google Antigravity',
     docs: 'https://antigravity.google/docs/mcp',
@@ -69,6 +75,7 @@ export const agents: Agent[] = [
   },
   {
     id: 'hermes',
+    tested: true,
     logo: '/agents/hermes.png',
     name: 'Hermes Agent',
     docs: 'https://hermesagent.com/docs/user-guide/features/mcp',
@@ -80,6 +87,7 @@ export const agents: Agent[] = [
   // Documented only (not installed here): no verified on-demand loading, so /mcp only.
   {
     id: 'vscode',
+    tested: false,
     logo: '/agents/vscode.png',
     name: 'VS Code (Copilot)',
     docs: 'https://code.visualstudio.com/docs/copilot/customization/mcp-servers',
@@ -90,6 +98,7 @@ export const agents: Agent[] = [
   },
   {
     id: 'grok-build',
+    tested: false,
     logo: '/agents/grok-build.svg',
     name: 'Grok Build (Cursor)',
     docs: 'https://docs.grok.com/build/agents-window/mcp',
@@ -100,63 +109,27 @@ export const agents: Agent[] = [
   },
   {
     id: 'openclaw',
+    tested: false,
     logo: '/agents/openclaw.svg',
     name: 'OpenClaw',
     docs: 'https://docs.openclaw.ai/tools/mcp',
-    inspect: ['openclaw --version', 'openclaw mcp status --verbose'],
-    add: 'run `openclaw mcp add swiss-open-data --url {url} --transport streamable-http` (if your OpenClaw has no `mcp` command, stop and tell me to update OpenClaw), then `openclaw mcp doctor swiss-open-data --probe`',
+    inspect: ['openclaw --version', 'openclaw mcp --help'],
+    add: 'only if this version provides the mcp command and remote HTTP transport, run `openclaw mcp add swiss-open-data --url {url} --transport streamable-http`; otherwise stop and tell me this version lacks the documented command. After adding, `openclaw mcp doctor swiss-open-data --probe`',
     reload: 'Tell me to start a new OpenClaw session so the server is loaded.',
   },
-  // Chat apps that add remote MCP servers as custom connectors. Steps come from third-party
-  // guides (README, "Client support"); none is verified here, so they use /mcp only.
-  {
-    id: 'dots',
-    logo: '/agents/dots.svg',
-    name: 'OpenAI Dots',
-    inspect: [],
-    check:
-      'Check whether a ChatGPT connector or plugin named Swiss Open Data already exists: dots use the connectors installed in ChatGPT.',
-    add: 'if you can add a custom connector yourself, add one named Swiss Open Data with the URL {url}; otherwise tell me to add it in ChatGPT under Settings, then Apps or Plugins, with Developer mode on, as a custom MCP connector with that URL and no authentication, and wait until I confirm',
-    reload: 'Tell me to start a new dot task so the connector is loaded.',
-  },
-  {
-    id: 'muse',
-    logo: '/agents/muse.svg',
-    name: 'Meta Muse',
-    inspect: [],
-    check: 'Check whether a connector named Swiss Open Data already exists in your connectors.',
-    add: 'create a custom connector named Swiss Open Data with the server URL {url} (no sign-in needed); if you cannot do that from this chat, tell me to add it under Settings, then Connectors, then Add custom connector, and wait until I confirm',
-    reload: 'Tell me to start a new chat so the connector is loaded.',
-  },
+  // The vendor documents remote HTTPS and a manual desktop fallback. Not tested end-to-end.
   {
     id: 'grok-bot',
+    tested: false,
     logo: '/agents/grok-bot.svg',
     name: 'Grok Bot',
+    docs: 'https://docs.grok.com/grok-bot/computer-and-apps',
     inspect: [],
     check:
-      'Check whether a connector named Swiss Open Data already exists among your connected apps.',
-    add: 'add a custom connector named Swiss Open Data with the server URL {url} and no headers or OAuth; if you cannot do that from this chat, tell me to add it under Connect apps, then Add a custom connector, and wait until I confirm',
-    reload: 'Tell me to start a new conversation so the connector is loaded.',
-  },
-  {
-    id: 'claude-duet',
-    logo: '/agents/claude-duet.svg',
-    name: 'Claude Duet',
-    inspect: [],
-    check:
-      'Check whether a connector named Swiss Open Data already exists in your Claude connectors.',
-    add: 'tell me to add a custom connector in Claude under Settings, then Connectors, then Add custom connector, named Swiss Open Data with the URL {url}, and wait until I confirm',
-    reload: 'Tell me to enable the connector for this conversation or start a new one.',
-  },
-  {
-    id: 'instinct',
-    logo: '/agents/instinct.png',
-    name: 'Instinct',
-    inspect: [],
-    check:
-      'Check whether you can use custom MCP servers or connectors at all: Instinct publishes no connector setup, so if you cannot, say so and stop.',
-    add: 'if you can add a custom connector or remote MCP server, add one named Swiss Open Data with the URL {url}; otherwise tell me where your settings allow it, or that you cannot, and stop',
-    reload: 'Tell me to start a new conversation so the connector is loaded.',
+      'Check whether Swiss Open Data is already connected. A team admin may block external servers; if so, stop without trying to bypass the policy.',
+    add: 'add Swiss Open Data by its remote HTTPS MCP URL {url}, without credentials. If manual setup is required, ask me to use the desktop app: Connect apps → Add a custom connector → Remote HTTPS, enter the URL and choose Add plugin',
+    reload:
+      'Use or attach the connector in the next message. If it is not available, stop and say so.',
   },
 ];
 

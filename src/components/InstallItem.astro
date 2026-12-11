@@ -14,7 +14,13 @@ const id = `prompt-${agent.id}`;
 
 <div class="prompt" data-agent={agent.id}>
   <div class="prompt-head">
-    <p>{text.promptHint}</p>
+    <div>
+      <p class="prompt-support">
+        <strong>{agent.tested ? text.supportTested : text.supportDocumented}</strong>
+        {agent.docs && <a href={agent.docs}>{text.supportDocs}</a>}
+      </p>
+      <p>{text.promptHint}</p>
+    </div>
     <CopyButton target={id} label={text.copyPrompt} copiedMessage={text.copiedMsg} text={text} />
   </div>
   <textarea
@@ -22,7 +28,25 @@ const id = `prompt-${agent.id}`;
     readonly
     rows="12"
     spellcheck="false"
+    lang="en"
     aria-label={`${text.promptFor} ${agent.name}`}
     data-agent-prompt={agent.id}
   >{installPrompt(agent, Astro.site?.origin ?? '')}</textarea>
 </div>
+
+<style>
+  .prompt-support {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    margin-bottom: 4px;
+  }
+
+  .prompt-support strong {
+    color: var(--ink);
+  }
+
+  .prompt-support a {
+    text-decoration: underline;
+  }
+</style>

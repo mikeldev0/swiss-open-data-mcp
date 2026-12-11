@@ -17,7 +17,7 @@ Swiss Open Data MCP is a free, read-only Model Context Protocol server that give
 
 ## Positioning
 
-One endpoint, no API key, no account. Actions come from one tested catalogue, and the site counts only what is verified. Lite (`/mcp`) works everywhere; full (`/mcp/full`) lists every action as its own tool for clients that load tools on demand. The install prompt makes the agent detect its own client and choose the right endpoint.
+One endpoint, no API key, no account. Actions come from one tested catalogue, and the site counts only what is verified. Lite (`/mcp`) works with compatible remote MCP clients; full (`/mcp/full`) lists every action as its own tool for clients that load tools on demand. The install prompt makes the agent detect its own client and choose the right endpoint.
 
 ## Operating Context
 

@@ -45,6 +45,13 @@ const en = {
   factAccount: 'No account',
   factOpen: 'MIT, open source',
   chooseH: 'Choose your agent',
+  supportTested: 'Tested with this server',
+  supportDocumented: 'Client setup documented, not tested here',
+  supportDocs: 'Official setup guide',
+  compatibilityH: 'Using a chat app or browser?',
+  compatibilityP:
+    'Direct connections to this MCP endpoint have not been verified for Instinct, OpenAI Dots, Meta Muse or Claude Duet. Pasting a prompt does not give a chat app MCP access. If you only have a browser, open the original data source directly.',
+  compatibilitySources: 'See source links in the demo',
   promptHint:
     'Paste it into your agent. It checks its own setup, adds one connection and makes a test call.',
   copyPrompt: 'Copy install prompt',
@@ -145,6 +152,13 @@ export const messages: Record<Locale, Messages> = {
     factAccount: 'Kein Konto',
     factOpen: 'MIT, Open Source',
     chooseH: 'Wähle deinen Agenten',
+    supportTested: 'Mit diesem Server getestet',
+    supportDocumented: 'Einrichtung dokumentiert, hier nicht getestet',
+    supportDocs: 'Offizielle Anleitung',
+    compatibilityH: 'Nutzt du eine Chat-App oder einen Browser?',
+    compatibilityP:
+      'Eine direkte Verbindung zu diesem MCP-Endpunkt wurde für Instinct, OpenAI Dots, Meta Muse und Claude Duet nicht bestätigt. Ein eingefügter Prompt gibt einer Chat-App keinen MCP-Zugriff. Wenn du nur einen Browser hast, öffne die ursprüngliche Datenquelle direkt.',
+    compatibilitySources: 'Quellenlinks im Beispiel ansehen',
     promptHint:
       'Füge ihn in deinen Agenten ein. Er prüft seine Einrichtung, fügt eine Verbindung hinzu und macht einen Testaufruf.',
     copyPrompt: 'Installations-Prompt kopieren',
@@ -239,6 +253,13 @@ export const messages: Record<Locale, Messages> = {
     factAccount: 'Sans compte',
     factOpen: 'MIT, open source',
     chooseH: 'Choisissez votre agent',
+    supportTested: 'Testé avec ce serveur',
+    supportDocumented: 'Configuration documentée, non testée ici',
+    supportDocs: 'Guide officiel de configuration',
+    compatibilityH: 'Vous utilisez une application de chat ou un navigateur ?',
+    compatibilityP:
+      'La connexion directe à ce point d’accès MCP n’a pas été vérifiée pour Instinct, OpenAI Dots, Meta Muse et Claude Duet. Coller un prompt ne donne pas accès à MCP. Si vous n’avez qu’un navigateur, ouvrez directement la source de données d’origine.',
+    compatibilitySources: 'Voir les liens vers les sources dans la démo',
     promptHint:
       'Collez-le dans votre agent. Il vérifie sa configuration, ajoute une connexion et fait un appel de test.',
     copyPrompt: 'Copier le prompt d’installation',
@@ -334,6 +355,13 @@ export const messages: Record<Locale, Messages> = {
     factAccount: 'Senza account',
     factOpen: 'MIT, open source',
     chooseH: 'Scegli il tuo agente',
+    supportTested: 'Testato con questo server',
+    supportDocumented: 'Configurazione documentata, non testata qui',
+    supportDocs: 'Guida ufficiale alla configurazione',
+    compatibilityH: 'Usi un’app di chat o un browser?',
+    compatibilityP:
+      'La connessione diretta a questo endpoint MCP non è stata verificata per Instinct, OpenAI Dots, Meta Muse e Claude Duet. Incollare un prompt non dà accesso a MCP. Se hai solo un browser, apri direttamente la fonte originale dei dati.',
+    compatibilitySources: 'Vedi i link alle fonti nella demo',
     promptHint:
       'Incollalo nel tuo agente. Controlla la propria configurazione, aggiunge una connessione e fa una chiamata di prova.',
     copyPrompt: 'Copia il prompt di installazione',
@@ -429,6 +457,13 @@ export const messages: Record<Locale, Messages> = {
     factAccount: 'Nagin conto',
     factOpen: 'MIT, open source',
     chooseH: 'Tscherni Voss agent',
+    supportTested: 'Testà cun quest server',
+    supportDocumented: 'Configuraziun documentada, betg testada qua',
+    supportDocs: 'Instrucziun uffiziala',
+    compatibilityH: 'Duvrais Vus ina app da chat u in navigatur?',
+    compatibilityP:
+      'La colliaziun directa cun quest punct d’access MCP n’è betg verifitgada per Instinct, OpenAI Dots, Meta Muse e Claude Duet. Encollar in prompt na dat betg access a MCP. Sche Vus avais mo in navigatur, avri directamain la funtauna originala da las datas.',
+    compatibilitySources: 'Vesair ils links a las funtaunas en l’exempel',
     promptHint:
       'Encollai el en Voss agent. El controllescha sia configuraziun, agiunta ina colliaziun e fa in clom da test.',
     copyPrompt: 'Copiar il prompt d’installaziun',
@@ -524,6 +559,13 @@ export const messages: Record<Locale, Messages> = {
     factAccount: 'Sin cuenta',
     factOpen: 'MIT, código abierto',
     chooseH: 'Elige tu agente',
+    supportTested: 'Probado con este servidor',
+    supportDocumented: 'Configuración documentada, no probada aquí',
+    supportDocs: 'Guía oficial de configuración',
+    compatibilityH: '¿Usas una app de chat o un navegador?',
+    compatibilityP:
+      'No hemos verificado una conexión directa a este endpoint MCP con Instinct, OpenAI Dots, Meta Muse ni Claude Duet. Pegar un prompt no da acceso a MCP. Si solo tienes un navegador, abre directamente la fuente original de los datos.',
+    compatibilitySources: 'Ver los enlaces a las fuentes en la demo',
     promptHint:
       'Pégalo en tu agente. Comprueba su configuración, añade una conexión y hace una llamada de prueba.',
     copyPrompt: 'Copiar prompt de instalación',

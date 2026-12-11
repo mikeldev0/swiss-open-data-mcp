@@ -43,32 +43,39 @@ const groups: [string, Agent[]][] = [
         </span>
       </summary>
       <div class="picker-panel">
-        {groups.map(([title, list]) => (
-          <div class="picker-group">
-            <p>{title}</p>
-            <div class="agent-grid">
-              {list.map((agent) => (
-                <label for={`agent-${agent.id}`}>
-                  <input
-                    id={`agent-${agent.id}`}
-                    type="radio"
-                    name="agent"
-                    value={agent.id}
-                    checked={agent === agents[0]}
-                  />
-                  <img src={agent.logo} alt="" width="20" height="20" loading="lazy" />
-                  <span>{agent.name}</span>
-                </label>
-              ))}
+        {groups
+          .filter(([, list]) => list.length)
+          .map(([title, list]) => (
+            <div class="picker-group">
+              <p>{title}</p>
+              <div class="agent-grid">
+                {list.map((agent) => (
+                  <label for={`agent-${agent.id}`}>
+                    <input
+                      id={`agent-${agent.id}`}
+                      type="radio"
+                      name="agent"
+                      value={agent.id}
+                      checked={agent === agents[0]}
+                    />
+                    <img src={agent.logo} alt="" width="20" height="20" loading="lazy" />
+                    <span>{agent.name}</span>
+                  </label>
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
       </div>
     </details>
   </fieldset>
   {agents.map((agent) => (
     <InstallItem agent={agent} text={text} />
   ))}
+  <aside class="compatibility" aria-labelledby="compatibility-title">
+    <h2 id="compatibility-title">{text.compatibilityH}</h2>
+    <p>{text.compatibilityP}</p>
+    <a href="#demo">{text.compatibilitySources}</a>
+  </aside>
   <span class="sr" id="feedback" role="status"></span>
   <details class="manual">
     <summary>
@@ -93,3 +100,27 @@ const groups: [string, Agent[]][] = [
     </div>
   </details>
 </div>
+
+<style>
+  .compatibility {
+    padding: 14px 20px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .compatibility h2 {
+    margin: 0 0 4px;
+    color: var(--ink);
+    font-size: 14px;
+  }
+
+  .compatibility p {
+    margin: 0 0 4px;
+  }
+
+  .compatibility a {
+    text-decoration: underline;
+  }
+</style>

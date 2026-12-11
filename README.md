@@ -65,7 +65,7 @@ claude mcp add --transport http --scope user swiss-open-data https://swissdatamc
 codex mcp add swiss-open-data --url https://swissdatamcp.ch/mcp
 ```
 
-**Any other client** (JSON config)
+**For MCP clients that accept this JSON format** (otherwise follow the client’s documentation)
 
 ```json
 {
@@ -81,31 +81,36 @@ codex mcp add swiss-open-data --url https://swissdatamcp.ch/mcp
 
 | Endpoint    | Tools | Use it when                                                                                                                                                          |
 | ----------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/mcp`      | 11    | **Default.** Works everywhere. Long-tail sources go through `swiss_find_sources` → `swiss_describe_source` → `swiss_query_source`.                                   |
+| `/mcp`      | 11    | **Default for compatible Streamable HTTP MCP clients.** Long-tail sources go through `swiss_find_sources` → `swiss_describe_source` → `swiss_query_source`.          |
 | `/mcp/full` | 28    | Your client loads tools on demand (Claude Code Tool Search, OpenCode Code Mode, Codex deferred tools, Antigravity lazy loading). Every action is its own typed tool. |
 
 Both share the same validators, adapters and limits.
 
 <details>
-<summary><b>Tested clients</b></summary>
+<summary><b>Client compatibility: setup tested vs. documented only</b></summary>
 
-| Client                       | Version checked                         | Install prompt                                                                                                | `/mcp/full` on demand                                                                                      |
-| ---------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Claude Code                  | 2.1.341                                 | Tested on a clean profile and on re-install (one entry)                                                       | **Tested in a real session**: Tool Search loaded `swiss_departures` on demand and answered with its source |
-| Codex CLI                    | 0.174.0                                 | Tested on a clean profile and on re-install                                                                   | Documented (`codex features list`), not tested end to end                                                  |
-| OpenCode                     | 2.4.5                                   | Tested (documented `opencode.json` edit; `opencode mcp add --global` writes a key its own `mcp list` ignores) | Documented (Code Mode), not tested                                                                         |
-| Google Antigravity (`agy`)   | 1.5.25                                  | Tested on a clean profile and on re-install                                                                   | Documented (lazy by default), not tested                                                                   |
-| Hermes Agent                 | 0.18.0                                  | Tested (`config.yaml` edit; `hermes mcp add` asks an interactive question)                                    | Not used: the prompt always picks `/mcp`                                                                   |
-| VS Code (Copilot)            | not installed                           | Documented only (user `mcp.json`, `servers` with `type: "http"`)                                              | Not used: virtual tools are experimental, so the prompt picks `/mcp`                                       |
-| Grok Build (formerly Cursor) | not installed                           | Documented only (`~/.cursor/mcp.json`)                                                                        | Not used: no documented on-demand loading                                                                  |
-| OpenClaw                     | 2026.3.8 installed has no `mcp` command | Documented only (`openclaw mcp add … --transport streamable-http`, newer versions)                            | Not used: no documented setting                                                                            |
-| OpenAI Dots                  | Not tested here                         | Third-party guides only: a custom MCP connector added in ChatGPT (Developer mode), which dots use             | Not used                                                                                                   |
-| Meta Muse                    | Not tested here                         | Third-party guides only: a custom connector created in chat or under Settings → Connectors                    | Not used                                                                                                   |
-| Grok Bot                     | Not tested here                         | Third-party guides only: Connect apps → Add a custom connector                                                | Not used                                                                                                   |
-| Claude Duet                  | Not tested here                         | Third-party guides only: a custom connector in Claude (Settings → Connectors)                                 | Not used                                                                                                   |
-| Instinct                     | Not tested here                         | Private beta with no published connector setup; the prompt asks the agent to say so if it cannot              | Not used                                                                                                   |
+| Client                       | Version checked                         | Install prompt                                                                                                                                                           | `/mcp/full` on demand                                                                                      |
+| ---------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Claude Code                  | 2.1.341                                 | Tested on a clean profile and on re-install (one entry)                                                                                                                  | **Tested in a real session**: Tool Search loaded `swiss_departures` on demand and answered with its source |
+| Codex CLI                    | 0.174.0                                 | Tested on a clean profile and on re-install                                                                                                                              | Documented (`codex features list`), not tested end to end                                                  |
+| OpenCode                     | 2.4.5                                   | Tested (documented `opencode.json` edit; `opencode mcp add --global` writes a key its own `mcp list` ignores)                                                            | Documented (Code Mode), not tested                                                                         |
+| Google Antigravity (`agy`)   | 1.5.25                                  | Tested on a clean profile and on re-install                                                                                                                              | Documented (lazy by default), not tested                                                                   |
+| Hermes Agent                 | 0.18.0                                  | Tested (`config.yaml` edit; `hermes mcp add` asks an interactive question)                                                                                               | Not used: the prompt always picks `/mcp`                                                                   |
+| VS Code (Copilot)            | not installed                           | Documented only (user `mcp.json`, `servers` with `type: "http"`)                                                                                                         | Not used: virtual tools are experimental, so the prompt picks `/mcp`                                       |
+| Grok Build (formerly Cursor) | not installed                           | Documented only (`~/.cursor/mcp.json`)                                                                                                                                   | Not used: no documented on-demand loading                                                                  |
+| OpenClaw                     | 2026.3.8 installed has no `mcp` command | Documented only (`openclaw mcp add … --transport streamable-http`, newer versions)                                                                                       | Not used: no documented setting                                                                            |
+| Grok Bot                     | Not tested here                         | [Official remote HTTPS setup](https://docs.grok.com/grok-bot/computer-and-apps): add by URL or on desktop via Connect apps → Add a custom connector; team policies apply | Not used                                                                                                   |
 
 </details>
+
+**Other chat apps:** a prompt cannot give a client new tools. These surfaces do not have a verified direct installation of this server, so they have no installer button:
+
+- **Instinct** ([Spear Street](https://instinct.com/)): its [Connected Services policy](https://instinct.com/privacy-policy) describes a browser and connectors, not a public setup for arbitrary remote MCP servers. If your version says it cannot add one, do not paste the installer again.
+- **OpenAI Dots:** inheritance of a user-added MCP is not verified. [ChatGPT web](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) documents a separate route on eligible accounts/workspaces: Plugins → + → Add custom MCP server; creation permissions apply.
+- **Claude Duet:** [Duet uses configured Claude connectors](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet). Use the [Claude custom connector instructions](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) for your plan; verify an actual call in Duet before assuming it works there.
+- **Meta Muse:** [custom API connectors](https://www.meta.com/en-gb/help/superintelligence/1687253048996149/) are documented. That does not establish support for arbitrary Streamable HTTP MCP servers in consumer Muse.
+
+**No native MCP client?** If the agent has an approved browser, try a public source directly: [next departures from Zürich HB (JSON)](https://transport.opendata.ch/v1/stationboard?station=8503000&limit=3). Ask it to read three departure times and cite the link. This uses the Swiss transport API, **not** this MCP. If the agent has no browsing or HTTP tool either, it cannot fetch live results. [`/llms.txt`](https://swissdatamcp.ch/llms.txt) is a catalogue, not a live-data endpoint.
 
 ## Tools
 

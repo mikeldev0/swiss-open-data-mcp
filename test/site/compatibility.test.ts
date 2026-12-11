@@ -1,0 +1,36 @@
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { describe, expect, it } from 'vitest';
+import { siteUrl } from '../../site.config';
+import Install from '../../src/components/Install.astro';
+import { locales } from '../../src/i18n/locales';
+import { messages } from '../../src/i18n/messages';
+import { agents } from '../../src/lib/agents';
+
+const container = await AstroContainer.create({ astroConfig: { site: siteUrl } });
+
+describe.each(locales)('installer compatibility (%s)', (locale) => {
+  it('distinguishes evidence levels and keeps unverified chat apps out of the picker', async () => {
+    const text = messages[locale];
+    const html = await container.renderToString(Install, { props: { text } });
+    expect(html).toContain(text.compatibilityH);
+    expect(html).toContain(text.compatibilitySources);
+    expect(html).toContain('href="#demo"');
+    for (const [id, name] of [
+      ['instinct', 'Instinct'],
+      ['dots', 'OpenAI Dots'],
+      ['muse', 'Meta Muse'],
+      ['claude-duet', 'Claude Duet'],
+    ] as const) {
+      expect(html).toContain(name);
+      expect(html).not.toContain(`id="agent-${id}"`);
+      expect(html).not.toContain(`data-agent-prompt="${id}"`);
+    }
+    for (const agent of agents) {
+      const prompt = html
+        .split(`data-agent="${agent.id}"`)
+        .find((part) => part.includes(`id="prompt-${agent.id}"`));
+      expect(prompt).toContain(agent.tested ? text.supportTested : text.supportDocumented);
+      if (agent.docs) expect(prompt).toContain(`href="${agent.docs}"`);
+    }
+  });
+});
