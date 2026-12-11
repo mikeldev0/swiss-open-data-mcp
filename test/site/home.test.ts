@@ -2,7 +2,7 @@ import { siteUrl } from '../../site.config';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 import Home from '../../src/pages/[...locale].astro';
-import { languageTags, locales } from '../../src/i18n/locales';
+import { languageTags, locales, ogLocales } from '../../src/i18n/locales';
 
 const container = await AstroContainer.create({ astroConfig: { site: siteUrl } });
 
@@ -15,7 +15,14 @@ describe.each(locales)('landing page (%s)', (locale) => {
     expect(html).toMatch(/<link rel="canonical" href="https:\/\/[^"]+">/);
     expect(html.match(/<link rel="alternate" hreflang=/g)).toHaveLength(locales.length + 1);
     const json = /<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)?.[1] ?? '{}';
-    expect(JSON.parse(json)['@graph'][1].mainEntity).toHaveLength(3);
+    const graph = JSON.parse(json)['@graph'];
+    expect(graph[0].inLanguage).toBe(languageTags[locale]);
+    expect(graph[0].isBasedOn['@id']).toBe(graph[3]['@id']);
+    expect(graph[1].mainEntity).toHaveLength(3);
+    expect(graph[2]).toMatchObject({ '@type': 'WebSite', url: `${siteUrl}/` });
+    expect(graph[3]).toMatchObject({ '@type': 'SoftwareSourceCode' });
+    expect(html).toContain(`property="og:locale" content="${ogLocales[locale]}"`);
+    expect(html.match(/property="og:locale:alternate"/g)).toHaveLength(locales.length - 1);
     expect(html).toContain('claude mcp add --transport http --scope user swiss-open-data');
     expect(html).toContain('swiss_zurich_waste_calendar');
   });

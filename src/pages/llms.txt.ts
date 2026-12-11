@@ -18,6 +18,7 @@ export const GET: APIRoute = ({ site }) => {
 - MCP endpoint: ${new URL(endpointPath.lite, site).href} (Streamable HTTP, POST, read-only, no API key): core tools plus a search gateway.
 - Full endpoint: ${new URL(endpointPath.full, site).href}: every action as its own tool, for clients that load MCP tools on demand. Connect one of the two, never both.
 - Source code: ${repositoryUrl} (MIT)
+- Complete source catalogue (includes catalogue-only entries): ${repositoryUrl}/blob/main/src/mcp/catalog.ts
 - Requests are rate-limited per IP; results are capped and include a source link.
 - Data keeps each provider's licence and terms. Check original sources before relying on live departures.
 

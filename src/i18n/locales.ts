@@ -14,7 +14,7 @@ export const languageTags: Record<Locale, string> = {
 };
 
 export const ogLocales: Record<Locale, string> = {
-  en: 'en',
+  en: 'en_GB',
   de: 'de_CH',
   fr: 'fr_CH',
   it: 'it_CH',

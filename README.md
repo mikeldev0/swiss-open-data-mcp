@@ -138,7 +138,7 @@ Core tools, available on both endpoints:
 
 </details>
 
-The full directory is in [`src/mcp/catalog.ts`](src/mcp/catalog.ts) and is served at `/llms.txt`. It includes sources that do not have an integration yet.
+The full directory, including sources without a live integration, is in [`src/mcp/catalog.ts`](src/mcp/catalog.ts). The [agent guide](https://swissdatamcp.ch/llms.txt) lists the available endpoints, tools and actions.
 
 > [!NOTE]
 > Not covered yet: federal law text search (Fedlex SPARQL answers in 6–11 s, above the time limit), procedures per municipality (no reliable public source).

@@ -14,7 +14,12 @@ interface Props {
 
 const { locale, text } = Astro.props;
 const canonical = getAbsoluteLocaleUrl(locale);
-const ogImage = new URL('/og.png', Astro.site).href;
+const ogImage = new URL('/og-swiss-data.png', Astro.site).href;
+const ogImageAlt =
+  'Swiss Open Data MCP: Swiss public data for your agent. A sample chat finds an accessible toilet at Andreasplatz 3 in Basel.';
+const home = getAbsoluteLocaleUrl('en');
+const siteId = `${home}#website`;
+const sourceId = `${home}#source-code`;
 const structuredData = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -23,23 +28,37 @@ const structuredData = {
       name: 'Swiss Open Data MCP',
       url: canonical,
       description: text.meta,
-      inLanguage: locale,
+      inLanguage: languageTags[locale],
       applicationCategory: 'DeveloperApplication',
       operatingSystem: 'Any',
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'CHF' },
       license: 'https://opensource.org/license/mit',
-      codeRepository: repositoryUrl,
+      isBasedOn: { '@id': sourceId },
       featureList: tools.map((tool) => tool.name),
     },
     {
       '@type': 'FAQPage',
-      inLanguage: locale,
+      inLanguage: languageTags[locale],
       mainEntity: faq(text).map(({ q, a }) => ({
         '@type': 'Question',
         name: q,
         acceptedAnswer: { '@type': 'Answer', text: a },
       })),
+    },
+    {
+      '@type': 'WebSite',
+      '@id': siteId,
+      name: 'Swiss Open Data MCP',
+      url: home,
+    },
+    {
+      '@type': 'SoftwareSourceCode',
+      '@id': sourceId,
+      name: 'Swiss Open Data MCP',
+      codeRepository: repositoryUrl,
+      license: 'https://opensource.org/license/mit',
+      programmingLanguage: 'TypeScript',
     },
   ],
 };
@@ -65,17 +84,25 @@ const structuredData = {
     {locales.map((code) => (
       <link rel="alternate" hreflang={languageTags[code]} href={getAbsoluteLocaleUrl(code)} />
     ))}
-    <link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl('en')} />
+    <link rel="alternate" hreflang="x-default" href={home} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Swiss Open Data MCP" />
     <meta property="og:title" content={text.docTitle} />
     <meta property="og:description" content={text.meta} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={ogLocales[locale]} />
+    {locales
+      .filter((code) => code !== locale)
+      .map((code) => (
+        <meta property="og:locale:alternate" content={ogLocales[code]} />
+      ))}
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
     <!-- Scalable icon per colour scheme; ICO and PNG sizes for clients without SVG icons. -->
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link
