@@ -12,6 +12,11 @@ describe.each(locales)('installer compatibility (%s)', (locale) => {
   it('distinguishes evidence levels and keeps unverified chat apps out of the picker', async () => {
     const text = messages[locale];
     const html = await container.renderToString(Install, { props: { text } });
+    expect(html).toContain('id="http-access"');
+    expect(html).toContain(text.httpAccessH);
+    expect(html).toContain('data-copy="http-prompt"');
+    expect(html).toContain(text.copyHttpPrompt);
+    expect(html).toContain('id="http-prompt"');
     expect(html).toContain(text.compatibilityH);
     expect(html).toContain(text.compatibilitySources);
     expect(html).toContain('href="#demo"');

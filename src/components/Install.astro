@@ -2,6 +2,7 @@
 import type { Messages } from '../i18n/messages';
 import LucideIcon from '../icons/LucideIcon.astro';
 import { agents, isChatApp, manualConfig, type Agent } from '../lib/agents';
+import { httpPrompt } from '../lib/http-prompt';
 import { endpointPath } from '../mcp/names';
 import CopyButton from './CopyButton.astro';
 import InstallItem from './InstallItem.astro';
@@ -71,6 +72,31 @@ const groups: [string, Agent[]][] = [
   {agents.map((agent) => (
     <InstallItem agent={agent} text={text} />
   ))}
+  <details id="http-access" class="http-access">
+    <summary>
+      {text.httpAccessH}
+      <LucideIcon name="chevron-down" />
+    </summary>
+    <div class="prompt">
+      <div class="prompt-head">
+        <p>{text.httpAccessP}</p>
+        <CopyButton
+          target="http-prompt"
+          label={text.copyHttpPrompt}
+          copiedMessage={text.httpCopiedMsg}
+          text={text}
+        />
+      </div>
+      <textarea
+        id="http-prompt"
+        readonly
+        rows="12"
+        spellcheck="false"
+        lang="en"
+        aria-label={text.httpPromptLabel}
+      >{httpPrompt(Astro.site!.origin)}</textarea>
+    </div>
+  </details>
   <aside class="compatibility" aria-labelledby="compatibility-title">
     <h2 id="compatibility-title">{text.compatibilityH}</h2>
     <p>{text.compatibilityP}</p>
@@ -102,6 +128,30 @@ const groups: [string, Agent[]][] = [
 </div>
 
 <style>
+  .http-access {
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 88px;
+  }
+
+  .http-access summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .http-access summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .http-access[open] summary :global(.lucide-icon) {
+    transform: rotate(180deg);
+  }
+
   .compatibility {
     padding: 14px 20px;
     border-top: 1px solid var(--line);

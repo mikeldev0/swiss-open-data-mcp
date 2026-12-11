@@ -105,12 +105,18 @@ Both share the same validators, adapters and limits.
 
 **Other chat apps:** a prompt cannot give a client new tools. These surfaces do not have a verified direct installation of this server, so they have no installer button:
 
-- **Instinct** ([Spear Street](https://instinct.com/)): its [Connected Services policy](https://instinct.com/privacy-policy) describes a browser and connectors, not a public setup for arbitrary remote MCP servers. If your version says it cannot add one, do not paste the installer again.
+- **Instinct** ([Spear Street](https://instinct.com/)): its [Connected Services policy](https://instinct.com/privacy-policy) describes a browser and connectors, not a public setup for arbitrary remote MCP servers. If your version cannot add a server, use the separate HTTP option below only if outbound POST is permitted.
 - **OpenAI Dots:** inheritance of a user-added MCP is not verified. [ChatGPT web](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) documents a separate route on eligible accounts/workspaces: Plugins → + → Add custom MCP server; creation permissions apply.
 - **Claude Duet:** [Duet uses configured Claude connectors](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet). Use the [Claude custom connector instructions](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) for your plan; verify an actual call in Duet before assuming it works there.
 - **Meta Muse:** [custom API connectors](https://www.meta.com/en-gb/help/superintelligence/1687253048996149/) are documented. That does not establish support for arbitrary Streamable HTTP MCP servers in consumer Muse.
 
-**No native MCP client?** If the agent has an approved browser, try a public source directly: [next departures from Zürich HB (JSON)](https://transport.opendata.ch/v1/stationboard?station=8503000&limit=3). Ask it to read three departure times and cite the link. This uses the Swiss transport API, **not** this MCP. If the agent has no browsing or HTTP tool either, it cannot fetch live results. [`/llms.txt`](https://swissdatamcp.ch/llms.txt) is a catalogue, not a live-data endpoint.
+### Use it by HTTP without installing a connector
+
+[Copy the HTTP prompt for Instinct or another HTTP-capable agent](https://swissdatamcp.ch/#http-access). In one Instinct session, the agent sent `tools/list` and `tools/call` to `/mcp`, returning three Zürich HB departures and a source link. Nothing was installed or saved; it depends on an outbound HTTPS POST tool permitted in that session. The prompt includes the endpoint, headers, request bodies and a check for MCP errors even on HTTP 200. It is not a native MCP setup or a guarantee for other clients.
+
+**Reusing the recipe:** [Instinct’s privacy policy](https://instinct.com/privacy-policy) describes recall of past context, not a guarantee of lasting custom tools. You can ask it to remember the public recipe URL, then open a fresh chat and ask for a different station without pasting the recipe. Check that it recalls the method, performs a new HTTP call and cites the provider, rather than repeating the previous answer. Bookmark the link if recall fails.
+
+**Browser-only?** Try the [Zürich HB departures feed](https://transport.opendata.ch/v1/stationboard?station=8503000&limit=3) and ask the agent to read the times and cite its source. That uses the transport provider, **not** this MCP. Without browsing or an HTTP tool, the agent cannot fetch live results. [`/llms.txt`](https://swissdatamcp.ch/llms.txt) is a catalogue, not a live-data endpoint.
 
 ## Tools
 

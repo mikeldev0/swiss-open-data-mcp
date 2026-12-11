@@ -48,9 +48,15 @@ const en = {
   supportTested: 'Tested with this server',
   supportDocumented: 'Client setup documented, not tested here',
   supportDocs: 'Official setup guide',
+  httpAccessH: 'Instinct: use via HTTP',
+  httpAccessP:
+    'This method worked in one Instinct session. Paste the prompt into Instinct. It requires permission to send outbound HTTP POST requests. It does not install a connector or add persistent tools.',
+  copyHttpPrompt: 'Copy HTTP prompt',
+  httpCopiedMsg: 'HTTP prompt copied to clipboard.',
+  httpPromptLabel: 'HTTP prompt for Instinct',
   compatibilityH: 'Using a chat app or browser?',
   compatibilityP:
-    'Direct connections to this MCP endpoint have not been verified for Instinct, OpenAI Dots, Meta Muse or Claude Duet. Pasting a prompt does not give a chat app MCP access. If you only have a browser, open the original data source directly.',
+    'Native MCP connections to this endpoint have not been verified for Instinct, OpenAI Dots, Meta Muse or Claude Duet. A prompt alone does not enable native MCP. If you only have a browser, open the original data source directly.',
   compatibilitySources: 'See source links in the demo',
   promptHint:
     'Paste it into your agent. It checks its own setup, adds one connection and makes a test call.',
@@ -155,9 +161,15 @@ export const messages: Record<Locale, Messages> = {
     supportTested: 'Mit diesem Server getestet',
     supportDocumented: 'Einrichtung dokumentiert, hier nicht getestet',
     supportDocs: 'Offizielle Anleitung',
+    httpAccessH: 'Instinct: Zugriff über HTTP',
+    httpAccessP:
+      'Diese Methode hat in einer Instinct-Sitzung funktioniert. Füge den Prompt in Instinct ein. Dafür braucht Instinct die Erlaubnis, ausgehende HTTP-POST-Anfragen zu senden. Es wird kein Connector installiert, und es werden keine dauerhaften Tools hinzugefügt.',
+    copyHttpPrompt: 'HTTP-Prompt kopieren',
+    httpCopiedMsg: 'HTTP-Prompt in die Zwischenablage kopiert.',
+    httpPromptLabel: 'HTTP-Prompt für Instinct',
     compatibilityH: 'Nutzt du eine Chat-App oder einen Browser?',
     compatibilityP:
-      'Eine direkte Verbindung zu diesem MCP-Endpunkt wurde für Instinct, OpenAI Dots, Meta Muse und Claude Duet nicht bestätigt. Ein eingefügter Prompt gibt einer Chat-App keinen MCP-Zugriff. Wenn du nur einen Browser hast, öffne die ursprüngliche Datenquelle direkt.',
+      'Eine native Verbindung zu diesem MCP-Endpunkt wurde für Instinct, OpenAI Dots, Meta Muse und Claude Duet nicht bestätigt. Ein Prompt allein aktiviert kein natives MCP. Wenn du nur einen Browser hast, öffne die ursprüngliche Datenquelle direkt.',
     compatibilitySources: 'Quellenlinks im Beispiel ansehen',
     promptHint:
       'Füge ihn in deinen Agenten ein. Er prüft seine Einrichtung, fügt eine Verbindung hinzu und macht einen Testaufruf.',
@@ -256,9 +268,15 @@ export const messages: Record<Locale, Messages> = {
     supportTested: 'Testé avec ce serveur',
     supportDocumented: 'Configuration documentée, non testée ici',
     supportDocs: 'Guide officiel de configuration',
+    httpAccessH: 'Instinct : accès via HTTP',
+    httpAccessP:
+      'Cette méthode a fonctionné lors d’une session Instinct. Collez le prompt dans Instinct. L’envoi de requêtes HTTP POST sortantes doit être autorisé. Aucun connecteur n’est installé et aucun outil n’est ajouté de façon permanente.',
+    copyHttpPrompt: 'Copier le prompt HTTP',
+    httpCopiedMsg: 'Prompt HTTP copié dans le presse-papiers.',
+    httpPromptLabel: 'Prompt HTTP pour Instinct',
     compatibilityH: 'Vous utilisez une application de chat ou un navigateur ?',
     compatibilityP:
-      'La connexion directe à ce point d’accès MCP n’a pas été vérifiée pour Instinct, OpenAI Dots, Meta Muse et Claude Duet. Coller un prompt ne donne pas accès à MCP. Si vous n’avez qu’un navigateur, ouvrez directement la source de données d’origine.',
+      'La connexion native à ce point d’accès MCP n’a pas été vérifiée pour Instinct, OpenAI Dots, Meta Muse et Claude Duet. Un prompt ne suffit pas à activer la prise en charge native de MCP. Si vous n’avez qu’un navigateur, ouvrez directement la source de données d’origine.',
     compatibilitySources: 'Voir les liens vers les sources dans la démo',
     promptHint:
       'Collez-le dans votre agent. Il vérifie sa configuration, ajoute une connexion et fait un appel de test.',
@@ -358,9 +376,15 @@ export const messages: Record<Locale, Messages> = {
     supportTested: 'Testato con questo server',
     supportDocumented: 'Configurazione documentata, non testata qui',
     supportDocs: 'Guida ufficiale alla configurazione',
+    httpAccessH: 'Instinct: accesso via HTTP',
+    httpAccessP:
+      'Questo metodo ha funzionato in una sessione di Instinct. Incolla il prompt in Instinct. Serve l’autorizzazione per inviare richieste HTTP POST in uscita. Non installa connettori né aggiunge strumenti permanenti.',
+    copyHttpPrompt: 'Copia il prompt HTTP',
+    httpCopiedMsg: 'Prompt HTTP copiato negli appunti.',
+    httpPromptLabel: 'Prompt HTTP per Instinct',
     compatibilityH: 'Usi un’app di chat o un browser?',
     compatibilityP:
-      'La connessione diretta a questo endpoint MCP non è stata verificata per Instinct, OpenAI Dots, Meta Muse e Claude Duet. Incollare un prompt non dà accesso a MCP. Se hai solo un browser, apri direttamente la fonte originale dei dati.',
+      'La connessione nativa a questo endpoint MCP non è stata verificata per Instinct, OpenAI Dots, Meta Muse e Claude Duet. Un prompt da solo non attiva il supporto nativo per MCP. Se hai solo un browser, apri direttamente la fonte originale dei dati.',
     compatibilitySources: 'Vedi i link alle fonti nella demo',
     promptHint:
       'Incollalo nel tuo agente. Controlla la propria configurazione, aggiunge una connessione e fa una chiamata di prova.',
@@ -460,9 +484,15 @@ export const messages: Record<Locale, Messages> = {
     supportTested: 'Testà cun quest server',
     supportDocumented: 'Configuraziun documentada, betg testada qua',
     supportDocs: 'Instrucziun uffiziala',
+    httpAccessH: 'Instinct: access via HTTP',
+    httpAccessP:
+      'Questa metoda ha funcziunà en ina sesida dad Instinct. Encollai il prompt en Instinct. Per trametter dumondas HTTP POST dovra Instinct ina permissiun. Nagina installaziun dad in connector e nagins instruments permanents.',
+    copyHttpPrompt: 'Copiar il prompt HTTP',
+    httpCopiedMsg: 'Prompt HTTP copià en la memoria provisorica.',
+    httpPromptLabel: 'Prompt HTTP per Instinct',
     compatibilityH: 'Duvrais Vus ina app da chat u in navigatur?',
     compatibilityP:
-      'La colliaziun directa cun quest punct d’access MCP n’è betg verifitgada per Instinct, OpenAI Dots, Meta Muse e Claude Duet. Encollar in prompt na dat betg access a MCP. Sche Vus avais mo in navigatur, avri directamain la funtauna originala da las datas.',
+      'La colliaziun nativa cun quest punct d’access MCP n’è betg verifitgada per Instinct, OpenAI Dots, Meta Muse e Claude Duet. In prompt sulet na dat nagin access nativ a MCP. Sche Vus avais mo in navigatur, avri directamain la funtauna originala da las datas.',
     compatibilitySources: 'Vesair ils links a las funtaunas en l’exempel',
     promptHint:
       'Encollai el en Voss agent. El controllescha sia configuraziun, agiunta ina colliaziun e fa in clom da test.',
@@ -562,9 +592,15 @@ export const messages: Record<Locale, Messages> = {
     supportTested: 'Probado con este servidor',
     supportDocumented: 'Configuración documentada, no probada aquí',
     supportDocs: 'Guía oficial de configuración',
+    httpAccessH: 'Instinct: usar por HTTP',
+    httpAccessP:
+      'Este método funcionó en una sesión de Instinct. Pega el prompt en Instinct. Necesita permiso para enviar solicitudes HTTP POST. No instala ningún conector ni añade herramientas persistentes.',
+    copyHttpPrompt: 'Copiar prompt HTTP',
+    httpCopiedMsg: 'Prompt HTTP copiado en el portapapeles.',
+    httpPromptLabel: 'Prompt HTTP para Instinct',
     compatibilityH: '¿Usas una app de chat o un navegador?',
     compatibilityP:
-      'No hemos verificado una conexión directa a este endpoint MCP con Instinct, OpenAI Dots, Meta Muse ni Claude Duet. Pegar un prompt no da acceso a MCP. Si solo tienes un navegador, abre directamente la fuente original de los datos.',
+      'No hemos verificado una conexión MCP nativa a este endpoint con Instinct, OpenAI Dots, Meta Muse ni Claude Duet. Un prompt por sí solo no activa el acceso nativo a MCP. Si solo tienes un navegador, abre directamente la fuente original de los datos.',
     compatibilitySources: 'Ver los enlaces a las fuentes en la demo',
     promptHint:
       'Pégalo en tu agente. Comprueba su configuración, añade una conexión y hace una llamada de prueba.',
