@@ -20,7 +20,7 @@ from make_film import mono, sans
 
 W, H, FPS = 1920, 1080, 30
 BG, CARD, INK, MUTED, FAINT, LINE = "#f7f7f4", "#ffffff", "#111214", "#5f636b", "#8b9098", "#e7e6e2"
-RED, LIVE, PUBLISHED = "#e5484d", "#1f9d5c", "#4f5bd5"
+RED, LIVE, PUBLISHED = "#da291c", "#1f9d5c", "#4f5bd5"
 
 INTRO, PICKER, ASK, CLOSE, BRAND, BLACK = 5.4, 2.4, 5.2, 3.8, 4.2, 0.6
 STARTS = {"intro": 0.0, "picker": INTRO, "ask": INTRO + PICKER}
