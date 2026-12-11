@@ -99,77 +99,25 @@ components:
 
 # Design System: Swiss Open Data MCP
 
-## Overview
+<!-- impeccable:design-map -->
 
-The category standard for developer tools, executed at the craft level of Linear and Raycast. The page sells one action, copying an install prompt, and proves the product with real recorded calls. Hierarchy comes from luminance and weight, not from colour or decoration. The page follows the device's light or dark scheme; the header toggle pins one.
+Name: Swiss Open Data MCP
+Colors: primary: signal-red-dark #e5484d; neutral: ground-dark #08090a; neutral: ground-light #ffffff
+Fonts: Hanken Grotesk (display, section, lead, body, ui, control, meta, caption); JetBrains Mono (compact, data, tag)
+Type sizes: display clamp(2.4rem, 4.6vw, 3.6rem), section clamp(1.6rem, 2.6vw, 2.1rem), lead 1.125rem, body 16px, ui 15px, control 14px, meta 13px, caption 12px, compact 12.5px, data 13px, tag 11px
+Spacing: xs 4px, sm 8px, md 16px, lg 22px, section 120px
+Radius: tail 4px, tag 6px, control 8px, bubble 12px, card 14px, pill 999px
+Rules:
 
-Key characteristics:
-
-- One near-black and one white ground; every surface steps by luminance.
-- Hairline borders, translucent in dark mode.
-- One red signal accent, reserved for the brand mark and delays.
-- Mono for anything an agent reads: tool names, prompts, table data, freshness tags.
-
-## Colors
-
-Every token has a light and a dark value, served through CSS `light-dark()`.
-
-### Primary
-
-- **Signal red** (`#c8281c` / `#e5484d`): the brand mark, the departure delay, selection. Never a button fill.
-
-### Neutral
-
-- **Ground** (`#ffffff` / `#08090a`), **panel** (`#ffffff` / `#0f1011`), **raised** (`#f3f4f6` / `#16171a`).
-- **Ink** (`#111827` / `#f7f8f8`), **muted** (`#4b5563` / `#a1a6ae`), **faint** (`#6b7280` / `#8a8f98`).
-
-### Named Rules
-
-**The Freshness Rule.** Green, indigo and amber mean only `live`, `published` and `estimated`. They appear only as tinted mono tags, never as decoration.
-
-**The Ink Button Rule.** The primary action is an ink-filled button (inverted ground); red is never used for a button.
-
-## Typography
-
-Hanken Grotesk for the voice, JetBrains Mono for the data.
-
-### Hierarchy
-
-- **Display:** 600 weight, tight tracking (-0.035em), two-tone headline (second line in faint ink, weight 500).
-- **Section:** 600 weight, -0.02em.
-- **Lead and body:** 1.125rem and 16px, 1.6 line height.
-- **UI text:** 15px chat and answers, 14px controls, 13px meta, 12px captions.
-- **Data and tags:** mono 11–13px.
-
-## Layout
-
-A centred wrap with a two-column hero (pitch beside the installer) that collapses to one column at 900px. On mobile the installer follows the pitch directly and the counters come after it. Sections are separated by generous space, not by rules or bands.
-
-## Elevation & Depth
-
-Flat surfaces. Elevation is declared once, by a hairline border and a step in luminance; nothing carries a shadow.
-
-## Shapes
-
-Radii: 6px tags, 8px controls, 14px cards and panels, full pill for agent chips and freshness tags. Chat bubbles are 12px with one 4px corner.
-
-## Components
-
-- **Installer panel:** agent chips (a radio group), the prompt with an ink copy button, and a collapsed manual block.
-- **Recorded chat card:** the question bubble, a "called `tool`" line, a data table, then the freshness tag, source link and coverage.
-- **Action row:** mono tool name, a one-sentence purpose, the freshness tag and the coverage; 8 rows, then a disclosure.
-- **Footer:** brand and licence, then Project, Use and Resources columns.
-
-## Do's and Don'ts
-
-Do's:
-
-- Do show only data recorded from real calls, with its source and date.
-- Do keep motion to entrances and icon micro-motions, and switch it all off under reduced motion.
-- Do derive every counter from the tested catalogue.
-
-Don'ts:
-
+- The Freshness Rule. Green, indigo and amber mean only `live`, `published` and `estimated`.
+- The Ink Button Rule. The primary action is an ink-filled button (inverted ground); red is never used for a button.
+  Don't:
 - Don't add eyebrow labels, gradient text or a hero metric band; counts read inline in a sentence.
 - Don't use red for anything except the mark, delays and selection.
 - Don't use brand logos for agents; use their names.
+  Do:
+- Do show only data recorded from real calls, with its source and date.
+- Do keep motion to entrances and icon micro-motions, and switch it all off under reduced motion.
+- Do derive every counter from the tested catalogue.
+  Components (8): Installer panel, Recorded chat card, Action row, Footer, Copy Install Prompt, Agent Chip, Freshness Tag, Recorded Chat Card
+  Full: .impeccable/design-full.md (read a section when you need its detail)
