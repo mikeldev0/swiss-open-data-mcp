@@ -34,6 +34,12 @@ interface OdsSearch {
   }[];
 }
 
+/** Resolve a provider ID under its own portal. Absent IDs/dot segments are not dataset links. */
+function odsDatasetLink(base: string, id: string): string | undefined {
+  if (!id || id === '.' || id === '..') return undefined;
+  return `${base}/explore/dataset/${encodeURIComponent(id)}/`;
+}
+
 export function registerCatalog({ tool, api }: Registry): void {
   tool(
     'swiss_catalog_search',
@@ -70,6 +76,7 @@ export function registerCatalog({ tool, api }: Registry): void {
         base,
         results.map((d) => ({
           id: d.dataset_id,
+          link: odsDatasetLink(base, d.dataset_id),
           title: d.metas?.default?.title,
           licence: d.metas?.default?.license,
           has_records: d.has_records,

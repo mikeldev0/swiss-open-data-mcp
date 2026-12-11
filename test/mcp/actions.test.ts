@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { messages } from '../../src/i18n/messages';
 import { monthsAgo } from '../../src/mcp/sources/economy';
 import { call, connect, noUpstream } from '../helpers';
 
@@ -28,9 +29,14 @@ describe('action finder', () => {
     ['Wann fährt der nächste Zug ab Bern?', 'swiss_departures'],
     ['How do I get from Bern to Lausanne?', 'swiss_transport_connections'],
     ['Verbindung von Basel nach Chur', 'swiss_transport_connections'],
+    ['Comment aller de Berne à Lausanne ?', 'swiss_transport_connections'],
+    ['¿Cómo llego de Berna a Lausana?', 'swiss_transport_connections'],
     ['wheelchair accessible toilet near Basel SBB', 'swiss_basel_toilets'],
     ['baño accesible en Basilea', 'swiss_basel_toilets'],
     ['Züri WC', 'swiss_zurich_toilets'],
+    ['public toilets near Zürich HB', 'swiss_zurich_toilets'],
+    ['Abfallkalender Zürich', 'swiss_zurich_waste_calendar'],
+    ['swiss_exchange_rates', 'swiss_exchange_rates'],
     ['where can my dog run off leash in Basel', 'swiss_basel_dog_areas'],
     ['Hundezone Freilauf', 'swiss_basel_dog_areas'],
     ['euro to franc exchange rate', 'swiss_exchange_rates'],
@@ -45,6 +51,15 @@ describe('action finder', () => {
     expect((await find(query))[0]?.action).toBe(expected);
   });
 
+  it.each(Object.entries(messages))(
+    'routes all three landing-page demos in %s',
+    async (_locale, copy) => {
+      expect((await find(copy.qCommute))[0]?.action).toBe('swiss_transport_connections');
+      expect((await find(copy.qWaste))[0]?.action).toBe('swiss_zurich_waste_calendar');
+      expect((await find(copy.qMoney))[0]?.action).toBe('swiss_exchange_rates');
+    },
+  );
+
   it('returns at most three short cards by default, without schemas', async () => {
     const cards = await find('train');
     expect(cards.length).toBeLessThanOrEqual(3);
@@ -52,6 +67,24 @@ describe('action finder', () => {
     expect(cards[0]).toMatchObject({ coverage: 'Switzerland', freshness: 'live' });
     expect(await find('train', 1)).toHaveLength(1);
     expect(await find('qzxvbnm')).toEqual([]);
+  });
+
+  it.each([
+    'How do I register my residence in Zürich?',
+    'Wie melde ich meinen Wohnsitz in Zürich an?',
+    'How do I get a passport in Zürich?',
+    'How do I change my name in Basel?',
+    'How do I open an account at the SNB?',
+    'Züri',
+    'Basel SBB',
+    'what is it in Switzerland?',
+  ])('does not suggest unrelated actions for %s', async (query) => {
+    expect(await find(query)).toEqual([]);
+  });
+
+  it('does not suggest the other city for a local amenity', async () => {
+    const cards = await find('public toilets near Zürich HB');
+    expect(cards.map(({ action }) => action)).toEqual(['swiss_zurich_toilets']);
   });
 
   it('tells the lite client how to reach a non-core action', async () => {

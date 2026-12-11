@@ -12,6 +12,10 @@ describe.each(agents)('install prompt for $name', (agent) => {
     expect(prompt).toMatch(/Never add a second connection/);
     expect(prompt).toMatch(/leave every other server untouched/);
     expect(prompt).toContain('swiss_departures');
+    expect(prompt).not.toMatch(/\bcat\s+[^\n`]*mcp\.json/);
+    expect(prompt).toContain('Never print full settings');
+    expect(prompt).toContain('exactly matches');
+    expect(prompt).toContain('stop and report a name collision without printing that URL');
     expect(prompt).toMatch(/Do not use web search/);
     expect(prompt).toMatch(/do not say it worked until a real swiss_departures call/);
     expect(prompt).toMatch(/do not install software, change permissions or ask me for credentials/);

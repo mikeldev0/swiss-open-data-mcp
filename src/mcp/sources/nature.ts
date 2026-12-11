@@ -20,15 +20,17 @@ const meteoColumns: Record<string, string> = {
 
 /** Picks one station row from the MeteoSwiss semicolon CSV and names its columns. */
 export function meteoRow(csv: string, code: string): Record<string, string | number> | null {
-  const [header = '', ...rows] = csv.trim().split('\n');
+  const [header = '', ...rows] = csv.trim().split(/\r?\n/);
   const row = rows.find((line) => line.startsWith(`${code};`));
   if (!row) return null;
   const values = row.split(';');
-  const out: Record<string, string | number> = { station: code, time_utc: values[1] ?? '' };
+  const out: Record<string, string | number> = { station: code, time_utc: values[1]?.trim() ?? '' };
   header.split(';').forEach((name, i) => {
     const label = meteoColumns[name];
-    const value = values[i];
-    if (label && value !== undefined && value !== '-') out[label] = Number(value);
+    const raw = values[i]?.trim();
+    if (!label || !raw) return;
+    const value = Number(raw);
+    if (Number.isFinite(value)) out[label] = value;
   });
   return out;
 }

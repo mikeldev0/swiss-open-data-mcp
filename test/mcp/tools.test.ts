@@ -43,6 +43,34 @@ describe('core tools', () => {
     }
   });
 
+  it('returns a citable ODS dataset page per result, without inventing timestamps', async () => {
+    const results = ['100031', 'unit/test?', '..'].map((dataset_id) => ({
+      dataset_id,
+      has_records: true,
+    }));
+    const client = await connect(async () => Response.json({ results }));
+    try {
+      const result = await call(client, 'swiss_catalog_search', {
+        portal: 'basel',
+        query: 'toilets',
+      });
+      expect(result.structuredContent).toEqual({
+        source: 'https://data.bs.ch',
+        data: [
+          { id: '100031', has_records: true, link: 'https://data.bs.ch/explore/dataset/100031/' },
+          {
+            id: 'unit/test?',
+            has_records: true,
+            link: 'https://data.bs.ch/explore/dataset/unit%2Ftest%3F/',
+          },
+          { id: '..', has_records: true },
+        ],
+      });
+    } finally {
+      await client.close();
+    }
+  });
+
   it('rejects dataset ids that are paths', async () => {
     const client = await connect(async () => Response.json({}));
     try {

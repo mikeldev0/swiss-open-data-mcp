@@ -101,6 +101,7 @@ export const mobility: Record<string, SourceOperations> = {
             geometryFormat: 'esrijson',
           })
         )
+          .filter(({ attributes }) => attributes?.available === true)
           .slice(0, limit)
           .map(({ geometry: g, attributes: a }) => ({
             provider: a.provider_name,

@@ -42,15 +42,40 @@ const per100g = [
   'salt',
 ];
 
+const isFiniteNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
+
 export function summarizePrices({ unix_seconds: times, price, unit }: Prices) {
-  const values = price.filter((v): v is number => v !== null);
-  const last = price.findLastIndex((v) => v !== null);
+  let latest: { time: Date; price: number } | undefined;
+  let min = Infinity;
+  let max = -Infinity;
+  let sum = 0;
+  let mean = 0;
+  let count = 0;
+  for (let i = 0; i < Math.min(times.length, price.length); i++) {
+    const timestamp = times[i];
+    const value = price[i];
+    if (!isFiniteNumber(value) || !isFiniteNumber(timestamp)) continue;
+    const time = new Date(timestamp * 1000);
+    if (!Number.isFinite(time.getTime())) continue;
+    if (!latest || time >= latest.time) latest = { time, price: value };
+    min = Math.min(min, value);
+    max = Math.max(max, value);
+    sum += value;
+    count++;
+    // Use a weighted mean without summing huge prices or subtracting opposite extremes.
+    mean = mean - mean / count + value / count;
+  }
+  if (!latest) return { unit, latest: null, min: null, max: null, mean: null };
+  if (Number.isFinite(sum)) mean = sum / count;
+  else mean = Math.min(max, Math.max(min, mean));
+
   return {
     unit,
-    latest: { time: new Date((times[last] ?? 0) * 1000).toISOString(), price: price[last] },
-    min: Math.min(...values),
-    max: Math.max(...values),
-    mean: Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 100) / 100,
+    latest: { time: latest.time.toISOString(), price: latest.price },
+    min,
+    max,
+    mean: Math.abs(mean) > Number.MAX_VALUE / 100 ? mean : Math.round(mean * 100) / 100,
   };
 }
 

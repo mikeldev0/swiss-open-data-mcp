@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { version } from '../../package.json';
 import { createApi, InputError, toolError, type Api, type Fetcher } from './http';
 import { closedWorldTools, findActionsTool, gatewayTools, type Profile } from './names';
@@ -58,7 +58,7 @@ export function makeServer(fetcher: Fetcher = fetch, profile: Profile = 'lite'):
       {
         description,
         // Widened so the SDK's conditional callback type resolves; handler keeps the precise type.
-        inputSchema: inputSchema as z.ZodRawShape,
+        inputSchema: z.strictObject(inputSchema as z.ZodRawShape),
         annotations: {
           readOnlyHint: true,
           destructiveHint: false,

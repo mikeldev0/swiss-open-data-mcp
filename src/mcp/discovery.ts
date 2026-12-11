@@ -30,30 +30,67 @@ const aliases: Readonly<Record<string, string>> = {
     'national datasets|datenkatalog|catalogue national|catalogo nazionale|catálogo nacional|catalogs da datas avertas',
 };
 
-// Per-action intents, so the finder can tell apart actions of one source (departures vs
-// connections). Keyed by tool name; the source aliases above still apply to every action.
+// A question must name an action's domain, not merely a city, provider, or word
+// from its description. Keep phrases intact: e.g. "change" is not "taux de change".
+const toiletTerms =
+  'toilet|toilets|wc|toilette|toilettes|rollstuhlgängig|bagno|bagni|servizi igienici|baño|baños|aseo';
 const actionAliases: Readonly<Record<string, string>> = {
   swiss_departures:
-    'next train|next departures|departure board|abfahrten|nächster zug|wann fährt|abfahrtstafel|prochains départs|tableau des départs|prossime partenze|próximas salidas|próximo tren',
+    'train|trains|timetable|departure|departures|bus schedule|zugabfahrten|fahrplan|abfahrten|nächster zug|wann fährt|abfahrtstafel|horaire train|départs|orario treni|partenze treno|prossime partenze|salidas de tren|horario autobús|próximas salidas|próximo tren|tren',
   swiss_transport_connections:
-    'connection|journey|route from|how do i get|verbindung|von nach|itinéraire|correspondance|collegamento|itinerario|conexión|cómo llego',
-  swiss_basel_toilets:
-    'toilet|public toilet|accessible toilet|wheelchair toilet|wc|toilette|rollstuhlgängig|toilettes accessibles|bagno|servizi igienici|baño|baño accesible|aseo',
-  swiss_zurich_toilets:
-    'toilet zurich|toilet in zurich|zürich wc|züri wc|toilette zürich|toilettes zurich|bagno zurigo|baño zúrich|aseo zúrich',
+    'connection|connections|train journey|route from|train from|train to|how do i get from|comment aller de|comment se rendre de|come arrivo da|wie komme ich von|verbindung|itinéraire|correspondance|collegamento|itinerario|conexión|cómo llego de|cómo voy de|come vado da|co vegn jau da|traffic public',
+  swiss_basel_toilets: toiletTerms,
+  swiss_zurich_toilets: toiletTerms,
   swiss_basel_dog_areas:
-    'dog|dog park|off leash|dog zone|hund|hundezone|freilauf|leinenpflicht|chien|zone canine|cane|area cani|perro|zona canina|pipican',
+    'dog park|dog zone|dog area|dog areas|off leash|leash zone|hundezone|freilauf|leinenpflicht|zone canine|area cani|zona canina|pipican',
   swiss_exchange_rates:
-    'exchange rate|currency|euro to franc|wechselkurs|devisenkurs|taux de change|tasso di cambio|tipo de cambio|cambio euro franco',
+    'exchange rate|exchange rates|currency conversion|how many francs|wie viele franken|combien de francs|quanti franchi|quants francs|cuántos francos|eur chf|eur to chf|usd to chf|euro to franc|wechselkurs|devisenkurs|taux de change|tasso di cambio|tipo de cambio|cambio euro franco',
   swiss_consumer_prices:
     'inflation|consumer prices|cpi|teuerung|landesindex|konsumentenpreise|prix à la consommation|inflazione|prezzi al consumo|inflación|ipc|precios al consumo',
   swiss_policy_rate:
     'interest rate|policy rate|saron|leitzins|taux directeur|tasso guida|tipo de interés|tipo oficial',
   swiss_weather_now:
-    'temperature now|how warm|wie warm|il fait combien|quanto fa caldo|qué temperatura',
+    'weather|temperature now|how warm|wie warm|il fait combien|quanto fa caldo|qué temperatura',
+  swiss_river_stations: 'gauging station|gauging stations|river station|river stations',
   swiss_river_latest:
-    'how warm is the aare|aare temperature|wie warm ist die aare|temperatura del río',
-  swiss_postal_codes: 'postcode|zip code|plz|npa|cap',
+    'how warm is the aare|aare temperature|wie warm ist die aare|temperatura del río|water temperature|river flow|river level|abfluss|pegel|wassertemperatur|débit rivière|niveau rivière|portata fiume|livello fiume|caudal río|nivel río',
+  swiss_postal_codes: 'postcode|postcodes|postal code|zip code|plz|npa|cap',
+  swiss_geo_search: 'geocode|geocoding|address lookup|find address|find an address|street address',
+  swiss_elevation: 'elevation|altitude|height above sea level|höhe über meer',
+  swiss_place_names: 'place name|place names|gazetteer|ortsnamen',
+  swiss_map_layer_at_point: 'map layer|building zone',
+  swiss_shared_mobility_nearby: 'shared scooters|shared cars|shared mobility',
+  swiss_parliament_search: 'parliament|parliamentary motions',
+  swiss_zurich_waste_calendar:
+    'waste calendar|garbage collection|rubbish collection|rubbish collected|trash pickup|abfall abgeholt|déchets|rifiuti|rument|recogen la basura',
+  swiss_bitcoin_chf: 'bitcoin|btc',
+  swiss_food_product: 'nutri score|allergens',
+  swiss_alemannic_wikipedia: 'alemannic wikipedia|alemannische wikipedia',
+  swiss_species_count: 'species count|species occurrences',
+};
+
+// Source intents are only inherited when they describe this particular operation.
+// For example, "altitude" must not also match the address search at the same provider.
+const aliasSourceByAction: Readonly<Record<string, string>> = {
+  swiss_postal_codes: 'openplz',
+  swiss_map_layer_at_point: 'geo-layers',
+  swiss_shared_mobility_nearby: 'shared-mobility',
+  swiss_weather_now: 'meteoswiss',
+  swiss_electricity_spot_price: 'energy-charts',
+  swiss_parliament_search: 'parliament',
+  swiss_zurich_waste_calendar: 'openerz',
+  swiss_food_product: 'openfoodfacts',
+  swiss_species_count: 'gbif',
+  swiss_sun_times: 'sun',
+};
+const localPlaces: Readonly<Record<string, string>> = {
+  basel: 'basel|basle|bâle|basilea',
+  zurich: 'zürich|züri|zuerich|zurigo|turitg',
+};
+const localScopeBySource: Readonly<Record<string, string>> = {
+  basel: 'basel',
+  zurich: 'zurich',
+  openerz: 'zurich',
 };
 
 const stopwords = new Set(
@@ -107,6 +144,8 @@ function entry<T>({ item, id, name, fields, hintText = '' }: EntryInput<T>): Ent
   };
 }
 
+const hasPhrase = (padded: string, phrase: string) => padded.includes(' ' + phrase + ' ');
+
 function relevance<T>(e: Entry<T>, query: string, tokens: Set<string>): number {
   if (e.id === query) return 10000;
   if (e.name === query) return 9000;
@@ -114,7 +153,7 @@ function relevance<T>(e: Entry<T>, query: string, tokens: Set<string>): number {
   for (const token of tokens) if (e.tokens.has(token)) points++;
   if (!points) return 0;
   const padded = ' ' + query + ' ';
-  const phrase = e.hints.some((hint) => padded.includes(' ' + hint + ' '));
+  const phrase = e.hints.some((hint) => hasPhrase(padded, hint));
   return points + (phrase ? 3 : 0);
 }
 
@@ -145,23 +184,23 @@ const sourceIndex = sources.map((source) =>
   }),
 );
 
-const sourceOf = (id: string) => sources.find((s) => s.id === id);
 const actionIndex = actions.map((action) => {
-  const source = sourceOf(action.source);
+  const hint = aliasSourceByAction[action.tool];
+  // Even without curated synonyms, new actions are discoverable by their human-readable name.
+  const name = action.tool.replace(/^swiss_/, '').replaceAll('_', ' ');
+  const hints = [name, actionAliases[action.tool], hint && aliases[hint]].filter(Boolean).join('|');
   return entry({
     item: action,
     id: action.tool,
     name: action.tool,
-    fields: [
-      action.tool,
-      action.description,
-      action.source,
-      source?.name ?? '',
-      source?.category ?? '',
-    ],
-    hintText: [actionAliases[action.tool], aliases[action.source]].filter(Boolean).join('|'),
+    fields: [action.tool, action.description],
+    hintText: hints,
   });
 });
+
+const placeHints = Object.entries(localPlaces).map(
+  ([place, hints]) => [place, hints.split('|').map(normalize)] as const,
+);
 
 export interface DiscoveryFilters {
   query?: string | undefined;
@@ -182,5 +221,23 @@ export function findSources({ query, category, live_only, browse }: DiscoveryFil
 
 /** The best actions for a question; every action is backed by a live operation. */
 export function findActions(query: string, limit: number): Action[] {
-  return rank(actionIndex, query).slice(0, limit);
+  const phrase = normalize(query);
+  const padded = ' ' + phrase + ' ';
+  const tokens = words(phrase);
+  const places = placeHints
+    .filter(([, hints]) => hints.some((hint) => hasPhrase(padded, hint)))
+    .map(([place]) => place);
+
+  return actionIndex
+    .map((candidate) => {
+      if (candidate.id === phrase) return { candidate, score: 10000 };
+      const scope = localScopeBySource[candidate.item.source];
+      if (scope && places.length && !places.includes(scope)) return { candidate, score: 0 };
+      if (!candidate.hints.some((hint) => hasPhrase(padded, hint))) return { candidate, score: 0 };
+      return { candidate, score: relevance(candidate, phrase, tokens) };
+    })
+    .filter(({ score }) => score > 0)
+    .toSorted((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(({ candidate }) => candidate.item);
 }

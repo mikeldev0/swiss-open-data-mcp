@@ -108,6 +108,17 @@ describe('one catalogue, two endpoints', () => {
         arguments: { ...params, latitude: 52 },
       });
       expect(invalid.isError).toBe(true);
+      const extras = { ...params, unused: true };
+      const directExtra = await full.callTool({
+        name: 'swiss_map_layer_at_point',
+        arguments: extras,
+      });
+      const gatewayExtra = await lite.callTool({
+        name: 'swiss_query_source',
+        arguments: { source: 'geo-layers', operation: 'at_point', params: extras },
+      });
+      expect(directExtra.isError).toBe(true);
+      expect(gatewayExtra.isError).toBe(true);
     } finally {
       await Promise.all([lite.close(), full.close()]);
     }

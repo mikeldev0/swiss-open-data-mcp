@@ -93,7 +93,7 @@ export const agents: Agent[] = [
     logo: '/agents/grok-build.svg',
     name: 'Grok Build (Cursor)',
     docs: 'https://docs.grok.com/build/agents-window/mcp',
-    inspect: ['cat ~/.cursor/mcp.json'],
+    inspect: [],
     add: 'in ~/.cursor/mcp.json add "swiss-open-data": { "url": "{url}" } inside the top-level "mcpServers" object, creating the file if it is missing and keeping valid JSON; then check the server under Customize in the Agents Window',
     reload:
       'Tell me to reload the editor or restart the Grok Build session; if the server fails, read the MCP Logs in the Output panel.',
@@ -177,6 +177,11 @@ function firstStep(agent: Agent): string {
     ? ` Read the ${agent.name} MCP docs if a step below does not match your version: ${agent.docs}`
     : '';
   if (agent.check) return agent.check + docs;
+  if (!agent.inspect.length)
+    return (
+      'Inspect MCP settings locally with a parser, reporting only whether Swiss Open Data is configured and which of its two public endpoints matches. Never print the settings file.' +
+      docs
+    );
   return `Find out what you are running: ${agent.inspect.map((c) => `\`${c}\``).join(', ')}.${docs}`;
 }
 
@@ -190,11 +195,12 @@ export function installPrompt(agent: Agent, origin: string): string {
 
 1. ${firstStep(agent)}
 ${choose}
-3. If a server named swiss-open-data, or any server whose URL starts with ${origin}/mcp, already exists: keep it if it points to the endpoint you chose; if it points to the other one, replace only that entry. Never add a second connection to this server, and leave every other server untouched.
+3. If the name swiss-open-data is already used by a different URL than either official endpoint, stop and report a name collision without printing that URL or changing anything. If any server whose URL exactly matches ${lite} or ${full} (ignoring a trailing slash), already exists: keep it if it points to the endpoint you chose; if it points to the other one, replace only that entry. Never add a second connection to this server, and leave every other server untouched.
 4. Otherwise add it: ${fill(agent.add, '<chosen endpoint>')}.
 5. ${agent.reload}
 6. Then call the swiss_departures tool with station "Zürich HB" and limit 3. Do not use web search. Tell me the departures, the source link and the freshness the tool returned.
 
+Privacy: filter any configuration or CLI output locally before displaying it. Report only Swiss Open Data connection status, its public endpoint, and the feature flags needed here. Never print full settings, unrelated URLs, headers, tokens, or environment variables.
 Rules: do not install software, change permissions or ask me for credentials. If you cannot edit the configuration or the tool is not available yet, tell me the exact step to take and do not say it worked until a real swiss_departures call has returned data.
 (Optional, Linux only: if I already use the mcpfs adapter, mention that it can mount this server too; do not install it.)`;
 }

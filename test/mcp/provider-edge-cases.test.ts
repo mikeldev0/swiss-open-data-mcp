@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest';
+import { meteoRow } from '../../src/mcp/sources/nature';
+import { summarizePrices } from '../../src/mcp/sources/society';
+import recorded from '../fixtures/providers.json';
+import { call, connect } from '../helpers';
+
+describe('MeteoSwiss CSV', () => {
+  it('omits empty and invalid measurements while retaining zero and the last CRLF column', () => {
+    const csv = [
+      'Station/Location;Date;tre200s0;rre150z0;sre000z0;ure200s0;fu3010z0;fu3010z1',
+      'SMA;202612102310;;  ;-;Infinity;not-a-number;0.00',
+      'BER;202612102310;0',
+    ].join('\r\n');
+    expect(meteoRow(csv, 'SMA')).toEqual({
+      station: 'SMA',
+      time_utc: '202612102310',
+      gust_kmh: 0,
+    });
+    expect(meteoRow(csv, 'BER')).toEqual({
+      station: 'BER',
+      time_utc: '202612102310',
+      temperature_c: 0,
+    });
+  });
+});
+
+describe('Energy Charts price summary', () => {
+  const unit = 'EUR / MWh';
+
+  it('uses only aligned finite price and valid timestamp pairs', () => {
+    expect(
+      summarizePrices({
+        unix_seconds: [200, 150, NaN, 1e20, 100, 300, 400, 500],
+        price: [0, -2, 99, 99, 6, null, Infinity, NaN, -999],
+        unit,
+      }),
+    ).toEqual({
+      unit,
+      latest: { time: '1970-01-01T00:03:20.000Z', price: 0 },
+      min: -2,
+      max: 6,
+      mean: 1.33,
+    });
+  });
+
+  it('reports no values explicitly rather than inventing a price at the epoch', async () => {
+    const client = await connect(
+      async () => Response.json({ unix_seconds: [null, 100], price: [100, null, 1], unit }),
+      'full',
+    );
+    try {
+      const result = await call(client, 'swiss_electricity_spot_price', {});
+      expect(result.isError).toBeFalsy();
+      expect(result.structuredContent?.data).toEqual({
+        unit,
+        latest: null,
+        min: null,
+        max: null,
+        mean: null,
+      });
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('summarizes large arrays without spreading arguments to min and max', () => {
+    const length = 200_000;
+    const unix_seconds = Array.from({ length }, (_, i) => i + 1);
+    const price = Array<number>(length).fill(10);
+    expect(summarizePrices({ unix_seconds, price, unit })).toMatchObject({
+      min: 10,
+      max: 10,
+      mean: 10,
+    });
+  });
+});
+
+describe('shared-mobility availability', () => {
+  it('accepts only the provider’s boolean true, before applying the limit', async () => {
+    const fixture = recorded.swiss_shared_mobility_nearby;
+    const [sample] = JSON.parse(fixture.body);
+    const vehicles = [false, 'false', 1, undefined, true, true].map((available, index) => ({
+      ...sample,
+      attributes: { ...sample.attributes, provider_name: `provider-${index}`, available },
+    }));
+    const client = await connect(async () => Response.json(vehicles), 'full');
+    try {
+      const result = await call(client, 'swiss_shared_mobility_nearby', {
+        ...fixture.args,
+        limit: 1,
+      });
+      expect(result.isError).toBeFalsy();
+      expect(result.structuredContent?.data).toEqual([
+        {
+          provider: 'provider-4',
+          vehicle: sample.attributes.vehicle_type,
+          available: true,
+          latitude: sample.geometry.y,
+          longitude: sample.geometry.x,
+        },
+      ]);
+    } finally {
+      await client.close();
+    }
+  });
+});
