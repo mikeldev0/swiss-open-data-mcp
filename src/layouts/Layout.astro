@@ -14,7 +14,7 @@ interface Props {
 
 const { locale, text } = Astro.props;
 const canonical = getAbsoluteLocaleUrl(locale);
-const ogImage = new URL('/og-swiss-data.png', Astro.site).href;
+const ogImage = new URL('/og-swiss-data-flag.png', Astro.site).href;
 const ogImageAlt =
   'Swiss Open Data MCP: Swiss public data for your agent. A sample chat finds an accessible toilet at Andreasplatz 3 in Basel.';
 const home = getAbsoluteLocaleUrl('en');
