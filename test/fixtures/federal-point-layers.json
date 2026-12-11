@@ -1,0 +1,40 @@
+{
+  "recorded_on_utc": "2026-12-11",
+  "landmark": "Federal Palace, Bern",
+  "latitude": 46.94655,
+  "longitude": 7.4442,
+  "reduction": "Actual Identify replies; only the first matched feature and the attributes consumed by the existing operation are retained. The footprint query can return nearby features. These are not fixtures for any proposed new operation.",
+  "solar_roof": {
+    "source": "Swiss Federal Office of Energy (SFOE)",
+    "request": "https://api3.geo.admin.ch/rest/services/ech/MapServer/identify?geometry=7.4442%2C46.94655&geometryType=esriGeometryPoint&layers=all%3Ach.bfe.solarenergie-eignung-daecher&sr=4326&tolerance=5&mapExtent=7.442200000000001%2C46.94455%2C7.4462%2C46.948550000000004&imageDisplay=200%2C200%2C96&returnGeometry=false&limit=3",
+    "body": {
+      "results": [
+        {
+          "attributes": {
+            "klasse_text": "Mittel##Moyenne##Media##Mean##Mittel",
+            "flaeche": 1.3920407217,
+            "stromertrag": 209,
+            "ausrichtung": -96,
+            "neigung": 66
+          }
+        }
+      ]
+    }
+  },
+  "building_zone": {
+    "source": "Federal Office for Spatial Development (ARE)",
+    "request": "https://api3.geo.admin.ch/rest/services/ech/MapServer/identify?geometry=7.4442%2C46.94655&geometryType=esriGeometryPoint&layers=all%3Ach.are.bauzonen&sr=4326&tolerance=5&mapExtent=7.442200000000001%2C46.94455%2C7.4462%2C46.948550000000004&imageDisplay=200%2C200%2C96&returnGeometry=false&limit=3",
+    "body": {
+      "results": [
+        {
+          "attributes": {
+            "name": "Bern",
+            "kt_kz": "BE",
+            "ch_bez_d": "Zentrumszonen",
+            "ch_bez_f": "Zones centrales"
+          }
+        }
+      ]
+    }
+  }
+}
