@@ -276,6 +276,7 @@ li {
 /* The second line in the accent red. */
 h1 span {
   color: var(--accent);
+  opacity: 0.75;
   font-weight: 500;
 }
 .lead {
