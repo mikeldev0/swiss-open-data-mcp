@@ -25,7 +25,7 @@ describe('homepage demo queries', () => {
     expect(options).toMatchObject({
       method: 'POST',
       mode: 'same-origin',
-      credentials: 'omit',
+      credentials: 'same-origin',
       redirect: 'error',
     });
     expect(options?.signal).toBeInstanceOf(AbortSignal);

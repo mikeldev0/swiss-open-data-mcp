@@ -1283,14 +1283,17 @@ h1 span {
     transform-origin: center;
     transform-box: fill-box;
   }
-  .turn:not([hidden]) .q {
-    animation: demo-enter 0.22s var(--ease-out);
+  .turn[data-replay] :is(.answer, .src),
+  .turn[data-replay='typing'] .reasoning {
+    opacity: 0;
+  }
+  .turn[data-replay='tool'] .reasoning summary span {
+    animation: demo-pulse 1s ease-in-out;
   }
 }
-@keyframes demo-enter {
-  from {
-    opacity: 0.65;
-    transform: translateY(3px);
+@keyframes demo-pulse {
+  50% {
+    opacity: 0.55;
   }
 }
 @keyframes spin {

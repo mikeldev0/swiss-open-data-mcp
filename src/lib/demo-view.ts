@@ -1,5 +1,7 @@
 import { DemoRateLimitError, queryDemo, type DemoKey, type DemoResult } from './demo-query';
 
+import { demoPresentation } from './motion';
+
 type Labels = Record<
   | 'loading'
   | 'checked'
@@ -116,6 +118,7 @@ export function enableDemo(chat: HTMLElement): void {
   const run = controls.querySelector<HTMLButtonElement>('[data-demo-run]')!;
   const labels: Labels = JSON.parse(chat.dataset['labels']!);
   const locale = chat.dataset['locale']!;
+  const presentation = demoPresentation(chat);
   let selected = 0;
   let busy = false;
   let rateLimited = false;
@@ -129,6 +132,7 @@ export function enableDemo(chat: HTMLElement): void {
   async function check() {
     if (busy || rateLimited) return;
     busy = true;
+    presentation.stop();
     const turn = turns[selected]!;
     const status = turn.querySelector<HTMLElement>('[role="status"]')!;
     status.classList.remove('sr');
@@ -138,6 +142,7 @@ export function enableDemo(chat: HTMLElement): void {
     try {
       const result = await queryDemo(keys[selected]!);
       const message = showResult(turn, result, labels, locale);
+      presentation.reveal(turn);
       // The visible provenance is non-live; announce the checked time without repeating it visually.
       status.classList.add('sr');
       status.textContent = message;
@@ -156,7 +161,13 @@ export function enableDemo(chat: HTMLElement): void {
       if (!rateLimited) run.removeAttribute('aria-disabled');
     }
   }
-  for (const [i, button] of topics.entries()) button.addEventListener('click', () => select(i));
+  for (const [i, button] of topics.entries()) {
+    button.addEventListener('click', () => {
+      select(i);
+      if (busy) presentation.stop();
+      else presentation.replay(turns[i]!);
+    });
+  }
   run.addEventListener('click', () => void check());
   select(0);
   controls.hidden = false;

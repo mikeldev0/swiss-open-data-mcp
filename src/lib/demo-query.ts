@@ -127,7 +127,7 @@ export async function queryDemo(key: DemoKey, fetcher: typeof fetch = fetch): Pr
   const response = await fetcher(endpointPath.full, {
     method: 'POST',
     mode: 'same-origin',
-    credentials: 'omit',
+    credentials: 'same-origin',
     redirect: 'error',
     cache: 'no-store',
     signal: AbortSignal.timeout(8000),
