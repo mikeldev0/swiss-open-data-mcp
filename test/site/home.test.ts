@@ -25,5 +25,10 @@ describe.each(locales)('landing page (%s)', (locale) => {
     expect(html.match(/property="og:locale:alternate"/g)).toHaveLength(locales.length - 1);
     expect(html).toContain('claude mcp add --transport http --scope user swiss-open-data');
     expect(html).toContain('swiss_zurich_waste_calendar');
+    expect(html.match(/data-demo-stamp/g)).toHaveLength(3);
+    expect(html.match(/<article class="turn">/g)).toHaveLength(3);
+    expect(html).toMatch(/class="prompts" hidden/);
+    expect(html).toContain('data-demo-run');
+    expect(html).toContain('0.91978');
   });
 });

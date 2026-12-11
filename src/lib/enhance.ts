@@ -1,7 +1,7 @@
 // Progressive enhancement only: the page is complete without JavaScript.
 import { endpointPath } from '../mcp/names';
 import { agents, installPrompt, manualConfig } from './agents';
-import { choreograph } from './motion';
+import { enableDemo } from './demo-view';
 
 /** Points the endpoint and every install prompt at the origin serving the page (also local dev). */
 function useCurrentOrigin(): void {
@@ -128,5 +128,5 @@ export function enhance(): void {
     button.hidden = false;
     button.addEventListener('click', () => void copy(button, feedback));
   }
-  choreograph();
+  for (const chat of document.querySelectorAll<HTMLElement>('[data-demo]')) enableDemo(chat);
 }

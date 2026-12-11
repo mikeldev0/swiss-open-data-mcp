@@ -25,6 +25,19 @@ const wasteKind = {
   cardboard: text.wasteCardboard,
   organic: text.wasteOrganic,
 };
+const labels = {
+  checked: text.demoChecked,
+  loading: text.demoLoading,
+  empty: text.demoEmpty,
+  error: text.demoError,
+  limited: text.demoLimited,
+  bags: text.wasteBags,
+  cardboard: text.wasteCardboard,
+  organic: text.wasteOrganic,
+  month: text.thMonth,
+  by: text.thBy,
+  snb: text.snb,
+};
 const say = {
   commute: { ...commute, question: text.qCommute, coverage: text.covSwitzerland },
   waste: { ...waste, question: text.qWaste, coverage: text.covZurich },
@@ -33,7 +46,7 @@ const say = {
 ---
 
 <SectionContainer id="demo" title={text.demoTitle} intro={text.demoP}>
-  <div class="chat" data-thinking={text.thinking}>
+  <div class="chat" data-demo data-labels={JSON.stringify(labels)} data-locale={intl}>
     <div class="chat-head">
       <span>{text.chatTitle}</span>
       <div class="prompts" hidden>
@@ -42,8 +55,9 @@ const say = {
             {topic}
           </button>
         ))}
-        <button class="replay" type="button" aria-label={text.replay}>
+        <button class="demo-run" type="button" data-demo-run>
           <LucideIcon name="rotate-ccw" />
+          <span>{text.demoRun}</span>
         </button>
       </div>
     </div>

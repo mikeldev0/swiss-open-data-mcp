@@ -21,7 +21,7 @@ One endpoint, no API key, no account. Actions come from one tested catalogue, an
 
 ## Operating Context
 
-The visitor reads the page on a laptop or phone, then switches to their agent to paste the prompt. Prompts are long text that must be copied whole. The page is static, prerendered and works without JavaScript; JavaScript only adds copying and motion.
+The visitor reads the page on a laptop or phone, then switches to their agent to paste the prompt. Prompts are long text that must be copied whole. The page is static, prerendered and works without JavaScript; JavaScript adds copying, motion and an optional read-only demo refresh. The three recorded answers remain available without JavaScript.
 
 ## Capabilities and Constraints
 
@@ -38,7 +38,7 @@ Name: Swiss Open Data MCP. Domain: swissdatamcp.ch. Proposition (English): "Swis
 
 ## Evidence on Hand
 
-- Real tool calls recorded on 2026-12-10 against live providers (Zürich HB departures, Basel accessible toilets). Use only these, dated, with sources.
+- The homepage starts with three sourced examples recorded on 2026-12-10 (trains, Zürich waste, SNB exchange rates). Only an explicit refresh replaces an example with a new MCP result. The time checked is not the publication date of the underlying data.
 - No testimonials, user counts or benchmarks exist. Do not invent them.
 
 ## Product Principles

@@ -1,0 +1,174 @@
+import { DemoRateLimitError, queryDemo, type DemoKey, type DemoResult } from './demo-query';
+
+import { demoPresentation } from './motion';
+
+type Labels = Record<
+  | 'loading'
+  | 'checked'
+  | 'empty'
+  | 'error'
+  | 'limited'
+  | 'bags'
+  | 'cardboard'
+  | 'organic'
+  | 'month'
+  | 'by'
+  | 'snb',
+  string
+>;
+const keys: DemoKey[] = ['commute', 'waste', 'money'];
+
+function formatted(value: Date, locale: string, options: Intl.DateTimeFormatOptions): string {
+  return new Intl.DateTimeFormat(locale, { timeZone: 'Europe/Zurich', ...options }).format(value);
+}
+
+function row(values: string[], label = false): HTMLTableRowElement {
+  const tr = document.createElement('tr');
+  for (const [i, value] of values.entries()) {
+    const cell = document.createElement(label && i === 0 ? 'th' : 'td');
+    if (label && i === 0) cell.setAttribute('scope', 'row');
+    cell.textContent = value;
+    tr.appendChild(cell);
+  }
+  return tr;
+}
+
+function tableRows(result: DemoResult, locale: string, labels: Labels): HTMLTableRowElement[] {
+  if (result.kind === 'commute') {
+    const time = (stamp: string) =>
+      formatted(new Date(stamp), locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    return result.rows.map((trip) => {
+      const tr = row([time(trip.departs), time(trip.arrives), trip.train, trip.platform ?? '—']);
+      if (trip.delay !== null && trip.delay > 0) {
+        const late = document.createElement('small');
+        late.textContent = '+' + String(trip.delay) + '′';
+        tr.cells[0]?.appendChild(late);
+      }
+      return tr;
+    });
+  }
+  if (result.kind === 'waste') {
+    const words = new Map([
+      ['waste', labels.bags],
+      ['cardboard', labels.cardboard],
+      ['organic', labels.organic],
+    ]);
+    return result.rows.map((entry) =>
+      row(
+        [
+          formatted(new Date(entry.date), locale, {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+            timeZone: 'UTC',
+          }),
+          entry.waste.map((kind) => words.get(kind) ?? kind).join(' · '),
+        ],
+        true,
+      ),
+    );
+  }
+  const rate = result.rows[0];
+  return rate
+    ? [
+        row([rate.per, 'CHF ' + rate.chf], true),
+        row(
+          [
+            labels.month,
+            formatted(new Date(rate.month + '-01T00:00:00Z'), locale, {
+              month: 'long',
+              year: 'numeric',
+              timeZone: 'UTC',
+            }),
+          ],
+          true,
+        ),
+        row([labels.by, labels.snb], true),
+      ]
+    : [];
+}
+
+function showResult(turn: HTMLElement, result: DemoResult, labels: Labels, locale: string) {
+  const body = turn.querySelector('tbody')!;
+  const rows = tableRows(result, locale, labels);
+  const empty = turn.querySelector<HTMLElement>('[data-empty]')!;
+  body.replaceChildren(...rows);
+  empty.hidden = rows.length > 0;
+  turn.querySelector('table')!.hidden = rows.length === 0;
+  const stamp = turn.querySelector<HTMLElement>('[data-demo-stamp]')!;
+  stamp.textContent =
+    labels.checked +
+    ' ' +
+    formatted(new Date(), locale, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZoneName: 'short',
+    });
+  return rows.length ? stamp.textContent : labels.empty;
+}
+
+/** HTML keeps the three dated examples if JavaScript is unavailable. Requests are click-only. */
+export function enableDemo(chat: HTMLElement): void {
+  const turns = [...chat.querySelectorAll<HTMLElement>('.turn')];
+  const topics = [...chat.querySelectorAll<HTMLButtonElement>('[data-turn]')];
+  const controls = chat.querySelector<HTMLElement>('.prompts')!;
+  const run = controls.querySelector<HTMLButtonElement>('[data-demo-run]')!;
+  const labels: Labels = JSON.parse(chat.dataset['labels']!);
+  const locale = chat.dataset['locale']!;
+  const presentation = demoPresentation(chat);
+  let selected = 0;
+  let busy = false;
+  let rateLimited = false;
+
+  function select(index: number) {
+    selected = index;
+    for (const [i, turn] of turns.entries()) turn.hidden = i !== index;
+    for (const [i, button] of topics.entries())
+      button.setAttribute('aria-pressed', String(i === index));
+  }
+  async function check() {
+    if (busy || rateLimited) return;
+    busy = true;
+    presentation.stop();
+    const turn = turns[selected]!;
+    const status = turn.querySelector<HTMLElement>('[role="status"]')!;
+    status.classList.remove('sr');
+    status.textContent = labels.loading;
+    run.setAttribute('aria-disabled', 'true');
+    turn.querySelector('.answer')!.setAttribute('aria-busy', 'true');
+    try {
+      const result = await queryDemo(keys[selected]!);
+      const message = showResult(turn, result, labels, locale);
+      presentation.reveal(turn);
+      // The visible provenance is non-live; announce the checked time without repeating it visually.
+      status.classList.add('sr');
+      status.textContent = message;
+    } catch (error) {
+      status.textContent = error instanceof DemoRateLimitError ? labels.limited : labels.error;
+      if (error instanceof DemoRateLimitError) {
+        rateLimited = true;
+        window.setTimeout(() => {
+          rateLimited = false;
+          run.removeAttribute('aria-disabled');
+        }, 60_000);
+      }
+    } finally {
+      busy = false;
+      turn.querySelector('.answer')!.removeAttribute('aria-busy');
+      if (!rateLimited) run.removeAttribute('aria-disabled');
+    }
+  }
+  for (const [i, button] of topics.entries()) {
+    button.addEventListener('click', () => {
+      select(i);
+      if (busy) presentation.stop();
+      else presentation.replay(turns[i]!);
+    });
+  }
+  run.addEventListener('click', () => void check());
+  select(0);
+  controls.hidden = false;
+}
