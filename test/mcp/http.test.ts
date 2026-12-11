@@ -21,6 +21,45 @@ describe('readBoundedBody', () => {
 });
 
 describe('provider requests', () => {
+  it('uses the media type required by the fixed Fedlex endpoint', async () => {
+    const api = createApi(async (_url, init) => {
+      expect(new Headers(init?.headers).get('Accept')).toBe('application/sparql-results+json');
+      return Response.json({ results: { bindings: [] } });
+    });
+    await expect(
+      api('https://fedlex.data.admin.ch/sparqlendpoint', { query: 'fixture' }),
+    ).resolves.toEqual({ results: { bindings: [] } });
+  });
+
+  it('decodes an explicitly requested Latin-1 provider feed without changing the UTF-8 default', async () => {
+    const api = createApi(
+      async () => new Response(Uint8Array.from([0x5a, 0xfc, 0x72, 0x69, 0x63, 0x68])),
+    );
+    await expect(api('https://example.test/latin1', {}, 'text-latin1')).resolves.toBe('Zürich');
+  });
+
+  it('preserves repeated parameters and keeps quote POSTs fixed and bounded', async () => {
+    const seen: { url: string; init?: RequestInit | undefined }[] = [];
+    const api = createApi(async (url, init) => {
+      seen.push({ url: String(url), init });
+      return Response.json({ ok: true });
+    });
+    await api('https://example.test/connections', { 'via[]': ['Biel', 'Bern'] });
+    expect(new URL(seen[0]!.url).searchParams.getAll('via[]')).toEqual(['Biel', 'Bern']);
+    const url = 'https://transport.opendata.ch/v1/fare';
+    await expect(api.postJson(url, { sections: ['fixture'] })).resolves.toEqual({ ok: true });
+    expect(seen[1]?.init).toMatchObject({
+      method: 'POST',
+      redirect: 'manual',
+      body: '{"sections":["fixture"]}',
+    });
+    expect(new Headers(seen[1]?.init?.headers).get('Content-Type')).toBe('application/json');
+    expect(seen[1]?.init?.signal).toBeInstanceOf(AbortSignal);
+    await expect(api.postJson(url, 'ü'.repeat(150_000))).rejects.toThrow(/size limit/);
+    await expect(api.postJson('https://example.test/', {})).rejects.toThrow(/Unexpected/);
+    expect(seen).toHaveLength(2);
+  });
+
   it('reject oversized provider bodies', async () => {
     const api = createApi(async () => new Response('x'.repeat(1_500_001)));
     await expect(api('https://example.test/')).rejects.toThrow(/exceeds size limit/);

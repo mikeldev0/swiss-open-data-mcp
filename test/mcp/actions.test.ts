@@ -25,6 +25,9 @@ describe('action finder', () => {
       ?.data as Card[];
 
   it.each([
+    ['How much is the train from Bern to Basel?', 'swiss_transport_fare'],
+    ['llegadas en Bern', 'swiss_station_events'],
+    ['nearest stop in Genève', 'swiss_transport_locations'],
     ['next trains from Zürich HB', 'swiss_departures'],
     ['Wann fährt der nächste Zug ab Bern?', 'swiss_departures'],
     ['How do I get from Bern to Lausanne?', 'swiss_transport_connections'],

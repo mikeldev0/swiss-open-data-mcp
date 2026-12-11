@@ -1,3 +1,4 @@
+import { metresBetween, type Point } from './distance';
 import { z } from 'zod';
 import type { Api } from '../http';
 import { coords, resultLimit } from '../schema';
@@ -13,10 +14,6 @@ const toiletInput = {
   limit: resultLimit,
 };
 
-interface Point {
-  lat: number;
-  lon: number;
-}
 interface Nearby {
   geo_point_2d: Point;
   distance_m: number;
@@ -90,15 +87,6 @@ interface ZurichToilet {
   };
 }
 
-/** Great-circle distance in metres. */
-function metresBetween(a: Point, b: Point): number {
-  const rad = Math.PI / 180;
-  const h =
-    Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 +
-    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lon - a.lon) * rad) / 2) ** 2;
-  return 2 * 6_371_000 * Math.asin(Math.sqrt(h));
-}
-
 export const local: Record<string, SourceOperations> = {
   zurich: {
     toilets_nearby: operation(
@@ -152,14 +140,15 @@ export const local: Record<string, SourceOperations> = {
         freshness: 'published',
         citation: 'https://data.bs.ch/explore/dataset/100031/',
       },
-      toiletInput,
-      async (api, { accessible_only, ...near }) =>
+      { ...toiletInput, eurokey_only: z.boolean().default(false) },
+      async (api, { accessible_only, eurokey_only, ...near }) =>
         (
           await nearby<Toilet>(
             api,
             '100031',
             near,
-            accessible_only ? "typ = 'rollstuhlgängig'" : "typ != 'Dusche'",
+            (accessible_only ? "typ = 'rollstuhlgängig'" : "typ != 'Dusche'") +
+              (eurokey_only ? ' and eurokey = true' : ''),
           )
         ).map((t) => ({
           name: t.bezeichnung,

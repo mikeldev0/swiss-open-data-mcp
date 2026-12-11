@@ -35,6 +35,29 @@ const aliases: Readonly<Record<string, string>> = {
 const toiletTerms =
   'toilet|toilets|wc|toilette|toilettes|rollstuhlgängig|bagno|bagni|servizi igienici|baño|baños|aseo';
 const actionAliases: Readonly<Record<string, string>> = {
+  swiss_trail_closures:
+    'trail closure|hiking trail closed|hiking detour|wegsperrung|wanderweg gesperrt|fermeture sentier|chiusura sentiero|cierre senderos|cierre de senderos|desvío sendero',
+  swiss_weather_stations_nearby:
+    'nearest weather station|weather stations nearby|nächste wetterstation|station météo proche|stazione meteo vicina|estación meteorológica cercana',
+  swiss_municipality_lookup:
+    'municipality code|municipality codes|municipal register|gemeindeverzeichnis|bfs nummer|registre des communes|numéro ofs|codice comune|código municipal|registro de municipios',
+  swiss_seismic_events:
+    'earthquake|earthquakes|seismic events|erdbeben|séisme|séismes|terremoto|terremotos|terratrembel',
+  swiss_federal_act_lookup:
+    'federal legislation|federal constitution|sr number|lei federale|ley federal|bundesgesetz|loi fédérale|lescha federala',
+  swiss_federal_act_versions:
+    'law versions|consolidated law|version de la ley|fassung des gesetzes|version consolidée|versione consolidata',
+  swiss_household_electricity_tariff:
+    'household electricity tariff|domestic electricity tariff|tarifa eléctrica doméstica|tarif électrique résidentiel|haushaltsstromtarif|tariffa elettrica domestica',
+  swiss_health_financing:
+    'public health financing|health expenditure by government|financiación sanitaria pública|financement public de la santé|öffentliche gesundheitsfinanzierung|finanziamento sanitario pubblico',
+  swiss_crypto_quote: 'cryptocurrency quote|precio criptomoneda|kriptokurs|cours cryptomonnaie',
+  swiss_transport_fare:
+    'train fare|train ticket price|how much is the train|prix du billet|prix du train|fahrpreis|ticketpreis|biglietto del treno|prezzo del biglietto|precio del tren|cuánto cuesta el tren|cuánto cuesta el billete',
+  swiss_station_events:
+    'arrival board|station arrivals|arrivals|ankunft|ankünfte|arrivées|arrivi|llegadas',
+  swiss_transport_locations:
+    'station id|stop id|nearby stops|nearest station|nearest stop|gare la plus proche|nächste haltestelle|parada más cercana|stazione più vicina',
   swiss_departures:
     'train|trains|timetable|departure|departures|bus schedule|zugabfahrten|fahrplan|abfahrten|nächster zug|wann fährt|abfahrtstafel|horaire train|départs|orario treni|partenze treno|prossime partenze|salidas de tren|horario autobús|próximas salidas|próximo tren|tren',
   swiss_transport_connections:
@@ -90,7 +113,6 @@ const localPlaces: Readonly<Record<string, string>> = {
 const localScopeBySource: Readonly<Record<string, string>> = {
   basel: 'basel',
   zurich: 'zurich',
-  openerz: 'zurich',
 };
 
 const stopwords = new Set(

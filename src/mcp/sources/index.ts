@@ -3,8 +3,10 @@ import { economy } from './economy';
 import { local } from './local';
 import { mobility } from './mobility';
 import { nature } from './nature';
+import { officialData } from './official-data';
 import type { Operation, SourceOperations } from './operation';
 import { places } from './places';
+import { publicRegisters } from './public-registers';
 import { society } from './society';
 
 /** Live operations by catalogue source id: the single action catalogue for both MCP profiles. */
@@ -15,6 +17,8 @@ export const adapters: Record<string, SourceOperations> = {
   ...nature,
   ...society,
   ...economy,
+  ...publicRegisters,
+  ...officialData,
 };
 
 /** One action with the source and operation names that reach it through swiss_query_source. */

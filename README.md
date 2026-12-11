@@ -44,7 +44,7 @@ Switzerland publishes a lot of useful public data, but every provider has its ow
 | **Cited results**            | Every answer links to its source and says if the data is `live`, `published` or `estimated`. |
 | **Read-only and bounded**    | Fixed provider hosts, Zod-validated input, capped time, size and requests per IP.            |
 | **Small context footprint**  | `/mcp` lists 11 tools; source schemas load only when the agent asks for them.                |
-| **57 Swiss sources**         | 24 live, the rest catalogued. Also exposed as MCP resources (`swiss://sources/{id}`).        |
+| **57 Swiss sources**         | 29 live, the rest catalogued. Also exposed as MCP resources (`swiss://sources/{id}`).        |
 
 ## Quick start
 
@@ -82,7 +82,7 @@ codex mcp add swiss-open-data --url https://swissdatamcp.ch/mcp
 | Endpoint    | Tools | Use it when                                                                                                                                                          |
 | ----------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/mcp`      | 11    | **Default for compatible Streamable HTTP MCP clients.** Long-tail sources go through `swiss_find_sources` → `swiss_describe_source` → `swiss_query_source`.          |
-| `/mcp/full` | 28    | Your client loads tools on demand (Claude Code Tool Search, OpenCode Code Mode, Codex deferred tools, Antigravity lazy loading). Every action is its own typed tool. |
+| `/mcp/full` | 40    | Your client loads tools on demand (Claude Code Tool Search, OpenCode Code Mode, Codex deferred tools, Antigravity lazy loading). Every action is its own typed tool. |
 
 Both share the same validators, adapters and limits.
 
@@ -127,13 +127,31 @@ Core tools, available on both endpoints:
 | `swiss_postal_codes`                              | Localities by postcode or name                                                                 |
 | `swiss_geo_search`                                | Localities and addresses on the federal geoportal                                              |
 | `swiss_elevation`                                 | Terrain altitude at LV95 coordinates                                                           |
-| `swiss_departures`, `swiss_transport_connections` | Stop boards and connections                                                                    |
+| `swiss_departures`, `swiss_transport_connections` | Departures, trip planning, via stops and arrival-time search                                   |
 | `swiss_catalog_search`                            | Search opendata.swiss, Zürich, Basel, St. Gallen, Basel-Landschaft, Thurgau and SBB catalogues |
 | `swiss_open_dataset_records`                      | Read records from an Opendatasoft portal                                                       |
 | `swiss_find_actions`                              | Find the right action; returns up to 3 short cards                                             |
 | `swiss_find_sources`                              | Search the directory of 57 sources                                                             |
 | `swiss_describe_source`                           | One source's link, terms, operations and JSON Schemas                                          |
 | `swiss_query_source`                              | Run one operation of a live source                                                             |
+
+### Plan a trip and quote one itinerary
+
+- **Find a stop:** `swiss_transport_locations` accepts a name or coordinates. Keep the provider’s exact stop ID (including any leading zeros).
+- **Check a board:** `swiss_station_events` accepts either an ID or a name, `type: "arrival" | "departure"`, a local date/time and an optional mode filter. It reports arrivals without guessing the origin. `swiss_departures` remains compatible.
+- **Plan a journey:** ask “How can I travel from Bern to Basel via Olten and arrive by noon?” Call `swiss_transport_connections` with `from`, `to`, `via: ["Olten"]`, the intended Swiss local `date` and `time: "12:00", arrive_by: true`. Optional modes, walking speed, minimum transfer time and page are available in the tool schema. Times are Europe/Zurich, not UTC.
+- **Quote one journey:** `swiss_transport_fare` takes the same journey search and a 1-based `itinerary_number`. When quoting a previously shown result, pass its `itinerary_id` as `expected_itinerary_id`. If a different journey occupies that position, no price is requested, even if its departure time matches. This fresh search quotes only one result. It returns an indicative adult CHF point-to-point price (first/second class, full/Half Fare) when available, or a reason it could not quote. It does not sell tickets, guarantee seats or find Supersaver, regional-pass or child prices. The [provider](https://transport.opendata.ch/docs.html#fare) may cache prices for a week.
+
+On `/mcp/full` these are named tools. On `/mcp`, discover the extra actions with `swiss_find_actions`, then call them through `swiss_query_source` on source `transport`. A successful timetable query does not guarantee a fare or up-to-the-minute delay data.
+
+### More ways to query public data
+
+- **Catalogues:** page through CKAN or Opendatasoft results. Use the supported portal filters, and select, compare or sort Opendatasoft fields by their published types. No raw query expressions are accepted.
+- **Everyday and geography:** filter published waste calendars and shared vehicles; search federal maps by type and area; look up the official municipality code on a specified date. A municipality match is not a procedure or a registration service.
+- **Environment:** choose measurement variables and dates where the source publishes them. Seismic events are observations, not forecasts or alerts.
+- **Economy and public records:** query a published SNB time window, electricity spot prices, household tariffs separately, parliamentary business, or Fedlex act metadata and dated consolidations. A Fedlex result is not a finding that a law is in force. FSO health financing is a specific annual series, not a general statistics query.
+
+Source coverage, terms and availability differ. An empty result is not proof that there are no services, hazards, or records outside the provider’s coverage.
 
 <details>
 <summary><b>Live sources reached through <code>swiss_query_source</code></b></summary>
@@ -152,7 +170,7 @@ Core tools, available on both endpoints:
 The full directory, including sources without a live integration, is in [`src/mcp/catalog.ts`](src/mcp/catalog.ts). The [agent guide](https://swissdatamcp.ch/llms.txt) lists the available endpoints, tools and actions.
 
 > [!NOTE]
-> Not covered yet: federal law text search (Fedlex SPARQL answers in 6–11 s, above the time limit), procedures per municipality (no reliable public source).
+> Not covered: full-text legal search, municipality-specific procedures, Supersaver fares or availability, and provider feeds that require separate credentials or data-use permission.
 
 ## Self-hosting
 

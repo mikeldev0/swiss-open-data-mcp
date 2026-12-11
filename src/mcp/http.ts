@@ -4,11 +4,20 @@ export type Fetcher = typeof fetch;
 
 /** A problem with the caller's input; its message is safe to return verbatim. */
 export class InputError extends Error {}
-type Params = Record<string, string | number | boolean | undefined>;
+type Param = string | number | boolean;
+type Params = Record<string, Param | readonly Param[] | undefined>;
+type TextFormat = 'text' | 'text-latin1';
+export class ProviderHttpError extends Error {
+  constructor(readonly status: number) {
+    super(`Provider HTTP ${status}`);
+  }
+}
 /** Calls one fixed provider URL. Pass the expected JSON shape, or 'text' for CSV feeds. */
 export interface Api {
   <T>(base: string, params?: Params): Promise<T>;
-  (base: string, params: Params, format: 'text'): Promise<string>;
+  (base: string, params: Params, format: TextFormat): Promise<string>;
+  /** Only fixed, read-only quote providers, never a caller-supplied URL or itinerary. */
+  postJson<T>(url: string, data: unknown): Promise<T>;
 }
 
 const userAgent = 'SwissOpenDataMCP/0.2 (public open-data integration)';
@@ -17,29 +26,63 @@ const maxResultChars = 100_000;
 
 function endpoint(base: string, params: Params = {}): URL {
   const url = new URL(base);
-  for (const [key, value] of Object.entries(params))
-    if (value !== undefined) url.searchParams.set(key, String(value));
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined) continue;
+    if (Array.isArray(value)) {
+      for (const item of value) url.searchParams.append(key, String(item));
+    } else {
+      url.searchParams.set(key, String(value));
+    }
+  }
   return url;
 }
 
+function providerAccept(url: string, format: 'json' | TextFormat) {
+  if (format !== 'json') return 'text/plain';
+  if (url.startsWith('https://fedlex.data.admin.ch/sparqlendpoint?')) {
+    return 'application/sparql-results+json';
+  }
+  return 'application/json';
+}
+
 export function createApi(fetcher: Fetcher): Api {
-  return (async (base: string, params?: Params, format: 'json' | 'text' = 'json') => {
-    const response = await fetcher(endpoint(base, params).href, {
-      // Workers reject redirect: 'error'; a 3xx still fails below because it is not ok.
+  async function request(url: string, format: 'json' | TextFormat, body?: string) {
+    const response = await fetcher(url, {
       redirect: 'manual',
       signal: AbortSignal.timeout(6000),
+      ...(body === undefined ? {} : { method: 'POST', body }),
       headers: {
-        Accept: format === 'json' ? 'application/json' : 'text/plain',
+        Accept: providerAccept(url, format),
         'User-Agent': userAgent,
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
     });
-    if (!response.ok) throw new Error(`Provider HTTP ${response.status}`);
+    if (!response.ok) throw new ProviderHttpError(response.status);
     const reader = response.body?.getReader();
     if (!reader) throw new Error('Provider returned an empty body');
-    const body = await readBoundedBody(reader, maxProviderBytes);
-    if (body === null) throw new Error('Provider response exceeds size limit');
-    return format === 'json' ? JSON.parse(body) : body;
-  }) as Api;
+    const text = await readBoundedBody(
+      reader,
+      maxProviderBytes,
+      format === 'text-latin1' ? 'windows-1252' : undefined,
+    );
+    if (text === null) throw new Error('Provider response exceeds size limit');
+    return format === 'json' ? JSON.parse(text) : text;
+  }
+
+  return Object.assign(
+    (base: string, params?: Params, format: 'json' | TextFormat = 'json') =>
+      request(endpoint(base, params).href, format),
+    {
+      async postJson<T>(url: string, data: unknown): Promise<T> {
+        if (url !== 'https://transport.opendata.ch/v1/fare')
+          throw new Error('Unexpected quote provider');
+        const body = JSON.stringify(data);
+        if (!body || new TextEncoder().encode(body).byteLength > 262_144)
+          throw new Error('Quote request exceeds size limit');
+        return request(url, 'json', body);
+      },
+    },
+  );
 }
 
 /** Where the data applies and how current it is, sent with each action's result. */
@@ -64,10 +107,11 @@ export function toolError(text: string): CallToolResult {
 export async function readBoundedBody(
   reader: ReadableStreamDefaultReader<Uint8Array>,
   maxBytes: number,
+  encoding?: 'windows-1252',
 ): Promise<string | null> {
   let total = 0;
   let buffer = '';
-  const decoder = new TextDecoder();
+  const decoder = new TextDecoder(encoding);
   try {
     while (true) {
       const { done, value } = await reader.read();

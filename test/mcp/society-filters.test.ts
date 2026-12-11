@@ -1,0 +1,132 @@
+import { describe, expect, it, vi } from 'vitest';
+import { economy } from '../../src/mcp/sources/economy';
+import { society, summarizePrices } from '../../src/mcp/sources/society';
+import type { Api } from '../../src/mcp/http';
+import type { Operation } from '../../src/mcp/sources/operation';
+const run = (op: Operation, input: unknown, fn: unknown) =>
+  op.run(fn as Api, op.input.parse(input));
+describe('bounded provider filters', () => {
+  it('uses the exact requested SNB months and retains JPY per 100 units', async () => {
+    const api = vi.fn().mockResolvedValue({
+      timeseries: [
+        { metadata: { key: 'x{M0,JPY100}' }, values: [{ date: '2025-02', value: 0.6 }] },
+      ],
+    });
+    const op = economy.snb.exchange_rates;
+    expect(
+      await run(op, { currency: 'JPY', from_month: '2025-01', to_month: '2025-02' }, api),
+    ).toEqual([{ month: '2025-02', chf: 0.6, per: 100 }]);
+    expect(api.mock.calls[0]?.[1]).toEqual({ fromDate: '2025-01', toDate: '2025-02' });
+    await expect(
+      run(op, { currency: 'CHF', from_month: '2026-04', to_month: '2025-01' }, api),
+    ).rejects.toThrow();
+    expect(api).toHaveBeenCalledTimes(1);
+  });
+  it('keeps negative day-ahead prices in statistics without claiming future intervals as current', async () => {
+    const api = vi.fn().mockResolvedValue({
+      unix_seconds: [1, Date.now() / 1000 + 86400],
+      price: [10, -2],
+      unit: 'EUR/MWh',
+    });
+    const op = society['energy-charts'].spot_price;
+    expect(await run(op, { start: '2025-04-04', end: '2025-04-05' }, api)).toMatchObject({
+      latest: { price: 10 },
+      min: -2,
+      mean: 4,
+    });
+    expect(api.mock.calls[0]?.[1]).toEqual({ bzn: 'CH', start: '2025-04-04', end: '2025-04-05' });
+    expect(
+      summarizePrices({ unix_seconds: [Date.now() / 1000 + 86400], price: [0], unit: 'EUR/MWh' }),
+    ).toMatchObject({ latest: null, min: 0 });
+    await expect(run(op, { start: '2025-04-04' }, api)).rejects.toThrow();
+  });
+  it('builds typed OData predicates including date bounds without interpolating unescaped title text', async () => {
+    const api = vi.fn().mockResolvedValue({ d: [] });
+    await run(
+      society.parliament.search_business,
+      {
+        query: "l'eau",
+        id: 20201234,
+        business_number: '20.1234',
+        type_id: 1,
+        status_id: 2,
+        council_id: 1,
+        start: '2025-01-01',
+        end: '2025-03-04',
+        language: 'FR',
+        offset: 5,
+      },
+      api,
+    );
+    expect(api.mock.calls[0]?.[1]).toMatchObject({
+      $skip: 5,
+      $filter:
+        "substringof('l''eau',Title) and ID eq 20201234 and BusinessShortNumber eq '20.1234' and BusinessType eq 1 and BusinessStatus eq 2 and SubmissionCouncil eq 1 and SubmissionDate ge datetime'2025-01-01T00:00:00' and SubmissionDate le datetime'2025-03-04T23:59:59' and Language eq 'FR'",
+    });
+  });
+  it('passes municipal area, dates, pagination and waste type to OpenERZ', async () => {
+    const api = vi
+      .fn()
+      .mockResolvedValue({ result: [{ date: '2025-04-04', waste_type: 'paper' }] });
+    expect(
+      await run(
+        society.openerz.waste_calendar,
+        {
+          region: 'thalwil',
+          zip: '8800',
+          area: 'b',
+          start: '2025-04-01',
+          end: '2025-04-30',
+          waste_type: 'paper',
+          offset: 1,
+        },
+        api,
+      ),
+    ).toEqual([{ date: '2025-04-04', waste: 'paper' }]);
+    expect(api.mock.calls[0]?.[1]).toMatchObject({
+      zip: '8800',
+      region: 'thalwil',
+      area: 'b',
+      types: 'paper',
+      start: '2025-04-01',
+      end: '2025-04-30',
+      offset: 1,
+    });
+  });
+  it('does not equate missing allergen reports with absence of allergens', async () => {
+    const api = vi.fn().mockResolvedValue({ product: { code: '12345678', allergens_tags: [] } });
+    expect(
+      await run(
+        society.openfoodfacts.product,
+        { barcode: '12345678', include_allergens: true },
+        api,
+      ),
+    ).toMatchObject({
+      reported_allergens: [],
+      reported_traces: null,
+      allergen_note: expect.stringContaining('does not rule out'),
+    });
+    expect(api.mock.calls[0]?.[1].fields).toContain('allergens_tags,traces_tags');
+  });
+  it('pages Wikipedia and quotes a bounded currency on the specified CoinPaprika ID', async () => {
+    const api = vi
+      .fn()
+      .mockResolvedValueOnce({ query: { search: [] } })
+      .mockResolvedValueOnce({
+        last_updated: 'today',
+        quotes: { EUR: { price: 12, percent_change_24h: 0 } },
+      });
+    await run(society['als-wikipedia'].search, { query: 'Stadt', offset: 3 }, api);
+    expect(api.mock.calls[0]?.[1]).toMatchObject({ sroffset: 3 });
+    expect(
+      await run(society.coinpaprika.ticker, { coin_id: 'eth-ethereum', quote: 'EUR' }, api),
+    ).toMatchObject({ quote: 'EUR', price: 12 });
+    expect(api.mock.calls[1]).toEqual([
+      'https://api.coinpaprika.com/v1/tickers/eth-ethereum',
+      { quotes: 'EUR' },
+    ]);
+    expect(society.coinpaprika.ticker.input.safeParse({ coin_id: '../other-host' }).success).toBe(
+      false,
+    );
+  });
+});

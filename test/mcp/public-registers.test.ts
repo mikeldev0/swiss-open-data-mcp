@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import { call, connect } from '../helpers';
+
+const snapshot = [
+  'HistoricalCode,BfsCode,ValidFrom,ValidTo,Level,Parent,Name,ShortName,Inscription,Radiation,Rec_Type_fr,Rec_Type_de',
+  '1,1,12.09.1848,,1,,Zürich,ZH,,,,',
+  '101,112,12.09.1848,,2,1,Bezirk Zürich,Zürich,,,,',
+  '303,261,01.01.1934,,3,101,Zürich,Zürich,,,,',
+  '102,2,12.09.1848,,1,,Bern,BE,,,,',
+  '304,351,01.01.1934,,3,102,Bern,Bern,,,,',
+].join('\n');
+
+describe('official public registers', () => {
+  it('resolves a municipality at the chosen date, not the canton or district with the same name', async () => {
+    const urls: URL[] = [];
+    const client = await connect(async (input) => {
+      urls.push(new URL(String(input)));
+      return new Response(snapshot);
+    });
+    try {
+      const result = await call(client, 'swiss_query_source', {
+        source: 'municipalities',
+        operation: 'search',
+        params: { query: 'Zurich', canton: 'ZH', bfs_code: '261', date: '2025-01-02' },
+      });
+      expect(urls[0]?.searchParams.get('date')).toBe('02-01-2025');
+      expect(result.structuredContent?.data).toEqual({
+        as_of: '2025-01-02',
+        municipalities: [{ name: 'Zürich', bfs_code: '261', canton: 'ZH', canton_name: 'Zürich' }],
+      });
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('filters the seismic catalogue, keeps unknown measurements unknown, and handles no events', async () => {
+    const urls: URL[] = [];
+    const client = await connect(async (input) => {
+      urls.push(new URL(String(input)));
+      return urls.length === 1
+        ? new Response(
+            '#EventID|Time|Latitude|Longitude|Depth/km|Author|Catalog|Contributor|ContributorID|MagType|Magnitude|MagAuthor|EventLocationName|EventType\nabc|2026-01-10T03:51:53.4|46.32|7.33||||SED||MLhc|2.8||Sanetschpass VS|earthquake',
+          )
+        : new Response(null, { status: 404 });
+    });
+    try {
+      const params = {
+        from_date: '2026-01-01',
+        to_date: '2026-01-10',
+        min_magnitude: 2.5,
+        bounds: [6, 46, 8, 47],
+        limit: 1,
+      };
+      const request = { source: 'earthquakes', operation: 'events', params };
+      const result = await call(client, 'swiss_query_source', request);
+      expect(urls[0]?.searchParams.get('minmagnitude')).toBe('2.5');
+      expect(urls[0]?.searchParams.get('minlongitude')).toBe('6');
+      expect(urls[0]?.searchParams.get('maxlatitude')).toBe('47');
+      expect(urls[0]?.searchParams.get('endtime')).toBe('2026-01-10T23:59:59.999Z');
+      expect(result.structuredContent?.data).toMatchObject([
+        {
+          time_utc: '2026-01-10T03:51:53.4Z',
+          magnitude: 2.8,
+          depth_km: null,
+          event_type: 'earthquake',
+        },
+      ]);
+      expect((await call(client, 'swiss_query_source', request)).structuredContent?.data).toEqual(
+        [],
+      );
+      const invalid = await call(client, 'swiss_query_source', {
+        ...request,
+        params: { ...params, from_date: '2020-01-01' },
+      });
+      expect(invalid.isError).toBe(true);
+      expect(urls).toHaveLength(2);
+    } finally {
+      await client.close();
+    }
+  });
+});

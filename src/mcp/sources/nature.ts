@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { nearestStations } from './weather-stations';
+import { InputError } from '../http';
 import { coords, isoDate, resultLimit, term } from '../schema';
 import { operation, type SourceOperations } from './operation';
 
@@ -19,7 +21,11 @@ const meteoColumns: Record<string, string> = {
 };
 
 /** Picks one station row from the MeteoSwiss semicolon CSV and names its columns. */
-export function meteoRow(csv: string, code: string): Record<string, string | number> | null {
+export function meteoRow(
+  csv: string,
+  code: string,
+  fields?: readonly string[],
+): Record<string, string | number> | null {
   const [header = '', ...rows] = csv.trim().split(/\r?\n/);
   const row = rows.find((line) => line.startsWith(`${code};`));
   if (!row) return null;
@@ -28,7 +34,7 @@ export function meteoRow(csv: string, code: string): Record<string, string | num
   header.split(';').forEach((name, i) => {
     const label = meteoColumns[name];
     const raw = values[i]?.trim();
-    if (!label || !raw) return;
+    if (!label || !raw || (fields && !fields.includes(label))) return;
     const value = Number(raw);
     if (Number.isFinite(value)) out[label] = value;
   });
@@ -50,6 +56,7 @@ interface SunTimes {
 
 export const nature: Record<string, SourceOperations> = {
   meteoswiss: {
+    nearest_stations: nearestStations,
     current: operation(
       {
         tool: 'swiss_weather_now',
@@ -57,8 +64,24 @@ export const nature: Record<string, SourceOperations> = {
         coverage: 'Switzerland, MeteoSwiss automatic stations',
         freshness: 'live',
       },
-      { station: stationCode },
-      async (api, { station }) =>
+      {
+        station: stationCode,
+        variables: z
+          .array(
+            z.enum([
+              'temperature_c',
+              'precipitation_mm_10min',
+              'humidity_percent',
+              'wind_kmh',
+              'gust_kmh',
+              'sunshine_min_10min',
+            ]),
+          )
+          .min(1)
+          .max(6)
+          .optional(),
+      },
+      async (api, { station, variables }) =>
         meteoRow(
           await api(
             'https://data.geo.admin.ch/ch.meteoschweiz.messwerte-aktuell/VQHA80.csv',
@@ -66,6 +89,7 @@ export const nature: Record<string, SourceOperations> = {
             'text',
           ),
           station,
+          variables,
         ) ?? { error: 'Unknown station code' },
     ),
   },
@@ -101,12 +125,17 @@ export const nature: Record<string, SourceOperations> = {
           .string()
           .regex(/^\d{4}$/)
           .describe('Station id from rivers.stations'),
+        parameters: z
+          .array(z.enum(['temperature', 'flow', 'height']))
+          .min(1)
+          .max(3)
+          .optional(),
       },
-      async (api, { station }) =>
+      async (api, { station, parameters }) =>
         (
           await api<{ payload: HydroValue[] }>(`${hydro}/latest`, {
             locations: station,
-            parameters: 'temperature,flow,height',
+            parameters: parameters?.join(',') ?? 'temperature,flow,height',
           })
         ).payload.map((p) => ({
           parameter: p.par,
@@ -124,13 +153,20 @@ export const nature: Record<string, SourceOperations> = {
         coverage: 'Switzerland',
         freshness: 'published',
       },
-      { taxon_key: z.number().int().positive().max(999_999_999) },
-      async (api, { taxon_key }) => {
+      {
+        taxon_key: z.number().int().positive().max(999_999_999),
+        from: isoDate.optional(),
+        to: isoDate.optional(),
+      },
+      async (api, { taxon_key, from, to }) => {
+        if (Boolean(from) !== Boolean(to) || (from && to && from > to))
+          throw new InputError('Use both from and to in chronological order.');
         const { count } = await api<{ count: number }>(
           'https://api.gbif.org/v1/occurrence/search',
           {
             country: 'CH',
             taxonKey: taxon_key,
+            eventDate: from && to ? [from, to].join(',') : undefined,
             limit: 0,
           },
         );
@@ -142,17 +178,23 @@ export const nature: Record<string, SourceOperations> = {
     times: operation(
       {
         tool: 'swiss_sun_times',
-        description: 'Sunrise and sunset in UTC for Swiss coordinates.',
+        description:
+          'Sunrise and sunset for Swiss coordinates, in UTC by default or Swiss local time.',
         coverage: 'Switzerland',
         freshness: 'estimated',
       },
-      { ...coords, date: isoDate.optional() },
-      async (api, { latitude, longitude, date }) => {
+      {
+        ...coords,
+        date: isoDate.optional(),
+        timezone: z.enum(['UTC', 'Europe/Zurich']).optional(),
+      },
+      async (api, { latitude, longitude, date, timezone }) => {
         const x = await api<SunTimes>('https://api.sunrise-sunset.org/json', {
           lat: latitude,
           lng: longitude,
           date,
           formatted: 0,
+          tzid: timezone,
         });
         if (x.status !== 'OK') throw new Error('Sun provider error');
         return x.results;

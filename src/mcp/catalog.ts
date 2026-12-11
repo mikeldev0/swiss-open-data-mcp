@@ -122,7 +122,7 @@ const groups: Record<string, Row[]> = {
     ['coinpaprika', 'Cryptocurrency market data', 'https://coinpaprika.com/'],
   ],
   everyday: [
-    ['openerz', 'Zürich waste calendar', 'https://openerz.metaodi.ch/'],
+    ['openerz', 'Municipal waste calendars (OpenERZ)', 'https://openerz.metaodi.ch/'],
     [
       'openfoodfacts',
       'Food product nutrition',

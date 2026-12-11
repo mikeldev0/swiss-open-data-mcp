@@ -14,10 +14,11 @@ export function monthsAgo(months: number, today = new Date()): string {
 }
 
 /** One SNB data cube from `fromDate`; series are keyed like `EPB@SNB.devkum{M0,EUR1}`. */
-async function cube(api: Api, id: string, fromDate: string): Promise<Series[]> {
+async function cube(api: Api, id: string, fromDate: string, toDate?: string): Promise<Series[]> {
   return (
     await api<{ timeseries: Series[] }>(`https://data.snb.ch/api/cube/${id}/data/json/en`, {
       fromDate,
+      toDate,
     })
   ).timeseries;
 }
@@ -27,16 +28,33 @@ const pick = (series: Series[], dimension: string) =>
 /** Monthly figures appear one or two months late, so ask for a wider window and keep the last n. */
 const publicationLag = 3;
 const recent = <T>(values: T[], n: number) => values.slice(-n);
-const months = z
-  .number()
-  .int()
-  .min(1)
-  .max(24)
-  .default(3)
-  .describe('Latest published months to return');
+const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+const monthly = {
+  months: z.number().int().min(1).max(24).optional(),
+  from_month: month.optional(),
+  to_month: month.optional(),
+};
+type Window = {
+  months?: number | undefined;
+  from_month?: string | undefined;
+  to_month?: string | undefined;
+};
+
+const ordinal = (m: string) => Number(m.slice(0, 4)) * 12 + Number(m.slice(5));
+function monthWindow({ months, from_month: from, to_month: to }: Window) {
+  if (!from && !to) {
+    const n = months ?? 3;
+    return { from: monthsAgo(n + publicationLag), to: undefined, n };
+  }
+  if (!from || !to || months !== undefined)
+    throw new InputError('Supply both from_month and to_month instead of months.');
+  const n = ordinal(to) - ordinal(from) + 1;
+  if (n < 1 || n > 24) throw new InputError('Choose an ordered range of up to 24 months.');
+  return { from, to, n };
+}
 const snb = { coverage: 'Switzerland', freshness: 'published' } as const;
 
-export const economy: Record<string, SourceOperations> = {
+export const economy = {
   snb: {
     exchange_rates: operation(
       {
@@ -52,15 +70,17 @@ export const economy: Record<string, SourceOperations> = {
           .toUpperCase()
           .regex(/^[A-Z]{3}$/)
           .describe('ISO code, e.g. EUR, USD, GBP, JPY'),
-        months,
+        ...monthly,
       },
-      async (api, { currency, months: n }) => {
-        const series = await cube(api, 'devkum', monthsAgo(n + publicationLag));
+      async (api, { currency, ...window }) => {
+        const { from, to, n } = monthWindow(window);
+        const series = await cube(api, 'devkum', from, to);
         for (const units of [1, 100]) {
           const values = recent(pick(series, `M0,${currency}${units}`), n);
           if (values.length)
             return values.map(({ date, value }) => ({ month: date, chf: value, per: units }));
         }
+        if (to) return [];
         throw new InputError(`The SNB does not publish a monthly rate for ${currency}.`);
       },
     ),
@@ -71,9 +91,10 @@ export const economy: Record<string, SourceOperations> = {
         ...snb,
         citation: 'https://data.snb.ch/en/topics/uvo/cube/plkopr',
       },
-      { months },
-      async (api, { months: n }) => {
-        const series = await cube(api, 'plkopr', monthsAgo(n + publicationLag));
+      monthly,
+      async (api, window) => {
+        const { from, to, n } = monthWindow(window);
+        const series = await cube(api, 'plkopr', from, to);
         const inflation = new Map(pick(series, 'VVP').map(({ date, value }) => [date, value]));
         return recent(pick(series, 'LD2010100'), n).map(({ date, value }) => ({
           month: date,
@@ -98,4 +119,4 @@ export const economy: Record<string, SourceOperations> = {
       },
     ),
   },
-};
+} satisfies Record<string, SourceOperations>;

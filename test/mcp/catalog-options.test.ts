@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import { recordOptions, recordParams } from '../../src/mcp/tools/catalog-query';
+import { connect, call } from '../helpers';
+
+describe('catalogue parameters', () => {
+  it('only emits validated field names and typed comparisons from the dataset schema', () => {
+    const fields = [
+      { name: 'year', type: 'int' },
+      { name: 'label', type: 'text' },
+    ];
+    const query = recordOptions.parse({
+      fields: ['label'],
+      sort: { field: 'year', direction: 'desc' },
+      filters: [{ field: 'year', op: 'gte', value: 2024 }],
+    });
+    expect(recordParams(query, fields)).toEqual({
+      select: 'label',
+      order_by: 'year desc',
+      where: 'year >= 2024',
+    });
+    expect(() => recordParams({ ...query, fields: ['not_a_field'] }, fields)).toThrow(
+      'Unknown dataset field',
+    );
+    expect(() =>
+      recordParams(
+        { ...query, filters: [{ field: 'year', op: 'eq', value: '2024 OR true' }] },
+        fields,
+      ),
+    ).toThrow('value type');
+    expect(
+      recordOptions.safeParse({ sort: { field: 'year desc, password', direction: 'asc' } }).success,
+    ).toBe(false);
+  });
+  it('sends CKAN pagination and literal facets, and cites the package metadata', async () => {
+    let upstream: URL | undefined;
+    const client = await connect(async (url) => {
+      upstream = new URL(String(url));
+      return Response.json({
+        success: true,
+        result: { results: [{ name: 'example', title: 'Example' }] },
+      });
+    }, 'full');
+    try {
+      const result = await call(client, 'swiss_catalog_search', {
+        portal: 'swiss',
+        query: 'test:*',
+        organization: 'sbb',
+        tag: 'open data',
+        offset: 5,
+      });
+      expect(upstream?.searchParams.get('start')).toBe('5');
+      expect(upstream?.searchParams.get('fq')).toBe('organization:"sbb" AND tags:"open data"');
+      expect(upstream?.searchParams.get('q')).toBe('"test:*"');
+      expect(result.structuredContent?.data).toEqual([
+        expect.objectContaining({
+          metadata_link: 'https://opendata.swiss/api/3/action/package_show?id=example',
+        }),
+      ]);
+    } finally {
+      await client.close();
+    }
+  });
+});

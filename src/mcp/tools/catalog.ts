@@ -1,7 +1,17 @@
 import { z } from 'zod';
-import { result } from '../http';
+import { InputError, result } from '../http';
 import type { Registry } from '../server';
 import { datasetId, resultLimit, term } from '../schema';
+
+import { recordOptions, recordParams, type Field } from './catalog-query';
+
+const offsetParam = z.number().int().min(0).max(9990).optional();
+const facet = z
+  .string()
+  .trim()
+  .min(1)
+  .max(100)
+  .regex(/^[\p{L}\p{N} _.-]+$/u);
 
 /** Opendatasoft portals: catalogue search and record reads. */
 const ods = {
@@ -48,12 +58,28 @@ export function registerCatalog({ tool, api }: Registry): void {
       portal: z.enum([...ckanPortals, ...odsPortals]).default('swiss'),
       query: term,
       limit: resultLimit,
+      offset: offsetParam,
+      organization: facet.optional().describe('CKAN organization slug'),
+      tag: facet.optional().describe('CKAN tag'),
+      publisher: facet.optional().describe('Opendatasoft exact publisher'),
     },
-    async ({ portal, query, limit }) => {
+    async ({ portal, query, limit, offset, organization, tag, publisher }) => {
       if (isCkan(portal)) {
+        if (publisher) throw new InputError('Publisher is only available on Opendatasoft');
         const base = ckan[portal];
         const x = await api<CkanSearch>(`${base}/api/3/action/package_search`, {
-          q: query,
+          q: query
+            .split(/\s+/)
+            .map((w) => JSON.stringify(w))
+            .join(' '),
+          start: offset,
+          fq:
+            [
+              organization && 'organization:' + JSON.stringify(organization),
+              tag && 'tags:' + JSON.stringify(tag),
+            ]
+              .filter(Boolean)
+              .join(' AND ') || undefined,
           rows: limit,
         });
         if (!x.success) throw new Error('Catalogue error');
@@ -63,13 +89,25 @@ export function registerCatalog({ tool, api }: Registry): void {
             id: d.name,
             title: d.title,
             organization: d.organization?.title,
-            link: `${base}/dataset/${encodeURIComponent(d.name)}`,
+            link: datasetId.safeParse(d.name).success
+              ? `${base}/dataset/${encodeURIComponent(d.name)}`
+              : undefined,
+            metadata_link: datasetId.safeParse(d.name).success
+              ? `${base}/api/3/action/package_show?id=${encodeURIComponent(d.name)}`
+              : undefined,
           })),
         );
       }
+      if (tag || organization) throw new InputError('Organization and tag are CKAN filters');
       const base = ods[portal];
       const { results } = await api<OdsSearch>(`${base}/api/explore/v2.1/catalog/datasets`, {
-        where: `search(${JSON.stringify(query)})`,
+        where: [
+          `search(${JSON.stringify(query)})`,
+          publisher && `publisher = ${JSON.stringify(publisher)}`,
+        ]
+          .filter(Boolean)
+          .join(' AND '),
+        offset,
         limit,
       });
       return result(
@@ -86,13 +124,24 @@ export function registerCatalog({ tool, api }: Registry): void {
   );
   tool(
     'swiss_open_dataset_records',
-    'Read the first records of a Basel, St. Gallen, Basel-Landschaft, Thurgau or SBB dataset by its ID.',
-    { portal: z.enum(odsPortals), dataset: datasetId, limit: resultLimit },
-    async ({ portal, dataset, limit }) => {
+    'Read, filter, sort or page records of a Basel, St. Gallen, Basel-Landschaft, Thurgau or SBB dataset by its ID.',
+    {
+      portal: z.enum(odsPortals),
+      dataset: datasetId,
+      limit: resultLimit,
+      offset: offsetParam,
+      ...recordOptions.shape,
+    },
+    async ({ portal, dataset, limit, offset, ...options }) => {
       const base = ods[portal];
+      const endpoint = `${base}/api/explore/v2.1/catalog/datasets/${dataset}`;
+      const params =
+        options.fields || options.filters || options.sort
+          ? recordParams(options, (await api<{ fields: Field[] }>(endpoint)).fields)
+          : {};
       return result(
         `${base}/explore/dataset/${dataset}`,
-        await api(`${base}/api/explore/v2.1/catalog/datasets/${dataset}/records`, { limit }),
+        await api(`${endpoint}/records`, { limit, offset, ...params }),
       );
     },
   );

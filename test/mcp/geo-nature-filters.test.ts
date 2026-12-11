@@ -1,0 +1,148 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createApi } from '../../src/mcp/http';
+import { local } from '../../src/mcp/sources/local';
+import { nature, meteoRow } from '../../src/mcp/sources/nature';
+import { places } from '../../src/mcp/sources/places';
+import type { Operation } from '../../src/mcp/sources/operation';
+
+async function run(op: Operation, input: object, payload: unknown) {
+  const fetcher = vi.fn(async (_url: RequestInfo | URL) => Response.json(payload));
+  const data = await op.run(createApi(fetcher), op.input.parse(input));
+  return { data, query: new URL(String(fetcher.mock.calls[0]?.[0])).searchParams };
+}
+
+describe('optional filters keep upstream requests narrow', () => {
+  it('passes LV95 bounds, origin and language to the federal geoportal; rejects reversed bounds', async () => {
+    const geo = places['geo-admin']!.search!;
+    const { query } = await run(
+      geo,
+      {
+        query: 'Bern',
+        kind: 'districts',
+        language: 'fr',
+        bbox_lv95: [2599000, 1198000, 2601000, 1200000],
+      },
+      { results: [] },
+    );
+    expect(Object.fromEntries(query)).toMatchObject({
+      origins: 'district',
+      lang: 'fr',
+      sr: '2056',
+      bbox: '2599000,1198000,2601000,1200000',
+    });
+    expect(
+      geo.input.safeParse({ query: 'Bern', bbox_lv95: [2601000, 1198000, 2599000, 1200000] })
+        .success,
+    ).toBe(false);
+  });
+  it('preserves the postal query while requesting another page', async () => {
+    const { query } = await run(places.openplz!.localities!, { postcode: '3000', page: 2 }, []);
+    expect(Object.fromEntries(query)).toMatchObject({
+      postalCode: '3000',
+      page: '2',
+      pageSize: '5',
+    });
+  });
+  it('asks Basel for Eurokey sites without losing its wheelchair and proximity constraints', async () => {
+    const { query } = await run(
+      local.basel!.toilets_nearby!,
+      { latitude: 47.55, longitude: 7.59, eurokey_only: true },
+      { results: [] },
+    );
+    expect(query.get('where')).toMatch(/within_distance.*rollstuhlgängig.*eurokey = true/);
+  });
+  it('returns only requested weather variables, retaining station, timestamp and real zeros', () => {
+    expect(
+      meteoRow('station;time;tre200s0;ure200s0;fu3010z0\nBER;now;0;70;-', 'BER', [
+        'temperature_c',
+        'wind_kmh',
+      ]),
+    ).toEqual({ station: 'BER', time_utc: 'now', temperature_c: 0 });
+  });
+  it('requests only the selected hydrological measurements', async () => {
+    const { query } = await run(
+      nature.rivers!.latest!,
+      { station: '2091', parameters: ['flow'] },
+      { payload: [] },
+    );
+    expect(query.get('parameters')).toBe('flow');
+  });
+  it('counts Swiss records within dates without retrieving records or coordinates', async () => {
+    const op = nature.gbif!.species_count!;
+    const { query, data } = await run(
+      op,
+      { taxon_key: 212, from: '2025-01-01', to: '2025-01-31' },
+      { count: 72 },
+    );
+    expect(Object.fromEntries(query)).toMatchObject({
+      country: 'CH',
+      eventDate: '2025-01-01,2025-01-31',
+      limit: '0',
+    });
+    expect(data).toEqual({ taxon_key: 212, country: 'CH', count: 72 });
+    await expect(
+      run(op, { taxon_key: 212, from: '2026-02-01', to: '2026-01-01' }, {}),
+    ).rejects.toThrow('chronological');
+  });
+  it('delegates Swiss local time and summer-time offsets to the solar provider', async () => {
+    const { query, data } = await run(
+      nature.sun!.times!,
+      { latitude: 47, longitude: 8, timezone: 'Europe/Zurich' },
+      { status: 'OK', results: { sunrise: '2026-06-01T05:33:00+02:00' } },
+    );
+    expect(query.get('tzid')).toBe('Europe/Zurich');
+    expect(data).toEqual({ sunrise: '2026-06-01T05:33:00+02:00' });
+  });
+});
+
+it('intersects only the federal hiking notices layer and never equates no report with a safe trail', async () => {
+  const op = places['geo-layers']!.trail_closures!;
+  const input = { bbox: [8.1, 46, 8.3, 46.2], language: 'fr' };
+  const { query, data } = await run(op, input, {
+    results: [
+      {
+        featureId: 2101705,
+        attributes: {
+          title_fr: 'Stockalperweg',
+          sperrungen_type: 'closed_way',
+          reason_fr: 'Chemin impraticable',
+          duration_fr: '09.11.2026 – 31.05.2027',
+        },
+      },
+    ],
+  });
+  expect(Object.fromEntries(query)).toMatchObject({
+    geometry: '8.1,46,8.3,46.2',
+    sr: '4326',
+    layers: 'all:ch.astra.wanderland-sperrungen_umleitungen',
+    geometryType: 'esriGeometryEnvelope',
+    tolerance: '0',
+  });
+  expect(data).toMatchObject({
+    notices: [{ id: 2101705, title: 'Stockalperweg', reason: 'Chemin impraticable' }],
+  });
+  expect((await run(op, input, { results: [] })).data).toMatchObject({
+    notices: [],
+    notice: expect.stringContaining('does not mean a trail is open'),
+  });
+  expect(op.input.safeParse({ bbox: [6, 46, 9, 47] }).success).toBe(false);
+});
+
+it('ranks stations by distance after canton filtering, excluding missing positions', async () => {
+  const op = nature.meteoswiss!.nearest_stations!;
+  const data = [
+    'station_abbr;station_name;station_canton;station_coordinates_wgs84_lat;station_coordinates_wgs84_lon',
+    'BAS;Basel;BS;47.55;7.60',
+    'SMA;Zürich Fluntern;ZH;47.37;8.55',
+    'KLO;Kloten;ZH;47.46;8.55',
+    'BAD;Missing;ZH;;',
+  ].join('\n');
+  const bytes = Uint8Array.from(data, (c) => c.charCodeAt(0));
+  const result = await op.run(
+    createApi(async () => new Response(bytes)),
+    op.input.parse({ latitude: 47.37, longitude: 8.55, canton: 'ZH', limit: 1 }),
+  );
+  expect(result).toEqual([
+    { station: 'SMA', name: 'Zürich Fluntern', canton: 'ZH', distance_m: 0 },
+  ]);
+});

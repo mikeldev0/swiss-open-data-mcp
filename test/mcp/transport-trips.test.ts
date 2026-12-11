@@ -1,0 +1,250 @@
+import { describe, expect, it, vi } from 'vitest';
+import { call, connect } from '../helpers';
+import { createApi } from '../../src/mcp/http';
+import { tripOperations } from '../../src/mcp/sources/transport-trips';
+
+const query = { from: 'Bern', to: 'Basel SBB' };
+const bern = { id: '8507000', name: 'Bern' };
+const basel = { id: '8500010', name: 'Basel SBB' };
+const departure = '2026-12-11T11:04:00+0100';
+const from = { station: bern, departure, platform: '8' };
+const to = { station: basel, arrival: '2026-12-11T12:00:00+0100', platform: '6' };
+const section = { departure: from, arrival: to, journey: { category: 'IC', operator: 'SBB' } };
+const summary = { from, to, transfers: 0, duration: '00d00:56:00', products: ['IC 61'] };
+const connection = { ...summary, sections: [section] };
+const quote = {
+  currency: 'CHF',
+  product: 'Streckenbillett',
+  fares: { '2nd': { full: 42, halfFare: 21 }, '1st': { full: 72, halfFare: 36 } },
+};
+
+const responseWith = (record: unknown) => Response.json({ connections: [record] });
+const connections = tripOperations.connections!;
+const fare = tripOperations.fare_for_itinerary!;
+const run = (op: typeof connections, fetcher: typeof fetch, params: unknown) =>
+  op.run(createApi(fetcher), op.input.parse(params));
+
+describe('public transport connections', () => {
+  it('keeps the existing default query and array result without raw legs', async () => {
+    const fetcher = vi.fn<typeof fetch>(async () => Response.json({ connections: [connection] }));
+    const result = await run(connections, fetcher, query);
+    expect(String(fetcher.mock.calls[0]?.[0])).toBe(
+      'https://transport.opendata.ch/v1/connections?from=Bern&to=Basel+SBB&limit=3',
+    );
+    expect(JSON.parse(JSON.stringify(result))).toEqual([
+      { ...summary, itinerary_id: expect.stringMatching(/^[a-f0-9]{64}$/) },
+    ]);
+  });
+
+  it('uses repeated array keys, paired local time and provider-specific query names', async () => {
+    const fetcher = vi.fn<typeof fetch>(async () =>
+      Response.json({ connections: [connection, connection] }),
+    );
+    const result = await run(connections, fetcher, {
+      ...query,
+      limit: 1,
+      via: ['Olten', 'Liestal'],
+      date: '2026-12-11',
+      time: '12:00',
+      arrive_by: true,
+      transportations: ['train', 'tram'],
+      walking_speed_kmh: 3.5,
+      min_transfer_minutes: 0,
+      page: -1,
+    });
+    const url = new URL(String(fetcher.mock.calls[0]?.[0]));
+    expect(url.searchParams.getAll('via[]')).toEqual(['Olten', 'Liestal']);
+    expect(url.searchParams.getAll('transportations[]')).toEqual(['train', 'tram']);
+    expect(Object.fromEntries(url.searchParams.entries())).toMatchObject({
+      date: '2026-12-11',
+      time: '12:00',
+      isArrivalTime: '1',
+      walkingSpeed: '3.5',
+      minTransferTime: '0',
+      page: '-1',
+      limit: '1',
+    });
+    expect(result).toHaveLength(1);
+  });
+
+  it.each([{ date: '2026-12-11' }, { time: '12:00' }, { arrive_by: true }])(
+    'does not query upstream for an incomplete date/time %j',
+    async (params) => {
+      const fetcher = vi.fn<typeof fetch>();
+      await expect(run(connections, fetcher, { ...query, ...params })).rejects.toThrow(
+        'Supply date (YYYY-MM-DD) and time (HH:mm) together',
+      );
+      expect(fetcher).not.toHaveBeenCalled();
+    },
+  );
+
+  it('enforces schema boundaries and excludes geometry', () => {
+    for (const params of [
+      { limit: 7 },
+      { time: '24:00' },
+      { date: '2026-02-30' },
+      { via: ['A', 'B', 'C'] },
+      { page: -11 },
+      { transportations: ['plane'] },
+      { walking_speed_kmh: 1 },
+      { min_transfer_minutes: 61 },
+      { geometry: true },
+    ]) {
+      expect(connections.input.safeParse({ ...query, ...params }).success).toBe(false);
+    }
+  });
+});
+
+describe('non-binding fare for one itinerary', () => {
+  it('POSTs the full provider object for only the selected itinerary', async () => {
+    const other = { ...connection, products: ['IR 26'] };
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ connections: [other, connection] }))
+      .mockResolvedValueOnce(Response.json(quote));
+
+    const result = await run(fare, fetcher, {
+      ...query,
+      itinerary_number: 2,
+    });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(String(fetcher.mock.calls[0]?.[0])).toContain('limit=2');
+    expect(String(fetcher.mock.calls[1]?.[0])).toBe('https://transport.opendata.ch/v1/fare');
+    const init = fetcher.mock.calls[1]?.[1];
+    expect(init?.method).toBe('POST');
+    expect(JSON.parse(String(init?.body))).toEqual(connection);
+    expect(JSON.parse(JSON.stringify(result))).toEqual({
+      itinerary: { ...summary, itinerary_id: expect.stringMatching(/^[a-f0-9]{64}$/) },
+      fare: {
+        binding: false,
+        passenger: 'adult',
+        currency: 'CHF',
+        product: 'Streckenbillett',
+        first_class: { full: 72, half_fare: 36 },
+        second_class: { full: 42, half_fare: 21 },
+      },
+    });
+  });
+
+  it.each([
+    { status: 400, reason: 'fare_not_offered' },
+    { status: 404, reason: 'fare_not_offered' },
+    { status: 429, reason: 'fare_temporarily_unavailable' },
+    { status: 503, reason: 'fare_temporarily_unavailable' },
+    { status: 502, reason: 'price_unavailable' },
+  ])('keeps the itinerary after fare HTTP $status', async ({ status, reason }) => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ connections: [connection] }))
+      .mockResolvedValueOnce(new Response(null, { status }));
+    expect(await run(fare, fetcher, query)).toMatchObject({
+      itinerary: summary,
+      fare: null,
+      reason,
+    });
+  });
+
+  it('distinguishes a partial fare with a real zero from a malformed quote', async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ connections: [connection] }))
+      .mockResolvedValueOnce(Response.json({ ...quote, fares: { '2nd': { halfFare: 0 } } }))
+      .mockResolvedValueOnce(Response.json({ connections: [connection] }))
+      .mockResolvedValueOnce(Response.json({ ...quote, currency: 'EUR' }));
+
+    expect(await run(fare, fetcher, query)).toMatchObject({
+      fare: {
+        first_class: { full: null, half_fare: null },
+        second_class: { full: null, half_fare: 0 },
+      },
+    });
+    expect(await run(fare, fetcher, query)).toMatchObject({
+      fare: null,
+      reason: 'price_unavailable',
+    });
+  });
+
+  it.each([
+    { records: [], expected: undefined, reason: 'itinerary_not_found' },
+    { records: [summary], expected: undefined, reason: 'fare_not_offered' },
+    { records: [connection], expected: '0'.repeat(64), reason: 'itinerary_changed' },
+  ])('skips the fare request when $reason', async ({ records, expected, reason }) => {
+    const fetcher = vi.fn<typeof fetch>(async () => Response.json({ connections: records }));
+    expect(await run(fare, fetcher, { ...query, expected_itinerary_id: expected })).toMatchObject({
+      fare: null,
+      reason,
+    });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('pins scheduled legs, not changing platforms, when services leave simultaneously', async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    fetcher.mockResolvedValueOnce(responseWith(connection));
+    const [listed] = (await run(connections, fetcher, query)) as { itinerary_id: string }[];
+    const args = { ...query, expected_itinerary_id: listed!.itinerary_id };
+    // Same departure, arrival, products and endpoints, but not the same service.
+    fetcher.mockResolvedValueOnce(
+      responseWith({
+        ...connection,
+        sections: [{ ...section, journey: { ...section.journey, number: '1801' } }],
+      }),
+    );
+    expect(await run(fare, fetcher, args)).toMatchObject({
+      fare: null,
+      reason: 'itinerary_changed',
+    });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    fetcher
+      .mockResolvedValueOnce(
+        responseWith({ ...connection, from: { ...from, platform: '14', delay: 2 } }),
+      )
+      .mockResolvedValueOnce(Response.json(quote));
+    expect(await run(fare, fetcher, args)).toMatchObject({ fare: { currency: 'CHF' } });
+  });
+
+  it('does not accept an arbitrary fare URL or user-provided raw itinerary', () => {
+    expect(
+      fare.input.safeParse({ ...query, url: 'https://example.org', itinerary: connection }).success,
+    ).toBe(false);
+  });
+});
+
+it.each(['lite', 'full'] as const)(
+  'quotes only the selected route from the %s user entry point',
+  async (profile) => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(responseWith(connection))
+      .mockResolvedValueOnce(Response.json(quote));
+    const client = await connect(fetcher, profile);
+    try {
+      const direct = (await client.listTools()).tools.some(
+        ({ name }) => name === 'swiss_transport_fare',
+      );
+      expect(direct).toBe(profile === 'full');
+      const params = {
+        ...query,
+        date: '2026-12-14',
+        time: '12:00',
+        arrive_by: false,
+        transportations: ['train'],
+      };
+      const res = direct
+        ? await call(client, 'swiss_transport_fare', params)
+        : await call(client, 'swiss_query_source', {
+            source: 'transport',
+            operation: 'fare_for_itinerary',
+            params,
+          });
+      expect(res.structuredContent).toMatchObject({
+        data: { itinerary: summary, fare: { second_class: { full: 42, half_fare: 21 } } },
+        source: 'https://transport.opendata.ch/docs.html#fare',
+      });
+      expect(new URL(String(fetcher.mock.calls[0]?.[0])).searchParams.get('isArrivalTime')).toBe(
+        '0',
+      );
+    } finally {
+      await client.close();
+    }
+  },
+);
