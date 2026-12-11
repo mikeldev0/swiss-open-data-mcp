@@ -309,6 +309,8 @@ h1 span {
   overflow: hidden;
 }
 .agents {
+  /* A fieldset grows to its content by default; this lets the agent row scroll on phones. */
+  min-width: 0;
   margin: 0;
   padding: 16px 20px;
   border: 0;

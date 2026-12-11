@@ -8,9 +8,12 @@ import { endpointPath } from '../mcp/names';
 export interface Agent {
   id: string;
   name: string;
-  docs: string;
+  /** The client's own MCP documentation; omitted when only third-party guides exist. */
+  docs?: string;
   /** Commands that print the version and the configured MCP servers. */
   inspect: string[];
+  /** For chat apps without a shell: how the agent finds its connectors instead of `inspect`. */
+  check?: string;
   /** How to add the server; {url} is replaced with the chosen endpoint. */
   add: string;
   /** When the full endpoint is allowed; omitted when the client has no verified on-demand loading. */
@@ -94,6 +97,52 @@ export const agents: Agent[] = [
     add: 'run `openclaw mcp add swiss-open-data --url {url} --transport streamable-http` (if your OpenClaw has no `mcp` command, stop and tell me to update OpenClaw), then `openclaw mcp doctor swiss-open-data --probe`',
     reload: 'Tell me to start a new OpenClaw session so the server is loaded.',
   },
+  // Chat apps that add remote MCP servers as custom connectors. Steps come from third-party
+  // guides (README, "Client support"); none is verified here, so they use /mcp only.
+  {
+    id: 'dots',
+    name: 'OpenAI Dots',
+    inspect: [],
+    check:
+      'Check whether a ChatGPT connector or plugin named Swiss Open Data already exists: dots use the connectors installed in ChatGPT.',
+    add: 'if you can add a custom connector yourself, add one named Swiss Open Data with the URL {url}; otherwise tell me to add it in ChatGPT under Settings, then Apps or Plugins, with Developer mode on, as a custom MCP connector with that URL and no authentication, and wait until I confirm',
+    reload: 'Tell me to start a new dot task so the connector is loaded.',
+  },
+  {
+    id: 'muse',
+    name: 'Meta Muse',
+    inspect: [],
+    check: 'Check whether a connector named Swiss Open Data already exists in your connectors.',
+    add: 'create a custom connector named Swiss Open Data with the server URL {url} (no sign-in needed); if you cannot do that from this chat, tell me to add it under Settings, then Connectors, then Add custom connector, and wait until I confirm',
+    reload: 'Tell me to start a new chat so the connector is loaded.',
+  },
+  {
+    id: 'grok-bot',
+    name: 'Grok Bot',
+    inspect: [],
+    check:
+      'Check whether a connector named Swiss Open Data already exists among your connected apps.',
+    add: 'add a custom connector named Swiss Open Data with the server URL {url} and no headers or OAuth; if you cannot do that from this chat, tell me to add it under Connect apps, then Add a custom connector, and wait until I confirm',
+    reload: 'Tell me to start a new conversation so the connector is loaded.',
+  },
+  {
+    id: 'claude-duet',
+    name: 'Claude Duet',
+    inspect: [],
+    check:
+      'Check whether a connector named Swiss Open Data already exists in your Claude connectors.',
+    add: 'tell me to add a custom connector in Claude under Settings, then Connectors, then Add custom connector, named Swiss Open Data with the URL {url}, and wait until I confirm',
+    reload: 'Tell me to enable the connector for this conversation or start a new one.',
+  },
+  {
+    id: 'instinct',
+    name: 'Instinct',
+    inspect: [],
+    check:
+      'Check whether you can use custom MCP servers or connectors at all: Instinct publishes no connector setup, so if you cannot, say so and stop.',
+    add: 'if you can add a custom connector or remote MCP server, add one named Swiss Open Data with the URL {url}; otherwise tell me where your settings allow it, or that you cannot, and stop',
+    reload: 'Tell me to start a new conversation so the connector is loaded.',
+  },
 ];
 
 const fill = (text: string, url: string) => text.replace('{url}', url);
@@ -105,6 +154,14 @@ export function manualConfig(origin: string | URL): string {
   return JSON.stringify({ mcpServers: { 'swiss-open-data': { type: 'http', url } } }, null, 2);
 }
 
+function firstStep(agent: Agent): string {
+  const docs = agent.docs
+    ? ` Read the ${agent.name} MCP docs if a step below does not match your version: ${agent.docs}`
+    : '';
+  if (agent.check) return agent.check + docs;
+  return `Find out what you are running: ${agent.inspect.map((c) => `\`${c}\``).join(', ')}.${docs}`;
+}
+
 export function installPrompt(agent: Agent, origin: string): string {
   const lite = new URL(endpointPath.lite, origin).href;
   const full = new URL(endpointPath.full, origin).href;
@@ -113,7 +170,7 @@ export function installPrompt(agent: Agent, origin: string): string {
     : `2. Use ${lite}. ${agent.name} has no on-demand tool loading this server has verified, so do not use ${full}.`;
   return `Install the Swiss Open Data MCP server in ${agent.name} and prove it works. It is a read-only remote server over Streamable HTTP and needs no API key.
 
-1. Find out what you are running: ${agent.inspect.map((c) => `\`${c}\``).join(', ')}. Read the ${agent.name} MCP docs if a step below does not match your version: ${agent.docs}
+1. ${firstStep(agent)}
 ${choose}
 3. If a server named swiss-open-data, or any server whose URL starts with ${origin}/mcp, already exists: keep it if it points to the endpoint you chose; if it points to the other one, replace only that entry. Never add a second connection to this server, and leave every other server untouched.
 4. Otherwise add it: ${fill(agent.add, '<chosen endpoint>')}.
