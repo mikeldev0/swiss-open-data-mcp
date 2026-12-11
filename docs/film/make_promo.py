@@ -22,7 +22,7 @@ W, H, FPS = 1920, 1080, 30
 BG, CARD, INK, MUTED, FAINT, LINE = "#f7f7f4", "#ffffff", "#111214", "#5f636b", "#8b9098", "#e7e6e2"
 RED, LIVE, PUBLISHED = "#e5484d", "#1f9d5c", "#4f5bd5"
 
-INTRO, PICKER, ASK, CLOSE, BRAND, BLACK = 5.4, 2.4, 5.2, 3.8, 3.0, 0.6
+INTRO, PICKER, ASK, CLOSE, BRAND, BLACK = 5.4, 2.4, 5.2, 3.8, 4.2, 0.6
 STARTS = {"intro": 0.0, "picker": INTRO, "ask": INTRO + PICKER}
 STARTS["close"] = STARTS["ask"] + 3 * ASK
 STARTS["brand"] = STARTS["close"] + CLOSE
@@ -138,6 +138,29 @@ def icon(body, size, colour):
     return demo.svg_image(svg, size)
 
 
+# A macOS-style arrow: tip at (0, 0) in a 12x20 grid.
+ARROW = [(0, 0), (0, 16.5), (3.9, 12.9), (6.4, 18.8), (8.9, 17.8), (6.4, 12.0), (11.8, 12.0)]
+
+
+def cursor(press=1.0, scale=2.4, ss=4):
+    """A solid black arrow with a white 2 px outline and a soft shadow, drawn at 4x then reduced."""
+    k = scale * press * ss
+    pad = 6 * ss
+    size = (round(12 * k + 2 * pad), round(20 * k + 2 * pad))
+    points = [(pad + x * k, pad + y * k) for x, y in ARROW]
+    shape = Image.new("L", size, 0)
+    ImageDraw.Draw(shape).polygon(points, fill=255)
+    outline = shape.filter(ImageFilter.MaxFilter(2 * 2 * ss + 1))
+    shadow = Image.new("RGBA", size, (0, 0, 0, 0))
+    shadow.putalpha(outline.point(lambda v: v * 0.35).filter(ImageFilter.GaussianBlur(2 * ss)))
+    shadow = shadow.transform(size, Image.AFFINE, (1, 0, -1.5 * ss, 0, 1, -2.5 * ss))
+    layer = Image.new("RGBA", size, (0, 0, 0, 0))
+    layer.alpha_composite(shadow)
+    layer.paste(Image.new("RGBA", size, (255, 255, 255, 255)), (0, 0), outline)
+    layer.paste(Image.new("RGBA", size, rgb(INK) + (255,)), (0, 0), shape)
+    return layer.resize((size[0] // ss, size[1] // ss), Image.LANCZOS)
+
+
 def picker(frame, t):
     out = 1 - ease((t - (PICKER - 0.35)) / 0.35)
     label = "From your AI agent"
@@ -165,8 +188,7 @@ def picker(frame, t):
         p = ease((t - 0.5) / 0.75)
         cx, cy = 1180 + (x0 + tile * 0.62 - 1180) * p, 760 + (420 + tile * 0.66 - 760) * p
         press = 0.85 if 1.3 < t < 1.45 else 1.0
-        pointer = icon('<path d="M4.04 4.04 10.5 21l2.6-7.9L21 10.5Z"/>', round(40 * press), INK)
-        frame.alpha_composite(pointer, (round(cx), round(cy)))
+        frame.alpha_composite(cursor(press), (round(cx) - 6, round(cy) - 6))
     return frame
 
 
@@ -351,7 +373,7 @@ def score(rate=44100):
         x = np.linspace(0, 1, b - a)
         env = np.minimum(1, x / 0.12) * np.minimum(1, (1 - x) / 0.25)
         tt = t[a:b]
-        out[a:b] += 0.05 * env * sum(np.sin(2 * np.pi * f * tt) + 0.25 * np.sin(4 * np.pi * f * tt) for f in chords[k % 4]) / 3
+        out[a:b] += 0.11 * env * sum(np.sin(2 * np.pi * f * tt) + 0.25 * np.sin(4 * np.pi * f * tt) for f in chords[k % 4]) / 3
 
     def ping(at, freq, length=0.4, gain=0.08, decay=8.0):
         a = int(at * rate)
