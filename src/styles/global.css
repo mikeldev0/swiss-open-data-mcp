@@ -309,12 +309,15 @@ h1 span {
   overflow: hidden;
 }
 .agents {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
   margin: 0;
   padding: 16px 20px;
   border: 0;
+}
+.agent-list {
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .agents legend {
   float: left;
@@ -947,14 +950,86 @@ h1 span {
     flex-direction: column;
     align-items: stretch;
   }
+  /* Phone: the copy button is the action, so the prompt is a short preview that fades out; a tap
+     opens the whole text in place for anyone who wants to read it before pasting. */
   .prompt textarea {
-    min-height: 26rem;
+    min-height: 0;
+    height: 9.5rem;
+    resize: none;
+    padding: 14px 16px;
+    font-size: 12px;
+    overflow: hidden;
+    mask-image: linear-gradient(#000 45%, transparent);
+    transition: height 0.3s var(--ease-out);
+  }
+  .prompt textarea:focus {
+    height: 26rem;
+    overflow: auto;
+    mask-image: none;
+    outline: none;
+  }
+  .prompt-head {
+    padding: 14px 16px;
+    gap: 12px;
   }
   [data-copy] {
     justify-content: center;
+    min-height: 44px;
+  }
+  /* Agents scroll sideways in one row instead of stacking five rows of chips. */
+  .agents {
+    padding: 14px 0 16px 16px;
+  }
+  .agent-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-right: 16px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+  .agent-list::-webkit-scrollbar {
+    display: none;
+  }
+  .agents label {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .agents span {
+    padding: 10px 14px;
+    white-space: nowrap;
+  }
+  .install {
+    margin-top: 32px;
+  }
+  .metrics {
+    margin-top: 24px;
+    gap: 6px 16px;
+  }
+  .facts {
+    gap: 8px 14px;
   }
   .section {
-    padding-top: 64px;
+    padding-top: 72px;
+  }
+  .section h2::before {
+    margin-bottom: 14px;
+  }
+  .intro {
+    margin-bottom: 24px;
+  }
+  .chat {
+    padding: 16px;
+    gap: 24px;
+  }
+  .chat-head {
+    margin-bottom: 0;
+  }
+  .prompts button {
+    min-height: 36px;
+  }
+  .prompts .replay {
+    width: 36px;
   }
 }
 
