@@ -330,8 +330,13 @@ h1 span {
 .picker {
   clear: both;
   position: relative;
+  /* Its own layer above the prompt: the panel's open animation (translate) makes a stacking
+     context that would otherwise trap the panel under the content that follows. */
+  z-index: 4;
 }
 .picker summary {
+  user-select: none;
+  -webkit-user-select: none;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -381,6 +386,8 @@ h1 span {
 }
 /* Logos sit on a white tile in both themes: vendor marks are drawn for light backgrounds. */
 .picker img {
+  pointer-events: none;
+  -webkit-user-drag: none;
   flex: none;
   width: 28px;
   height: 28px;
@@ -411,6 +418,8 @@ h1 span {
   gap: 4px;
 }
 .agent-grid label {
+  user-select: none;
+  -webkit-user-select: none;
   position: relative;
   display: flex;
   align-items: center;
@@ -1197,14 +1206,14 @@ h1 span {
 
 /* Disclosures open smoothly where ::details-content is supported, instantly elsewhere. */
 @media (prefers-reduced-motion: no-preference) {
-  details::details-content {
+  details:not(.picker)::details-content {
     block-size: 0;
     overflow-y: clip;
     transition:
       block-size 0.35s var(--ease-out),
       content-visibility 0.35s allow-discrete;
   }
-  details[open]::details-content {
+  details:not(.picker)[open]::details-content {
     block-size: auto;
   }
 }
