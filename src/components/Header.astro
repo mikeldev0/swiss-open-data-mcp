@@ -27,13 +27,17 @@ const home = getRelativeLocaleUrl(locale);
       Swiss Open Data MCP
     </a>
     <nav aria-label={text.navPrimary}>
-      <a href={`${home}#install`}>{text.navInstall}</a>
-      <a href={`${home}#demo`}>{text.navDemo}</a>
-      <a href={`${home}#actions`}>{text.navActions}</a>
+      <!-- Inline on wide screens; on phones a panel the burger opens, while Docs and the theme stay
+           in the bar. -->
+      <div class="top-menu" id="top-menu">
+        <a href={`${home}#install`}>{text.navInstall}</a>
+        <a href={`${home}#demo`}>{text.navDemo}</a>
+        <a href={`${home}#actions`}>{text.navActions}</a>
+        <LanguageSelector current={locale} />
+      </div>
       <a class="docs-link" href={docsPath()}>
         {text.navDocs}
       </a>
-      <LanguageSelector current={locale} />
       <button
         class="theme"
         type="button"
@@ -43,6 +47,16 @@ const home = getRelativeLocaleUrl(locale);
       >
         <LucideIcon name="sun" />
         <LucideIcon name="moon" />
+      </button>
+      <button
+        class="top-menu-toggle burger"
+        type="button"
+        aria-expanded="false"
+        aria-controls="top-menu"
+        aria-label={text.navMenu}
+        hidden
+      >
+        <span></span>
       </button>
     </nav>
   </div>

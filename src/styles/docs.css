@@ -38,59 +38,8 @@
 .docs-bar nav a:hover {
   color: var(--ink);
 }
-/* Three bars; the middle fades and the outer two cross into an X while the sidebar is open. */
 .docs-menu {
   display: none;
-  position: relative;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  color: var(--ink);
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-.docs-menu::before,
-.docs-menu::after,
-.docs-menu span {
-  content: '';
-  position: absolute;
-  left: 10px;
-  width: 16px;
-  height: 1.5px;
-  border-radius: 1px;
-  background: currentColor;
-  transition:
-    translate 0.2s var(--ease-out),
-    rotate 0.2s var(--ease-out),
-    opacity 0.15s;
-}
-.docs-menu::before {
-  top: 12px;
-}
-.docs-menu span {
-  top: 17.25px;
-}
-.docs-menu::after {
-  top: 22.5px;
-}
-.docs-menu[aria-expanded='true']::before {
-  translate: 0 5.25px;
-  rotate: 45deg;
-}
-.docs-menu[aria-expanded='true'] span {
-  opacity: 0;
-}
-.docs-menu[aria-expanded='true']::after {
-  translate: 0 -5.25px;
-  rotate: -45deg;
-}
-@media (prefers-reduced-motion: reduce) {
-  .docs-menu::before,
-  .docs-menu::after,
-  .docs-menu span {
-    transition: none;
-  }
 }
 
 /* Three columns: sidebar, page, on this page. */

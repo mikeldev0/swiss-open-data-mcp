@@ -175,11 +175,80 @@ h2 {
   font-size: 14px;
   color: var(--muted);
 }
-.top nav > a {
+/* The section links and languages sit inline with Docs and the theme on wide screens. */
+.top-menu {
+  display: contents;
+}
+.top nav .langs {
+  order: 1;
+}
+.top .theme {
+  order: 2;
+}
+.top-menu-toggle {
+  display: none;
+  order: 3;
+  margin-right: -8px;
+}
+.top nav a {
   text-decoration: none;
 }
-.top nav > a:hover {
+.top nav a:hover {
   color: var(--ink);
+}
+/* Menu button: three bars on whole pixels; the middle fades and the outer two cross into an X
+   while its menu is open. */
+.burger {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.burger::before,
+.burger::after,
+.burger span {
+  content: '';
+  position: absolute;
+  left: 10px;
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition:
+    translate 0.2s var(--ease-out),
+    rotate 0.2s var(--ease-out),
+    opacity 0.15s;
+}
+.burger::before {
+  top: 11px;
+}
+.burger span {
+  top: 17px;
+}
+.burger::after {
+  top: 23px;
+}
+.burger[aria-expanded='true']::before {
+  translate: 0 6px;
+  rotate: 45deg;
+}
+.burger[aria-expanded='true'] span {
+  opacity: 0;
+}
+.burger[aria-expanded='true']::after {
+  translate: 0 -6px;
+  rotate: -45deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .burger::before,
+  .burger::after,
+  .burger span {
+    transition: none;
+  }
 }
 /* The theme toggle draws its own circular reveal (src/lib/theme.ts). */
 :root.switching::view-transition-old(root),
@@ -1042,8 +1111,34 @@ h1 span::selection {
   .actions li {
     grid-template-columns: 1fr;
   }
-  .top nav > a {
+  /* Without JavaScript the section links hide; with it they fold into the burger's panel. */
+  .top-menu:not([data-collapsible]) > a {
     display: none;
+  }
+  .top-menu[data-collapsible] {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 4px 16px 16px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .top-menu[data-open] {
+    display: flex;
+  }
+  .top-menu > a {
+    padding-block: 14px;
+    font-size: 16px;
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
+  }
+  .top-menu .langs {
+    padding-top: 12px;
+  }
+  .top-menu-toggle:not([hidden]) {
+    display: block;
   }
 }
 @media (max-width: 560px) {

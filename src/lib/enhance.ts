@@ -4,6 +4,7 @@ import { agents, installPrompt, manualConfig } from '@/lib/agents';
 import { copyButtons } from '@/lib/copy';
 import { closeOnEscape } from '@/lib/details';
 import { enableDemo } from '@/lib/demo-view';
+import { foldingMenu } from '@/lib/menu';
 import { themeToggle } from '@/lib/theme';
 
 /** Points the endpoint and every install prompt at the origin serving the page (also local dev). */
@@ -43,8 +44,16 @@ function agentPicker(): void {
   closeOnEscape(picker);
 }
 
+/** On phones the section links and languages fold behind the burger. */
+function topMenu(): void {
+  const button = document.querySelector<HTMLButtonElement>('.top-menu-toggle');
+  const panel = document.querySelector<HTMLElement>('.top-menu');
+  if (button && panel) foldingMenu(button, panel);
+}
+
 export function enhance(): void {
   themeToggle();
+  topMenu();
   agentPicker();
   toTop();
   useCurrentOrigin();

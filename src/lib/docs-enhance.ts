@@ -2,6 +2,7 @@
 import { copyButtons } from '@/lib/copy';
 import { closeOnEscape } from '@/lib/details';
 import { searchDialog } from '@/lib/docs-search-dialog';
+import { foldingMenu } from '@/lib/menu';
 import { themeToggle } from '@/lib/theme';
 
 /** Adds a [data-copy] button to each code block; copyButtons() wires it like every other. */
@@ -32,14 +33,7 @@ function codeCopy(): void {
 function menu(): void {
   const button = document.querySelector<HTMLButtonElement>('.docs-menu');
   const nav = document.querySelector<HTMLElement>('.docs-nav');
-  if (!button || !nav) return;
-  button.hidden = false;
-  nav.dataset['collapsible'] = '';
-  button.addEventListener('click', () => {
-    const open = button.getAttribute('aria-expanded') !== 'true';
-    button.setAttribute('aria-expanded', String(open));
-    nav.toggleAttribute('data-open', open);
-  });
+  if (button && nav) foldingMenu(button, nav);
 }
 
 /** The copy menu closes on Escape and when focus or a click leaves it. */
