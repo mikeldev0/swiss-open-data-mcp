@@ -9,7 +9,7 @@ export function labelTableCells(html: string): string {
     const headings = [...table.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) =>
       plainText(m[1] ?? ''),
     );
-    return table.replace(/<tr>([\s\S]*?)<\/tr>/g, (row, cells: string) => {
+    return table.replace(/<tr>([\s\S]*?)<\/tr>/g, (_row, cells: string) => {
       let column = 0;
       const labelled = cells.replace(/<td(?=[\s>])/g, () => {
         const label = headings[column++] ?? '';
