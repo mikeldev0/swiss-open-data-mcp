@@ -71,7 +71,7 @@ describe.each(['lite', 'full'] as const)('MCP telemetry: %s', (profile) => {
       );
       expect(init).toMatchObject({
         method: 'POST',
-        redirect: 'error',
+        redirect: 'manual',
         headers: { Authorization: 'Bearer test-key' },
       });
       const body = String(init?.body);
