@@ -670,21 +670,36 @@
   }
 }
 
-/* Moving between docs pages: sidebar and contents stay, only the page slides in. */
+/* Moving between docs pages: the sidebar, section label, Copy page, contents title and agent
+   links stay, gliding to their new place; the page and its headings slide in. */
 @media (prefers-reduced-motion: no-preference) {
   .docs-nav {
     view-transition-name: docs-nav;
   }
-  .docs-toc {
-    view-transition-name: docs-toc;
+  .docs-toc-title {
+    view-transition-name: docs-toc-title;
+  }
+  .docs-toc-list {
+    view-transition-name: docs-toc-list;
+  }
+  .docs-agents {
+    view-transition-name: docs-agents;
+  }
+  .doc-section {
+    view-transition-name: docs-section;
+  }
+  .copy-page {
+    view-transition-name: docs-copy;
   }
   .docs-main {
     view-transition-name: docs-main;
   }
-  ::view-transition-old(docs-main) {
+  ::view-transition-old(docs-main),
+  ::view-transition-old(docs-toc-list) {
     animation: 0.15s ease-in both docs-out;
   }
-  ::view-transition-new(docs-main) {
+  ::view-transition-new(docs-main),
+  ::view-transition-new(docs-toc-list) {
     animation: 0.3s var(--ease-out) 0.05s both docs-in;
   }
 }

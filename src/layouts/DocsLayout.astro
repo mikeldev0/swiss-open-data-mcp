@@ -153,8 +153,8 @@ const structuredData = {
       <aside class="docs-toc" id="docs-toc" aria-label="On this page">
         {toc.length > 0 && (
           <div>
-            <p>On this page</p>
-            <ul>
+            <p class="docs-toc-title">On this page</p>
+            <ul class="docs-toc-list">
               {toc.map((h) => (
                 <li>
                   <a href={`#${h.slug}`}>{h.text}</a>
@@ -163,7 +163,7 @@ const structuredData = {
             </ul>
           </div>
         )}
-        <div>
+        <div class="docs-agents">
           <p>For agents</p>
           <ul>
             <li>
