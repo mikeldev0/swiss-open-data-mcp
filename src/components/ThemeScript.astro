@@ -1,0 +1,13 @@
+<script is:inline>
+  // Runs before first paint. A theme picked with the header button wins over the device's;
+  // the `motion` flag allows the theme transition.
+  (() => {
+    const root = document.documentElement;
+    let saved = null;
+    try {
+      saved = localStorage.getItem('theme');
+    } catch {}
+    if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('motion');
+  })();
+</script>
