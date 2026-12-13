@@ -10,7 +10,7 @@ import {
   gatewayTools,
   type Profile,
 } from '@/mcp/names';
-import { listedActions } from '@/mcp/sources';
+import { actions, listedActions } from '@/mcp/sources';
 import { registerFeedback, telemetrySchema, type Tracer } from '@/mcp/telemetry';
 import { registerCatalog } from '@/mcp/tools/catalog';
 import { registerAction, registerActionFinder, registerGateway } from '@/mcp/tools/gateway';
@@ -30,7 +30,20 @@ export interface Registry {
 /** Provider errors safe to show verbatim; anything else gets a generic message. */
 const publicError =
   /^Provider HTTP \d{3}$|^Provider response exceeds size limit$|^Result too large; lower the limit$/;
-const instructions: Record<Profile, string> = {
+export type ServerProfile = Profile | 'plugin';
+
+// Explicit opt-in: new catalogue actions must not silently expand the public plugin.
+const pluginTools = new Set([
+  'swiss_geo_search',
+  'swiss_elevation',
+  'swiss_place_names',
+  'swiss_weather_stations_nearby',
+  'swiss_weather_now',
+]);
+
+const instructions: Record<ServerProfile, string> = {
+  plugin:
+    'Cite each source, coverage and freshness. Include observation times. Measurements are not forecasts.',
   lite: [
     'Swiss data queries are read-only.',
     'Core tools cover places, public transport and open-data catalogues.',
@@ -53,22 +66,27 @@ function failure(error: unknown): CallToolResult {
   return toolError(text);
 }
 
-/** One server per profile: lite lists core tools and the gateway, full lists every action. */
-export function makeServer(
-  fetcher: Fetcher = fetch,
-  profile: Profile = 'lite',
-  tracer?: Tracer,
-  forecast?: Api['forecast'],
-): McpServer {
+function tracerNotice(tracer?: Tracer) {
   let notice = '';
   if (tracer)
     notice += ` ${feedbackTool} sends reports to Braintrust only with explicit user approval.`;
   if (tracer?.observe)
     notice +=
       ' Braintrust also receives tool, profile, timing, outcome and optional intent labels for data queries.';
+  return notice;
+}
+
+/** One stateless server per request. */
+export function makeServer(
+  fetcher: Fetcher = fetch,
+  profile: ServerProfile = 'lite',
+  configuredTracer?: Tracer,
+  forecast?: Api['forecast'],
+): McpServer {
+  const tracer = profile === 'plugin' ? undefined : configuredTracer;
   const server = new McpServer(
     { name: 'swiss-open-data-mcp', version },
-    { instructions: instructions[profile] + notice },
+    { instructions: instructions[profile] + tracerNotice(tracer) },
   );
   const names: string[] = [];
   const tool: Registry['tool'] = (name, description, inputSchema, handler) => {
@@ -80,7 +98,7 @@ export function makeServer(
         // Widened so the SDK's conditional callback type resolves; handler keeps the precise type.
         inputSchema: z.strictObject({
           ...(inputSchema as z.ZodRawShape),
-          telemetry: telemetrySchema,
+          ...(profile === 'plugin' ? {} : { telemetry: telemetrySchema }),
         }),
         annotations: {
           readOnlyHint: true,
@@ -98,19 +116,24 @@ export function makeServer(
         } catch (error) {
           result = failure(error);
         }
-        tracer?.observe?.({
-          tool: name,
-          profile,
-          start,
-          telemetry,
-          outcome: result.isError ? 'error' : 'success',
-        });
+        if (profile !== 'plugin')
+          tracer?.observe?.({
+            tool: name,
+            profile,
+            start,
+            // Non-plugin schemas validate telemetry, but the SDK loses that conditional field.
+            telemetry: telemetry as z.output<typeof telemetrySchema>,
+            outcome: result.isError ? 'error' : 'success',
+          });
         return result;
       },
     );
   };
   const registry: Registry = { tool, api: createApi(fetcher, forecast), server };
-  for (const action of listedActions[profile]) registerAction(registry, action);
+  const exposed =
+    profile === 'plugin' ? actions.filter((a) => pluginTools.has(a.tool)) : listedActions[profile];
+  for (const action of exposed) registerAction(registry, action);
+  if (profile === 'plugin') return server;
   registerCatalog(registry);
   registerActionFinder(registry, profile);
   if (profile === 'lite') registerGateway(registry);
