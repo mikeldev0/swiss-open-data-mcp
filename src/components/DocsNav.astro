@@ -1,4 +1,5 @@
 ---
+import NewActions from '@/components/NewActions.astro';
 import { docsText } from '@/i18n/docs';
 import { messages } from '@/i18n/messages';
 import type { Locale } from '@/i18n/locales';
@@ -69,3 +70,4 @@ const here = (path: string) => (path === current ? 'page' : undefined);
     </ul>
   </div>
 </nav>
+<NewActions locale={locale} />

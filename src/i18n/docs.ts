@@ -28,6 +28,7 @@ const en = {
   open: 'to open',
   noResults: 'No pages match “{query}”.',
   retry: 'Could not load search. Type or reopen search to try again.',
+  newAction: 'New action',
   allActions: 'All actions',
   overview:
     "{count} actions, each tested against its public provider. Every page is generated from the server's own catalogue.",
@@ -99,6 +100,7 @@ export const docsText: Record<Locale, DocsText> = {
     open: 'Öffnen',
     noResults: 'Keine Treffer für «{query}».',
     retry: 'Die Suche konnte nicht geladen werden. Tippe weiter oder öffne sie erneut.',
+    newAction: 'Neue Aktion',
     allActions: 'Alle Aktionen',
     overview:
       '{count} Aktionen, alle beim jeweiligen öffentlichen Anbieter getestet. Die Seiten entstehen direkt aus dem Serverkatalog.',
@@ -167,6 +169,7 @@ export const docsText: Record<Locale, DocsText> = {
     noResults: 'Aucun résultat pour « {query} ».',
     retry:
       'La recherche n’a pas pu être chargée. Continuez à saisir du texte ou rouvrez la recherche.',
+    newAction: 'Nouvelle action',
     allActions: 'Toutes les actions',
     overview:
       '{count} actions testées auprès de leurs fournisseurs publics. Chaque page est générée à partir du catalogue du serveur.',
@@ -233,6 +236,7 @@ export const docsText: Record<Locale, DocsText> = {
     open: 'Apri',
     noResults: 'Nessun risultato per «{query}».',
     retry: 'Ricerca non disponibile. Continua a scrivere o riapri la ricerca.',
+    newAction: 'Nuova azione',
     allActions: 'Tutte le azioni',
     overview:
       '{count} azioni verificate con i rispettivi fornitori pubblici. Ogni pagina è generata dal catalogo del server.',
@@ -299,6 +303,7 @@ export const docsText: Record<Locale, DocsText> = {
     open: 'Avrir',
     noResults: 'Nagins resultats per «{query}».',
     retry: 'Impussibel da chargiar la tschertga. Scriva vinavant u avra danovamain la tschertga.',
+    newAction: 'Acziun nova',
     allActions: 'Tut las acziuns',
     overview:
       '{count} acziuns, tuttas testadas tar lur purschiders publics. Las paginas vegnan generadas dal catalog dal server.',
@@ -365,6 +370,7 @@ export const docsText: Record<Locale, DocsText> = {
     open: 'para abrir',
     noResults: 'No hay resultados para «{query}».',
     retry: 'No se ha podido cargar la búsqueda. Sigue escribiendo o vuelve a abrirla.',
+    newAction: 'Acción nueva',
     allActions: 'Todas las acciones',
     overview:
       '{count} acciones probadas con sus proveedores públicos. Cada página se genera a partir del catálogo del servidor.',

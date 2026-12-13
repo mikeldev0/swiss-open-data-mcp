@@ -1,0 +1,31 @@
+---
+import { docsText } from '@/i18n/docs';
+import type { Locale } from '@/i18n/locales';
+
+interface Props {
+  locale: Locale;
+}
+const label = docsText[Astro.props.locale].newAction;
+---
+
+<template id="new-action">
+  <span class="new-action" role="img" aria-label={label} title={label}></span>
+</template>
+<style>
+  .new-action {
+    display: inline-block;
+    flex: none;
+    align-self: center;
+    vertical-align: middle;
+    margin-inline-start: 6px;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+  }
+  :global(details[open] > summary) .new-action {
+    display: none;
+  }
+</style>
+<script>
+  import { markNewActions } from '@/lib/new-actions';
+  markNewActions();
+</script>
