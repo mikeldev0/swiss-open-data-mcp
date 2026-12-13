@@ -24,7 +24,7 @@ const { title, description, path, headings } = Astro.props;
 const text = messages.en;
 const canonical = new URL(path, Astro.site).href;
 const toc = headings.filter((h) => h.depth === 2);
-const ogImage = new URL('/og.png', Astro.site).href;
+const ogImage = new URL('/og-docs.png', Astro.site).href;
 const docsHome = new URL(docsPath(), Astro.site).href;
 // Search engines and answer engines read the page as a technical article inside the docs.
 const crumbs = [
@@ -88,6 +88,10 @@ const structuredData = {
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Swiss Open Data MCP docs: every action documented from its schema, with a recorded swiss_departures answer from Zürich HB."
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
