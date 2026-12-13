@@ -31,15 +31,50 @@
 .docs-bar nav a:hover {
   color: var(--ink);
 }
+/* Two bars that turn into an X while the sidebar is open. */
 .docs-menu {
   display: none;
-  font: 500 14px var(--sans);
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   color: var(--ink);
-  background: transparent;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  padding: 6px 12px;
+  background: none;
+  border: 0;
   cursor: pointer;
+}
+.docs-menu::before,
+.docs-menu::after {
+  content: '';
+  position: absolute;
+  left: 9px;
+  width: 18px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  transition:
+    translate 0.2s var(--ease-out),
+    rotate 0.2s var(--ease-out);
+}
+.docs-menu::before {
+  top: 14px;
+}
+.docs-menu::after {
+  top: 21px;
+}
+.docs-menu[aria-expanded='true']::before {
+  translate: 0 3.5px;
+  rotate: 45deg;
+}
+.docs-menu[aria-expanded='true']::after {
+  translate: 0 -3.5px;
+  rotate: -45deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .docs-menu::before,
+  .docs-menu::after {
+    transition: none;
+  }
 }
 
 /* Three columns: sidebar, page, on this page. */
@@ -607,10 +642,6 @@
     color: var(--muted);
     background: none;
     border: 0;
-  }
-  .docs-menu {
-    border: 0;
-    background: none;
   }
   .docs-search {
     width: 100vw;

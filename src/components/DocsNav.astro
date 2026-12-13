@@ -12,7 +12,7 @@ const sections = await guideSections();
 const here = (path: string) => (path === current ? 'page' : undefined);
 ---
 
-<nav class="docs-nav" aria-label="Docs">
+<nav class="docs-nav" id="docs-nav" aria-label="Docs">
   {sections.map((section) => (
     <div class="docs-nav-group">
       <p>{section.label}</p>

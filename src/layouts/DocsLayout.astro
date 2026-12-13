@@ -122,8 +122,15 @@ const structuredData = {
           </button>
         </nav>
         <DocsSearch />
-        <button class="docs-menu" type="button" aria-expanded="false" hidden>
-          Menu
+        <button
+          class="docs-menu"
+          type="button"
+          aria-expanded="false"
+          aria-controls="docs-nav"
+          aria-label="Menu"
+          hidden
+        >
+          <span></span>
         </button>
       </div>
     </header>
