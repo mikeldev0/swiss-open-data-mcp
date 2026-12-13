@@ -16,6 +16,9 @@
 /og.png
   Cache-Control: public, max-age=86400
 
+/og-docs.png
+  Cache-Control: public, max-age=86400
+
 /terrain.svg
   Cache-Control: public, max-age=86400
 

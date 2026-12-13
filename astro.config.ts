@@ -15,6 +15,10 @@ export default defineConfig({
     defaultLocale,
     routing: { prefixDefaultLocale: false },
   },
+  // Both themes as CSS variables; src/styles/docs.css picks one with the page's colour scheme.
+  markdown: {
+    shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: false },
+  },
   integrations: [
     sitemap({
       i18n: { defaultLocale, locales: languageTags },

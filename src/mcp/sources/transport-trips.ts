@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { InputError, ProviderHttpError, type Api } from '../http';
-import { isoDate, term } from '../schema';
-import { operation, type SourceOperations } from './operation';
+import { InputError, ProviderHttpError, type Api } from '@/mcp/http';
+import { isoDate, term } from '@/mcp/schema';
+import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
-import { transportBase, transportModes } from './transport-options';
+import { transportBase, transportModes } from '@/mcp/sources/transport-options';
 const itineraryNumber = z.number().int().min(1).max(6);
 const tripParams = {
   from: term.describe('Origin: stop name or ID, address, or WGS84 latitude,longitude'),

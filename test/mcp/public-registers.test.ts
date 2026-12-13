@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { call, connect } from '../helpers';
+import { call, connect } from '@test/helpers';
 
 const snapshot = [
   'HistoricalCode,BfsCode,ValidFrom,ValidTo,Level,Parent,Name,ShortName,Inscription,Radiation,Rec_Type_fr,Rec_Type_de',

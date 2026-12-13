@@ -1,11 +1,11 @@
 ---
-import type { Messages } from '../i18n/messages';
-import LucideIcon from '../icons/LucideIcon.astro';
-import { agents, isChatApp, manualConfig, type Agent } from '../lib/agents';
-import { httpPrompt } from '../lib/http-prompt';
-import { endpointPath } from '../mcp/names';
-import CopyButton from './CopyButton.astro';
-import InstallItem from './InstallItem.astro';
+import type { Messages } from '@/i18n/messages';
+import LucideIcon from '@/icons/LucideIcon.astro';
+import { agents, isChatApp, manualConfig, type Agent } from '@/lib/agents';
+import { httpPrompt } from '@/lib/http-prompt';
+import { endpointPath } from '@/mcp/names';
+import CopyButton from '@/components/CopyButton.astro';
+import InstallItem from '@/components/InstallItem.astro';
 
 interface Props {
   text: Messages;

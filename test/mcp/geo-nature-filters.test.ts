@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createApi } from '../../src/mcp/http';
-import { local } from '../../src/mcp/sources/local';
-import { nature, meteoRow } from '../../src/mcp/sources/nature';
-import { places } from '../../src/mcp/sources/places';
-import type { Operation } from '../../src/mcp/sources/operation';
+import { createApi } from '@/mcp/http';
+import { local } from '@/mcp/sources/local';
+import { nature, meteoRow } from '@/mcp/sources/nature';
+import { places } from '@/mcp/sources/places';
+import type { Operation } from '@/mcp/sources/operation';
 
 async function run(op: Operation, input: object, payload: unknown) {
   const fetcher = vi.fn(async (_url: RequestInfo | URL) => Response.json(payload));

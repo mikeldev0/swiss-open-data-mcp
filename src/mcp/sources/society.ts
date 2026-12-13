@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { InputError } from '../http';
-import { isoDate, resultLimit, term } from '../schema';
-import { operation, type SourceOperations } from './operation';
-import { todayInZurich } from './swiss-date';
+import { InputError } from '@/mcp/http';
+import { isoDate, resultLimit, term } from '@/mcp/schema';
+import { operation, type SourceOperations } from '@/mcp/sources/operation';
+import { todayInZurich } from '@/mcp/sources/swiss-date';
 
 interface Prices {
   unix_seconds: number[];

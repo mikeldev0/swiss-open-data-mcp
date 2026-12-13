@@ -1,6 +1,7 @@
 ---
-import type { Messages } from '../i18n/messages';
-import type { Action } from '../mcp/sources';
+import type { Messages } from '@/i18n/messages';
+import { actionPath, paired } from '@/lib/docs';
+import type { Action } from '@/mcp/sources';
 
 interface Props {
   action: Action;
@@ -8,13 +9,18 @@ interface Props {
 }
 
 const { action, text } = Astro.props;
+// The whole row opens the action's docs page; name, description and tag fly there (paired).
 ---
 
 <li>
-  <code>{action.tool}</code>
-  <span>{action.description}</span>
+  <a href={actionPath(action.tool)}>
+    <code {...paired('name', action.tool)}>{action.tool}</code>
+  </a>
+  <span {...paired('description', action.tool)}>{action.description}</span>
   <small>
-    <span class:list={['tag', action.freshness]}>{text[action.freshness]}</span>
+    <span class:list={['tag', action.freshness]} {...paired('freshness', action.tool)}>
+      {text[action.freshness]}
+    </span>
     {action.coverage}
   </small>
 </li>

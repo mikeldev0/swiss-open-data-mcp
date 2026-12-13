@@ -21,8 +21,10 @@ export interface Api {
 }
 
 const userAgent = 'SwissOpenDataMCP/0.2 (public open-data integration)';
-const maxProviderBytes = 1_500_000;
-const maxResultChars = 100_000;
+export const maxProviderBytes = 1_500_000;
+export const maxResultChars = 100_000;
+/** How long a provider has to answer before the call fails. */
+export const providerTimeoutMs = 6000;
 
 function endpoint(base: string, params: Params = {}): URL {
   const url = new URL(base);
@@ -49,7 +51,7 @@ export function createApi(fetcher: Fetcher): Api {
   async function request(url: string, format: 'json' | TextFormat, body?: string) {
     const response = await fetcher(url, {
       redirect: 'manual',
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(providerTimeoutMs),
       ...(body === undefined ? {} : { method: 'POST', body }),
       headers: {
         Accept: providerAccept(url, format),

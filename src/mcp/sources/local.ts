@@ -1,8 +1,8 @@
-import { metresBetween, type Point } from './distance';
+import { metresBetween, type Point } from '@/mcp/sources/distance';
 import { z } from 'zod';
-import type { Api } from '../http';
-import { coords, resultLimit } from '../schema';
-import { operation, type SourceOperations } from './operation';
+import type { Api } from '@/mcp/http';
+import { coords, resultLimit } from '@/mcp/schema';
+import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
 const basel = 'https://data.bs.ch/api/explore/v2.1/catalog/datasets';
 const coverage = 'Basel-Stadt only (Basel, Riehen, Bettingen)';

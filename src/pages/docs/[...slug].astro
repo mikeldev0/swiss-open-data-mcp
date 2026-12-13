@@ -1,0 +1,75 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import CopyPage from '@/components/CopyPage.astro';
+import DocsLayout from '@/layouts/DocsLayout.astro';
+import { paired } from '@/lib/docs';
+import { actionDocFor, docPages, pagePath, type DocEntry } from '@/lib/docs-pages';
+
+// /docs is the introduction; every other page sits at /docs/<id>.
+export const getStaticPaths = (async () => {
+  const pages = await docPages();
+  return pages.map((entry, i) => ({
+    params: { slug: entry.id === 'index' ? undefined : entry.id },
+    props: { entry, previous: pages[i - 1], next: pages[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  entry: DocEntry;
+  previous: DocEntry | undefined;
+  next: DocEntry | undefined;
+}
+
+const { entry, previous, next } = Astro.props;
+const { Content, headings } = await render(entry);
+const { title, description, section } = entry.data;
+const path = pagePath(entry);
+const action = actionDocFor(entry);
+---
+
+<DocsLayout title={title} description={description} path={path} headings={headings}>
+  <article class="doc">
+    <p class="doc-section">{section}</p>
+    <div class="doc-head">
+      {action ? (
+        <h1 class="doc-tool">
+          <code {...paired('name', action.tool)}>{action.tool}</code>
+        </h1>
+      ) : (
+        <h1>{title}</h1>
+      )}
+      <CopyPage path={path} markdown={entry.body} />
+    </div>
+    <p class="doc-lead" {...(action && paired('description', action.tool))}>
+      {description}
+    </p>
+    {action && (
+      <p class="doc-meta">
+        <span class:list={['tag', action.freshness]} {...paired('freshness', action.tool)}>
+          {action.freshness}
+        </span>
+        <span>{action.coverage}</span>
+        <span>{action.core ? 'Core tool on /mcp and /mcp/full' : 'Own tool on /mcp/full'}</span>
+        <a href={action.citation}>{action.sourceName}</a>
+      </p>
+    )}
+    <div class="prose">
+      <Content />
+    </div>
+    <nav class="doc-pager" aria-label="Pages">
+      {previous && (
+        <a href={pagePath(previous)} rel="prev">
+          <small>Previous</small>
+          <span>{previous.data.title}</span>
+        </a>
+      )}
+      {next && (
+        <a href={pagePath(next)} rel="next">
+          <small>Next</small>
+          <span>{next.data.title}</span>
+        </a>
+      )}
+    </nav>
+  </article>
+</DocsLayout>

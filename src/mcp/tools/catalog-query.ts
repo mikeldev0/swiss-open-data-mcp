@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { InputError } from '../http';
+import { InputError } from '@/mcp/http';
 
 const identifier = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,79}$/);
 const operators = { eq: '=', lt: '<', lte: '<=', gt: '>', gte: '>=' } as const;

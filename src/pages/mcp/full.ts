@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env, waitUntil } from 'cloudflare:workers';
-import { createTracer } from '../../mcp/telemetry';
-import { handleMcp } from '../../mcp/handler';
+import { createTracer } from '@/mcp/telemetry';
+import { handleMcp } from '@/mcp/handler';
 
 export const prerender = false;
 

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createApi } from '../../src/mcp/http';
-import type { Operation } from '../../src/mcp/sources/operation';
-import { stopOperations } from '../../src/mcp/sources/transport-stops';
+import { createApi } from '@/mcp/http';
+import type { Operation } from '@/mcp/sources/operation';
+import { stopOperations } from '@/mcp/sources/transport-stops';
 
 function use(name: string, upstream: unknown) {
   const operation = stopOperations[name] as Operation;

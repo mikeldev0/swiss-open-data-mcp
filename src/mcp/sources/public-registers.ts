@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { InputError, ProviderHttpError } from '../http';
-import { isoDate, resultLimit, term } from '../schema';
-import { operation, type SourceOperations } from './operation';
-import { todayInZurich } from './swiss-date';
+import { InputError, ProviderHttpError } from '@/mcp/http';
+import { isoDate, resultLimit, term } from '@/mcp/schema';
+import { operation, type SourceOperations } from '@/mcp/sources/operation';
+import { todayInZurich } from '@/mcp/sources/swiss-date';
 
 const fso = 'https://www.agvchapp.bfs.admin.ch/api/communes/snapshot';
 const sed = 'https://eida.ethz.ch/fdsnws/event/1/query';

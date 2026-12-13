@@ -1,15 +1,17 @@
 import type { APIRoute } from 'astro';
 import { getAbsoluteLocaleUrl } from 'astro:i18n';
-import { repositoryUrl } from '../../site.config';
-import { stripTags } from '../lib/text';
-import { locales } from '../i18n/locales';
-import { messages } from '../i18n/messages';
-import { endpointPath } from '../mcp/names';
-import { actions } from '../mcp/sources';
-import { counts, faq, localize, tools } from '../lib/facts';
+import { repositoryUrl } from '@root/site.config';
+import { stripTags } from '@/lib/text';
+import { locales } from '@/i18n/locales';
+import { messages } from '@/i18n/messages';
+import { endpointPath } from '@/mcp/names';
+import { actionPath, markdownPath } from '@/lib/docs';
+import { guideSections, pagePath } from '@/lib/docs-pages';
+import { actions } from '@/mcp/sources';
+import { counts, faq, localize, tools } from '@/lib/facts';
 
 /** A plain-text map of the server for language models (https://llmstxt.org). */
-export const GET: APIRoute = ({ site }) => {
+export const GET: APIRoute = async ({ site }) => {
   const text = localize(messages.en);
   const body = `# Swiss Open Data MCP
 
@@ -31,9 +33,20 @@ ${tools.map((tool) => `- \`${tool.name}\`: ${tool.description}`).join('\n')}
 ${actions
   .map(
     (a) =>
-      `- \`${a.tool}\` (${a.source}.${a.operation}; ${a.freshness}; ${a.coverage}): ${a.description}`,
+      `- [\`${a.tool}\`](${new URL(markdownPath(actionPath(a.tool)), site).href}) (${a.source}.${a.operation}; ${a.freshness}; ${a.coverage}): ${a.description}`,
   )
   .join('\n')}
+
+## Docs
+
+Every docs page has a Markdown twin: replace the final slash of its address with .md.
+
+${(await guideSections())
+  .flatMap((section) => section.pages)
+  .map((page) => `- [${page.data.title}](${new URL(markdownPath(pagePath(page)), site).href})`)
+  .join('\n')}
+- [Every docs page in one file](${new URL('/llms-full.txt', site).href})
+- [Search index](${new URL('/docs/search.json', site).href}): JSON with each page's title, section, description, address and headings
 
 ## Pages
 

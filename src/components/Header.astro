@@ -1,10 +1,11 @@
 ---
-import BrandIcon from '../icons/BrandIcon.astro';
+import BrandIcon from '@/icons/BrandIcon.astro';
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import type { Locale } from '../i18n/locales';
-import type { Messages } from '../i18n/messages';
-import LucideIcon from '../icons/LucideIcon.astro';
-import LanguageSelector from './LanguageSelector.astro';
+import type { Locale } from '@/i18n/locales';
+import type { Messages } from '@/i18n/messages';
+import { docsPath } from '@/lib/docs';
+import LucideIcon from '@/icons/LucideIcon.astro';
+import LanguageSelector from '@/components/LanguageSelector.astro';
 
 interface Props {
   locale: Locale;
@@ -12,6 +13,8 @@ interface Props {
 }
 
 const { locale, text } = Astro.props;
+// Section links point at the home page, so they work from every page that shows this header.
+const home = getRelativeLocaleUrl(locale);
 ---
 
 <a class="skip" href="#main">
@@ -19,24 +22,40 @@ const { locale, text } = Astro.props;
 </a>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href={getRelativeLocaleUrl(locale)}>
+    <a class="brand" href={home}>
       <BrandIcon />
       Swiss Open Data MCP
     </a>
     <nav aria-label={text.navPrimary}>
-      <a href="#install">{text.navInstall}</a>
-      <a href="#demo">{text.navDemo}</a>
-      <a href="#actions">{text.navActions}</a>
-      <LanguageSelector current={locale} />
+      <!-- Inline on wide screens; on phones a panel the burger opens, while Docs and the theme stay
+           in the bar. -->
+      <div class="top-menu" id="top-menu">
+        <a href={`${home}#install`}>{text.navInstall}</a>
+        <a href={`${home}#demo`}>{text.navDemo}</a>
+        <a href={`${home}#actions`}>{text.navActions}</a>
+        <LanguageSelector current={locale} />
+      </div>
+      <a class="docs-link" href={docsPath()}>
+        {text.navDocs}
+      </a>
       <button
-        class="theme"
+        class="theme js-only"
         type="button"
-        hidden
         aria-label={text.themeToggle}
         title={text.themeToggle}
       >
         <LucideIcon name="sun" />
         <LucideIcon name="moon" />
+      </button>
+      <button
+        class="top-menu-toggle burger"
+        type="button"
+        aria-expanded="false"
+        aria-controls="top-menu"
+        aria-label={text.navMenu}
+        hidden
+      >
+        <span></span>
       </button>
     </nav>
   </div>

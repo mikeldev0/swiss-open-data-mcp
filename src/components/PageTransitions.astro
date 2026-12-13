@@ -1,0 +1,38 @@
+<script is:inline>
+  // An incoming transition can be skipped before pagereveal gets a transition object.
+  document.activeViewTransition?.ready.catch(() => {});
+
+  // Pairs the parts of one action that both pages show (marked with paired() in src/lib/docs.ts),
+  // so only those fly between the home page and the action's docs page. Each side names only the
+  // parts it shows; a part missing on either side moves with the rest of the page. Inline in
+  // <head>, so it listens before the first paint.
+  const pairedTransition = {
+    actionOf: (url) =>
+      url ? /^\/docs\/actions\/([\w-]+)\/?$/.exec(new URL(url).pathname)?.[1] : undefined,
+    isHome: (url) => Boolean(url) && /^\/([a-z]{2}\/?)?$/.test(new URL(url).pathname),
+    // The action shown on both pages: the one being opened, or the one being left for home.
+    tool(from, to) {
+      return this.actionOf(to) ?? (this.isHome(to) ? this.actionOf(from) : undefined);
+    },
+    name(event, from, to) {
+      if (!event.viewTransition) return;
+      // Even an unpaired page transition can be skipped during rapid navigation.
+      event.viewTransition.ready.catch(() => {});
+      const tool = this.tool(from, to);
+      if (!tool) return;
+      const parts = [...document.querySelectorAll(`[data-vt-tool="${tool}"]`)].filter((e) =>
+        e.checkVisibility(),
+      );
+      for (const e of parts) e.style.viewTransitionName = `${e.dataset.vt}-${tool}`;
+      event.viewTransition.finished.finally(() => {
+        for (const e of parts) e.style.viewTransitionName = '';
+      });
+    },
+  };
+  addEventListener('pageswap', (event) =>
+    pairedTransition.name(event, location.href, event.activation?.entry?.url),
+  );
+  addEventListener('pagereveal', (event) =>
+    pairedTransition.name(event, navigation.activation?.from?.url, location.href),
+  );
+</script>

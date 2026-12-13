@@ -1,10 +1,10 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
-import { siteUrl } from '../../site.config';
-import Install from '../../src/components/Install.astro';
-import { locales } from '../../src/i18n/locales';
-import { messages } from '../../src/i18n/messages';
-import { agents } from '../../src/lib/agents';
+import { siteUrl } from '@root/site.config';
+import Install from '@/components/Install.astro';
+import { locales } from '@/i18n/locales';
+import { messages } from '@/i18n/messages';
+import { agents } from '@/lib/agents';
 
 const container = await AstroContainer.create({ astroConfig: { site: siteUrl } });
 

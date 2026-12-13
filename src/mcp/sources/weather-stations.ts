@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { coords, resultLimit } from '../schema';
-import { metresBetween, type Point } from './distance';
-import { operation } from './operation';
+import { coords, resultLimit } from '@/mcp/schema';
+import { metresBetween, type Point } from '@/mcp/sources/distance';
+import { operation } from '@/mcp/sources/operation';
 
 interface Station {
   station: string;

@@ -1,11 +1,11 @@
 import { ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { sources } from '../catalog';
-import { result, toolError } from '../http';
-import type { Registry } from '../server';
-import { term } from '../schema';
-import { findActions, findSources } from '../discovery';
-import { adapters, listedActions, type Action } from '../sources';
+import { sources } from '@/mcp/catalog';
+import { result, toolError } from '@/mcp/http';
+import type { Registry } from '@/mcp/server';
+import { term } from '@/mcp/schema';
+import { findActions, findSources } from '@/mcp/discovery';
+import { adapters, listedActions, type Action } from '@/mcp/sources';
 import {
   describeTool,
   findActionsTool,
@@ -13,7 +13,7 @@ import {
   gatewayTools,
   queryTool,
   type Profile,
-} from '../names';
+} from '@/mcp/names';
 
 const catalogue = 'Swiss Open Data MCP catalogue';
 const sourceIds = sources.map((s) => s.id) as [string, ...string[]];

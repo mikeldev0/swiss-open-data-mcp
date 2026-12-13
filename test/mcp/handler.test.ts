@@ -1,8 +1,8 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { describe, expect, it } from 'vitest';
-import { handleMcp } from '../../src/mcp/handler';
-import { noUpstream } from '../helpers';
+import { handleMcp } from '@/mcp/handler';
+import { noUpstream } from '@test/helpers';
 
 const url = 'https://swiss-mcp.test/mcp';
 const allow: RateLimit = { limit: async () => ({ success: true }) };

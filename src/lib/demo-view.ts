@@ -1,6 +1,6 @@
-import { DemoRateLimitError, queryDemo, type DemoKey, type DemoResult } from './demo-query';
+import { DemoRateLimitError, queryDemo, type DemoKey, type DemoResult } from '@/lib/demo-query';
 
-import { demoPresentation } from './motion';
+import { demoPresentation } from '@/lib/motion';
 
 type Labels = Record<
   | 'loading'

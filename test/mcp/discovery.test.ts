@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { sources } from '../../src/mcp/catalog';
-import { call, connect, noUpstream } from '../helpers';
+import { sources } from '@/mcp/catalog';
+import { call, connect, noUpstream } from '@test/helpers';
 
 describe('source discovery through the registered MCP tool', () => {
   let client: Awaited<ReturnType<typeof connect>>;

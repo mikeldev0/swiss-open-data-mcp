@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import recorded from '../fixtures/providers.json';
-import { call, connect } from '../helpers';
+import recorded from '@test/fixtures/providers.json';
+import { call, connect } from '@test/helpers';
 
 // One real response per provider, recorded on 2026-12-11 and trimmed (see fixtures/providers.json).
 // Each action is replayed against it: the request goes to the recorded URL and the tool's output is

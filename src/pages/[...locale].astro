@@ -1,15 +1,15 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import Actions from '../components/Actions.astro';
-import Demo from '../components/Demo.astro';
-import Faq from '../components/Faq.astro';
-import Footer from '../components/Footer.astro';
-import Hero from '../components/Hero.astro';
-import { defaultLocale, locales, type Locale } from '../i18n/locales';
-import { messages } from '../i18n/messages';
-import LucideIcon from '../icons/LucideIcon.astro';
-import Layout from '../layouts/Layout.astro';
-import { localize } from '../lib/facts';
+import Actions from '@/components/Actions.astro';
+import Demo from '@/components/Demo.astro';
+import Faq from '@/components/Faq.astro';
+import Footer from '@/components/Footer.astro';
+import Hero from '@/components/Hero.astro';
+import { defaultLocale, locales, type Locale } from '@/i18n/locales';
+import { messages } from '@/i18n/messages';
+import LucideIcon from '@/icons/LucideIcon.astro';
+import Layout from '@/layouts/Layout.astro';
+import { localize } from '@/lib/facts';
 
 // English lives at /, every other language at /<locale>/.
 export const getStaticPaths = (() =>
@@ -40,6 +40,6 @@ const text = localize(messages[locale]);
 </Layout>
 
 <script>
-  import { enhance } from '../lib/enhance';
+  import { enhance } from '@/lib/enhance';
   enhance();
 </script>

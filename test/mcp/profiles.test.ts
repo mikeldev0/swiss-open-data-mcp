@@ -1,10 +1,10 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { describe, expect, it } from 'vitest';
-import { handleMcp } from '../../src/mcp/handler';
-import { coreTools, gatewayTools, type Profile } from '../../src/mcp/names';
-import { actions } from '../../src/mcp/sources';
-import { call, noUpstream } from '../helpers';
+import { handleMcp } from '@/mcp/handler';
+import { coreTools, gatewayTools, type Profile } from '@/mcp/names';
+import { actions } from '@/mcp/sources';
+import { call, noUpstream } from '@test/helpers';
 
 const origin = 'https://swiss-mcp.test';
 const path: Record<Profile, string> = { lite: '/mcp', full: '/mcp/full' };

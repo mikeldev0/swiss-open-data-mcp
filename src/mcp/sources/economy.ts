@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { InputError, type Api } from '../http';
-import { operation, type SourceOperations } from './operation';
+import { InputError, type Api } from '@/mcp/http';
+import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
 interface Series {
   metadata: { key: string; unit?: string };

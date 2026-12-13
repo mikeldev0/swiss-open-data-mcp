@@ -1,11 +1,14 @@
 ---
 import { getAbsoluteLocaleUrl } from 'astro:i18n';
-import { repositoryUrl } from '../../site.config';
-import type { Messages } from '../i18n/messages';
-import { languageTags, locales, ogLocales, type Locale } from '../i18n/locales';
-import { faq, tools } from '../lib/facts';
-import Header from '../components/Header.astro';
-import '../styles/global.css';
+import { repositoryUrl } from '@root/site.config';
+import type { Messages } from '@/i18n/messages';
+import { languageTags, locales, ogLocales, type Locale } from '@/i18n/locales';
+import { faq, tools } from '@/lib/facts';
+import HeadBase from '@/components/HeadBase.astro';
+import Header from '@/components/Header.astro';
+import PageTransitions from '@/components/PageTransitions.astro';
+import ThemeScript from '@/components/ThemeScript.astro';
+import '@/styles/global.css';
 
 interface Props {
   locale: Locale;
@@ -67,17 +70,7 @@ const structuredData = {
 <!doctype html>
 <html lang={languageTags[locale]}>
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)" />
-    <link
-      rel="preload"
-      href="/fonts/hanken-grotesk-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <HeadBase />
     <title>{text.docTitle}</title>
     <meta name="description" content={text.meta} />
     <link rel="canonical" href={canonical} />
@@ -103,37 +96,10 @@ const structuredData = {
     <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image:alt" content={ogImageAlt} />
-    <!-- Scalable icon per colour scheme; ICO and PNG sizes for clients without SVG icons. -->
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="/favicon-light.svg"
-      media="(prefers-color-scheme: light)"
-    />
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="/favicon-dark.svg"
-      media="(prefers-color-scheme: dark)"
-    />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
-    <script is:inline>
-      // Runs before first paint. A theme picked with the header button wins over the device's;
-      // the `motion` flag allows the theme transition.
-      (() => {
-        const root = document.documentElement;
-        let saved = null;
-        try {
-          saved = localStorage.getItem('theme');
-        } catch {}
-        if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('motion');
-      })();
-    </script>
+    <ThemeScript />
+    <PageTransitions />
   </head>
   <body>
     <Header locale={locale} text={text} />

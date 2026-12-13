@@ -1,4 +1,4 @@
-import { adapters } from './sources';
+import { adapters } from '@/mcp/sources';
 
 /** [id, name, citation URL, core tools (comma separated), note] */
 type Row = [id: string, name: string, url: string, tools?: string, note?: string];

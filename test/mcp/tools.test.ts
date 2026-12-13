@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { call, connect } from '../helpers';
+import { call, connect } from '@test/helpers';
 
 describe('core tools', () => {
   it('map provider data, bound the request and report provider failures', async () => {

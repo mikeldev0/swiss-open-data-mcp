@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { createApi } from '../../src/mcp/http';
-import { sharedMobilityNearby as nearby } from '../../src/mcp/sources/mobility-public';
+import { createApi } from '@/mcp/http';
+import { sharedMobilityNearby as nearby } from '@/mcp/sources/mobility-public';
 
 it('forwards both SFOE filters as distinct keys and preserves the raw offset', async () => {
   const params = nearby.input.parse({

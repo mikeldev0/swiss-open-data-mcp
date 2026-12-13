@@ -1,0 +1,868 @@
+/* Docs: sidebar, page and table of contents on the site's tokens (global.css). */
+
+/* Header */
+.docs-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding-inline: 24px;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+.docs-sep {
+  color: var(--faint);
+}
+.docs-home {
+  font-weight: 500;
+  text-decoration: none;
+}
+/* Search first on the right, then the site links, the theme last. */
+.docs-search-open,
+.docs-bar nav {
+  margin-left: auto;
+}
+.docs-search-open ~ nav {
+  margin-left: 16px;
+}
+.docs-bar nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.docs-bar nav a {
+  text-decoration: none;
+}
+.docs-bar nav a:hover {
+  color: var(--ink);
+}
+
+/* Three columns: sidebar, page, on this page. */
+.docs-shell {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr) 220px;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+/* Sidebar */
+.docs-nav {
+  position: sticky;
+  top: 61px;
+  align-self: start;
+  max-height: calc(100dvh - 61px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+  padding: 28px 16px 48px 24px;
+  border-right: 1px solid var(--line);
+  font-size: 14px;
+}
+.docs-nav-group + .docs-nav-group {
+  margin-top: 24px;
+}
+.docs-nav-group > p {
+  margin: 0 0 6px;
+  padding-inline: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--faint);
+}
+.docs-nav-group > ul,
+.docs-nav > ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.docs-nav a,
+.docs-nav summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.docs-nav a:hover,
+.docs-nav summary:hover {
+  color: var(--ink);
+  background: var(--raised);
+}
+.docs-nav a[aria-current='page'] {
+  color: var(--ink);
+  background: var(--raised);
+  font-weight: 500;
+}
+.docs-nav summary {
+  cursor: pointer;
+  list-style: none;
+}
+.docs-nav summary::-webkit-details-marker {
+  display: none;
+}
+.docs-nav summary span {
+  color: var(--faint);
+  font: 12px var(--mono);
+}
+.docs-nav details[open] > summary {
+  color: var(--ink);
+}
+.docs-nav-tools {
+  /* One guide line per level, like a tree; the current page reads by its tint. */
+  margin: 2px 0 6px 10px;
+  list-style: none;
+  padding-left: 8px;
+  border-left: 1px solid var(--line-strong);
+  font: 12.5px var(--mono);
+}
+.docs-nav-tools a {
+  overflow-wrap: anywhere;
+}
+/* The current tool reads by tint and ink, like the guide links above it. */
+.docs-nav-tools a[aria-current='page'] {
+  font-weight: 500;
+}
+
+/* Page */
+.docs-main {
+  min-width: 0;
+  padding: 36px 56px 72px;
+}
+.doc {
+  max-width: 760px;
+}
+.doc-section {
+  margin: 0;
+  font-size: 13px;
+  color: var(--faint);
+}
+.doc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+}
+.doc-head h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.doc-tool code {
+  font-weight: 500;
+  font-size: 0.86em;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.doc-lead {
+  max-width: 65ch;
+  margin: 12px 0 0;
+  font-size: 1.125rem;
+  color: var(--muted);
+}
+.doc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.doc-meta a {
+  color: var(--muted);
+}
+
+/* Copy page: a split button, the Markdown twin and llms-full.txt behind the chevron. */
+.copy-page {
+  position: relative;
+  display: flex;
+}
+.copy-page [data-copy] {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px 0 0 8px;
+  padding: 7px 12px;
+}
+.copy-page [data-copy]:hover {
+  background: var(--raised);
+}
+.copy-page [data-copy] .lucide-icon {
+  width: 14px;
+  height: 14px;
+}
+.copy-menu summary {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  width: 34px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--panel);
+  cursor: pointer;
+  list-style: none;
+}
+/* Without JavaScript the copy button stays hidden and the chevron stands alone. */
+:root.js .copy-page [data-copy] + .copy-menu summary {
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+}
+.copy-menu summary::-webkit-details-marker {
+  display: none;
+}
+.copy-menu summary:hover {
+  background: var(--raised);
+}
+.copy-menu summary .lucide-icon {
+  width: 14px;
+  height: 14px;
+}
+.copy-menu:not([open]) .copy-menu-panel {
+  display: none;
+}
+.copy-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 3;
+  width: 320px;
+  padding: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .copy-menu summary .lucide-icon {
+    transition: transform 0.16s var(--ease-out);
+  }
+  .copy-menu[open] summary .lucide-icon {
+    transform: rotate(180deg);
+  }
+  .copy-menu-panel {
+    transform-origin: top right;
+    transition:
+      opacity 0.16s var(--ease-out),
+      transform 0.16s var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-3px) scale(0.98);
+    }
+  }
+}
+.copy-menu-panel a {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  text-decoration: none;
+}
+.copy-menu-panel a:hover {
+  color: var(--ink);
+  background: var(--raised);
+}
+.copy-menu-panel small {
+  font: 12px var(--mono);
+  color: var(--faint);
+  overflow-wrap: anywhere;
+}
+
+/* Rendered Markdown */
+.prose {
+  margin-top: 8px;
+  color: var(--ink);
+}
+.prose h2 {
+  margin: 48px 0 12px;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 80px;
+}
+.prose h3 {
+  margin: 32px 0 8px;
+  font-size: 1rem;
+}
+.prose p,
+.prose li {
+  max-width: 68ch;
+  color: var(--muted);
+}
+.prose strong {
+  color: var(--ink);
+}
+.prose :not(pre) > code {
+  /* A quiet tint, no border: runs of names read as text, not as a row of chips. */
+  font-size: 0.86em;
+  background: var(--raised);
+  border-radius: 4px;
+  padding: 0.1em 0.3em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.prose a {
+  color: var(--ink);
+  text-decoration-color: var(--line-strong);
+}
+.prose a:hover {
+  text-decoration-color: var(--accent);
+}
+.prose table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 14px;
+}
+.prose th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--faint);
+  padding: 10px 14px;
+}
+.prose td {
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  vertical-align: top;
+}
+/* Prose columns keep a readable width; on phones the table scrolls instead. */
+.prose td:last-child {
+  min-width: 14rem;
+}
+.prose td:first-child,
+.prose td > code {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+/* Shiki writes both themes as variables; light-dark() follows the page's colour scheme. */
+.prose pre {
+  position: relative;
+  margin: 16px 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  background: var(--soft) !important;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.prose pre,
+.prose pre span {
+  color: light-dark(var(--shiki-light), var(--shiki-dark)) !important;
+}
+.code-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font: 500 12px var(--sans);
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3px 8px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.prose pre:hover .code-copy,
+.code-copy:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .prose pre:has(.code-copy) {
+    padding-top: 44px;
+  }
+  .code-copy {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .code-copy {
+    transition:
+      opacity 0.15s,
+      transform 0.12s var(--ease-out);
+  }
+  .code-copy:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Previous and next */
+.doc-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 64px;
+}
+.doc-pager a {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: 500;
+}
+.doc-pager a:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.doc-pager small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--faint);
+}
+.doc-pager [rel='next'] {
+  grid-column: 2;
+  text-align: right;
+}
+
+/* On this page */
+.docs-toc {
+  position: sticky;
+  top: 61px;
+  align-self: start;
+  padding: 40px 24px;
+  font-size: 13px;
+}
+.docs-toc div + div {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.docs-toc p {
+  margin: 0 0 8px;
+  font-weight: 500;
+}
+.docs-toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.docs-toc a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.docs-toc a:hover {
+  color: var(--ink);
+}
+
+/* Search: a field-like button in the bar, a command-palette dialog over the page. */
+.docs-search-open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 220px;
+  padding: 6px 6px 6px 10px;
+  font: 14px var(--sans);
+  color: var(--faint);
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.docs-search-open:hover {
+  color: var(--muted);
+  border-color: var(--line-strong);
+}
+.docs-search-open > span:not(.kbd-group) {
+  flex: 1;
+  text-align: left;
+}
+.docs-search-open .lucide-icon,
+.docs-search form .lucide-icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+/* Keys as shadcn/ui draws them: small soft chips, no border, one key per <kbd>. */
+.docs-search-open kbd,
+.docs-search kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  font: 500 12px/1 var(--sans);
+  color: var(--muted);
+  /* The page colour and a hairline, so keys stand out on the tinted button and the panel alike. */
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--line-strong);
+  border-radius: 4px;
+}
+.kbd-group,
+.kbd-group > span {
+  display: inline-flex;
+  gap: 4px;
+}
+.docs-search {
+  width: min(640px, calc(100vw - 32px));
+  max-height: min(560px, calc(100dvh - 24vh));
+  margin: 12vh auto auto;
+  padding: 0;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.24);
+  overflow: hidden;
+}
+.docs-search[open] {
+  display: flex;
+  flex-direction: column;
+}
+.docs-search::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+.docs-search form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--faint);
+}
+.docs-search input {
+  flex: 1;
+  min-width: 0;
+  font: 16px var(--sans);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  outline: none;
+}
+.docs-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.docs-search ul {
+  flex: 1;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  overflow-y: auto;
+  /* The sidebar's thin scrollbar, and the page behind stays put. */
+  overscroll-behavior: contain;
+  scroll-padding-block: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.docs-search li a {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--muted);
+}
+.docs-search li a strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+.docs-search li a span {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.docs-search li[aria-selected='true'] a,
+.docs-search li a:hover {
+  background: var(--raised);
+}
+.docs-search-close {
+  padding: 0;
+  font: 500 14px var(--sans);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.docs-search-close span {
+  display: none;
+}
+.docs-search-empty {
+  margin: 0;
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--faint);
+  font-size: 14px;
+}
+.docs-search footer {
+  display: flex;
+  gap: 16px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--faint);
+}
+.docs-search footer kbd + kbd {
+  margin-left: 4px;
+}
+
+/* Opening motion, CSS only: the palette settles in, a phone sheet rises; off when motion is reduced. */
+@media (prefers-reduced-motion: no-preference) {
+  .docs-search[open] {
+    transition:
+      opacity 0.18s var(--ease-out),
+      translate 0.22s var(--ease-out),
+      scale 0.22s var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      translate: 0 -6px;
+      scale: 0.98;
+    }
+  }
+  .docs-search[open]::backdrop {
+    transition: opacity 0.2s var(--ease-out);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 900px) {
+  .docs-search[open] {
+    @starting-style {
+      translate: 0 24px;
+      scale: 1;
+    }
+  }
+}
+
+@media (max-width: 1200px) {
+  .docs-shell {
+    grid-template-columns: 248px minmax(0, 1fr);
+  }
+  .docs-toc {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  /* Phones: icon buttons without borders, the search as a full-screen sheet. */
+  .docs-search-open {
+    width: auto;
+    padding: 8px;
+    color: var(--muted);
+    background: none;
+    border: 0;
+  }
+  .docs-search {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .docs-search form {
+    padding: 12px 16px;
+  }
+  .docs-search-close kbd {
+    display: none;
+  }
+  .docs-search-close span {
+    display: inline;
+  }
+  .docs-search li a {
+    padding-block: 12px;
+  }
+  .docs-search-open span,
+  .docs-search-open .kbd-group,
+  .docs-search footer {
+    display: none;
+  }
+  /* Three equal 36px icon buttons on one rhythm: search, theme, menu. */
+  .docs-bar {
+    gap: 4px;
+  }
+  .docs-search-open {
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+  }
+  .docs-search-open,
+  .docs-bar .theme {
+    width: 36px;
+    height: 36px;
+  }
+  .docs-bar nav,
+  .docs-sep,
+  .brand span {
+    display: none;
+  }
+  .docs-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* In the flow on phones: not a scroll box, so a scroll that starts on it moves the page. */
+  .docs-nav {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    overscroll-behavior: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 16px 24px;
+  }
+  .docs-nav[data-collapsible]:not([data-open]) {
+    display: none;
+  }
+  .burger:not([hidden]) {
+    display: block;
+  }
+  .docs-main {
+    padding: 28px 20px 56px;
+  }
+  .copy-menu-panel {
+    right: auto;
+    left: 0;
+    transform-origin: top left;
+    width: min(320px, calc(100vw - 40px));
+  }
+}
+
+/* Moving between docs pages: the sidebar, section label, Copy page, contents title and agent
+   links stay, gliding to their new place; the page and its headings slide in. */
+@media (prefers-reduced-motion: no-preference) {
+  .docs-nav {
+    view-transition-name: docs-nav;
+  }
+  .docs-toc-title {
+    view-transition-name: docs-toc-title;
+  }
+  .docs-toc-list {
+    view-transition-name: docs-toc-list;
+  }
+  .docs-agents {
+    view-transition-name: docs-agents;
+  }
+  .doc-section {
+    view-transition-name: docs-section;
+  }
+  .copy-page {
+    view-transition-name: docs-copy;
+  }
+  .docs-main {
+    view-transition-name: docs-main;
+  }
+  ::view-transition-old(docs-main),
+  ::view-transition-old(docs-toc-list) {
+    animation: 0.15s ease-in both docs-out;
+  }
+  ::view-transition-new(docs-main),
+  ::view-transition-new(docs-toc-list) {
+    animation: 0.3s var(--ease-out) 0.05s both docs-in;
+  }
+}
+@keyframes docs-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes docs-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Code that links somewhere still reads as a link. */
+.prose a > code {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.prose a:hover > code {
+  text-decoration-color: currentColor;
+}
+
+/* Phones: tables become one card per row, each cell under its column's name (set at build time
+   by labelTableCells); the pager stacks. */
+@media (max-width: 600px) {
+  .prose table {
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+  .prose thead {
+    display: none;
+  }
+  .prose tbody,
+  .prose tr,
+  .prose td {
+    display: block;
+  }
+  .prose tr {
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .prose tr:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .prose td {
+    position: relative;
+    min-width: 0;
+    padding: 3px 0 3px 6.5rem;
+    border: 0;
+    white-space: normal;
+  }
+  .prose td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    font-size: 12px;
+    line-height: 1.9;
+    color: var(--faint);
+  }
+  /* The first cell names the row, so it leads without a label. */
+  .prose td:first-child {
+    padding: 0 0 6px;
+    color: var(--ink);
+  }
+  .prose td:first-child::before {
+    content: none;
+  }
+  .doc-meta {
+    gap: 6px 10px;
+  }
+  /* Copy page always on its own row under the title, whatever the title's length. */
+  .doc-head {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .copy-page [data-copy] {
+    padding: 5px 10px;
+  }
+  .copy-menu summary {
+    width: 30px;
+  }
+  .doc-pager {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .doc-pager [rel='next'] {
+    grid-column: 1;
+  }
+  .doc-pager span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

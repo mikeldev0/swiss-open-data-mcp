@@ -39,6 +39,12 @@
 [hidden] {
   display: none !important;
 }
+/* Controls that need JavaScript; ThemeScript sets .js before first paint. */
+:root:not(.js) .js-only,
+:root.mac .not-mac,
+:root:not(.mac) .mac-only {
+  display: none;
+}
 :root {
   interpolate-size: allow-keywords;
   /* Linear-like: hierarchy by luminance, hairline borders, one red brand accent. Each colour holds
@@ -58,6 +64,8 @@
   --primary-hover: light-dark(#000000, #ffffff);
   --accent: light-dark(#c8281c, #e5484d);
   --accent-ink: light-dark(#a51f15, #ff6369);
+  /* Swiss red, softened so the headline's second line never outweighs the ink first line. */
+  --accent-soft: light-dark(#e04a3f, #ef5f55);
   --ok: light-dark(#15803d, #4cc38a);
   --info: light-dark(#3346c7, #8b97f7);
   --warn: light-dark(#9a5300, #f5a524);
@@ -173,20 +181,131 @@ h2 {
   font-size: 14px;
   color: var(--muted);
 }
-.top nav > a {
+/* The section links and languages sit inline with Docs and the theme on wide screens. */
+.top-menu {
+  display: contents;
+}
+.top nav .langs {
+  order: 1;
+}
+.top nav .theme {
+  order: 2;
+}
+.top nav a {
   text-decoration: none;
 }
-.top nav > a:hover {
+.top nav a:hover {
   color: var(--ink);
 }
-/* The theme toggle draws its own circular reveal (src/lib/enhance.ts). */
-::view-transition-old(root),
-::view-transition-new(root) {
+/* Menu button: three bars on whole pixels; the middle fades and the outer two cross into an X
+   while its menu is open. */
+.burger {
+  display: none;
+  position: relative;
+  width: 36px;
+  height: 36px;
+  /* Flush with the page edge: the bars start 10px into the button. */
+  margin-right: -10px;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.burger::before,
+.burger::after,
+.burger span {
+  content: '';
+  position: absolute;
+  left: 10px;
+  width: 16px;
+  /* As light as the 1.5-stroke icons beside it; whole-pixel tops keep the three bars equal. */
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.burger::before {
+  top: 11px;
+}
+.burger span {
+  top: 17px;
+}
+.burger::after {
+  top: 23px;
+}
+.burger[aria-expanded='true']::before {
+  translate: 0 6px;
+  rotate: 45deg;
+}
+.burger[aria-expanded='true'] span {
+  opacity: 0;
+}
+.burger[aria-expanded='true']::after {
+  translate: 0 -6px;
+  rotate: -45deg;
+}
+.burger:hover {
+  color: var(--ink);
+}
+/* The bars morph and folding menus drop in lightly; off when motion is reduced. */
+@media (prefers-reduced-motion: no-preference) {
+  .burger::before,
+  .burger::after,
+  .burger span {
+    transition:
+      translate 0.2s var(--ease-out),
+      rotate 0.2s var(--ease-out),
+      opacity 0.15s;
+  }
+  .top-menu[data-open],
+  .docs-nav[data-open] {
+    transition:
+      opacity 0.2s var(--ease-out),
+      translate 0.25s var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      translate: 0 -8px;
+    }
+  }
+}
+/* The theme toggle draws its own circular reveal (src/lib/theme.ts). */
+:root.switching::view-transition-old(root),
+:root.switching::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-::view-transition-new(root) {
+:root.switching::view-transition-new(root) {
   z-index: 1;
+}
+/* Page parts named for navigation would switch on their own, outside the circle; important
+   because those names sit on more specific selectors. */
+:root.switching * {
+  view-transition-name: none !important;
+}
+/* Between pages the header stays put, and an action's shared parts fly to its docs page (paired()). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0.35s;
+    animation-timing-function: var(--ease-out);
+  }
+  /* The header stays put across every page, landing and docs alike. */
+  .top {
+    view-transition-name: site-header;
+  }
+  /* Brand and theme switch glide to their place when the two headers differ in width. */
+  .top .brand {
+    view-transition-name: site-brand;
+  }
+  .top .theme {
+    view-transition-name: site-theme;
+  }
+  /* "Docs" moves from the home page's menu to its place beside the brand. */
+  .top .docs-link {
+    view-transition-name: site-docs;
+  }
 }
 /* No colour transitions while the snapshot is taken, so the reveal has nothing to wait for. */
 .switching *:not(.theme *),
@@ -275,9 +394,13 @@ li {
 }
 /* The second line in the accent red. */
 h1 span {
-  color: var(--accent);
-  opacity: 0.75;
+  color: var(--accent-soft);
   font-weight: 500;
+}
+/* Selected, the red line keeps its colour on a lighter wash instead of turning grey. */
+h1 span::selection {
+  background: rgb(229 72 77 / 0.2);
+  color: var(--accent-soft);
 }
 .lead {
   font-size: 1.125rem;
@@ -512,7 +635,8 @@ h1 span {
 }
 @media (min-width: 561px) and (forced-colors: none) {
   .prompt textarea:not(:hover, :focus) {
-    mask-image: linear-gradient(#000 65%, transparent);
+    /* Gone by the last line, so no half-legible sentence; hover or focus shows it all. */
+    mask-image: linear-gradient(#000 45%, transparent 90%);
   }
 }
 [data-copy] {
@@ -825,7 +949,8 @@ h1 span {
   grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 16rem);
   gap: 8px 24px;
   align-items: baseline;
-  padding: 12px 0;
+  padding: 12px 10px;
+  margin-inline: -10px;
   border-bottom: 1px solid var(--line);
   font-size: 14px;
 }
@@ -839,8 +964,26 @@ h1 span {
   color: var(--faint);
   font-size: 12px;
 }
-.actions code {
+.actions li > a {
   justify-self: start;
+  text-decoration: none;
+}
+/* The link covers the row, so the whole row is one target. */
+.actions li {
+  position: relative;
+}
+.actions li > a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.actions li:hover {
+  background: var(--soft);
+}
+.actions li:hover code {
+  border-color: var(--line-strong);
+}
+.actions code {
   overflow-wrap: anywhere;
 }
 .more summary {
@@ -987,11 +1130,52 @@ h1 span {
   .actions li {
     grid-template-columns: 1fr;
   }
-  .top nav > a {
+  /* Without JavaScript the section links hide; with it they fold into the burger's panel. */
+  .top-menu:not([data-collapsible]) > a {
     display: none;
+  }
+  .top-menu[data-collapsible] {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 4px 16px 16px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .top-menu[data-open] {
+    display: flex;
+  }
+  .top-menu > a {
+    padding-block: 14px;
+    font-size: 16px;
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
+  }
+  .top-menu .langs {
+    padding-top: 12px;
+  }
+  .burger:not([hidden]) {
+    display: block;
   }
 }
 @media (max-width: 560px) {
+  /* One container, not a card in a card: the install block drops its frame and the prompt keeps
+     its own, so the agent picker sits on the page. */
+  .install {
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .agents {
+    padding: 0 0 16px;
+  }
+  .install > .prompt {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
   .wrap {
     padding-inline: 16px;
   }
@@ -1381,4 +1565,187 @@ h1 span {
 .to-top .lucide-icon {
   width: 16px;
   height: 16px;
+}
+
+/* 404: the address is a cancelled train; the board lists the connections that do run. */
+.not-found {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  gap: 64px;
+  align-items: center;
+  padding-block: 112px 96px;
+  min-height: calc(100dvh - 64px);
+}
+.not-found h1 {
+  text-wrap: balance;
+}
+.not-found .lead {
+  max-width: 30rem;
+}
+.not-found-home {
+  display: inline-block;
+  padding: 11px 18px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.not-found-home:is(:hover, :focus-visible) {
+  color: var(--bg);
+  background: color-mix(in srgb, var(--ink) 86%, var(--bg));
+}
+.not-found-board {
+  padding: 20px 8px 8px;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 16px 40px rgb(0 0 0 / 0.08);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.not-found-board header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+.not-found-board h2 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+.not-found-line {
+  width: 120px;
+  height: 10px;
+  overflow: visible;
+}
+.not-found-line path {
+  stroke: var(--line-strong);
+  stroke-width: 2;
+  stroke-linecap: round;
+  fill: none;
+}
+.not-found-line .cut {
+  stroke: var(--accent-soft);
+  stroke-dasharray: 2 4;
+}
+.not-found-line circle {
+  fill: var(--ink);
+}
+.not-found-line .lost {
+  fill: var(--panel);
+  stroke: var(--accent-soft);
+  stroke-width: 2;
+}
+.not-found-board ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.board-row {
+  display: grid;
+  grid-template-columns: 4.2rem 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 15px;
+}
+a.board-row:hover,
+a.board-row:focus-visible {
+  background: var(--soft);
+}
+.board-row .time {
+  color: var(--muted);
+}
+.board-row .platform {
+  min-width: 26px;
+  padding: 2px 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  text-align: center;
+  font-size: 13px;
+}
+.board-row.cancelled {
+  font-size: 22px;
+  padding-block: 14px 16px;
+}
+.board-row.cancelled .time {
+  text-decoration: line-through;
+  text-decoration-color: var(--accent-soft);
+  font-size: 15px;
+}
+.board-row .note {
+  font-size: 12px;
+  color: var(--accent-soft);
+}
+/* Split-flap digits: each cell shows its last glyph; with motion they spin through the rest. */
+.board-row .dest:has(.flap) {
+  display: flex;
+  gap: 3px;
+}
+.flap {
+  display: block;
+  height: 1.2em;
+  width: 0.9em;
+  overflow: hidden;
+  line-height: 1.2em;
+  text-align: center;
+  border-radius: 4px;
+  background: var(--soft);
+}
+.flap > span {
+  display: block;
+  transform: translateY(-3.6em);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flap > span {
+    animation: flap 0.9s steps(3, end) calc(0.25s + var(--n) * 0.18s) both;
+  }
+}
+@keyframes flap {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-3.6em);
+  }
+}
+@media (max-width: 860px) {
+  .not-found {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    padding-block: 64px 72px;
+    align-items: start;
+  }
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.not-found h1 span {
+  display: block;
+}
+/* The hinge across the middle of each flap, as on a station board. */
+.flap {
+  position: relative;
+}
+.flap::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px solid var(--bg);
 }

@@ -1,28 +1,32 @@
 # Working on Swiss Open Data MCP
 
-One Astro 7 project on Cloudflare Workers: the MCP endpoint (`/mcp`) and a static, multilingual landing page. TypeScript everywhere, `strictest` config.
+One Astro 7 project on Cloudflare Workers: two MCP endpoints, a static multilingual landing page and generated documentation. TypeScript everywhere, `strictest` config.
 
 ## Principles
 
 - Implement the smallest complete change. Prefer clear algorithms and names over abstractions. Add a layer only to separate a real responsibility.
-- Keep the MCP server framework-free in `src/mcp/`. Astro routes in `src/pages/` stay thin adapters (`mcp.ts` passes the request and the rate-limit binding to `handleMcp`).
+- Keep the MCP server framework-free in `src/mcp/`. The `/mcp` and `/mcp/full` routes pass the request, rate limiter and tracer to `handleMcp`. The full route selects the full profile.
+- When registration changes, check `tools/list` for both profiles. Describe when to use a tool and how it differs from nearby choices. Test discovery with a realistic user question.
 - Transport safeguards live in `src/mcp/handler.ts`, the provider client in `src/mcp/http.ts`, tool registration and error policy in `src/mcp/server.ts`.
 - Keep the tool list short; it is loaded into every agent's context. Add a long-tail source as an operation in `src/mcp/sources/`, not as a new tool. Its catalogue status becomes `live` automatically. Tool names use the `swiss_` prefix.
 - The directory of sources is not a list of working integrations. Add an operation only after you have verified it against the public endpoint. Never replace a failed response with made-up data.
+- Import through the aliases in `tsconfig.json`, never with relative paths: `@/` is `src/` (`@/components/Hero.astro`, `@/lib/docs`, `@/mcp/http`), `@test/` is `test/` and `@root/` is the project root (`@root/site.config`).
 - Validate external input with Zod at tool boundaries (`.strict()` objects for operations), not again in trusted code. Type provider responses with explicit interfaces passed to `api<T>()`. Avoid `any`; keep casts to the SDK boundary and explain them.
 - Keep provider hosts fixed, secrets out of Git and user data out of logs. Keep the time, body, result and rate limits. Inject `fetch` for deterministic tests.
 
 ## Site
 
-- Naming follows mikeldev.com: `src/pages/[...locale].astro` composes the home page from one PascalCase component per section in `src/components/` (`Hero`, `Metrics`, `Tools`, `Connect`, `Faq`, `Footer`). Repeated pieces are `<Section>Item` (`ToolItem`, `FaqItem`, `MetricItem`); sections with a heading use `SectionContainer`. `src/layouts/Layout.astro` holds the head and `Header`; icons are `src/icons/*Icon.astro`; logic lives in `src/lib/`.
-- Copy lives in `src/i18n/messages.ts`; `Messages` is typed from English, so every locale must have every key. `{tools}`, `{live}` and `{sources}` are filled from the running server at build time.
-- Pages are prerendered; only `/mcp` and `/health` are on demand (`export const prerender = false`).
+- Follow `src/pages/[...locale].astro` for homepage composition. Use PascalCase components in `src/components/`, paired like `Actions` and `ActionItem`. Use `SectionContainer` for sections with headings. Keep icons in `src/icons/` and logic in `src/lib/`.
+- Share head defaults through `HeadBase`. Keep page-specific metadata in `Layout` and `DocsLayout`.
+- Translate homepage copy in `src/i18n/messages.ts`. Every locale must match the English keys. Derive counts from `src/lib/facts.ts` and action references from the catalogue. English guides live in `src/content/docs/`.
+- When docs generation changes, check the same action in HTML, its Markdown twin, the search index and `llms-full.txt`.
+- Only `/mcp`, `/mcp/full` and `/health` run on demand (`export const prerender = false`). Prerender the rest.
 - `siteUrl` in `site.config.ts` is the single source for canonical URLs, hreflang, the sitemap and `llms.txt`.
-- JavaScript is progressive enhancement only. Respect `prefers-reduced-motion`.
+- JavaScript is progressive enhancement only. Respect `prefers-reduced-motion`. For lazy-loaded UI, test a failed request followed by a successful retry without reloading.
 
 ## Tooling
 
-- Node 24 (`.nvmrc`) and the npm version in `package.json`. Pin dependencies exactly, commit the lockfile, install with `npm ci`.
+- Node 24 (`nvm use 24`, see `.nvmrc`). Pin dependencies exactly, commit the lockfile, install with `npm ci`.
 - Complexity ≤ 10, block depth ≤ 3, parameters ≤ 4, nested callbacks ≤ 3, zero warnings. Name helpers after their purpose rather than splitting only to satisfy the linter.
 - Test success and failure paths next to the affected domain in `test/`. Mock providers for CI.
 - Before a change is ready, run `npm run verify` (lint, format check, `astro check`, Vitest, build and Worker dry-run). CI checks; it never rewrites or deploys.

@@ -1,19 +1,19 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
-import { version } from '../../package.json';
-import { createApi, InputError, toolError, type Api, type Fetcher } from './http';
+import { version } from '@root/package.json';
+import { createApi, InputError, toolError, type Api, type Fetcher } from '@/mcp/http';
 import {
   closedWorldTools,
   feedbackTool,
   findActionsTool,
   gatewayTools,
   type Profile,
-} from './names';
-import { listedActions } from './sources';
-import { registerFeedback, telemetrySchema, type Tracer } from './telemetry';
-import { registerCatalog } from './tools/catalog';
-import { registerAction, registerActionFinder, registerGateway } from './tools/gateway';
+} from '@/mcp/names';
+import { listedActions } from '@/mcp/sources';
+import { registerFeedback, telemetrySchema, type Tracer } from '@/mcp/telemetry';
+import { registerCatalog } from '@/mcp/tools/catalog';
+import { registerAction, registerActionFinder, registerGateway } from '@/mcp/tools/gateway';
 
 /** What each tool module needs: a read-only tool registrar, the provider client and the server. */
 export interface Registry {

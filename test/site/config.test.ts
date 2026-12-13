@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { siteUrl } from '../../site.config';
+import { siteUrl } from '@root/site.config';
 
 describe('deployment config', () => {
   it('binds the Worker to the host that siteUrl advertises', () => {

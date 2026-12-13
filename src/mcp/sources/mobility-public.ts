@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { coords, resultLimit } from '../schema';
-import { operation } from './operation';
+import { coords, resultLimit } from '@/mcp/schema';
+import { operation } from '@/mcp/sources/operation';
 
 interface Vehicle {
   geometry: { x: number; y: number };

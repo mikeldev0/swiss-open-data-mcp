@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { sources } from '../../src/mcp/catalog';
-import { adapters } from '../../src/mcp/sources';
-import { call, connect, noUpstream } from '../helpers';
+import { sources } from '@/mcp/catalog';
+import { adapters } from '@/mcp/sources';
+import { call, connect, noUpstream } from '@test/helpers';
 
 describe('catalogue', () => {
   it('has unique ids and HTTPS citation links', () => {

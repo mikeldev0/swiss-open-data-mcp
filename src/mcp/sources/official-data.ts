@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { isoDate } from '../schema';
-import { operation, type SourceOperations } from './operation';
+import { isoDate } from '@/mcp/schema';
+import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
 interface SparqlRows<K extends string> {
   results: { bindings: Record<K, { value: string }>[] };

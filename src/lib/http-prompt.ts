@@ -1,4 +1,4 @@
-import { endpointPath } from '../mcp/names';
+import { endpointPath } from '@/mcp/names';
 
 /** A one-session, read-only HTTP recipe for this stateless server, not a native MCP connection. */
 export function httpPrompt(origin: string): string {

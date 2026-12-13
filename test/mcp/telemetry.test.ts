@@ -1,11 +1,11 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { handleMcp } from '../../src/mcp/handler';
-import type { Fetcher } from '../../src/mcp/http';
-import { endpointPath, feedbackTool, type Profile } from '../../src/mcp/names';
-import { createTracer } from '../../src/mcp/telemetry';
-import { call, noUpstream } from '../helpers';
+import { handleMcp } from '@/mcp/handler';
+import type { Fetcher } from '@/mcp/http';
+import { endpointPath, feedbackTool, type Profile } from '@/mcp/names';
+import { createTracer } from '@/mcp/telemetry';
+import { call, noUpstream } from '@test/helpers';
 
 const config = {
   MCP_TELEMETRY: 'braintrust',
