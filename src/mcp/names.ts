@@ -1,4 +1,5 @@
 /** Tool names, dependency-free so the browser prompt can import them too. */
+export const feedbackTool = 'swiss_send_feedback';
 export const findTool = 'swiss_find_sources';
 export const describeTool = 'swiss_describe_source';
 export const queryTool = 'swiss_query_source';
