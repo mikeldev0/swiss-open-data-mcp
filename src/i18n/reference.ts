@@ -117,6 +117,13 @@ const summaries: Translations = {
     rm: 'Chatta las staziuns automaticas da MeteoSvizra las pli vischinas e lur codes per las observaziuns.',
     es: 'Busca las estaciones automáticas de MeteoSwiss más cercanas y sus códigos de observación.',
   },
+  swiss_weather_forecast: {
+    de: 'Wettervorhersage für eine Schweizer Gemeinde zu einer Ortszeit abrufen.',
+    es: 'Consulta la previsión para un municipio suizo a una hora local concreta.',
+    fr: 'Consulter les prévisions pour une commune suisse à une heure locale précise.',
+    it: 'Consulta le previsioni per un comune svizzero a una determinata ora locale.',
+    rm: 'Consultescha la previsiun per ina vischnanca svizra ad ina ura locala.',
+  },
   swiss_weather_now: {
     de: 'Neueste 10-Minuten-Messwerte einer MeteoSchweiz-Station abrufen.',
     fr: 'Consulter les dernières mesures sur dix minutes d’une station de MétéoSuisse.',
@@ -268,6 +275,35 @@ const summaries: Translations = {
 
 // Shared labels, coverage and descriptions from the catalogue and its Zod schemas.
 const terms: Translations = {
+  'Swiss municipality centres; global MET Norway forecast, not MeteoSwiss observations': {
+    de: 'Schweizer Gemeindezentren; globale Prognose von MET Norway, keine Messung von MeteoSchweiz',
+    fr: 'Centres des communes suisses ; prévision mondiale de MET Norway, pas une observation de MétéoSuisse',
+    it: 'Centri dei comuni svizzeri; previsione globale di MET Norway, non una misura di MeteoSvizzera',
+    rm: 'Centers da vischnancas svizras; previsiun globala da MET Norway, betg ina mesiraziun da MeteoSvizra',
+    es: 'Centros de municipios suizos; previsión global de MET Norway, no una observación de MeteoSwiss',
+  },
+  'Municipality name, optionally with canton as returned by the geocoder, e.g. Zürich (ZH).': {
+    de: 'Gemeindename, optional mit dem Kanton aus der Ortssuche, z. B. Zürich (ZH).',
+    fr: 'Nom de la commune, éventuellement suivi du canton indiqué par le géocodeur, p. ex. Zürich (ZH).',
+    it: 'Nome del comune, con il cantone indicato dal geocodificatore se necessario, ad es. Zürich (ZH).',
+    rm: 'Num da la vischnanca, facultativamain cun il chantun inditgà en la tschertga, p. ex. Zürich (ZH).',
+    es: 'Nombre del municipio, opcionalmente con el cantón indicado en la búsqueda, p. ej. Zürich (ZH).',
+  },
+  'Swiss civil date YYYY-MM-DD. Defaults to today in Europe/Zurich.': {
+    de: 'Schweizer Kalenderdatum YYYY-MM-DD. Standard: heute in Europe/Zurich.',
+    fr: 'Date locale suisse YYYY-MM-DD. Par défaut : aujourd’hui en Europe/Zurich.',
+    it: 'Data locale svizzera YYYY-MM-DD. Per impostazione predefinita: oggi in Europe/Zurich.',
+    rm: 'Data locala svizra YYYY-MM-DD. Senza indicaziun: oz en Europe/Zurich.',
+    es: 'Fecha local suiza YYYY-MM-DD. Por defecto: hoy en Europe/Zurich.',
+  },
+  'Local clock hour 0–23 in Europe/Zurich.': {
+    de: 'Ortsstunde 0–23 in Europe/Zurich.',
+    fr: 'Heure locale de 0 à 23 dans Europe/Zurich.',
+    it: 'Ora locale da 0 a 23 in Europe/Zurich.',
+    rm: 'Ura locala da 0 fin 23 en Europe/Zurich.',
+    es: 'Hora local de 0 a 23 en Europe/Zurich.',
+  },
+
   Places: {
     de: 'Orte',
     fr: 'Lieux',

@@ -1,3 +1,4 @@
+import { forecastUrl, fetchForecast } from '@/mcp/forecast-cache';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 export type Fetcher = typeof fetch;
@@ -73,7 +74,9 @@ export function createApi(fetcher: Fetcher): Api {
 
   return Object.assign(
     (base: string, params?: Params, format: 'json' | TextFormat = 'json') =>
-      request(endpoint(base, params).href, format),
+      base === forecastUrl
+        ? fetchForecast(endpoint(base, params).href, fetcher)
+        : request(endpoint(base, params).href, format),
     {
       async postJson<T>(url: string, data: unknown): Promise<T> {
         if (url !== 'https://transport.opendata.ch/v1/fare')

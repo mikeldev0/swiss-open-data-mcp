@@ -17,6 +17,15 @@ export interface Recording {
 
 export const recordings: Recording[] = [
   {
+    // Recorded provider responses replayed through the branch MCP handler (see test fixture).
+    tool: 'swiss_weather_forecast',
+    input: { locality: 'Zürich', date: '2026-12-14', hour: 18 },
+    recordedAt: '2026-12-13 23:11',
+    source: 'https://api.met.no/weatherapi/locationforecast/2.0/documentation',
+    columns: ['UTC', '°C', 'm/s', 'mm (1 h)'],
+    rows: [['2026-12-14 17:00', 4.3, 1.8, 0]],
+  },
+  {
     // Recorded through the deployed /mcp endpoint.
     tool: 'swiss_departures',
     input: { station: 'Zürich HB', limit: 3 },

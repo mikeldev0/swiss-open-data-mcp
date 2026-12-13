@@ -1,19 +1,12 @@
 import { z } from 'zod';
 import { stripTags } from '@/lib/text';
+import { origins, searchLocations } from '@/mcp/sources/location-search';
 import { geoAdmin } from '@/mcp/geo';
 import { InputError } from '@/mcp/http';
 import { coords, resultLimit, term } from '@/mcp/schema';
 import { pointLayerOperation } from '@/mcp/sources/point-layer';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
-const origins = {
-  localities: 'gg25',
-  addresses: 'address',
-  postal_codes: 'zipcode',
-  place_names: 'gazetteer',
-  districts: 'district',
-  cantons: 'kantone',
-} as const;
 const lv95East = z.number().min(2_385_000).max(2_935_000);
 const lv95North = z.number().min(974_000).max(1_404_000);
 const searchBounds = z
@@ -29,9 +22,6 @@ const bounds = z
 interface Locality {
   postalCode: string;
   name: string;
-}
-interface SearchHit {
-  attrs: { label?: string; lat: number; lon: number; detail: string };
 }
 interface GazetteerHit {
   attrs: { label: string; objectclass: string; lat: number; lon: number };
@@ -89,21 +79,7 @@ export const places: Record<string, SourceOperations> = {
         limit: resultLimit,
       },
       async (api, { query, kind, limit, language, bbox_lv95 }) => {
-        const { results } = await api<{ results: SearchHit[] }>(`${geoAdmin}/ech/SearchServer`, {
-          type: 'locations',
-          searchText: query,
-          origins: origins[kind],
-          lang: language,
-          bbox: bbox_lv95?.join(','),
-          sr: bbox_lv95 ? 2056 : undefined,
-          limit,
-        });
-        return results.map(({ attrs: a }) => ({
-          label: a.label && stripTags(a.label),
-          latitude: a.lat,
-          longitude: a.lon,
-          detail: a.detail,
-        }));
+        return searchLocations(api, { query, kind, limit, language, bbox_lv95 });
       },
     ),
     elevation: operation(

@@ -44,7 +44,7 @@ Switzerland publishes a lot of useful public data, but every provider has its ow
 | **Cited results**            | Every answer links to its source and says if the data is `live`, `published` or `estimated`. |
 | **Bounded data reads**       | Fixed provider hosts, Zod-validated input, capped time, size and requests per IP.            |
 | **Small context footprint**  | `/mcp` lists 11 data tools; source schemas load only when the agent asks for them.           |
-| **57 Swiss sources**         | 29 live, the rest catalogued. Also exposed as MCP resources (`swiss://sources/{id}`).        |
+| **58 data sources**          | 30 live, the rest catalogued. Also exposed as MCP resources (`swiss://sources/{id}`).        |
 
 ## Quick start
 
@@ -82,9 +82,9 @@ codex mcp add swiss-open-data --url https://swissdatamcp.ch/mcp
 | Endpoint    | Tools | Use it when                                                                                                                                                          |
 | ----------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/mcp`      | 11    | **Default for compatible Streamable HTTP MCP clients.** Long-tail sources go through `swiss_find_sources` → `swiss_describe_source` → `swiss_query_source`.          |
-| `/mcp/full` | 40    | Your client loads tools on demand (Claude Code Tool Search, OpenCode Code Mode, Codex deferred tools, Antigravity lazy loading). Every action is its own typed tool. |
+| `/mcp/full` | 41    | Your client loads tools on demand (Claude Code Tool Search, OpenCode Code Mode, Codex deferred tools, Antigravity lazy loading). Every action is its own typed tool. |
 
-Both share the same validators, adapters and limits. The six-second timeout applies to each provider request, not the whole tool call. A fare lookup, for example, searches for the journey before requesting its price. These counts cover read-only tools. The hosted endpoints also offer `swiss_send_feedback` (12 tools on Lite, 41 on Full). Use it only with explicit user approval.
+Both share the same validators, adapters and limits. The six-second timeout applies to each provider request, not the whole tool call. A fare lookup, for example, searches for the journey before requesting its price. These counts cover read-only tools. The hosted endpoints also offer `swiss_send_feedback` (12 tools on Lite, 42 on Full). Use it only with explicit user approval.
 
 <details>
 <summary><b>Client compatibility: setup tested vs. documented only</b></summary>
@@ -131,7 +131,7 @@ Core tools, available on both endpoints:
 | `swiss_catalog_search`                            | Search opendata.swiss, Zürich, Basel, St. Gallen, Basel-Landschaft, Thurgau and SBB catalogues |
 | `swiss_open_dataset_records`                      | Read records from an Opendatasoft portal                                                       |
 | `swiss_find_actions`                              | Find the right action; returns up to 3 short cards                                             |
-| `swiss_find_sources`                              | Search the directory of 57 sources                                                             |
+| `swiss_find_sources`                              | Search the directory of 58 sources                                                             |
 | `swiss_describe_source`                           | One source's link, terms, operations and JSON Schemas                                          |
 | `swiss_query_source`                              | Run one operation of a live source                                                             |
 
@@ -167,6 +167,10 @@ Source coverage, terms and availability differ. An empty result is not proof tha
 
 </details>
 
+**Forecast vs observation.** For “Will it rain in Zürich tomorrow at 18:00?”, use `swiss_weather_forecast` on Full, or query `met-norway.hourly_forecast` on Lite: `{"locality":"Zürich","date":"YYYY-MM-DD","hour":18}`. Supply a real date or omit it for today. This is a **model forecast** for the public municipality centre, not an observation or a MeteoSwiss product. The output cites MET Norway and gives the provider’s update timestamp and exact valid UTC time(s). Clock hours use Europe/Zurich; an autumn clock change can yield two values. When the model only publishes six-hour steps, missing hours are not interpolated and missing precipitation is not zero. For measured conditions, use `swiss_weather_now` with a MeteoSwiss station code instead.
+
+[MET Norway Locationforecast](https://api.met.no/weatherapi/locationforecast/2.0/documentation) uses a global forecast for Switzerland; do not rely on it for street-level or Alpine microclimates. Forecast data: [CC BY 4.0, Norwegian Meteorological Institute](https://creativecommons.org/licenses/by/4.0/); locality search: [Swiss federal geoportal](https://docs.geo.admin.ch/access-data/search.html). The edge cache reuses a place forecast for at least three hours and honours longer provider expiry. There is no API key or new paid binding.
+
 The full directory, including sources without a live integration, is in [`src/mcp/catalog.ts`](src/mcp/catalog.ts). The [agent guide](https://swissdatamcp.ch/llms.txt) lists the available endpoints, tools and actions.
 
 > [!NOTE]
@@ -198,7 +202,7 @@ src/
 ├── mcp/                  # MCP server, framework-free TypeScript
 │   ├── handler.ts        # Streamable HTTP endpoint: origin, method, rate and body limits
 │   ├── http.ts           # Provider client: fixed hosts, timeouts and size limits
-│   ├── catalog.ts        # Directory of 57 sources (live or catalogue_only)
+│   ├── catalog.ts        # Directory of 58 sources (live or catalogue_only)
 │   ├── server.ts         # Tool registration, annotations and error policy
 │   ├── tools/            # Core and gateway tools
 │   └── sources/          # Operations behind swiss_query_source
