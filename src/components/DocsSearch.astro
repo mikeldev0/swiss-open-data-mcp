@@ -1,10 +1,17 @@
 ---
 import LucideIcon from '@/icons/LucideIcon.astro';
 // The search opens from this button, ⌘K or Ctrl K, or /. Without JavaScript it stays hidden and
-// the sidebar remains the way around.
+// the sidebar remains the way around. The form's dialog method closes it: Esc on a keyboard,
+// Cancel on a phone.
 ---
 
-<button class="docs-search-open" type="button" hidden aria-haspopup="dialog">
+<button
+  class="docs-search-open"
+  type="button"
+  hidden
+  aria-haspopup="dialog"
+  aria-label="Search docs"
+>
   <LucideIcon name="search" />
   <span>Search docs…</span>
   <kbd data-shortcut>Ctrl K</kbd>
@@ -23,7 +30,10 @@ import LucideIcon from '@/icons/LucideIcon.astro';
       role="combobox"
       aria-expanded="true"
     />
-    <kbd>Esc</kbd>
+    <button class="docs-search-close" aria-label="Close search">
+      <kbd>Esc</kbd>
+      <span>Cancel</span>
+    </button>
   </form>
   <ul id="docs-search-results" role="listbox" aria-label="Results"></ul>
   <p class="docs-search-empty" hidden></p>

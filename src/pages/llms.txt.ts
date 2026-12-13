@@ -39,13 +39,14 @@ ${actions
 
 ## Docs
 
-Every docs page has a Markdown twin at its address plus .md.
+Every docs page has a Markdown twin: replace the final slash of its address with .md.
 
 ${(await guideSections())
   .flatMap((section) => section.pages)
   .map((page) => `- [${page.data.title}](${new URL(markdownPath(pagePath(page)), site).href})`)
   .join('\n')}
 - [Every docs page in one file](${new URL('/llms-full.txt', site).href})
+- [Search index](${new URL('/docs/search.json', site).href}): JSON with each page's title, section, description, address and headings
 
 ## Pages
 
