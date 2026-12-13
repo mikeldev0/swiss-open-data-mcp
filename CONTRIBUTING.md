@@ -31,4 +31,6 @@ Example: pass `{"source":"geo-layers","operation":"at_point","params":{"layer":"
 
 ## Translations
 
-Copy lives in `src/i18n/messages.ts`. Native-speaker reviews are especially welcome for Romansh (Rumantsch Grischun) and Swiss variants of German, French and Italian.
+For action pages, edit [the reference translations](src/i18n/reference.ts). Add your language (`de`, `fr`, `it`, `rm` or `es`) under the tool ID in `summaries` or the exact English label in `terms`. One language is enough. Leave IDs, parameter names and examples unchanged. Check `/<locale>/docs/actions/<tool>/`: the notice disappears once all its reader-facing text is translated.
+
+For other copy, see [homepage](src/i18n/messages.ts), [docs UI](src/i18n/docs.ts) and [guides](src/content/docs/). Native-speaker reviews are especially welcome for Romansh (Rumantsch Grischun) and Swiss variants of German, French and Italian.

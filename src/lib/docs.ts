@@ -49,6 +49,8 @@ export interface Param {
   name: string;
   type: string;
   required: boolean;
+  /** Original schema prose, before translation and formatting with constraints. */
+  description: string | undefined;
   details: string;
 }
 
@@ -115,6 +117,7 @@ export function params(action: Action, locale: Locale = defaultLocale): Param[] 
     name,
     type: typeLabel(s),
     required: required.has(name),
+    description: s.description,
     details: [
       s.description && referenceLabel(s.description, locale).replace(/\.$/, ''),
       ...limits(s, docsText[locale]),
