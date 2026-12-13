@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { avalancheBulletin } from '@/mcp/sources/avalanche';
 import { nearestStations } from '@/mcp/sources/weather-stations';
 import { InputError } from '@/mcp/http';
 import { coords, isoDate, resultLimit, term } from '@/mcp/schema';
@@ -108,6 +109,7 @@ export const nature: Record<string, SourceOperations> = {
         ),
     ),
   },
+  slf: { bulletin: avalancheBulletin },
   rivers: {
     stations: operation(
       {

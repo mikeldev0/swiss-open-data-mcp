@@ -1,0 +1,111 @@
+{
+  "source": "https://aws.slf.ch/api/bulletin/caaml/v3/en/geojson",
+  "attribution": "WSL Institute for Snow and Avalanche Research SLF (https://www.slf.ch/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Extract, Davos only; unrelated fields removed.",
+  "recorded_on_utc": "2026-12-13",
+  "body": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "bulletinID": "8e8be581-311a-4462-acc4-28b940d323fd",
+          "regions": [
+            {
+              "regionID": "CH-5123",
+              "name": "Davos"
+            }
+          ],
+          "lang": "en",
+          "publicationTime": "2026-12-13T16:00:00Z",
+          "validTime": {
+            "startTime": "2026-12-13T16:00:00Z",
+            "endTime": "2026-12-14T16:00:00Z"
+          },
+          "nextUpdate": "2026-12-14T07:00:00Z",
+          "dangerRatings": [
+            {
+              "mainValue": "considerable",
+              "validTimePeriod": "all_day",
+              "customData": {
+                "CH": {
+                  "subdivision": "neutral"
+                }
+              }
+            }
+          ],
+          "avalancheProblems": [
+            {
+              "problemType": "persistent_weak_layers",
+              "dangerRatingValue": "considerable",
+              "elevation": {
+                "lowerBound": 2000,
+                "upperBound": null
+              },
+              "aspects": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+              "validTimePeriod": "all_day",
+              "customData": {
+                "CH": {
+                  "subdivision": "neutral",
+                  "coreZoneText": "Danger level \"considerable\" (3=) in all aspects above 2000m.",
+                  "problemID": "109"
+                }
+              },
+              "comment": "Fresh and older wind slabs are prone to triggering. Single winter sport participants can release avalanches. <br/> In isolated cases avalanches can also be triggered in near-ground layers. This applies in particular on very steep shady slopes above approximately 2600 m. Mostly avalanches are medium-sized. <br/> Remotely triggered avalanches are possible in isolated cases. Whumpfing sounds can indicate the danger. <br/> Backcountry touring and other off-piste activities call for experience in the assessment of avalanche danger."
+            },
+            {
+              "problemType": "wind_slab",
+              "dangerRatingValue": "considerable",
+              "elevation": {
+                "lowerBound": 2000,
+                "upperBound": null
+              },
+              "aspects": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+              "validTimePeriod": "all_day",
+              "customData": {
+                "CH": {
+                  "subdivision": "neutral",
+                  "coreZoneText": "Danger level \"considerable\" (3=) in all aspects above 2000m.",
+                  "problemID": "110"
+                }
+              },
+              "comment": "Fresh and older wind slabs are prone to triggering. Single winter sport participants can release avalanches. <br/> In isolated cases avalanches can also be triggered in near-ground layers. This applies in particular on very steep shady slopes above approximately 2600 m. Mostly avalanches are medium-sized. <br/> Remotely triggered avalanches are possible in isolated cases. Whumpfing sounds can indicate the danger. <br/> Backcountry touring and other off-piste activities call for experience in the assessment of avalanche danger."
+            }
+          ]
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [9.835852, 46.834203],
+              [9.883037, 46.823369],
+              [9.923233, 46.810679],
+              [9.933346, 46.809102],
+              [9.945518, 46.812361],
+              [9.965769, 46.762438],
+              [9.94974, 46.746734],
+              [9.942734, 46.737511],
+              [9.94435, 46.724724],
+              [9.948659, 46.721712],
+              [9.953193, 46.721419],
+              [9.957082, 46.718427],
+              [9.958969, 46.715242],
+              [9.956879, 46.695572],
+              [9.954447, 46.693062],
+              [9.878705, 46.684477],
+              [9.849732, 46.688106],
+              [9.825341, 46.708249],
+              [9.813805, 46.751904],
+              [9.741876, 46.780811],
+              [9.769851, 46.792054],
+              [9.803994, 46.818072],
+              [9.80673, 46.824493],
+              [9.808784, 46.839518],
+              [9.835852, 46.834203]
+            ]
+          ]
+        },
+        "id": 50
+      }
+    ]
+  }
+}

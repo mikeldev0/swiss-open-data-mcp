@@ -16,7 +16,7 @@ import {
 import { agents } from '@/lib/agents';
 import { installStep } from '@/i18n/install';
 import { defaultLocale, locales } from '@/i18n/locales';
-import { actionFallback, actionSummary } from '@/i18n/reference';
+import { actionFallback, actionGuidance, actionSummary } from '@/i18n/reference';
 import { recordings } from '@/lib/recordings';
 import { coreTools } from '@/mcp/names';
 import { actions } from '@/mcp/sources';
@@ -105,6 +105,18 @@ describe.each(locales)('docs in %s', (locale) => {
       expect(step).toContain(url);
       expect(step).not.toMatch(/\{\w+\}/);
     }
+  });
+
+  it('uses a runnable SLF example without publishing stale danger levels', () => {
+    const action = doc('swiss_avalanche_bulletin');
+    expect(actionFallback(action, locale)).toBeUndefined();
+    const { input, note } = actionGuidance[action.tool]!;
+    expect(action.input.safeParse(input).success).toBe(true);
+    const body = actionBody(action, locale);
+    expect(body).toContain(note[locale]);
+    expect(body).toContain('46.802');
+    expect(body).not.toContain('dangerRatings');
+    if (locale !== defaultLocale) expect(note[locale]).not.toBe(note.en);
   });
 
   it('keeps canonical slugs, nonempty summaries and the same calls', () => {

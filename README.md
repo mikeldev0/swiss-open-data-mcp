@@ -44,7 +44,7 @@ Switzerland publishes a lot of useful public data, but every provider has its ow
 | **Cited results**            | Every answer links to its source and says if the data is `live`, `published` or `estimated`. |
 | **Bounded data reads**       | Fixed provider hosts, Zod-validated input, capped time, size and requests per IP.            |
 | **Small context footprint**  | `/mcp` lists 11 data tools; source schemas load only when the agent asks for them.           |
-| **57 Swiss sources**         | 30 live, the rest catalogued. Also exposed as MCP resources (`swiss://sources/{id}`).        |
+| **57 Swiss sources**         | 31 live, the rest catalogued. Also exposed as MCP resources (`swiss://sources/{id}`).        |
 
 ## Quick start
 
@@ -82,9 +82,9 @@ codex mcp add swiss-open-data --url https://swissdatamcp.ch/mcp
 | Endpoint    | Tools | Use it when                                                                                                                                                          |
 | ----------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/mcp`      | 11    | **Default for compatible Streamable HTTP MCP clients.** Long-tail sources go through `swiss_find_sources` → `swiss_describe_source` → `swiss_query_source`.          |
-| `/mcp/full` | 41    | Your client loads tools on demand (Claude Code Tool Search, OpenCode Code Mode, Codex deferred tools, Antigravity lazy loading). Every action is its own typed tool. |
+| `/mcp/full` | 42    | Your client loads tools on demand (Claude Code Tool Search, OpenCode Code Mode, Codex deferred tools, Antigravity lazy loading). Every action is its own typed tool. |
 
-Both share the same validators, adapters and limits. The six-second timeout applies to each provider request, not the whole tool call. A fare lookup, for example, searches for the journey before requesting its price. These counts cover read-only tools. The hosted endpoints also offer `swiss_send_feedback` (12 tools on Lite, 42 on Full). Use it only with explicit user approval.
+Both share the same validators, adapters and limits. The six-second timeout applies to each provider request, not the whole tool call. A fare lookup, for example, searches for the journey before requesting its price. These counts cover read-only tools. The hosted endpoints also offer `swiss_send_feedback` (12 tools on Lite, 43 on Full). Use it only with explicit user approval.
 
 <details>
 <summary><b>Client compatibility: setup tested vs. documented only</b></summary>
@@ -150,6 +150,7 @@ On `/mcp/full` these are named tools. On `/mcp`, discover the extra actions with
 - **Catalogues:** page through CKAN or Opendatasoft results. Use the supported portal filters, and select, compare or sort Opendatasoft fields by their published types. No raw query expressions are accepted.
 - **Everyday and geography:** filter published waste calendars and shared vehicles; search federal maps by type and area; look up the official municipality code on a specified date. A municipality match is not a procedure or a registration service.
 - **Environment:** choose measurement variables and dates where the source publishes them. Seismic events are observations, not forecasts or alerts.
+- **Avalanches:** `swiss_avalanche_bulletin` (`slf.bulletin`) accepts WGS84 coordinates, e.g. `{"latitude":46.802,"longitude":9.835,"language":"en"}`. The point stays local. The server extracts the active regional warning from [WSL Institute for Snow and Avalanche Research SLF](https://www.slf.ch/) [GeoJSON v3](https://aws.slf.ch/api/bulletin/caaml) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The public feed may be cached for one minute. Keep every rating, subdivision, time, aspect and elevation together. Check the returned language (German fallback), validity and [full bulletin](https://whiterisk.ch/en/conditions). Do not interpret missing data, missing ratings or errors as low danger. Not a route assessment. [Send observations to SLF](https://pro.slf.ch/reply/public/).
 - **Economy and public records:** query a published SNB time window, electricity spot prices, household tariffs separately, parliamentary business, or Fedlex act metadata and dated consolidations. A Fedlex result is not a finding that a law is in force. FSO health financing is a specific annual series, not a general statistics query.
 
 Source coverage, terms and availability differ. An empty result is not proof that there are no services, hazards, or records outside the provider’s coverage.
@@ -163,7 +164,7 @@ Source coverage, terms and availability differ. An empty result is not proof tha
 | Mobility        | `shared-mobility` (bikes, scooters, cars nearby)                                                                                    |
 | Local services  | `basel` (accessible toilets, dog areas), `zurich` (toilets)                                                                         |
 | Economy         | `snb` (exchange rates, consumer prices, policy rate), `zefix` (active companies by exact legal name or UID)                         |
-| Weather, nature | `meteoswiss` (station measurements), `rivers` (FOEN temperature and flow), `gbif`, `sun`                                            |
+| Weather, nature | `meteoswiss` (station measurements), `rivers` (FOEN temperature and flow), `slf` (avalanche bulletin), `gbif`, `sun`                |
 | Society         | `energy-charts` (spot price), `parliament` (Curia Vista), `openerz` (Zürich waste), `openfoodfacts`, `als-wikipedia`, `coinpaprika` |
 
 </details>

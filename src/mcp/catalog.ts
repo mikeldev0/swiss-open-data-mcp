@@ -71,7 +71,7 @@ const groups: Record<string, Row[]> = {
       'Check non-commercial terms or configure a licensed endpoint; not proxied.',
     ],
     ['meteoalarm', 'Weather warnings', 'https://feeds.meteoalarm.org/'],
-    ['slf', 'Avalanches and snow', 'https://www.slf.ch/'],
+    ['slf', 'WSL Institute for Snow and Avalanche Research SLF', 'https://www.slf.ch/'],
     ['earthquakes', 'Swiss Seismological Service', 'https://www.seismo.ethz.ch/'],
     ['rivers', 'Hydrology and river temperatures', 'https://api.existenz.ch/'],
     ['lakes', 'Swiss lake temperatures', 'https://alplakes.eawag.ch/'],

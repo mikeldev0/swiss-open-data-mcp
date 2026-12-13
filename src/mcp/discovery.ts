@@ -6,6 +6,7 @@ import { actions, type Action } from '@/mcp/sources';
 const aliases: Readonly<Record<string, string>> = {
   transport:
     'train timetable|train departures|next train|bus schedule|zugabfahrten|fahrplan|horaire train|départs|orario treni|partenze treno|salidas de tren|horario autobús|traffic public|tren',
+  slf: 'avalanche|avalanches|avalanche danger|lawinenbulletin|lawinengefahr|danger d’avalanche|pericolo valanghe|valanghe|lavinas|privel da lavinas|aludes|avalanchas|alud',
   rivers:
     'river flow|river level|water temperature|abfluss|pegel|wassertemperatur|débit rivière|niveau rivière|portata fiume|livello fiume|caudal río|nivel río|Aare|Rhône|Rhine|Rhein',
   meteoswiss:
@@ -97,6 +98,7 @@ const actionAliases: Readonly<Record<string, string>> = {
 // Source intents are only inherited when they describe this particular operation.
 // For example, "altitude" must not also match the address search at the same provider.
 const aliasSourceByAction: Readonly<Record<string, string>> = {
+  swiss_avalanche_bulletin: 'slf',
   swiss_postal_codes: 'openplz',
   swiss_map_layer_at_point: 'geo-layers',
   swiss_shared_mobility_nearby: 'shared-mobility',
