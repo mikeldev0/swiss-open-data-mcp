@@ -19,4 +19,4 @@ Collia mo in’adressa. Dovra `{fullUrl}` mo sch’il client chargia ils utensil
 
 ## Controllar la connexiun
 
-Dumonda tge utensils che `swiss-open-data` porscha e fa lura ina dumonda concreta, per exempel davart las proximas partenzas da tia staziun.
+Emprova la [colliaziun da Zürich HB a Winterthur]({docs}/swiss-trains/) e controllescha sche tes agent inditgescha la funtauna da l’urari.

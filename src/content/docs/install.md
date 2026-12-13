@@ -19,4 +19,4 @@ Connect one endpoint, never both. Use `{fullUrl}` only when your client loads MC
 
 ## Check it works
 
-Ask your agent which tools it has from `swiss-open-data`, then ask a question it can only answer with them, such as the next departures from your station.
+Try [Zürich HB to Winterthur]({docs}/swiss-trains/) and check that your agent cites the timetable source.

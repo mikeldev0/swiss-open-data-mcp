@@ -18,7 +18,9 @@ import {
   actionsIndexBody,
   markdownPage,
   jsonBlock,
+  recordingSection,
 } from '@/lib/docs';
+import { commute } from '@/lib/demo';
 import { counts } from '@/lib/facts';
 import { labelTableCells } from '@/lib/table-labels';
 
@@ -45,12 +47,18 @@ async function rateLimit(root: URL): Promise<string> {
 async function facts(site: URL, root: URL, locale: Locale): Promise<Record<string, string>> {
   const text = docsText[locale];
   const liteUrl = new URL(endpointPath.lite, site).href;
+  const command = (template: string) =>
+    ['```sh', template.replace('{url}', liteUrl), '```'].join('\n');
+  const train = actionDocs.find((doc) => doc.tool === commute.tool);
+  if (!train?.recording) throw new Error('The Swiss train guide needs the recorded connection.');
   return {
     home: localePath(locale, '/'),
     docs: localePath(locale, '/docs'),
     llmsFull: localePath(locale, '/llms-full.txt'),
     liteUrl,
-    quickStart: ['```sh', setup.claude.replace('{url}', liteUrl), '```'].join('\n'),
+    quickStart: command(setup.claude),
+    codexStart: command(setup.codex),
+    trainRecording: recordingSection(train, locale),
     findExample: jsonBlock({
       name: findActionsTool,
       arguments: { query: 'river temperature', limit: 3 },

@@ -49,7 +49,7 @@ describe('Streamable HTTP', () => {
       expect(tools.every((tool) => tool.annotations?.readOnlyHint)).toBe(true);
       const found = await client.callTool({
         name: 'swiss_find_sources',
-        arguments: { query: 'zefix' },
+        arguments: { query: 'lobbywatch' },
       });
       expect(JSON.stringify(found.structuredContent)).toContain('catalogue_only');
     } finally {

@@ -1,0 +1,73 @@
+{
+  "captured_utc_date": "2026-12-13",
+  "attribution": "Norwegian Meteorological Institute (MET Norway), CC BY 4.0; municipality centre: swisstopo GeoAdmin. Reduced to one valid hour and required fields.",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "forecast_url": "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=47.3772&lon=8.5273",
+  "locality_response": {
+    "results": [
+      {
+        "attrs": {
+          "label": "<b>Zürich (ZH)</b>",
+          "detail": "zuerich zh",
+          "lat": 47.37721252441406,
+          "lon": 8.527311325073242
+        }
+      }
+    ]
+  },
+  "forecast_response": {
+    "properties": {
+      "meta": {
+        "updated_at": "2026-12-13T19:19:24Z",
+        "units": {
+          "air_pressure_at_sea_level": "hPa",
+          "air_temperature": "celsius",
+          "cloud_area_fraction": "%",
+          "precipitation_amount": "mm",
+          "relative_humidity": "%",
+          "wind_from_direction": "degrees",
+          "wind_speed": "m/s"
+        }
+      },
+      "timeseries": [
+        {
+          "time": "2026-12-14T17:00:00Z",
+          "data": {
+            "instant": {
+              "details": {
+                "air_pressure_at_sea_level": 1029.3,
+                "air_temperature": 4.3,
+                "cloud_area_fraction": 99.2,
+                "relative_humidity": 92.6,
+                "wind_from_direction": 250.3,
+                "wind_speed": 1.8
+              }
+            },
+            "next_12_hours": {
+              "summary": {
+                "symbol_code": "partlycloudy_night"
+              },
+              "details": {}
+            },
+            "next_1_hours": {
+              "summary": {
+                "symbol_code": "cloudy"
+              },
+              "details": {
+                "precipitation_amount": 0.0
+              }
+            },
+            "next_6_hours": {
+              "summary": {
+                "symbol_code": "cloudy"
+              },
+              "details": {
+                "precipitation_amount": 0.0
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

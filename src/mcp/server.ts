@@ -81,6 +81,7 @@ export function makeServer(
   fetcher: Fetcher = fetch,
   profile: ServerProfile = 'lite',
   configuredTracer?: Tracer,
+  forecast?: Api['forecast'],
 ): McpServer {
   const tracer = profile === 'plugin' ? undefined : configuredTracer;
   const server = new McpServer(
@@ -128,7 +129,7 @@ export function makeServer(
       },
     );
   };
-  const registry: Registry = { tool, api: createApi(fetcher), server };
+  const registry: Registry = { tool, api: createApi(fetcher, forecast), server };
   const exposed =
     profile === 'plugin' ? actions.filter((a) => pluginTools.has(a.tool)) : listedActions[profile];
   for (const action of exposed) registerAction(registry, action);

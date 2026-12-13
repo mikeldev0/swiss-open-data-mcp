@@ -1,4 +1,5 @@
 import { coreTools, type Profile } from '@/mcp/names';
+import { hourlyForecast } from '@/mcp/sources/forecast';
 import { economy } from '@/mcp/sources/economy';
 import { local } from '@/mcp/sources/local';
 import { mobility } from '@/mcp/sources/mobility';
@@ -9,15 +10,19 @@ import { places } from '@/mcp/sources/places';
 import { publicRegisters } from '@/mcp/sources/public-registers';
 import { society } from '@/mcp/sources/society';
 
+import { zefix } from '@/mcp/sources/zefix';
+
 /** Live operations by catalogue source id: the single action catalogue for both MCP profiles. */
 export const adapters: Record<string, SourceOperations> = {
   ...places,
   ...mobility,
   ...local,
   ...nature,
+  'met-norway': { hourly_forecast: hourlyForecast },
   ...society,
   ...economy,
   ...publicRegisters,
+  zefix,
   ...officialData,
 };
 

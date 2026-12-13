@@ -1,10 +1,18 @@
+import type { ActionDoc } from '@/lib/docs';
 import type { Locale } from '@/i18n/locales';
 import type { Action } from '@/mcp/sources';
 
 // Translations are for readers only. Never change tool IDs, the wire schema or recorded data.
-type Translations = Record<string, Record<Exclude<Locale, 'en'>, string>>;
+type Translations = Record<string, Partial<Record<Exclude<Locale, 'en'>, string>>>;
 
 const summaries: Translations = {
+  swiss_company_lookup: {
+    de: 'Im veröffentlichten Auszug aktiver Rechtseinheiten nach dem exakten Firmennamen (Gross-/Kleinschreibung beachten) oder der UID suchen. Ein Treffer ist kein beglaubigter Nachweis; kein Treffer beweist nicht, dass die Firma nicht existiert.',
+    fr: 'Rechercher une raison sociale exacte (casse comprise) ou un IDE dans l’extrait publié des entités actives. Un résultat ne vaut pas attestation ; son absence ne prouve pas l’inexistence.',
+    it: 'Cerca la ragione sociale esatta, rispettando le maiuscole, o l’IDI nell’estratto pubblicato degli enti attivi. Un risultato non è un certificato e la sua assenza non prova l’inesistenza.',
+    rm: 'Tschertga en l’extract publitgà da las unitads giuridicas activas tenor il num exact (resguarda maiusclas e minusclas) u tenor il numer IDI. In resultat n’è betg in attestat; nagin resultat na cumprova betg che l’interpresa na exista betg.',
+    es: 'Busca por razón social exacta, respetando las mayúsculas, o por UID en el extracto publicado de entidades activas. Una coincidencia no es un certificado y la ausencia de resultados no demuestra que la empresa no exista.',
+  },
   swiss_postal_codes: {
     de: 'Schweizer Orte nach Postleitzahl oder Name suchen.',
     fr: 'Rechercher des localités suisses par code postal ou par nom.',
@@ -110,12 +118,26 @@ const summaries: Translations = {
     rm: 'Chatta zonas signalisadas per chauns a Basilea: libers, cun corda u scumandads.',
     es: 'Busca zonas señalizadas para perros en Basilea: sueltos, con correa o prohibidos.',
   },
+  swiss_avalanche_bulletin: {
+    de: 'Aktuelles regionales SLF-Lawinenbulletin für Schweizer Koordinaten abrufen, keine Beurteilung einer Route oder Entwarnung.',
+    fr: 'Consulter le bulletin régional d’avalanches du SLF pour un point en Suisse, sans évaluer ni garantir la sécurité d’un itinéraire.',
+    it: 'Consulta il bollettino valanghe regionale aggiornato dell’SLF per un punto in Svizzera, senza valutare la sicurezza di un itinerario.',
+    rm: 'Consultescha il bulletin da lavinas regiunal actual da l’SLF per in lieu en Svizra, senza valitar la segirezza d’ina ruta.',
+    es: 'Consulta el boletín regional de aludes vigente del SLF para un punto de Suiza, sin evaluar ni garantizar la seguridad de una ruta.',
+  },
   swiss_weather_stations_nearby: {
     de: 'Nächste automatische MeteoSchweiz-Stationen und ihre Messcodes finden.',
     fr: 'Trouver les stations automatiques de MétéoSuisse les plus proches et leurs codes d’observation.',
     it: 'Trova le stazioni automatiche di MeteoSvizzera più vicine e i codici per le osservazioni.',
     rm: 'Chatta las staziuns automaticas da MeteoSvizra las pli vischinas e lur codes per las observaziuns.',
     es: 'Busca las estaciones automáticas de MeteoSwiss más cercanas y sus códigos de observación.',
+  },
+  swiss_weather_forecast: {
+    de: 'Wettervorhersage für eine Schweizer Gemeinde zu einer Ortszeit abrufen.',
+    es: 'Consulta la previsión para un municipio suizo a una hora local concreta.',
+    fr: 'Consulter les prévisions pour une commune suisse à une heure locale précise.',
+    it: 'Consulta le previsioni per un comune svizzero a una determinata ora locale.',
+    rm: 'Consultescha la previsiun per ina vischnanca svizra ad ina ura locala.',
   },
   swiss_weather_now: {
     de: 'Neueste 10-Minuten-Messwerte einer MeteoSchweiz-Station abrufen.',
@@ -268,6 +290,52 @@ const summaries: Translations = {
 
 // Shared labels, coverage and descriptions from the catalogue and its Zod schemas.
 const terms: Translations = {
+  'Swiss Federal Commercial Registry Office (Zefix/LINDAS)': {
+    de: 'Eidgenössisches Amt für das Handelsregister (Zefix/LINDAS)',
+    fr: 'Office fédéral du registre du commerce (Zefix/LINDAS)',
+    it: 'Ufficio federale del registro di commercio (Zefix/LINDAS)',
+    rm: 'Uffizi federal dal register da commerzi (Zefix/LINDAS)',
+    es: 'Oficina Federal del Registro Mercantil suizo (Zefix/LINDAS)',
+  },
+  'Registered seat': { de: 'Sitz', fr: 'Siège', it: 'Sede', rm: 'Sedia', es: 'Sede' },
+  'Legal name': {
+    de: 'Firmenname',
+    fr: 'Raison sociale',
+    it: 'Ragione sociale',
+    rm: 'Num legal',
+    es: 'Razón social',
+  },
+  Canton: { de: 'Kanton', fr: 'Canton', it: 'Cantone', rm: 'Chantun', es: 'Cantón' },
+  UID: { de: 'UID', fr: 'IDE', it: 'IDI', rm: 'IDI', es: 'UID' },
+  'Swiss municipality centres; global MET Norway forecast, not MeteoSwiss observations': {
+    de: 'Schweizer Gemeindezentren; globale Prognose von MET Norway, keine Messung von MeteoSchweiz',
+    fr: 'Centres des communes suisses ; prévision mondiale de MET Norway, pas une observation de MétéoSuisse',
+    it: 'Centri dei comuni svizzeri; previsione globale di MET Norway, non una misura di MeteoSvizzera',
+    rm: 'Centers da vischnancas svizras; previsiun globala da MET Norway, betg ina mesiraziun da MeteoSvizra',
+    es: 'Centros de municipios suizos; previsión global de MET Norway, no una observación de MeteoSwiss',
+  },
+  'Municipality name, optionally with canton as returned by the geocoder, e.g. Zürich (ZH).': {
+    de: 'Gemeindename, optional mit dem Kanton aus der Ortssuche, z. B. Zürich (ZH).',
+    fr: 'Nom de la commune, éventuellement suivi du canton indiqué par le géocodeur, p. ex. Zürich (ZH).',
+    it: 'Nome del comune, con il cantone indicato dal geocodificatore se necessario, ad es. Zürich (ZH).',
+    rm: 'Num da la vischnanca, facultativamain cun il chantun inditgà en la tschertga, p. ex. Zürich (ZH).',
+    es: 'Nombre del municipio, opcionalmente con el cantón indicado en la búsqueda, p. ej. Zürich (ZH).',
+  },
+  'Swiss civil date YYYY-MM-DD. Defaults to today in Europe/Zurich.': {
+    de: 'Schweizer Kalenderdatum YYYY-MM-DD. Standard: heute in Europe/Zurich.',
+    fr: 'Date locale suisse YYYY-MM-DD. Par défaut : aujourd’hui en Europe/Zurich.',
+    it: 'Data locale svizzera YYYY-MM-DD. Per impostazione predefinita: oggi in Europe/Zurich.',
+    rm: 'Data locala svizra YYYY-MM-DD. Senza indicaziun: oz en Europe/Zurich.',
+    es: 'Fecha local suiza YYYY-MM-DD. Por defecto: hoy en Europe/Zurich.',
+  },
+  'Local clock hour 0–23 in Europe/Zurich.': {
+    de: 'Ortsstunde 0–23 in Europe/Zurich.',
+    fr: 'Heure locale de 0 à 23 dans Europe/Zurich.',
+    it: 'Ora locale da 0 a 23 in Europe/Zurich.',
+    rm: 'Ura locala da 0 fin 23 en Europe/Zurich.',
+    es: 'Hora local de 0 a 23 en Europe/Zurich.',
+  },
+
   Places: {
     de: 'Orte',
     fr: 'Lieux',
@@ -394,6 +462,8 @@ const terms: Translations = {
     rm: 'Rimnada',
     es: 'Recogida',
   },
+  // The recorded currency column is intentionally identical in every language.
+  CHF: { de: 'CHF', fr: 'CHF', it: 'CHF', rm: 'CHF', es: 'CHF' },
   Month: {
     de: 'Monat',
     fr: 'Mois',
@@ -442,6 +512,13 @@ const terms: Translations = {
     it: 'Solo Basilea Città (Basilea, Riehen, Bettingen)',
     rm: 'Mo Basilea-Citad (Basilea, Riehen, Bettingen)',
     es: 'Solo Basilea-Ciudad (Basilea, Riehen, Bettingen)',
+  },
+  'Switzerland, SLF warning regions': {
+    de: 'Schweiz, Warnregionen des SLF',
+    fr: 'Suisse, régions d’alerte du SLF',
+    it: 'Svizzera, regioni di allerta dell’SLF',
+    rm: 'Svizra, regiuns d’avertiment da l’SLF',
+    es: 'Suiza, regiones de alerta del SLF',
   },
   'Switzerland, MeteoSwiss automatic station catalogue': {
     de: 'Schweiz, Verzeichnis automatischer Stationen von MeteoSchweiz',
@@ -712,8 +789,58 @@ const terms: Translations = {
   },
 };
 
+// An explicit translation can match the English text (e.g. French “Train”).
+// Missing or blank entries use the catalogue text until someone translates them.
+function translation(table: Translations, key: string, locale: Locale) {
+  return locale === 'en' ? undefined : table[key]?.[locale]?.trim() || undefined;
+}
+
 export const referenceLabel = (label: string, locale: Locale) =>
-  locale === 'en' ? label : (terms[label]?.[locale] ?? label);
+  translation(terms, label, locale) ?? label;
 
 export const actionSummary = (action: Action, locale: Locale) =>
-  locale === 'en' ? action.description : (summaries[action.tool]?.[locale] ?? action.description);
+  translation(summaries, action.tool, locale) ?? action.description;
+
+/** Only reader-facing text: tool IDs, schema types, provider names and examples are verbatim. */
+export function actionFallback(doc: ActionDoc, locale: Locale) {
+  if (locale === 'en') return undefined;
+  if (!translation(summaries, doc.tool, locale)) return 'summary';
+  const labels = [
+    doc.group,
+    doc.coverage,
+    ...doc.params.map((param) => param.description),
+    ...(doc.recording?.columns ?? []),
+  ];
+  return labels.some((label) => label && !translation(terms, label, locale))
+    ? 'details'
+    : undefined;
+}
+
+// Use undated examples where a historical result would be misleading.
+export const actionGuidance: Record<
+  string,
+  { input: Record<string, unknown>; note: Record<Locale, string> }
+> = {
+  swiss_avalanche_bulletin: {
+    input: { latitude: 46.802, longitude: 9.835, language: 'en' },
+    note: {
+      en: 'Davos (WGS84). The regional extract may be in German if the requested language is unavailable. Check publication and validity. Keep each rating and subdivision with its time period, elevation and aspects. Inconsistent ratings or incomplete time periods are rejected. Missing data, errors or expired bulletins never mean low danger. Read the [full bulletin](https://whiterisk.ch/en/conditions) from [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      de: 'Davos (WGS84). Falls die gewünschte Sprache fehlt, kann der regionale Auszug auf Deutsch erscheinen. Veröffentlichung und Gültigkeit prüfen. Jede Gefahrenstufe samt Unterstufe mit Zeitraum, Höhenlage und Exposition lesen. Widersprüchliche Angaben oder unvollständige Zeiträume werden abgelehnt. Fehlende Daten, Fehler oder abgelaufene Bulletins bedeuten keine geringe Gefahr. [Vollständiges Bulletin](https://whiterisk.ch/de/conditions) des [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      fr: 'Davos (WGS84). Si la langue demandée manque, l’extrait régional peut être en allemand. Vérifier la publication et la validité. Lire chaque degré et subdivision avec la période, l’altitude et les expositions. Les données incohérentes ou les périodes incomplètes sont rejetées. Une absence de données, une erreur ou un bulletin expiré ne signifient pas que le danger est faible. [Bulletin complet](https://whiterisk.ch/fr/conditions) du [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      it: 'Davos (WGS84). Se la lingua richiesta manca, l’estratto regionale può essere in tedesco. Verifica pubblicazione e validità. Leggi ogni grado e sottogrado insieme a periodo, quota ed esposizioni. I dati incoerenti o i periodi incompleti vengono rifiutati. Dati mancanti, errori o bollettini scaduti non indicano un pericolo debole. [Bollettino completo](https://whiterisk.ch/it/conditions) del [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      rm: 'Tavau (WGS84). Sche la lingua giavischada manca, po l’extract regiunal esser en tudestg. Controllescha la publicaziun e la valaivladad. Legia mintga grad e sutgrad da privel cun la perioda, l’autezza e las exposiziuns. Indicaziuns cuntradictoricas u periodas incumplettas vegnan refusadas. Datas che mancan, sbagls u bulletins scadids na signifitgan betg in privel pitschen. [Bulletin cumplet](https://whiterisk.ch/de/conditions) dal [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      es: 'Davos (WGS84). Si falta el idioma solicitado, el extracto regional puede llegar en alemán. Comprueba la publicación y la vigencia. Lee cada nivel y subdivisión junto con su periodo, altitud y orientaciones. Se rechazan los datos incoherentes y los periodos incompletos. La ausencia de datos, un error o un boletín caducado nunca indican peligro bajo. [Boletín completo](https://whiterisk.ch/en/conditions) del [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+    },
+  },
+  swiss_weather_forecast: {
+    input: { locality: 'Zürich', hour: 18 },
+    note: {
+      en: 'If 18:00 has passed in Zurich, add tomorrow’s date in `date`. A missing forecast hour is not interpolated. The autumn clock change can give two UTC times. Missing precipitation does not mean zero. Extract from MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      de: 'Ist es in Zürich schon nach 18 Uhr, gib unter `date` das morgige Datum an. Fehlende Stunden werden nicht interpoliert. Bei der Zeitumstellung im Herbst sind zwei UTC-Zeiten möglich. Fehlende Niederschlagsdaten bedeuten nicht null. Auszug von MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      fr: 'Après 18 h à Zurich, indiquez la date de demain dans `date`. Les heures absentes ne sont pas interpolées. Le passage à l’heure d’hiver peut donner deux heures UTC. Une valeur de précipitations manquante ne signifie pas zéro. Extrait de MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      it: 'Se a Zurigo sono già passate le 18, specifica la data di domani in `date`. Le ore mancanti non vengono interpolate. Al ritorno all’ora solare sono possibili due orari UTC. Un valore mancante delle precipitazioni non equivale a zero. Estratto di MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      rm: 'Suenter las 18 a Turitg, inditgescha la data da damaun en `date`. Las uras che mancan na vegnan betg interpoladas. Tar il midament a l’ura d’enviern èn pussaivlas duas uras UTC. Ina valur da precipitaziuns che manca na signifitga betg nulla. Extract da MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      es: 'Si ya han pasado las 18:00 en Zúrich, indica la fecha de mañana en `date`. No se interpolan horas sin previsión. El cambio al horario de invierno puede devolver dos horas UTC. Si falta el dato de precipitación, no significa que sea cero. Extracto de MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+    },
+  },
+};
