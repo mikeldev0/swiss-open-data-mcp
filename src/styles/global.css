@@ -635,7 +635,8 @@ h1 span::selection {
 }
 @media (min-width: 561px) and (forced-colors: none) {
   .prompt textarea:not(:hover, :focus) {
-    mask-image: linear-gradient(#000 65%, transparent);
+    /* Gone by the last line, so no half-legible sentence; hover or focus shows it all. */
+    mask-image: linear-gradient(#000 45%, transparent 90%);
   }
 }
 [data-copy] {
@@ -1160,6 +1161,21 @@ h1 span::selection {
   }
 }
 @media (max-width: 560px) {
+  /* One container, not a card in a card: the install block drops its frame and the prompt keeps
+     its own, so the agent picker sits on the page. */
+  .install {
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  .agents {
+    padding: 0 0 16px;
+  }
+  .install > .prompt {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
   .wrap {
     padding-inline: 16px;
   }
