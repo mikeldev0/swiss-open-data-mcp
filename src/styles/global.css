@@ -510,6 +510,11 @@ h1 span {
   color: var(--prompt-ink);
   min-height: 15rem;
 }
+@media (min-width: 561px) and (forced-colors: none) {
+  .prompt textarea:not(:hover, :focus) {
+    mask-image: linear-gradient(#000 65%, transparent);
+  }
+}
 [data-copy] {
   display: inline-flex;
   flex: none;
