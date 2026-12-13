@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { InputError, result } from '../http';
-import type { Registry } from '../server';
-import { datasetId, resultLimit, term } from '../schema';
+import { InputError, result } from '@/mcp/http';
+import type { Registry } from '@/mcp/server';
+import { datasetId, resultLimit, term } from '@/mcp/schema';
 
-import { recordOptions, recordParams, type Field } from './catalog-query';
+import { recordOptions, recordParams, type Field } from '@/mcp/tools/catalog-query';
 
 const offsetParam = z.number().int().min(0).max(9990).optional();
 const facet = z

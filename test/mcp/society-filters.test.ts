@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { economy } from '../../src/mcp/sources/economy';
-import { society, summarizePrices } from '../../src/mcp/sources/society';
-import type { Api } from '../../src/mcp/http';
-import type { Operation } from '../../src/mcp/sources/operation';
+import { economy } from '@/mcp/sources/economy';
+import { society, summarizePrices } from '@/mcp/sources/society';
+import type { Api } from '@/mcp/http';
+import type { Operation } from '@/mcp/sources/operation';
 const run = (op: Operation, input: unknown, fn: unknown) =>
   op.run(fn as Api, op.input.parse(input));
 describe('bounded provider filters', () => {

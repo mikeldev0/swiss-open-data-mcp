@@ -1,6 +1,6 @@
 import { expect, it, onTestFinished, vi } from 'vitest';
-import { call, connect } from '../helpers';
-import fixtures from '../fixtures/federal-point-layers.json';
+import { call, connect } from '@test/helpers';
+import fixtures from '@test/fixtures/federal-point-layers.json';
 
 const point = { latitude: fixtures.latitude, longitude: fixtures.longitude };
 const cases = [

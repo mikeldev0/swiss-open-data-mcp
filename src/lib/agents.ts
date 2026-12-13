@@ -1,4 +1,4 @@
-import { endpointPath } from '../mcp/names';
+import { endpointPath } from '@/mcp/names';
 
 /**
  * Agent clients the site writes an install prompt for. Every command and setting here comes from

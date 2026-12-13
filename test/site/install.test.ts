@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agents, installPrompt } from '../../src/lib/agents';
+import { agents, installPrompt } from '@/lib/agents';
 
 const origin = 'https://swissdatamcp.ch';
 

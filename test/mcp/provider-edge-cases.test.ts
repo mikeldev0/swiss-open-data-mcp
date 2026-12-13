@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { meteoRow } from '../../src/mcp/sources/nature';
-import { summarizePrices } from '../../src/mcp/sources/society';
-import recorded from '../fixtures/providers.json';
-import { call, connect } from '../helpers';
+import { meteoRow } from '@/mcp/sources/nature';
+import { summarizePrices } from '@/mcp/sources/society';
+import recorded from '@test/fixtures/providers.json';
+import { call, connect } from '@test/helpers';
 
 describe('MeteoSwiss CSV', () => {
   it('omits empty and invalid measurements while retaining zero and the last CRLF column', () => {

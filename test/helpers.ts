@@ -1,9 +1,9 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { z } from 'zod';
-import type { Fetcher } from '../src/mcp/http';
-import type { Profile } from '../src/mcp/names';
-import { makeServer } from '../src/mcp/server';
+import type { Fetcher } from '@/mcp/http';
+import type { Profile } from '@/mcp/names';
+import { makeServer } from '@/mcp/server';
 
 /** An MCP client wired in memory to a server whose providers are mocked by `fetcher`. */
 export async function connect(fetcher: Fetcher, profile: Profile = 'lite'): Promise<Client> {

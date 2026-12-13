@@ -1,11 +1,11 @@
 ---
-import BrandIcon from '../icons/BrandIcon.astro';
-import { version } from '../../package.json';
-import { repositoryUrl, supportUrl } from '../../site.config';
-import type { Messages } from '../i18n/messages';
-import LucideIcon from '../icons/LucideIcon.astro';
-import SwissCrossIcon from '../icons/SwissCrossIcon.astro';
-import FooterItem from './FooterItem.astro';
+import BrandIcon from '@/icons/BrandIcon.astro';
+import { version } from '@root/package.json';
+import { repositoryUrl, supportUrl } from '@root/site.config';
+import type { Messages } from '@/i18n/messages';
+import LucideIcon from '@/icons/LucideIcon.astro';
+import SwissCrossIcon from '@/icons/SwissCrossIcon.astro';
+import FooterItem from '@/components/FooterItem.astro';
 
 interface Props {
   text: Messages;

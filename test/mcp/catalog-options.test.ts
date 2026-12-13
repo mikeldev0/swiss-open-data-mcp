@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { recordOptions, recordParams } from '../../src/mcp/tools/catalog-query';
-import { connect, call } from '../helpers';
+import { recordOptions, recordParams } from '@/mcp/tools/catalog-query';
+import { connect, call } from '@test/helpers';
 
 describe('catalogue parameters', () => {
   it('only emits validated field names and typed comparisons from the dataset schema', () => {

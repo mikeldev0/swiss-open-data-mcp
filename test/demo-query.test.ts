@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DemoRateLimitError, queryDemo } from '../src/lib/demo-query';
-import { handleMcp } from '../src/mcp/handler';
+import { DemoRateLimitError, queryDemo } from '@/lib/demo-query';
+import { handleMcp } from '@/mcp/handler';
 
 const envelope = (data: unknown) =>
   Response.json({ jsonrpc: '2.0', id: 1, result: { structuredContent: { data } } });

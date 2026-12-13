@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Api } from '../http';
+import type { Api } from '@/mcp/http';
 
 /** How current the data is: queried in real time, an official publication, or a model estimate. */
 export type Freshness = 'live' | 'published' | 'estimated';

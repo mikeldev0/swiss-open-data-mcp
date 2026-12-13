@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { call, connect } from '../helpers';
-import { createApi } from '../../src/mcp/http';
-import { tripOperations } from '../../src/mcp/sources/transport-trips';
+import { call, connect } from '@test/helpers';
+import { createApi } from '@/mcp/http';
+import { tripOperations } from '@/mcp/sources/transport-trips';
 
 const query = { from: 'Bern', to: 'Basel SBB' };
 const bern = { id: '8507000', name: 'Bern' };

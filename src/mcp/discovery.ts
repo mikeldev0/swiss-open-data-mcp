@@ -1,5 +1,5 @@
-import { sources, type Source } from './catalog';
-import { actions, type Action } from './sources';
+import { sources, type Source } from '@/mcp/catalog';
+import { actions, type Action } from '@/mcp/sources';
 
 // Short intent phrases, not translations of entire source records. New sources are searchable
 // by id/name/category/tool/operation without adding an alias. Romansh uses the site's copy.

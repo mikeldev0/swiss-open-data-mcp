@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createApi, readBoundedBody, result } from '../../src/mcp/http';
-import { isoDate } from '../../src/mcp/schema';
+import { createApi, readBoundedBody, result } from '@/mcp/http';
+import { isoDate } from '@/mcp/schema';
 
 function readerFor(chunks: Uint8Array[]) {
   return new ReadableStream<Uint8Array>({

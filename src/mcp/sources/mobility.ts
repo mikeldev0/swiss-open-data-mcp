@@ -1,7 +1,7 @@
-import { sharedMobilityNearby } from './mobility-public';
-import type { SourceOperations } from './operation';
-import { stopOperations } from './transport-stops';
-import { tripOperations } from './transport-trips';
+import { sharedMobilityNearby } from '@/mcp/sources/mobility-public';
+import type { SourceOperations } from '@/mcp/sources/operation';
+import { stopOperations } from '@/mcp/sources/transport-stops';
+import { tripOperations } from '@/mcp/sources/transport-trips';
 
 export const mobility: Record<string, SourceOperations> = {
   transport: { ...stopOperations, ...tripOperations },

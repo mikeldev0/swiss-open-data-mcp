@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { geoAdmin } from '../geo';
-import { coords } from '../schema';
-import { operation } from './operation';
+import { geoAdmin } from '@/mcp/geo';
+import { coords } from '@/mcp/schema';
+import { operation } from '@/mcp/sources/operation';
 
 /** geo.admin labels pack DE##FR##IT##EN##RM; keep the English one. */
 const english = (text: string) => text.split('##')[3] ?? text;

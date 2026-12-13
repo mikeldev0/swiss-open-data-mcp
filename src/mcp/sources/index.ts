@@ -1,13 +1,13 @@
-import { coreTools, type Profile } from '../names';
-import { economy } from './economy';
-import { local } from './local';
-import { mobility } from './mobility';
-import { nature } from './nature';
-import { officialData } from './official-data';
-import type { Operation, SourceOperations } from './operation';
-import { places } from './places';
-import { publicRegisters } from './public-registers';
-import { society } from './society';
+import { coreTools, type Profile } from '@/mcp/names';
+import { economy } from '@/mcp/sources/economy';
+import { local } from '@/mcp/sources/local';
+import { mobility } from '@/mcp/sources/mobility';
+import { nature } from '@/mcp/sources/nature';
+import { officialData } from '@/mcp/sources/official-data';
+import type { Operation, SourceOperations } from '@/mcp/sources/operation';
+import { places } from '@/mcp/sources/places';
+import { publicRegisters } from '@/mcp/sources/public-registers';
+import { society } from '@/mcp/sources/society';
 
 /** Live operations by catalogue source id: the single action catalogue for both MCP profiles. */
 export const adapters: Record<string, SourceOperations> = {

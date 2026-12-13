@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createApi } from '../../src/mcp/http';
-import { officialData } from '../../src/mcp/sources/official-data';
+import { createApi } from '@/mcp/http';
+import { officialData } from '@/mcp/sources/official-data';
 
 function provider(data: unknown) {
   const calls = vi.fn(

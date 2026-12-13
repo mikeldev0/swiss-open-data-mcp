@@ -1,11 +1,11 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
-import type { Messages } from '../i18n/messages';
-import { sources } from '../mcp/catalog';
-import { makeServer } from '../mcp/server';
-import type { Profile } from '../mcp/names';
-import { actions } from '../mcp/sources';
+import type { Messages } from '@/i18n/messages';
+import { sources } from '@/mcp/catalog';
+import { makeServer } from '@/mcp/server';
+import type { Profile } from '@/mcp/names';
+import { actions } from '@/mcp/sources';
 
 /** The tool lists come from the server itself, so the site cannot drift from it. */
 async function listTools(profile: Profile): Promise<Tool[]> {

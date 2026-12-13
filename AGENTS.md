@@ -9,6 +9,7 @@ One Astro 7 project on Cloudflare Workers: the MCP endpoint (`/mcp`) and a stati
 - Transport safeguards live in `src/mcp/handler.ts`, the provider client in `src/mcp/http.ts`, tool registration and error policy in `src/mcp/server.ts`.
 - Keep the tool list short; it is loaded into every agent's context. Add a long-tail source as an operation in `src/mcp/sources/`, not as a new tool. Its catalogue status becomes `live` automatically. Tool names use the `swiss_` prefix.
 - The directory of sources is not a list of working integrations. Add an operation only after you have verified it against the public endpoint. Never replace a failed response with made-up data.
+- Import through the aliases in `tsconfig.json`, never with relative paths: `@/` is `src/` (`@/components/Hero.astro`, `@/lib/docs`, `@/mcp/http`), `@test/` is `test/` and `@root/` is the project root (`@root/site.config`).
 - Validate external input with Zod at tool boundaries (`.strict()` objects for operations), not again in trusted code. Type provider responses with explicit interfaces passed to `api<T>()`. Avoid `any`; keep casts to the SDK boundary and explain them.
 - Keep provider hosts fixed, secrets out of Git and user data out of logs. Keep the time, body, result and rate limits. Inject `fetch` for deterministic tests.
 

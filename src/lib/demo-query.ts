@@ -1,6 +1,6 @@
-import { readBoundedBody } from '../mcp/http';
-import { endpointPath } from '../mcp/names';
-import { commute, money, waste } from './demo';
+import { readBoundedBody } from '@/mcp/http';
+import { endpointPath } from '@/mcp/names';
+import { commute, money, waste } from '@/lib/demo';
 
 const demos = { commute, waste, money };
 export type DemoKey = keyof typeof demos;

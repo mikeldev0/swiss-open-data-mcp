@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { toolError, type Fetcher } from './http';
-import { feedbackTool, type Profile } from './names';
+import { toolError, type Fetcher } from '@/mcp/http';
+import { feedbackTool, type Profile } from '@/mcp/names';
 
 // Public MCP calls may contain addresses, coordinates and private prompts. Only fixed labels may leave.
 const intentCode = z.enum(['discover', 'lookup', 'plan', 'compare', 'verify', 'troubleshoot']);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { httpPrompt } from '../../src/lib/http-prompt';
-import { handleMcp } from '../../src/mcp/handler';
+import { httpPrompt } from '@/lib/http-prompt';
+import { handleMcp } from '@/mcp/handler';
 
 const origin = 'https://swissdatamcp.ch';
 const text = httpPrompt(origin);

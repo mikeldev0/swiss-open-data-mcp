@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { nearestStations } from './weather-stations';
-import { InputError } from '../http';
-import { coords, isoDate, resultLimit, term } from '../schema';
-import { operation, type SourceOperations } from './operation';
+import { nearestStations } from '@/mcp/sources/weather-stations';
+import { InputError } from '@/mcp/http';
+import { coords, isoDate, resultLimit, term } from '@/mcp/schema';
+import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
 const hydro = 'https://api.existenz.ch/apiv1/hydro';
 const stationCode = z

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { messages } from '../../src/i18n/messages';
-import { monthsAgo } from '../../src/mcp/sources/economy';
-import { call, connect, noUpstream } from '../helpers';
+import { messages } from '@/i18n/messages';
+import { monthsAgo } from '@/mcp/sources/economy';
+import { call, connect, noUpstream } from '@test/helpers';
 
 interface Card {
   action: string;

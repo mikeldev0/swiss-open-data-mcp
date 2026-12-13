@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { stripTags } from '../../lib/text';
-import { geoAdmin } from '../geo';
-import { InputError } from '../http';
-import { coords, resultLimit, term } from '../schema';
-import { pointLayerOperation } from './point-layer';
-import { operation, type SourceOperations } from './operation';
+import { stripTags } from '@/lib/text';
+import { geoAdmin } from '@/mcp/geo';
+import { InputError } from '@/mcp/http';
+import { coords, resultLimit, term } from '@/mcp/schema';
+import { pointLayerOperation } from '@/mcp/sources/point-layer';
+import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
 const origins = {
   localities: 'gg25',

@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { InputError } from '../http';
-import { coords, isoDate, resultLimit, term } from '../schema';
-import { operation, type SourceOperations } from './operation';
+import { InputError } from '@/mcp/http';
+import { coords, isoDate, resultLimit, term } from '@/mcp/schema';
+import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
-import { transportBase, transportModes } from './transport-options';
+import { transportBase, transportModes } from '@/mcp/sources/transport-options';
 
 const localDatetime = z
   .string()
