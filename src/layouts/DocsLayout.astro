@@ -2,6 +2,7 @@
 import { docsPath, markdownPath } from '@/lib/docs';
 import type { MarkdownHeading } from 'astro';
 import { repositoryUrl } from '@root/site.config';
+import CopyButton from '@/components/CopyButton.astro';
 import DocsNav from '@/components/DocsNav.astro';
 import DocsSearch from '@/components/DocsSearch.astro';
 import HeadBase from '@/components/HeadBase.astro';
@@ -185,6 +186,19 @@ const structuredData = {
         </div>
       </aside>
     </div>
+    <template id="code-copy">
+      <CopyButton
+        target=""
+        label="Copy code"
+        copiedMessage="Code copied"
+        text={{
+          ...text,
+          selected: 'Selected',
+          selectedMsg: 'Code selected. Use your device’s Copy command.',
+        }}
+        iconOnly
+      />
+    </template>
     <span class="sr" id="feedback" role="status"></span>
     <script>
       import { docsEnhance } from '@/lib/docs-enhance';

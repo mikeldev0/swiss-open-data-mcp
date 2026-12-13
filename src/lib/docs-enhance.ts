@@ -7,27 +7,17 @@ import { themeToggle } from '@/lib/theme';
 
 /** Adds a [data-copy] button to each code block; copyButtons() wires it like every other. */
 function codeCopy(): void {
+  const template = document.querySelector<HTMLTemplateElement>('#code-copy');
+  const copy = template?.content.querySelector('button');
+  if (!copy) return;
+
   for (const [index, code] of document.querySelectorAll('.prose pre > code').entries()) {
-    code.id ||= `code-${index + 1}`;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'code-copy';
-    button.hidden = true;
-    Object.assign(button.dataset, {
-      copy: code.id,
-      label: 'Copy',
-      copied: 'Copied',
-      selected: 'Selected',
-      copiedMsg: 'Code copied',
-      selectedMsg: 'Code selected. Press Ctrl+C or ⌘C to copy it.',
-    });
-    const label = document.createElement('span');
-    label.dataset['copyLabel'] = '';
-    label.textContent = 'Copy';
-    button.appendChild(label);
-    // Only the pre scrolls, so Copy stays in reach even on long lines.
     const pre = code.parentElement;
     if (!pre) continue;
+    code.id ||= `code-${index + 1}`;
+    const button = document.importNode(copy, true);
+    button.dataset['copy'] = code.id;
+    // Only the pre scrolls, so Copy stays in reach even on long lines.
     const block = document.createElement('div');
     block.className = 'code-block';
     pre.replaceWith(block);
