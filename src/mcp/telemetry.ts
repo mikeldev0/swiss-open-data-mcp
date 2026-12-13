@@ -26,16 +26,42 @@ interface Trace {
 }
 
 export interface Tracer {
-  observe: (trace: Trace) => void;
+  observe?: (trace: Trace) => void;
   send: (trace: Trace) => Promise<boolean>;
 }
 
 const settings = z.object({
-  MCP_TELEMETRY: z.literal('braintrust'),
+  MCP_TELEMETRY: z.enum(['braintrust', 'feedback-only']),
   MCP_TELEMETRY_REGION: z.enum(['us', 'eu']).default('us'),
   BRAINTRUST_PROJECT_ID: z.uuid(),
   BRAINTRUST_API_KEY: z.string().trim().min(1),
 });
+
+// Independent of trace settings: incomplete email configuration never blocks feedback.
+const emailSettings = z.object({
+  FEEDBACK_EMAIL_FROM: z.email(),
+  FEEDBACK_EMAIL_TO: z.email(),
+  FEEDBACK_EMAIL: z.custom<SendEmail>(
+    (v) => typeof v === 'object' && v !== null && typeof Reflect.get(v, 'send') === 'function',
+  ),
+  FEEDBACK_EMAIL_LIMITER: z.custom<RateLimit>(
+    (v) => typeof v === 'object' && v !== null && typeof Reflect.get(v, 'limit') === 'function',
+  ),
+});
+
+async function notifyOwner(
+  mail: z.infer<typeof emailSettings>,
+  report: NonNullable<Trace['report']>,
+) {
+  const { success } = await mail.FEEDBACK_EMAIL_LIMITER.limit({ key: 'feedback' });
+  if (!success) return;
+  await mail.FEEDBACK_EMAIL.send({
+    from: mail.FEEDBACK_EMAIL_FROM,
+    to: mail.FEEDBACK_EMAIL_TO,
+    subject: 'Swiss Open Data MCP: new feedback',
+    text: `Tool: ${report.context.tool}\nIssue: ${report.feedback}`,
+  });
+}
 
 /** Only server-owned names and enum values, never request context, provider data or error text. */
 function eventFor({ tool, profile, telemetry, outcome, start, report }: Trace) {
@@ -67,8 +93,9 @@ export function createTracer(
       : 'https://api.braintrust.dev';
   const url = `${origin}/v1/project_logs/${project}/insert`;
   async function send(trace: Trace) {
+    let response: Response;
     try {
-      const response = await fetcher(url, {
+      response = await fetcher(url, {
         method: 'POST',
         redirect: 'manual',
         signal: AbortSignal.timeout(6000),
@@ -76,11 +103,16 @@ export function createTracer(
         body: JSON.stringify({ events: [eventFor(trace)] }),
       });
       void response.body?.cancel().catch(() => {});
-      return response.ok;
     } catch {
       return false;
     }
+    if (response.ok && trace.report) {
+      const mail = emailSettings.safeParse(env);
+      if (mail.success) waitUntil(notifyOwner(mail.data, trace.report).catch(() => {}));
+    }
+    return response.ok;
   }
+  if (config.data.MCP_TELEMETRY === 'feedback-only') return { send };
   return { send, observe: (trace) => waitUntil(send(trace)) };
 }
 
@@ -94,7 +126,7 @@ export function registerFeedback(
     feedbackTool,
     {
       description:
-        'Only with explicit user approval, send one issue category and tool name to Braintrust. Do not retry automatically.',
+        'Only with explicit user approval, send one issue category and tool name to Braintrust. The operator may receive these two labels by email. Do not retry automatically.',
       inputSchema: z.strictObject({
         telemetry: telemetrySchema,
         feedback: issue,
