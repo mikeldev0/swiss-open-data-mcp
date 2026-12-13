@@ -1,0 +1,226 @@
+import { z } from 'zod';
+import { sources } from '@/mcp/catalog';
+import { coreTools, describeTool, endpointPath, queryTool } from '@/mcp/names';
+import { actions, type Action } from '@/mcp/sources';
+import { recordings, type Recording } from '@/lib/recordings';
+
+/**
+ * Action reference pages, generated from the action catalogue so they never drift from the
+ * server. Each page is Markdown first: agents read it as is, and the site renders the same text.
+ */
+
+/** Sidebar labels for catalogue categories, in sidebar order. */
+export const categoryLabels: Record<string, string> = {
+  geography: 'Places',
+  mobility: 'Mobility',
+  local: 'Local',
+  nature: 'Nature',
+  energy: 'Energy',
+  government: 'Government',
+  economy: 'Economy',
+  everyday: 'Everyday',
+  data: 'Statistics',
+};
+
+/** The slice of JSON Schema that z.toJSONSchema writes for action inputs. */
+interface JsonSchema {
+  type?: string;
+  description?: string;
+  default?: unknown;
+  enum?: unknown[];
+  items?: JsonSchema;
+  minimum?: number;
+  maximum?: number;
+  minLength?: number;
+  maxLength?: number;
+  minItems?: number;
+  maxItems?: number;
+  pattern?: string;
+  format?: string;
+  properties?: Record<string, JsonSchema>;
+  required?: string[];
+}
+
+export interface Param {
+  name: string;
+  type: string;
+  required: boolean;
+  details: string;
+}
+
+export interface ActionDoc extends Action {
+  category: string;
+  group: string;
+  sourceName: string;
+  citation: string;
+  /** Listed as its own tool on /mcp too; otherwise /mcp reaches it through the gateway. */
+  core: boolean;
+  params: Param[];
+  recording: Recording | undefined;
+}
+
+/** Docs pages end in a slash, as the static host serves them; other forms redirect. */
+export const docsPath = (slug = '') => (slug ? `/docs/${slug}/` : '/docs/');
+/** The Markdown twin of a docs page: /docs/install/ is /docs/install.md, /docs/ is /docs.md. */
+export const markdownPath = (path: string) => `${path.replace(/\/$/, '')}.md`;
+export const actionPath = (tool: string) => docsPath(`actions/${tool}`);
+/** Parts of an action shown on both the home page and its docs page. */
+export type PairedPart = 'name' | 'description' | 'freshness';
+/**
+ * Marks a part for the page transition. src/components/PageTransitions.astro names it only when
+ * the page on the other side shows the same part, so nothing flies in from nowhere.
+ */
+export const paired = (part: PairedPart, tool: string) => ({
+  'data-vt': part,
+  'data-vt-tool': tool,
+});
+
+const span = (min?: number, max?: number) => {
+  if (min === undefined && max === undefined) return '';
+  if (min === undefined) return `up to ${max}`;
+  return max === undefined ? `at least ${min}` : `${min}–${max}`;
+};
+
+const labeled = (label: string, text: string) => (text ? `${label} ${text}` : '');
+
+function typeLabel(s: JsonSchema): string {
+  if (s.enum) return 'enum';
+  if (s.type === 'array') return `${s.items ? typeLabel(s.items) : 'value'}[]`;
+  return s.type ?? 'value';
+}
+
+/** Allowed values and limits in one short phrase, e.g. "1–10, default 5". */
+function limits(s: JsonSchema): string[] {
+  const values = s.enum ?? s.items?.enum;
+  return [
+    values ? `one of ${values.map((v) => `\`${String(v)}\``).join(', ')}` : '',
+    span(s.minimum, s.maximum),
+    labeled('length', span(s.minLength, s.maxLength)),
+    labeled('items', span(s.minItems, s.maxItems)),
+    s.format ? `format ${s.format}` : '',
+    s.default === undefined ? '' : `default \`${JSON.stringify(s.default)}\``,
+  ].filter(Boolean);
+}
+
+export function params(action: Action): Param[] {
+  const schema = z.toJSONSchema(action.input, { io: 'input' }) as JsonSchema;
+  const required = new Set(schema.required);
+  return Object.entries(schema.properties ?? {}).map(([name, s]) => ({
+    name,
+    type: typeLabel(s),
+    required: required.has(name),
+    details: [s.description, ...limits(s)].filter(Boolean).join('. '),
+  }));
+}
+
+const sourceOf = (action: Action) => sources.find((s) => s.id === action.source);
+
+export const actionDocs: ActionDoc[] = actions.map((action) => {
+  const source = sourceOf(action);
+  const category = source?.category ?? 'data';
+  return {
+    ...action,
+    category,
+    group: categoryLabels[category] ?? category,
+    sourceName: source?.name ?? action.source,
+    citation: action.citation ?? source?.url ?? '',
+    core: coreTools.includes(action.tool),
+    params: params(action),
+    recording: recordings.find((r) => r.tool === action.tool),
+  };
+});
+
+/** Actions grouped by category, in sidebar order. */
+export const actionGroups = Object.entries(categoryLabels)
+  .map(([category, label]) => ({
+    label,
+    actions: actionDocs.filter((doc) => doc.category === category),
+  }))
+  .filter((group) => group.actions.length > 0);
+
+/** Recorded arguments when there are some; otherwise a placeholder per required parameter. */
+function exampleArguments(doc: ActionDoc): Record<string, unknown> {
+  if (doc.recording) return doc.recording.input;
+  return Object.fromEntries(
+    doc.params.filter((p) => p.required).map((p) => [p.name, `<${p.type}>`]),
+  );
+}
+
+const json = (value: unknown) => JSON.stringify(value, null, 2);
+const cell = (value: string | number) => String(value).replaceAll('|', '\\|');
+const table = (columns: string[], rows: (string | number)[][]) =>
+  [
+    `| ${columns.join(' | ')} |`,
+    `| ${columns.map(() => '---').join(' | ')} |`,
+    ...rows.map((row) => `| ${row.map(cell).join(' | ')} |`),
+  ].join('\n');
+
+function paramsSection(doc: ActionDoc): string {
+  if (doc.params.length === 0) return '## Parameters\n\nNone.';
+  const rows = doc.params.map((p) => [
+    `\`${p.name}\``,
+    `\`${p.type}\``,
+    p.required ? 'yes' : 'no',
+    p.details || '–',
+  ]);
+  return `## Parameters\n\n${table(['Name', 'Type', 'Required', 'Details'], rows)}`;
+}
+
+function callSection(doc: ActionDoc): string {
+  const args = exampleArguments(doc);
+  const direct = json({ name: doc.tool, arguments: args });
+  const gateway = json({
+    name: queryTool,
+    arguments: { source: doc.source, operation: doc.operation, params: args },
+  });
+  const lite = doc.core
+    ? `On \`${endpointPath.lite}\` it is a core tool too, called the same way.`
+    : `On \`${endpointPath.lite}\` call it through the gateway. \`${describeTool}\` returns the same schema.\n\n\`\`\`json\n${gateway}\n\`\`\``;
+  return `## Call it\n\nOn \`${endpointPath.full}\` it is its own tool (\`tools/call\`):\n\n\`\`\`json\n${direct}\n\`\`\`\n\n${lite}`;
+}
+
+function recordingSection({ recording }: ActionDoc): string {
+  if (!recording) return '';
+  return `## Recorded answer\n\nRecorded on ${recording.recordedAt} (Europe/Zurich) from ${recording.source}. Live data changes; this shows the shape, not today's values.\n\n${table(recording.columns, recording.rows)}`;
+}
+
+/** Key facts as a list: the docs page shows them as tags, the Markdown twin as text. */
+export function actionFacts(doc: ActionDoc): string {
+  return [
+    `- Freshness: ${doc.freshness}`,
+    `- Coverage: ${doc.coverage}`,
+    `- Source: [${doc.sourceName}](${doc.citation})`,
+    `- Gateway name: \`${doc.source}.${doc.operation}\``,
+  ].join('\n');
+}
+
+/** The page body under its title and facts. */
+export function actionBody(doc: ActionDoc): string {
+  const result =
+    '## Result\n\nEvery result is `{ "source", "data", "coverage", "freshness" }`. Cite `source` and say how fresh the data is.';
+  return [paramsSection(doc), callSection(doc), recordingSection(doc), result]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+/** A page as one Markdown document: title, summary, then the body. */
+export const markdownPage = (title: string, description: string, ...parts: string[]) =>
+  `# ${title}\n\n${[description, ...parts].filter(Boolean).join('\n\n')}\n`;
+
+/** The overview of every action, grouped as in the sidebar. */
+export function actionsIndexBody(): string {
+  return actionGroups
+    .map(
+      (group) =>
+        `## ${group.label}\n\n${table(
+          ['Action', 'What it answers', 'Freshness', 'Coverage'],
+          group.actions.map((a) => [
+            `[\`${a.tool}\`](${actionPath(a.tool)})`,
+            a.description,
+            a.freshness,
+            a.coverage,
+          ]),
+        )}`,
+    )
+    .join('\n\n');
+}

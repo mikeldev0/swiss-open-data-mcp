@@ -1,0 +1,39 @@
+---
+import { markdownPath } from '@/lib/docs';
+import { messages } from '@/i18n/messages';
+import LucideIcon from '@/icons/LucideIcon.astro';
+import CopyButton from '@/components/CopyButton.astro';
+
+interface Props {
+  /** The page's address; its Markdown twin comes from markdownPath(). */
+  path: string;
+  markdown: string | undefined;
+}
+
+const { path, markdown } = Astro.props;
+---
+
+<div class="copy-page">
+  <CopyButton
+    target="page-markdown"
+    label="Copy page"
+    copiedMessage="Page copied as Markdown"
+    text={messages.en}
+  />
+  <details class="copy-menu">
+    <summary aria-label="More ways to read this page">
+      <LucideIcon name="chevron-down" />
+    </summary>
+    <div class="copy-menu-panel">
+      <a href={markdownPath(path)}>
+        View as Markdown
+        <small>{markdownPath(path)}</small>
+      </a>
+      <a href="/llms-full.txt">
+        Every page in one file
+        <small>/llms-full.txt</small>
+      </a>
+    </div>
+  </details>
+  <pre id="page-markdown" hidden>{markdown}</pre>
+</div>

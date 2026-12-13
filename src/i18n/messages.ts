@@ -2,7 +2,7 @@
 // Romansh uses Rumantsch Grischun. Corrections from native speakers are welcome.
 // `{tools}`, `{actions}`, `{fullTools}`, `{live}` and `{sources}` are replaced with counts from the
 // running server when the page is built.
-import type { Locale } from './locales';
+import type { Locale } from '@/i18n/locales';
 
 const en = {
   docTitle: 'Swiss Open Data MCP · Swiss public data for your agent',
@@ -34,6 +34,7 @@ const en = {
   navInstall: 'Install',
   navDemo: 'Demo',
   navActions: 'Actions',
+  navDocs: 'Docs',
   title: 'Swiss public data for your agent.',
   titleSub: 'Paste one prompt. No API key.',
   lead: 'Timetables, places, Basel services, SNB statistics and open-data catalogues. Every answer cites its source and says whether it is live, published or estimated.',
@@ -155,6 +156,7 @@ export const messages: Record<Locale, Messages> = {
     navInstall: 'Installieren',
     navDemo: 'Beispiel',
     navActions: 'Aktionen',
+    navDocs: 'Doku',
     title: 'Schweizer Behördendaten für deinen Agenten.',
     titleSub: 'Ein Prompt einfügen. Kein API-Schlüssel.',
     lead: 'Fahrpläne, Orte, Basler Dienste, SNB-Statistiken und Open-Data-Kataloge. Jede Antwort nennt ihre Quelle und sagt, ob sie live, publiziert oder geschätzt ist.',
@@ -270,6 +272,7 @@ export const messages: Record<Locale, Messages> = {
     navInstall: 'Installer',
     navDemo: 'Exemple',
     navActions: 'Actions',
+    navDocs: 'Docs',
     title: 'Les données publiques suisses pour votre agent.',
     titleSub: 'Collez un prompt. Sans clé API.',
     lead: 'Horaires, lieux, services bâlois, statistiques de la BNS et catalogues de données ouvertes. Chaque réponse cite sa source et indique si elle est en direct, publiée ou estimée.',
@@ -386,6 +389,7 @@ export const messages: Record<Locale, Messages> = {
     navInstall: 'Installa',
     navDemo: 'Esempio',
     navActions: 'Azioni',
+    navDocs: 'Docs',
     title: 'I dati pubblici svizzeri per il tuo agente.',
     titleSub: 'Incolla un prompt. Senza chiave API.',
     lead: 'Orari, luoghi, servizi di Basilea, statistiche della BNS e cataloghi di dati aperti. Ogni risposta cita la fonte e dice se il dato è in tempo reale, pubblicato o stimato.',
@@ -502,6 +506,7 @@ export const messages: Record<Locale, Messages> = {
     navInstall: 'Installar',
     navDemo: 'Exempel',
     navActions: 'Acziuns',
+    navDocs: 'Docs',
     title: 'Datas publicas svizras per Voss agent.',
     titleSub: 'Encollar in prompt. Nagina clav API.',
     lead: 'Urari, lieus, servetschs da Basilea, statisticas da la BNS e catalogs da datas avertas. Mintga resposta numna sia funtauna e di, sch’ella è live, publitgada u stimada.',
@@ -618,6 +623,7 @@ export const messages: Record<Locale, Messages> = {
     navInstall: 'Instalar',
     navDemo: 'Ejemplo',
     navActions: 'Acciones',
+    navDocs: 'Docs',
     title: 'Datos públicos suizos para tu agente.',
     titleSub: 'Pega un prompt. Sin clave API.',
     lead: 'Horarios, lugares, servicios de Basilea, estadísticas del BNS y catálogos de datos abiertos. Cada respuesta cita su fuente y dice si el dato es en directo, publicado o estimado.',

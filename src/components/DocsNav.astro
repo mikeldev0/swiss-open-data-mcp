@@ -1,0 +1,63 @@
+---
+import { actionGroups, actionPath, docsPath } from '@/lib/docs';
+import { guideSections, pagePath } from '@/lib/docs-pages';
+
+interface Props {
+  /** Address of the page being read, marked as current. */
+  current: string;
+}
+
+const { current } = Astro.props;
+const sections = await guideSections();
+const here = (path: string) => (path === current ? 'page' : undefined);
+---
+
+<nav class="docs-nav" aria-label="Docs">
+  {sections.map((section) => (
+    <div class="docs-nav-group">
+      <p>{section.label}</p>
+      <ul>
+        {section.pages.map((page) => (
+          <li>
+            <a href={pagePath(page)} aria-current={here(pagePath(page))}>
+              {page.data.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+  <div class="docs-nav-group">
+    <p>Actions</p>
+    <ul>
+      <li>
+        <a href={docsPath('actions')} aria-current={here(docsPath('actions'))}>
+          All actions
+        </a>
+      </li>
+      {actionGroups.map((group) => (
+        <li>
+          <details open>
+            <summary>
+              {group.label}
+              <span>{group.actions.length}</span>
+            </summary>
+            <ul class="docs-nav-tools">
+              {group.actions.map((a) => (
+                <li>
+                  <a
+                    href={actionPath(a.tool)}
+                    title={a.tool}
+                    aria-current={here(actionPath(a.tool))}
+                  >
+                    {a.tool.replace(/^swiss_/, '')}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </li>
+      ))}
+    </ul>
+  </div>
+</nav>

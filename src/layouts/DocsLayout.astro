@@ -1,0 +1,193 @@
+---
+import { docsPath, markdownPath } from '@/lib/docs';
+import type { MarkdownHeading } from 'astro';
+import { repositoryUrl } from '@root/site.config';
+import DocsNav from '@/components/DocsNav.astro';
+import HeadIcons from '@/components/HeadIcons.astro';
+import PageTransitions from '@/components/PageTransitions.astro';
+import ThemeScript from '@/components/ThemeScript.astro';
+import { messages } from '@/i18n/messages';
+import BrandIcon from '@/icons/BrandIcon.astro';
+import LucideIcon from '@/icons/LucideIcon.astro';
+import '@/styles/global.css';
+import '@/styles/docs.css';
+
+interface Props {
+  title: string;
+  description: string;
+  /** The page's address, e.g. /docs/actions/swiss_departures. */
+  path: string;
+  headings: MarkdownHeading[];
+}
+
+const { title, description, path, headings } = Astro.props;
+const text = messages.en;
+const canonical = new URL(path, Astro.site).href;
+const toc = headings.filter((h) => h.depth === 2);
+const ogImage = new URL('/og.png', Astro.site).href;
+const docsHome = new URL(docsPath(), Astro.site).href;
+// Search engines and answer engines read the page as a technical article inside the docs.
+const crumbs = [
+  { name: 'Swiss Open Data MCP', item: new URL('/', Astro.site).href },
+  { name: 'Docs', item: docsHome },
+  ...(canonical === docsHome ? [] : [{ name: title, item: canonical }]),
+];
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'TechArticle',
+      headline: title,
+      description,
+      url: canonical,
+      inLanguage: 'en',
+      isPartOf: { '@type': 'WebSite', name: 'Swiss Open Data MCP', url: crumbs[0]?.item },
+      encoding: {
+        '@type': 'MediaObject',
+        encodingFormat: 'text/markdown',
+        contentUrl: new URL(markdownPath(path), Astro.site).href,
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: crumbs.map((crumb, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        ...crumb,
+      })),
+    },
+  ],
+};
+// The head's rel="expect" holds the first paint until the article is parsed, so the parts that
+// fly in from the previous page exist when it is revealed.
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)" />
+    <link
+      rel="preload"
+      href="/fonts/hanken-grotesk-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <title>{`${title} · Swiss Open Data MCP docs`}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="text/markdown" href={markdownPath(path)} />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Swiss Open Data MCP" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    <HeadIcons />
+    <ThemeScript />
+    <PageTransitions />
+    <link rel="expect" href="#docs-toc" blocking="render" />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      {text.skip}
+    </a>
+    <header class="top">
+      <div class="docs-bar">
+        <a class="brand" href="/">
+          <BrandIcon />
+          <span>Swiss Open Data MCP</span>
+        </a>
+        <span class="docs-sep" aria-hidden="true">
+          /
+        </span>
+        <a class="docs-home docs-link" href={docsPath()}>
+          Docs
+        </a>
+        <nav aria-label="Site">
+          <a href="/">Home</a>
+          <a href="/llms.txt">llms.txt</a>
+          <a href={repositoryUrl}>GitHub</a>
+          <button
+            class="theme"
+            type="button"
+            hidden
+            aria-label={text.themeToggle}
+            title={text.themeToggle}
+          >
+            <LucideIcon name="sun" />
+            <LucideIcon name="moon" />
+          </button>
+        </nav>
+        <button class="docs-menu" type="button" aria-expanded="false" hidden>
+          Menu
+        </button>
+      </div>
+    </header>
+    <div class="docs-shell">
+      <DocsNav current={path} />
+      <script is:inline>
+        // Before first paint: the sidebar keeps its scroll between pages, so it never jumps.
+        (() => {
+          const nav = document.querySelector('.docs-nav');
+          if (!nav) return;
+          try {
+            nav.scrollTop = Number(sessionStorage.getItem('docs-nav-scroll') ?? 0);
+            // The current page stays in view; only the sidebar scrolls, never the page.
+            const link = nav.querySelector('[aria-current]');
+            const top = link ? link.offsetTop : 0;
+            if (top < nav.scrollTop || top > nav.scrollTop + nav.clientHeight - 48)
+              nav.scrollTop = top - nav.clientHeight / 2;
+            addEventListener('pagehide', () =>
+              sessionStorage.setItem('docs-nav-scroll', String(nav.scrollTop)),
+            );
+          } catch {}
+        })();
+      </script>
+      <main id="main" class="docs-main">
+        <slot />
+      </main>
+      <aside class="docs-toc" id="docs-toc" aria-label="On this page">
+        {toc.length > 0 && (
+          <div>
+            <p>On this page</p>
+            <ul>
+              {toc.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div>
+          <p>For agents</p>
+          <ul>
+            <li>
+              <a href={markdownPath(path)}>This page as Markdown</a>
+            </li>
+            <li>
+              <a href="/llms.txt">llms.txt</a>
+            </li>
+            <li>
+              <a href="/llms-full.txt">llms-full.txt</a>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+    <span class="sr" id="feedback" role="status"></span>
+    <script>
+      import { docsEnhance } from '@/lib/docs-enhance';
+      docsEnhance();
+    </script>
+  </body>
+</html>

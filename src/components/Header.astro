@@ -1,10 +1,10 @@
 ---
-import BrandIcon from '../icons/BrandIcon.astro';
+import BrandIcon from '@/icons/BrandIcon.astro';
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import type { Locale } from '../i18n/locales';
-import type { Messages } from '../i18n/messages';
-import LucideIcon from '../icons/LucideIcon.astro';
-import LanguageSelector from './LanguageSelector.astro';
+import type { Locale } from '@/i18n/locales';
+import type { Messages } from '@/i18n/messages';
+import LucideIcon from '@/icons/LucideIcon.astro';
+import LanguageSelector from '@/components/LanguageSelector.astro';
 
 interface Props {
   locale: Locale;
@@ -12,6 +12,8 @@ interface Props {
 }
 
 const { locale, text } = Astro.props;
+// Absolute, so the section links also work from pages other than the home page (the 404).
+const home = getRelativeLocaleUrl(locale);
 ---
 
 <a class="skip" href="#main">
@@ -19,14 +21,17 @@ const { locale, text } = Astro.props;
 </a>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href={getRelativeLocaleUrl(locale)}>
+    <a class="brand" href={home}>
       <BrandIcon />
       Swiss Open Data MCP
     </a>
     <nav aria-label={text.navPrimary}>
-      <a href="#install">{text.navInstall}</a>
-      <a href="#demo">{text.navDemo}</a>
-      <a href="#actions">{text.navActions}</a>
+      <a href={`${home}#install`}>{text.navInstall}</a>
+      <a href={`${home}#demo`}>{text.navDemo}</a>
+      <a href={`${home}#actions`}>{text.navActions}</a>
+      <a class="docs-link" href="/docs/">
+        {text.navDocs}
+      </a>
       <LanguageSelector current={locale} />
       <button
         class="theme"

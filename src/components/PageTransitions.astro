@@ -1,0 +1,54 @@
+<script is:inline>
+  // Pairs the parts of one action that both pages show (marked with paired() in src/lib/docs.ts),
+  // so only those fly between the home page and the action's docs page. A part missing on either
+  // side gets no name and moves with the rest of the page. Inline in <head>, so it is listening
+  // before the first paint; one global object keeps its names together.
+  const pairedTransition = {
+    key: 'paired-transition',
+    actionOf: (url) => /^\/docs\/actions\/([\w-]+)\/?$/.exec(new URL(url).pathname)?.[1],
+    isHome: (url) => /^\/([a-z]{2}\/?)?$/.test(new URL(url).pathname),
+    shown: (tool) =>
+      [...document.querySelectorAll(`[data-vt-tool="${tool}"]`)].filter((e) => e.checkVisibility()),
+    name(parts, on) {
+      for (const e of parts)
+        e.style.viewTransitionName = on ? `${e.dataset.vt}-${e.dataset.vtTool}` : '';
+    },
+    save(value) {
+      try {
+        if (value) sessionStorage.setItem(this.key, JSON.stringify(value));
+        else sessionStorage.removeItem(this.key);
+      } catch {}
+    },
+    take() {
+      try {
+        const value = JSON.parse(sessionStorage.getItem(this.key) ?? 'null');
+        sessionStorage.removeItem(this.key);
+        return value;
+      } catch {
+        return null;
+      }
+    },
+    // Leaving: to an action's page, or from it back home, name the one action both pages show.
+    swap(event) {
+      this.name(document.querySelectorAll('[data-vt-tool]'), false);
+      this.save(null);
+      const to = event.activation?.entry?.url;
+      if (!event.viewTransition || !to) return;
+      const tool = this.actionOf(to) ?? (this.isHome(to) ? this.actionOf(location.href) : null);
+      const parts = tool ? this.shown(tool) : [];
+      if (parts.length === 0) return;
+      this.name(parts, true);
+      this.save({ tool, parts: parts.map((e) => e.dataset.vt) });
+    },
+    // Arriving: name only the parts the previous page named and this page shows.
+    reveal(event) {
+      const saved = this.take();
+      if (!event.viewTransition || !saved) return;
+      const parts = this.shown(saved.tool).filter((e) => saved.parts.includes(e.dataset.vt));
+      this.name(parts, true);
+      event.viewTransition.finished.finally(() => this.name(parts, false));
+    },
+  };
+  addEventListener('pageswap', (event) => pairedTransition.swap(event));
+  addEventListener('pagereveal', (event) => pairedTransition.reveal(event));
+</script>
