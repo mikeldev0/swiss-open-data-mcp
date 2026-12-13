@@ -31,7 +31,8 @@ function codeCopy(): void {
     const block = document.createElement('div');
     block.className = 'code-block';
     pre.replaceWith(block);
-    block.append(pre, button);
+    block.appendChild(pre);
+    block.appendChild(button);
   }
 }
 
