@@ -216,7 +216,8 @@ h2 {
   position: absolute;
   left: 10px;
   width: 16px;
-  height: 2px;
+  /* As light as the 1.5-stroke icons beside it; whole-pixel tops keep the three bars equal. */
+  height: 1.5px;
   border-radius: 1px;
   background: currentColor;
   transition:

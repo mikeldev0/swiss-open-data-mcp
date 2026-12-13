@@ -655,9 +655,12 @@
   .docs-shell {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* In the flow on phones: not a scroll box, so a scroll that starts on it moves the page. */
   .docs-nav {
     position: static;
     max-height: none;
+    overflow: visible;
+    overscroll-behavior: auto;
     border-right: 0;
     border-bottom: 1px solid var(--line);
     padding: 16px 24px;
