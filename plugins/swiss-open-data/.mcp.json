@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "swiss-open-data": {
+      "url": "https://swissdatamcp.ch/mcp/openai",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
+    }
+  }
+}

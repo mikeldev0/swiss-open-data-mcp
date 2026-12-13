@@ -1,0 +1,17 @@
+Swiss Open Data | Plugin terms of use
+Operator: Mikel Echeverria
+
+Swiss Open Data is an independent, read-only interface to public Swiss
+geographic data and weather observations. It is not a Swiss government
+service. No account or payment is required. Requests are rate limited.
+
+Use the service for public data lookups, not to locate people or process
+private information. Respect the attribution and reuse terms of the linked
+sources. The project's MIT software license does not license third-party data.
+
+Measurements are observations at stations, not forecasts or safety advice.
+Data may be incomplete, delayed or unavailable. Check timestamps and consult
+the original provider for authoritative information and official warnings.
+
+Privacy: https://swissdatamcp.ch/plugin-privacy.txt
+Support: https://github.com/mikeldev0/swiss-open-data-mcp/issues

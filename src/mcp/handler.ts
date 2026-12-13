@@ -1,15 +1,14 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { readBoundedBody, type Fetcher } from '@/mcp/http';
-import type { Profile } from '@/mcp/names';
 import type { Tracer } from '@/mcp/telemetry';
-import { makeServer } from '@/mcp/server';
+import { makeServer, type ServerProfile } from '@/mcp/server';
 
 export const maxRequestBytes = 24_576;
 
 export interface McpContext {
   rateLimiter?: RateLimit | undefined;
   fetcher?: Fetcher;
-  profile?: Profile;
+  profile?: ServerProfile;
   tracer?: Tracer | undefined;
 }
 

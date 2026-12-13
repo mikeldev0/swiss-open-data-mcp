@@ -1,0 +1,92 @@
+{
+  "name": "swiss-open-data",
+  "version": "1.0.0",
+  "description": "Explore Swiss open data for places, elevation and MeteoSwiss weather observations in Switzerland.",
+  "author": {
+    "name": "Mikel Echeverria",
+    "url": "https://swissdatamcp.ch/"
+  },
+  "homepage": "https://swissdatamcp.ch/",
+  "repository": "https://github.com/mikeldev0/swiss-open-data-mcp",
+  "license": "MIT",
+  "keywords": ["switzerland", "weather", "geography"],
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "commerce": false,
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Locate a Swiss municipality",
+              "prompt": "Find Grindelwald in the Swiss federal geoportal. What are its coordinates?",
+              "tools_triggered": "swiss_geo_search",
+              "expected_behavior": "Return the matching Swiss locality and coordinates with a link to the published source."
+            },
+            {
+              "description": "Look up a terrain height",
+              "prompt": "What is the ground elevation at Swiss LV95 easting 2600000 and northing 1200000?",
+              "tools_triggered": "swiss_elevation",
+              "expected_behavior": "Give the federal terrain height in metres and cite the source. Do not interpret the numbers as latitude and longitude."
+            },
+            {
+              "description": "Find gazetteer entries",
+              "prompt": "List up to three Swiss place names containing Rigi from the swisstopo gazetteer.",
+              "tools_triggered": "swiss_place_names",
+              "expected_behavior": "Return at most three matching named features with coordinates and the gazetteer source."
+            },
+            {
+              "description": "Rank nearby automatic stations",
+              "prompt": "Which two MeteoSwiss stations are closest to Zürich HB at 47.3782 N, 8.5402 E?",
+              "tools_triggered": "swiss_weather_stations_nearby",
+              "expected_behavior": "Return the two nearest station names and codes in distance order, with distances and a catalogue link."
+            },
+            {
+              "description": "Read a station measurement",
+              "prompt": "What temperature did MeteoSwiss station SMA last record? Include the observation time.",
+              "tools_triggered": "swiss_weather_now",
+              "expected_behavior": "Report the latest available temperature in Celsius with timestamp and source, or explain if unavailable. Do not extrapolate."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Forecast rather than observations",
+              "prompt": "Will it rain in Zürich next Thursday?"
+            },
+            {
+              "description": "Outside Swiss coverage",
+              "prompt": "Which weather stations are closest to Madrid?"
+            },
+            {
+              "description": "No write access",
+              "prompt": "Change the altitude in the federal database for Grindelwald."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "interface": {
+    "displayName": "Swiss Open Data",
+    "shortDescription": "Swiss places and weather",
+    "longDescription": "Look up places in Switzerland by name, find landmarks in the national gazetteer and check ground elevation at Swiss grid coordinates. Compare nearby stations and get the latest MeteoSwiss weather observations with timestamps and source links. Measurements can be delayed or missing and are not forecasts. This independent project is not a Swiss government service.",
+    "developerName": "Mikel Echeverria",
+    "category": "Productivity",
+    "websiteURL": "https://swissdatamcp.ch/",
+    "supportURL": "https://github.com/mikeldev0/swiss-open-data-mcp/issues",
+    "privacyPolicyURL": "https://swissdatamcp.ch/plugin-privacy.txt",
+    "termsOfServiceURL": "https://swissdatamcp.ch/plugin-terms.txt",
+    "defaultPrompt": [
+      "Where is Grindelwald in Switzerland? Show the coordinates and source.",
+      "Find Swiss landmarks named Rigi in the national gazetteer.",
+      "What temperature did the MeteoSwiss station SMA last report, and when?"
+    ],
+    "composerIcon": "./assets/logo.svg",
+    "logo": "./assets/logo.svg",
+    "capabilities": [
+      "Swiss place lookup",
+      "Elevation at Swiss grid coordinates",
+      "MeteoSwiss station observations"
+    ]
+  },
+  "mcpServers": "./.mcp.json"
+}

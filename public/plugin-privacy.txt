@@ -1,0 +1,31 @@
+Swiss Open Data | Plugin privacy policy
+Operator: Mikel Echeverria
+Scope: https://swissdatamcp.ch/mcp/openai only
+
+This endpoint does not require an account. It processes the tool name,
+structured arguments and connection metadata to answer each request and
+limit abuse. Arguments can include place names, public addresses, coordinates,
+language, geographic filters, station codes and requested weather variables.
+Location searches can reveal personal information. Use a public landmark
+rather than a home address. Do not send secrets or information about people.
+
+Cloudflare hosts the service. The connecting IP address (which may be the
+client service's address) is used for rate limiting in a 60-second window.
+The Swiss federal geoportal receives the search terms and filters needed
+to look up places, or coordinates for elevation. For station and weather
+queries the service fetches public MeteoSwiss datasets and filters them
+in memory, without passing the user's station selection or location on to
+the data provider. Results are returned to the calling client.
+
+The plugin server processes queries and results for the duration of a request
+and does not save a query history, maintain accounts or send plugin activity
+to Braintrust. There is no feedback tool on this endpoint. Cloudflare, the
+federal data services and your client may separately process or retain data
+under their own policies. The rate-limit window is not a statement about
+their log retention periods.
+
+You control what you submit. Disconnect the plugin to stop future requests.
+Use your client's controls to manage conversations. For questions or requests
+about the service, contact the maintainer via
+https://github.com/mikeldev0/swiss-open-data-mcp/issues
+Issues are public. Do not include private details.
