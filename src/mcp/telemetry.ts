@@ -32,6 +32,7 @@ export interface Tracer {
 
 const settings = z.object({
   MCP_TELEMETRY: z.literal('braintrust'),
+  MCP_TELEMETRY_REGION: z.enum(['us', 'eu']).default('us'),
   BRAINTRUST_PROJECT_ID: z.uuid(),
   BRAINTRUST_API_KEY: z.string().trim().min(1),
 });
@@ -60,7 +61,11 @@ export function createTracer(
   const config = settings.safeParse(env);
   if (!config.success) return undefined;
   const { BRAINTRUST_PROJECT_ID: project, BRAINTRUST_API_KEY: key } = config.data;
-  const url = `https://api.braintrust.dev/v1/project_logs/${project}/insert`;
+  const origin =
+    config.data.MCP_TELEMETRY_REGION === 'eu'
+      ? 'https://api-eu.braintrust.dev'
+      : 'https://api.braintrust.dev';
+  const url = `${origin}/v1/project_logs/${project}/insert`;
   async function send(trace: Trace) {
     try {
       const response = await fetcher(url, {
