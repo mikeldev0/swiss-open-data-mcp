@@ -190,6 +190,11 @@ h2 {
 :root.switching::view-transition-new(root) {
   z-index: 1;
 }
+/* Page parts named for navigation would switch on their own, outside the circle; important
+   because those names sit on more specific selectors. */
+:root.switching * {
+  view-transition-name: none !important;
+}
 /* Between pages the header stays put, and an action's shared parts fly to its docs page (paired()). */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
