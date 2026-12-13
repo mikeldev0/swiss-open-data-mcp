@@ -22,17 +22,50 @@ const geometry = z.discriminatedUnion('type', [
 
 const bulletinLanguage = z.enum(['de', 'fr', 'it', 'en']);
 const timestamp = z.iso.datetime({ offset: true });
-const rating = z.looseObject({
-  mainValue: z.enum([
-    'low',
-    'moderate',
-    'considerable',
-    'high',
-    'very_high',
-    'no_snow',
-    'no_rating',
-  ]),
+const danger = z.enum([
+  'low',
+  'moderate',
+  'considerable',
+  'high',
+  'very_high',
+  'no_snow',
+  'no_rating',
+]);
+// CAAML allows strings and treeline; the v3 GeoJSON also sends metres as numbers and null limits.
+const bound = z
+  .union([z.int().nonnegative(), z.string().regex(/^\d+$/), z.literal('treeline')])
+  .nullish();
+const elevation = z
+  .object({ lowerBound: bound, upperBound: bound })
+  .refine(({ lowerBound, upperBound }) => {
+    if (lowerBound == null || upperBound == null) return lowerBound != null || upperBound != null;
+    if (lowerBound === 'treeline' || upperBound === 'treeline') return lowerBound !== upperBound;
+    return Number(lowerBound) < Number(upperBound);
+  });
+
+const qualifiers = {
+  validTimePeriod: z.enum(['all_day', 'earlier', 'later']).optional(),
+  elevation: elevation.optional(),
+  aspects: z.array(z.enum(['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW', 'n/a'])).optional(),
+  customData: z
+    .looseObject({
+      CH: z.looseObject({ subdivision: z.enum(['minus', 'neutral', 'plus']).nullish() }).optional(),
+    })
+    .nullish(),
+};
+const rating = z.looseObject({ mainValue: danger, ...qualifiers });
+const problem = z.looseObject({
+  problemType: z.string().min(1),
+  dangerRatingValue: danger.optional(),
+  ...qualifiers,
 });
+
+// An isolated earlier or later rating cannot stand in for the whole publication.
+function coversDay(ratings: z.infer<typeof rating>[]) {
+  const periods = new Set(ratings.map(({ validTimePeriod }) => validTimePeriod ?? 'all_day'));
+  return periods.has('all_day') || (periods.has('earlier') && periods.has('later'));
+}
+
 const bulletin = z.object({
   bulletinID: z.string().min(1),
   regions: z.array(z.object({ regionID: z.string().min(1), name: z.string().min(1) })).min(1),
@@ -40,8 +73,8 @@ const bulletin = z.object({
   publicationTime: timestamp,
   validTime: z.object({ startTime: timestamp, endTime: timestamp }),
   nextUpdate: timestamp.nullish(),
-  dangerRatings: z.array(rating).min(1),
-  avalancheProblems: z.array(z.looseObject({ problemType: z.string() })).optional(),
+  dangerRatings: z.array(rating).min(1).refine(coversDay),
+  avalancheProblems: z.array(problem).optional(),
 });
 interface Collection {
   type: 'FeatureCollection';
@@ -99,7 +132,12 @@ export const avalancheBulletin = operation(
       throw new InputError(
         'No unambiguous SLF bulletin for this point. Danger is unknown. Check https://whiterisk.ch/en/conditions',
       );
-    const data = bulletin.parse(matches[0]!.properties);
+    const parsed = bulletin.safeParse(matches[0]!.properties);
+    if (!parsed.success)
+      throw new InputError(
+        'Invalid SLF bulletin. Danger is unknown. Check https://whiterisk.ch/en/conditions',
+      );
+    const { data } = parsed;
     const now = Date.now();
     if (
       Date.parse(data.publicationTime) > now ||

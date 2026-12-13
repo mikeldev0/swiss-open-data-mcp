@@ -79,6 +79,45 @@ it('keeps distinct periods, elevation, aspects, subdivisions and the actual fall
   });
 });
 
+it.each([
+  { validTimePeriod: 'invalid' },
+  { elevation: { lowerBound: 3000, upperBound: '1200' } },
+  { aspects: ['NE', 'invalid'] },
+  { customData: { CH: { subdivision: 'invalid' } } },
+])('rejects invalid qualifiers on ratings and problems: %o', async (invalid) => {
+  const low = { mainValue: 'low' };
+  const problem = { problemType: 'wind_slab', dangerRatingValue: 'low' };
+  for (const overrides of [
+    { dangerRatings: [{ ...low, ...invalid }] },
+    { avalancheProblems: [{ ...problem, ...invalid }] },
+  ]) {
+    const response = await full(feed({ geometry, properties: { ...properties, ...overrides } }));
+    expect(response.isError).toBe(true);
+    expect(response.structuredContent).toBeUndefined();
+    expect(response.content[0]?.text).toContain('Danger is unknown');
+  }
+});
+
+it.each(['earlier', 'later'])('rejects a lone %s rating', async (validTimePeriod) => {
+  const dangerRatings = [{ mainValue: 'low', validTimePeriod }];
+  const response = await full(feed({ geometry, properties: { ...properties, dangerRatings } }));
+  expect(response.isError).toBe(true);
+  expect(response.structuredContent).toBeUndefined();
+});
+
+it('preserves CAAML treeline, string limits and null subdivisions', async () => {
+  const dangerRatings = [
+    { mainValue: 'moderate', elevation: { lowerBound: 'treeline' } },
+    {
+      mainValue: 'low',
+      elevation: { lowerBound: '0', upperBound: 'treeline' },
+      customData: { CH: { subdivision: null } },
+    },
+  ];
+  const response = await full(feed({ geometry, properties: { ...properties, dangerRatings } }));
+  expect(response.structuredContent?.data).toMatchObject({ dangerRatings });
+});
+
 it('preserves an explicit no_rating without assigning a danger level', async () => {
   const dangerRatings = [{ mainValue: 'no_rating', validTimePeriod: 'all_day' }];
   const result = await full(
