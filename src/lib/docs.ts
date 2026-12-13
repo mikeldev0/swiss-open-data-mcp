@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { docsText, type DocsText } from '@/i18n/docs';
 import { defaultLocale, localePath, type Locale } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
-import { actionSummary, referenceLabel } from '@/i18n/reference';
+import { actionGuidance, actionSummary, referenceLabel } from '@/i18n/reference';
 import { sources } from '@/mcp/catalog';
 import { coreTools, describeTool, endpointPath, queryTool } from '@/mcp/names';
 import { actions, type Action } from '@/mcp/sources';
@@ -149,9 +149,10 @@ export const actionGroups = Object.entries(categoryLabels)
   }))
   .filter((group) => group.actions.length > 0);
 
-/** Recorded arguments when there are some; otherwise a placeholder per required parameter. */
+/** Prefer recorded arguments, then a worked example, then typed placeholders. */
 function exampleArguments(doc: ActionDoc): Record<string, unknown> {
-  if (doc.recording) return doc.recording.input;
+  const example = doc.recording?.input ?? actionGuidance[doc.tool]?.input;
+  if (example) return example;
   return Object.fromEntries(
     doc.params.filter((p) => p.required).map((p) => [p.name, `<${p.type}>`]),
   );
@@ -220,7 +221,13 @@ export function actionFacts(doc: ActionDoc, locale: Locale = defaultLocale): str
 export function actionBody(doc: ActionDoc, locale: Locale = defaultLocale): string {
   const text = docsText[locale];
   const result = `## ${text.result}\n\n${text.resultText}`;
-  return [paramsSection(doc, locale), callSection(doc, text), recordingSection(doc, locale), result]
+  return [
+    actionGuidance[doc.tool]?.note[locale],
+    paramsSection(doc, locale),
+    callSection(doc, text),
+    recordingSection(doc, locale),
+    result,
+  ]
     .filter(Boolean)
     .join('\n\n');
 }

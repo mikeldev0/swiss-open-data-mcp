@@ -110,6 +110,13 @@ const summaries: Translations = {
     rm: 'Chatta zonas signalisadas per chauns a Basilea: libers, cun corda u scumandads.',
     es: 'Busca zonas señalizadas para perros en Basilea: sueltos, con correa o prohibidos.',
   },
+  swiss_avalanche_bulletin: {
+    de: 'Aktuelles regionales SLF-Lawinenbulletin für Schweizer Koordinaten abrufen, keine Beurteilung einer Route oder Entwarnung.',
+    fr: 'Consulter le bulletin régional d’avalanches du SLF pour un point en Suisse, sans évaluer ni garantir la sécurité d’un itinéraire.',
+    it: 'Consulta il bollettino valanghe regionale aggiornato dell’SLF per un punto in Svizzera, senza valutare la sicurezza di un itinerario.',
+    rm: 'Consultescha il bulletin da lavinas regiunal actual da l’SLF per in lieu en Svizra, senza valitar la segirezza d’ina ruta.',
+    es: 'Consulta el boletín regional de aludes vigente del SLF para un punto de Suiza, sin evaluar ni garantizar la seguridad de una ruta.',
+  },
   swiss_weather_stations_nearby: {
     de: 'Nächste automatische MeteoSchweiz-Stationen und ihre Messcodes finden.',
     fr: 'Trouver les stations automatiques de MétéoSuisse les plus proches et leurs codes d’observation.',
@@ -443,6 +450,13 @@ const terms: Translations = {
     rm: 'Mo Basilea-Citad (Basilea, Riehen, Bettingen)',
     es: 'Solo Basilea-Ciudad (Basilea, Riehen, Bettingen)',
   },
+  'Switzerland, SLF warning regions': {
+    de: 'Schweiz, Warnregionen des SLF',
+    fr: 'Suisse, régions d’alerte du SLF',
+    it: 'Svizzera, regioni di allerta dell’SLF',
+    rm: 'Svizra, regiuns d’avertiment da l’SLF',
+    es: 'Suiza, regiones de alerta del SLF',
+  },
   'Switzerland, MeteoSwiss automatic station catalogue': {
     de: 'Schweiz, Verzeichnis automatischer Stationen von MeteoSchweiz',
     fr: 'Suisse, catalogue des stations automatiques de MétéoSuisse',
@@ -717,3 +731,21 @@ export const referenceLabel = (label: string, locale: Locale) =>
 
 export const actionSummary = (action: Action, locale: Locale) =>
   locale === 'en' ? action.description : (summaries[action.tool]?.[locale] ?? action.description);
+
+// Keep static examples of safety warnings free of historical danger levels.
+export const actionGuidance: Record<
+  string,
+  { input: Record<string, unknown>; note: Record<Locale, string> }
+> = {
+  swiss_avalanche_bulletin: {
+    input: { latitude: 46.802, longitude: 9.835, language: 'en' },
+    note: {
+      en: 'Davos (WGS84). The regional extract may be in German if the requested language is unavailable. Check publication and validity. Keep each rating and subdivision with its time period, elevation and aspects. Missing data, errors or expired bulletins never mean low danger. Read the [full bulletin](https://whiterisk.ch/en/conditions) from [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      de: 'Davos (WGS84). Falls die gewünschte Sprache fehlt, kann der regionale Auszug auf Deutsch erscheinen. Veröffentlichung und Gültigkeit prüfen. Jede Gefahrenstufe samt Unterstufe mit Zeitraum, Höhenlage und Exposition lesen. Fehlende Daten, Fehler oder abgelaufene Bulletins bedeuten keine geringe Gefahr. [Vollständiges Bulletin](https://whiterisk.ch/de/conditions) des [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      fr: 'Davos (WGS84). Si la langue demandée manque, l’extrait régional peut être en allemand. Vérifier la publication et la validité. Lire chaque degré et subdivision avec la période, l’altitude et les expositions. Une absence de données, une erreur ou un bulletin expiré ne signifient pas que le danger est faible. [Bulletin complet](https://whiterisk.ch/fr/conditions) du [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      it: 'Davos (WGS84). Se la lingua richiesta manca, l’estratto regionale può essere in tedesco. Verifica pubblicazione e validità. Leggi ogni grado e sottogrado insieme a periodo, quota ed esposizioni. Dati mancanti, errori o bollettini scaduti non indicano un pericolo debole. [Bollettino completo](https://whiterisk.ch/it/conditions) del [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      rm: 'Tavau (WGS84). Sche la lingua giavischada manca, po l’extract regiunal esser en tudestg. Controllescha la publicaziun e la valaivladad. Legia mintga grad e sutgrad da privel cun la perioda, l’autezza e las exposiziuns. Datas che mancan, sbagls u bulletins scadids na signifitgan betg in privel pitschen. [Bulletin cumplet](https://whiterisk.ch/de/conditions) dal [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      es: 'Davos (WGS84). Si falta el idioma solicitado, el extracto regional puede llegar en alemán. Comprueba la publicación y la vigencia. Lee cada nivel y subdivisión junto con su periodo, altitud y orientaciones. La ausencia de datos, un error o un boletín caducado nunca indican peligro bajo. [Boletín completo](https://whiterisk.ch/en/conditions) del [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+    },
+  },
+};
