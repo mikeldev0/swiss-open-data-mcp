@@ -117,12 +117,20 @@ export function enableDemo(chat: HTMLElement): void {
   const topics = [...chat.querySelectorAll<HTMLButtonElement>('[data-turn]')];
   const controls = chat.querySelector<HTMLElement>('.prompts')!;
   const run = controls.querySelector<HTMLButtonElement>('[data-demo-run]')!;
+  const notice = controls.querySelector<HTMLElement>('[role="status"]')!;
   const labels: Labels = JSON.parse(chat.dataset['labels']!);
   const locale = chat.dataset['locale']!;
   const presentation = demoPresentation(chat);
   let selected = 0;
-  let busy = false;
-  let rateLimited = false;
+  type State = 'idle' | 'loading' | 'limited';
+  let state: State = 'idle';
+
+  function setState(next: State) {
+    state = next;
+    notice.textContent = next === 'idle' ? '' : labels[next];
+    if (next !== 'idle') run.setAttribute('aria-disabled', 'true');
+    else run.removeAttribute('aria-disabled');
+  }
 
   function select(index: number) {
     selected = index;
@@ -131,16 +139,16 @@ export function enableDemo(chat: HTMLElement): void {
       button.setAttribute('aria-pressed', String(i === index));
   }
   async function check() {
-    if (busy || rateLimited) return;
-    busy = true;
+    if (state !== 'idle') return;
     presentation.stop();
     const turn = turns[selected]!;
     const tag = turn.querySelector<HTMLElement>('[data-freshness]')!;
     const freshness = tag.dataset['freshness']!;
     const status = turn.querySelector<HTMLElement>('[role="status"]')!;
     status.classList.remove('sr');
-    status.textContent = labels.loading;
-    run.setAttribute('aria-disabled', 'true');
+    status.textContent = '';
+    let next: State = 'idle';
+    setState('loading');
     turn.querySelector('.answer')!.setAttribute('aria-busy', 'true');
     try {
       const result = await queryDemo(keys[selected]!);
@@ -158,27 +166,22 @@ export function enableDemo(chat: HTMLElement): void {
       }
       const fallback = turn.querySelector<HTMLTemplateElement>('template[data-demo-error]');
       if (error instanceof DemoRateLimitError) {
-        status.textContent = labels.limited;
-        rateLimited = true;
-        window.setTimeout(() => {
-          rateLimited = false;
-          run.removeAttribute('aria-disabled');
-        }, 60_000);
+        next = 'limited';
+        window.setTimeout(() => setState('idle'), 60_000);
       } else if (fallback) {
         status.replaceChildren(fallback.content.cloneNode(true));
       } else {
         status.textContent = labels.error;
       }
     } finally {
-      busy = false;
       turn.querySelector('.answer')!.removeAttribute('aria-busy');
-      if (!rateLimited) run.removeAttribute('aria-disabled');
+      setState(next);
     }
   }
   for (const [i, button] of topics.entries()) {
     button.addEventListener('click', () => {
       select(i);
-      if (busy) presentation.stop();
+      if (state === 'loading') presentation.stop();
       else presentation.replay(turns[i]!);
     });
   }

@@ -37,7 +37,8 @@ describe.each(locales)('landing page (%s)', (locale) => {
     expect(turns[0]).toContain(`<a href="https://www.sbb.ch/en">${messages[locale].demoSbb}</a>`);
     expect(turns.slice(1).join('')).not.toContain('data-demo-error');
     expect(html).toMatch(/class="prompts" hidden/);
-    expect(html).toContain('data-demo-run');
+    expect(html).toContain(`<nav aria-label="${messages[locale].navPrimary}">`);
+    expect(html.split('<article class="turn">')[0]).toMatch(/data-demo-run.*role="status"/s);
     expect(html).toContain('0.91978');
   });
 });
