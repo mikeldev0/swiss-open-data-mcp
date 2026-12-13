@@ -29,6 +29,16 @@ describe('bounded official data queries', () => {
     expect(decodeURIComponent(String(calls.mock.calls[0]))).toContain('/fr');
     expect(op.input.safeParse({ identifier: 'eli/cc/1999/404' }).success).toBe(true);
   });
+  it.each([
+    'https://fedlex.data.admin.ch.example.org/eli/cc/1999/404',
+    'https://fedlex.data.admin.ch/eli/cc/1999/404/de',
+    'https://fedlex.data.admin.ch/eli/cc/1999/404?x=1',
+    'https://fedlex.data.admin.ch/eli/cc/1999/404> UNION {',
+  ])('rejects non-canonical ELI %s', (eli) => {
+    expect(officialData.fedlex.act.input.safeParse({ identifier: eli }).success).toBe(false);
+    expect(officialData.fedlex.versions.input.safeParse({ eli }).success).toBe(false);
+  });
+
   it('restricts versions to exact ELI, requested inclusive date and capped page size', async () => {
     const op = officialData.fedlex.versions;
     expect(op.input.safeParse({ eli: 'https://example.test/' }).success).toBe(false);

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { handleMcp } from '../../src/mcp/handler';
 import { coreTools, gatewayTools, type Profile } from '../../src/mcp/names';
 import { actions } from '../../src/mcp/sources';
-import { noUpstream } from '../helpers';
+import { call, noUpstream } from '../helpers';
 
 const origin = 'https://swiss-mcp.test';
 const path: Record<Profile, string> = { lite: '/mcp', full: '/mcp/full' };
@@ -42,6 +42,63 @@ async function initialize(profile: Profile, protocolVersion: string) {
 describe.each(['lite', 'full'] as const)('%s profile', (profile) => {
   it.each(['2025-03-26', '2025-06-18'])('negotiates protocol %s', async (version) => {
     expect((await initialize(profile, version)).result.protocolVersion).toBe(version);
+  });
+
+  it.each([
+    ['Station/Location;Date;tre200s0\nBER;202612102310;0', /no current observation/i],
+    ['Station/Location;Date;tre200s0\nSMA;202612102310;-', /no current measurements/i],
+    ['<html>Unavailable</html>', /upstream/i],
+  ] as const)('does not report missing weather as live: %s', async (csv, message) => {
+    const client = await open(profile, async () => new Response(csv));
+    try {
+      const params = { station: 'SMA', variables: ['temperature_c'] };
+      const response = await client.callTool(
+        profile === 'lite'
+          ? {
+              name: 'swiss_query_source',
+              arguments: { source: 'meteoswiss', operation: 'current', params },
+            }
+          : { name: 'swiss_weather_now', arguments: params },
+      );
+      expect(response.isError).toBe(true);
+      expect(response.structuredContent).toBeUndefined();
+      expect(response.content).toMatchObject([{ text: expect.stringMatching(message) }]);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('passes a lookup ELI directly to Fedlex versions', async () => {
+    const eli = 'https://fedlex.data.admin.ch/eli/cc/1999/404';
+    const queries: string[] = [];
+    const client = await open(profile, async (input) => {
+      queries.push(new URL(String(input)).searchParams.get('query') ?? '');
+      const act = {
+        act: { value: eli },
+        sr: { value: '101' },
+        title: { value: 'Constitution' },
+        date: { value: '1999-04-18' },
+      };
+      return Response.json({ results: { bindings: queries.length === 1 ? [act] : [] } });
+    });
+    try {
+      const fedlex = (operation: 'act' | 'versions', params: Record<string, unknown>) => {
+        if (profile === 'lite')
+          return call(client, 'swiss_query_source', { source: 'fedlex', operation, params });
+        const tool =
+          operation === 'act' ? 'swiss_federal_act_lookup' : 'swiss_federal_act_versions';
+        return call(client, tool, params);
+      };
+      const lookup = await fedlex('act', { identifier: '101' });
+      const data = lookup.structuredContent?.data;
+      if (!Array.isArray(data)) throw new Error('Expected Fedlex acts');
+      expect(data[0]).toMatchObject({ eli });
+      const versions = await fedlex('versions', { eli: data[0].eli });
+      expect(versions.structuredContent?.data).toEqual([]);
+      expect(queries[1]).toContain(`j:isMemberOf <${eli}>`);
+    } finally {
+      await client.close();
+    }
   });
 
   it('lists read-only tools with small typed schemas and calls one', async () => {

@@ -25,20 +25,35 @@ export function meteoRow(
   csv: string,
   code: string,
   fields?: readonly string[],
-): Record<string, string | number> | null {
+): Record<string, string | number> {
   const [header = '', ...rows] = csv.trim().split(/\r?\n/);
+  const columns = header.split(';');
+  if (
+    !header.startsWith('Station/Location;Date;') ||
+    !columns.some((name) => Object.hasOwn(meteoColumns, name))
+  ) {
+    throw new Error('Unrecognized MeteoSwiss response');
+  }
   const row = rows.find((line) => line.startsWith(`${code};`));
-  if (!row) return null;
+  if (!row) {
+    if (!rows.some((line) => /^[A-Z0-9]{3};\d{12};/.test(line)))
+      throw new Error('Empty MeteoSwiss feed');
+    throw new InputError('No current observation for this station. Try a nearby station.');
+  }
   const values = row.split(';');
-  const out: Record<string, string | number> = { station: code, time_utc: values[1]?.trim() ?? '' };
-  header.split(';').forEach((name, i) => {
+  const time = values[1]?.trim() ?? '';
+  if (!/^\d{12}$/.test(time)) throw new Error('Missing observation time');
+  const measurements: Record<string, number> = {};
+  columns.forEach((name, i) => {
     const label = meteoColumns[name];
     const raw = values[i]?.trim();
     if (!label || !raw || (fields && !fields.includes(label))) return;
     const value = Number(raw);
-    if (Number.isFinite(value)) out[label] = value;
+    if (Number.isFinite(value)) measurements[label] = value;
   });
-  return out;
+  if (!Object.keys(measurements).length)
+    throw new InputError('No current measurements for the selected variables at this station.');
+  return { station: code, time_utc: time, ...measurements };
 }
 
 interface HydroStation {
@@ -90,7 +105,7 @@ export const nature: Record<string, SourceOperations> = {
           ),
           station,
           variables,
-        ) ?? { error: 'Unknown station code' },
+        ),
     ),
   },
   rivers: {

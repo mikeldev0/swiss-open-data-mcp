@@ -11,7 +11,8 @@ const elcom = 'https://energy.ld.admin.ch/elcom/electricityprice';
 const financing = 'https://disseminate.stats.swiss/rest/data/CH1.COU,DF_COU_HEALTH_FINANCING,1.0.0';
 const lawLanguage = z.enum(['de', 'fr', 'it', 'rm', 'en']).default('de');
 const srPattern = /^\d{1,4}(?:\.\d{1,7}){0,6}$/;
-const eliPattern = /^eli\/cc\/\d{1,4}\/[0-9]{1,6}(?:_[0-9]{1,6}){0,3}$/;
+const eliPattern =
+  /^(?:https:\/\/fedlex\.data\.admin\.ch\/)?eli\/cc\/\d{1,4}\/[0-9]{1,6}(?:_[0-9]{1,6}){0,3}$/;
 const funding = { total: '_T', confederation: 'Q_1', cantons: 'Q_2', communes: 'Q_3' } as const;
 
 export const officialData = {
@@ -27,16 +28,16 @@ export const officialData = {
       {
         identifier: z
           .string()
-          .max(55)
+          .max(80)
           .refine(
             (value) => srPattern.test(value) || eliPattern.test(value),
-            'Expected an SR number or eli/cc/year/number',
+            'Expected an SR number, ELI path or Fedlex ELI URL',
           ),
         language: lawLanguage,
       },
       async (api, { identifier, language }) => {
         const match = eliPattern.test(identifier)
-          ? `VALUES ?act { <${fedlex}/${identifier}> }`
+          ? `VALUES ?act { <${new URL(identifier, fedlex).href}> }`
           : `?act j:historicalLegalId "${identifier}".`;
         const query = `PREFIX j: <http://data.legilux.public.lu/resource/ontology/jolux#>
           SELECT DISTINCT ?act ?sr ?title ?date WHERE { ${match}
@@ -66,7 +67,7 @@ export const officialData = {
         freshness: 'published',
       },
       {
-        eli: z.string().max(55).regex(eliPattern),
+        eli: z.string().max(80).regex(eliPattern),
         through: isoDate.optional(),
         limit: z.number().int().min(1).max(10).default(5),
       },
@@ -75,7 +76,7 @@ export const officialData = {
           ? `FILTER(?date <= "${through}"^^<http://www.w3.org/2001/XMLSchema#date>)`
           : '';
         const query = `PREFIX j: <http://data.legilux.public.lu/resource/ontology/jolux#>
-          SELECT DISTINCT ?version ?date WHERE { ?version j:isMemberOf <${fedlex}/${eli}>; j:dateApplicability ?date . ${constraint} }
+          SELECT DISTINCT ?version ?date WHERE { ?version j:isMemberOf <${new URL(eli, fedlex).href}>; j:dateApplicability ?date . ${constraint} }
           ORDER BY DESC(?date) ?version LIMIT ${limit}`;
         const { results } = await api<SparqlRows<'version' | 'date'>>(`${fedlex}/sparqlendpoint`, {
           query,

@@ -2,12 +2,13 @@ import { z } from 'zod';
 import { InputError, ProviderHttpError } from '../http';
 import { isoDate, resultLimit, term } from '../schema';
 import { operation, type SourceOperations } from './operation';
+import { todayInZurich } from './swiss-date';
 
 const fso = 'https://www.agvchapp.bfs.admin.ch/api/communes/snapshot';
 const sed = 'https://eida.ethz.ch/fdsnws/event/1/query';
 
 const day = 86_400_000;
-const today = () => new Date().toISOString().slice(0, 10);
+const utcToday = () => new Date().toISOString().slice(0, 10);
 const swissDate = (date: string) => date.split('-').toReversed().join('-');
 const normalize = (name: string) =>
   name
@@ -171,11 +172,13 @@ export const publicRegisters: Record<string, SourceOperations> = {
         date: isoDate.optional(),
         limit: resultLimit,
       },
-      async (api, { date = today(), ...filter }) => {
+      async (api, { date: requestedDate, ...filter }) => {
         if (!filter.query && !filter.bfs_code && !filter.canton) {
           throw new InputError('Enter a municipality name, FSO code or canton.');
         }
-        if (date > today()) throw new InputError('Use today or a past date.');
+        const today = todayInZurich();
+        const date = requestedDate ?? today;
+        if (date > today) throw new InputError('Use today or a past date.');
         const csv = await api(fso, { date: swissDate(date) }, 'text');
         if (!csv.trimStart().startsWith('HistoricalCode,BfsCode,')) {
           throw new Error('Unrecognized municipality register response');
@@ -202,11 +205,11 @@ export const publicRegisters: Record<string, SourceOperations> = {
         bounds: seismicBounds.optional(),
         limit: resultLimit,
       },
-      async (api, { from_date, to_date = today(), min_magnitude, bounds, limit }) => {
+      async (api, { from_date, to_date = utcToday(), min_magnitude, bounds, limit }) => {
         const end = Date.parse(to_date);
         const start = from_date ?? new Date(end - 29 * day).toISOString().slice(0, 10);
         const duration = (end - Date.parse(start)) / day;
-        if (duration < 0 || duration > 366 || to_date > today()) {
+        if (duration < 0 || duration > 366 || to_date > utcToday()) {
           throw new InputError(
             'Use an ordered UTC date range of at most 367 days, ending today or earlier.',
           );

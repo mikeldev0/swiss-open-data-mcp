@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { call, connect } from '../helpers';
 
 const snapshot = [
@@ -11,6 +11,36 @@ const snapshot = [
 ].join('\n');
 
 describe('official public registers', () => {
+  it.each([
+    ['2026-07-14T22:30:00Z', '2026-07-15', '15-07-2026'],
+    ['2026-01-14T23:30:00Z', '2026-01-15', '15-01-2026'],
+  ])('uses the Swiss calendar day at %s for FSO and OpenERZ', async (instant, today, fsoDate) => {
+    const urls: URL[] = [];
+    const client = await connect(async (input) => {
+      const url = new URL(String(input));
+      urls.push(url);
+      return url.searchParams.has('zip') ? Response.json({ result: [] }) : new Response(snapshot);
+    });
+    vi.useFakeTimers({ toFake: ['Date'] }).setSystemTime(new Date(instant));
+    try {
+      const search = { source: 'municipalities', operation: 'search' };
+      const query = 'Zurich';
+      await call(client, 'swiss_query_source', { ...search, params: { query } });
+      await call(client, 'swiss_query_source', { ...search, params: { query, date: today } });
+      await call(client, 'swiss_query_source', {
+        source: 'openerz',
+        operation: 'waste_calendar',
+        params: { zip: '8001' },
+      });
+      expect(urls[0]?.searchParams.get('date')).toBe(fsoDate);
+      expect(urls[1]?.searchParams.get('date')).toBe(fsoDate);
+      expect(urls[2]?.searchParams.get('start')).toBe(today);
+    } finally {
+      vi.useRealTimers();
+      await client.close();
+    }
+  });
+
   it('resolves a municipality at the chosen date, not the canton or district with the same name', async () => {
     const urls: URL[] = [];
     const client = await connect(async (input) => {

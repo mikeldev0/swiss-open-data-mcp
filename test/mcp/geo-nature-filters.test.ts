@@ -53,11 +53,11 @@ describe('optional filters keep upstream requests narrow', () => {
   });
   it('returns only requested weather variables, retaining station, timestamp and real zeros', () => {
     expect(
-      meteoRow('station;time;tre200s0;ure200s0;fu3010z0\nBER;now;0;70;-', 'BER', [
+      meteoRow('Station/Location;Date;tre200s0;ure200s0;fu3010z0\nBER;202612102310;0;70;-', 'BER', [
         'temperature_c',
         'wind_kmh',
       ]),
-    ).toEqual({ station: 'BER', time_utc: 'now', temperature_c: 0 });
+    ).toEqual({ station: 'BER', time_utc: '202612102310', temperature_c: 0 });
   });
   it('requests only the selected hydrological measurements', async () => {
     const { query } = await run(
