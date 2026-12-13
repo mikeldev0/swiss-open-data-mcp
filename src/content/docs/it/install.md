@@ -19,4 +19,4 @@ Collega un solo indirizzo. Usa `{fullUrl}` soltanto se il client carica gli stru
 
 ## Verifica la connessione
 
-Chiedi quali strumenti offre `swiss-open-data` e poi fai una domanda che ne richieda l’uso, ad esempio sulle prossime partenze dalla tua stazione.
+Prova il [tragitto da Zürich HB a Winterthur]({docs}/swiss-trains/) e verifica che il tuo agente citi la fonte degli orari.

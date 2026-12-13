@@ -19,4 +19,4 @@ Connectez un seul point d’accès. N’utilisez `{fullUrl}` que si votre client
 
 ## Vérifier la connexion
 
-Demandez à votre agent quels outils il trouve sur `swiss-open-data`, puis posez une question qui en dépend, par exemple les prochains départs de votre gare.
+Essayez le [trajet de Zürich HB à Winterthour]({docs}/swiss-trains/) et vérifiez que votre agent cite la source des horaires.

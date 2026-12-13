@@ -19,4 +19,4 @@ Verbinde nur einen Endpunkt. Verwende `{fullUrl}` nur mit Clients, die Tools bei
 
 ## Verbindung prüfen
 
-Frage, welche Tools `swiss-open-data` anbietet. Bitte dann um eine konkrete Auskunft, etwa die nächsten Abfahrten an deinem Bahnhof.
+Probiere die [Verbindung von Zürich HB nach Winterthur]({docs}/swiss-trains/) aus und prüfe, ob dein Agent die Quelle der Fahrplandaten nennt.

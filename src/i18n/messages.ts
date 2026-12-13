@@ -5,8 +5,8 @@
 import type { Locale } from '@/i18n/locales';
 
 const en = {
-  docTitle: 'Swiss Open Data MCP · Swiss public data for your agent',
-  meta: 'Free, open-source MCP server for Swiss public data: timetables, places, Basel services, SNB statistics and open-data catalogues. Paste one prompt into your agent. No API key.',
+  docTitle: 'Swiss Open Data MCP · Swiss train times, maps and weather',
+  meta: 'Ask Claude Code or Codex about Swiss train times, addresses and weather. This free MCP server links each answer to its source. No API key needed.',
   skip: 'Skip to content',
   themeToggle: 'Switch light or dark theme',
   promptFor: 'Install prompt for',
@@ -128,8 +128,8 @@ export type Messages = Record<MessageKey, string>;
 export const messages: Record<Locale, Messages> = {
   en,
   de: {
-    docTitle: 'Swiss Open Data MCP · Schweizer Behördendaten für KI-Assistenten',
-    meta: 'Kostenloser Open-Source-MCP-Server für Schweizer Behördendaten: Postleitzahlen, Karten, Höhen, SBB und ÖV, opendata.swiss und mehr. Ohne API-Schlüssel.',
+    docTitle: 'Swiss Open Data MCP · Fahrpläne, Karten und Wetter der Schweiz',
+    meta: 'Zugverbindungen, Adressen und Wetter in der Schweiz mit Claude Code oder Codex abfragen. Kostenloser MCP-Server mit Quellenlinks, ohne API-Schlüssel.',
     skip: 'Zum Inhalt springen',
     themeToggle: 'Helles oder dunkles Design wechseln',
     promptFor: 'Installations-Prompt für',
@@ -245,8 +245,8 @@ export const messages: Record<Locale, Messages> = {
     support: 'Spendier mir einen Kaffee',
   },
   fr: {
-    docTitle: 'Swiss Open Data MCP · Données publiques suisses pour assistants IA',
-    meta: 'Serveur MCP gratuit et open source pour les données publiques suisses : codes postaux, cartes, altitude, CFF et transports publics, opendata.swiss et plus. Sans clé API.',
+    docTitle: 'Swiss Open Data MCP · Trains, cartes et météo en Suisse',
+    meta: 'Consultez les horaires de train, les adresses et la météo en Suisse avec Claude Code ou Codex. Ce serveur MCP gratuit cite ses sources, sans clé API.',
     skip: 'Aller au contenu',
     themeToggle: 'Passer au thème clair ou sombre',
     promptFor: 'Prompt d’installation pour',
@@ -363,8 +363,8 @@ export const messages: Record<Locale, Messages> = {
     support: 'Offrez-moi un café',
   },
   it: {
-    docTitle: 'Swiss Open Data MCP · Dati pubblici svizzeri per assistenti IA',
-    meta: 'Server MCP gratuito e open source per i dati pubblici svizzeri: codici postali, mappe, altitudine, FFS e trasporti pubblici, opendata.swiss e altro. Senza chiave API.',
+    docTitle: 'Swiss Open Data MCP · Treni, carte e meteo in Svizzera',
+    meta: 'Consulta orari dei treni, indirizzi e meteo in Svizzera con Claude Code o Codex. Questo server MCP gratuito cita le fonti e non richiede una chiave API.',
     skip: 'Vai al contenuto',
     themeToggle: 'Cambia tema chiaro o scuro',
     promptFor: 'Prompt di installazione per',
@@ -481,8 +481,8 @@ export const messages: Record<Locale, Messages> = {
     support: 'Offrimi un caffè',
   },
   rm: {
-    docTitle: 'Swiss Open Data MCP · Datas publicas svizras per assistents IA',
-    meta: 'Server MCP gratuit ed open source per datas publicas svizras: numers postals, chartas, autezza, VFF e traffic public, opendata.swiss e dapli. Senza clav API.',
+    docTitle: 'Swiss Open Data MCP · Trens, chartas ed aura en Svizra',
+    meta: 'Dumonda Claude Code u Codex davart uraris dals trens, adressas e l’aura en Svizra. Quest server MCP gratuit inditgescha las funtaunas. Senza clav API.',
     skip: 'Siglir al cuntegn',
     themeToggle: 'Midar tema cler u stgir',
     promptFor: 'Prompt d’installaziun per',
@@ -599,8 +599,8 @@ export const messages: Record<Locale, Messages> = {
     support: 'Ma pajai in caffè',
   },
   es: {
-    docTitle: 'Swiss Open Data MCP · Datos públicos suizos para asistentes de IA',
-    meta: 'Servidor MCP gratuito y de código abierto para datos públicos suizos: códigos postales, mapas, altitud, SBB y transporte público, opendata.swiss y más. Sin clave de API.',
+    docTitle: 'Swiss Open Data MCP · Trenes, mapas y tiempo en Suiza',
+    meta: 'Consulta horarios de trenes, direcciones y el tiempo en Suiza con Claude Code o Codex. Este servidor MCP gratuito cita las fuentes. No necesitas clave de API.',
     skip: 'Saltar al contenido',
     themeToggle: 'Cambiar tema claro u oscuro',
     promptFor: 'Prompt de instalación para',

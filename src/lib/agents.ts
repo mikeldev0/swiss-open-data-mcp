@@ -34,6 +34,7 @@ export const setup = {
   claw: 'openclaw mcp add swiss-open-data --url {url} --transport streamable-http',
   probe: 'openclaw mcp doctor swiss-open-data --probe',
   connector: 'Connect apps → Add a custom connector → Remote HTTPS',
+  codex: 'codex mcp add swiss-open-data --url {url}',
   claude: 'claude mcp add --transport http --scope user swiss-open-data {url}',
 };
 
@@ -69,7 +70,7 @@ export const agents: Agent[] = [
     name: 'Codex',
     docs: 'https://learn.chatgpt.com/docs/extend/mcp?surface=cli',
     inspect: ['codex --version', 'codex mcp list', 'codex features list'],
-    add: 'run `codex mcp add swiss-open-data --url {url}`',
+    add: `run \`${setup.codex}\``,
     full: '`codex features list` shows MCP tool search enabled for this version (for example tool_search_always_defer_mcp_tools set to true), and the Codex documentation for your version lists your current model as supporting tool search. If either is missing, or you cannot confirm the model, it is off.',
     reload: 'Tell me to start a new Codex session so the server is loaded.',
   },
