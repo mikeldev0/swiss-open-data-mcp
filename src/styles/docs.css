@@ -17,8 +17,15 @@
   font-weight: 500;
   text-decoration: none;
 }
+/* Search first on the right, then the site links, the theme last. */
+.docs-search-open,
 .docs-bar nav {
   margin-left: auto;
+}
+.docs-search-open:not([hidden]) ~ nav {
+  margin-left: 16px;
+}
+.docs-bar nav {
   display: flex;
   align-items: center;
   gap: 20px;
