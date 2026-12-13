@@ -806,11 +806,9 @@
     z-index: 4;
     background: var(--bg);
   }
+  .menu-pending .docs-nav,
   .docs-nav[data-collapsible]:not([data-open]) {
     display: none;
-  }
-  .burger:not([hidden]) {
-    display: block;
   }
   .docs-main {
     padding: 28px 20px 56px;

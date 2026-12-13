@@ -9,7 +9,7 @@ export function foldingMenu(button: HTMLButtonElement, panel: HTMLElement): void
     toggle(false);
     button.focus({ preventScroll: true });
   };
-  button.hidden = false;
+  button.removeAttribute('inert');
   panel.dataset['collapsible'] = '';
   button.addEventListener('click', () => toggle(button.getAttribute('aria-expanded') !== 'true'));
   button.addEventListener('keydown', closeOnEscape);

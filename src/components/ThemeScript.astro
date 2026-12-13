@@ -10,7 +10,9 @@
     } catch {}
     if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('motion');
-    root.classList.add('js');
+    // Reserve the folded menu before first paint. If the module fails, show the fallback links.
+    root.classList.add('js', 'menu-pending');
+    document.addEventListener('DOMContentLoaded', () => root.classList.remove('menu-pending'));
     if (/Mac|iPhone|iPad/.test(navigator.userAgent)) root.classList.add('mac');
   })();
 </script>
