@@ -461,7 +461,7 @@
 .toc-trigger {
   display: none;
 }
-.toc-sheet {
+.docs-sheet {
   width: 100%;
   max-width: none;
   max-height: 65dvh;
@@ -496,11 +496,11 @@
 .toc-sheet .subsection a {
   padding-inline-start: 16px;
 }
-.toc-sheet button:not(:focus-visible) {
+.docs-sheet form button:not(:focus-visible) {
   position: absolute;
   clip-path: inset(50%);
 }
-.toc-sheet button {
+.docs-sheet form button {
   min-height: 36px;
   padding: 0;
   border: 0;
@@ -508,6 +508,32 @@
   color: var(--muted);
   font: inherit;
   cursor: pointer;
+}
+
+.copy-sheet a,
+.copy-sheet [data-copy] {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 8px 0;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: start;
+  text-decoration: none;
+  font: inherit;
+}
+.copy-sheet .lucide-icon {
+  grid-row: span 2;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+.copy-sheet small {
+  color: var(--muted);
+  font-size: 13px;
 }
 
 /* Search: a field-like button in the bar, a command-palette dialog over the page. */
@@ -575,7 +601,7 @@
   display: flex;
   flex-direction: column;
 }
-.toc-sheet::backdrop,
+.docs-sheet::backdrop,
 .docs-search::backdrop {
   background: rgb(0 0 0 / 0.4);
 }
