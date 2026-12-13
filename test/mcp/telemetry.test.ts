@@ -36,7 +36,13 @@ async function open(profile: Profile, exporter: Fetcher, env: unknown = config) 
 it('routes EU projects to the EU endpoint and rejects unknown regions', async () => {
   const exporter = vi.fn<Fetcher>(async () => Response.json({}));
   const { client } = await open('lite', exporter, { ...config, MCP_TELEMETRY_REGION: 'eu' });
+  const deadline = vi.spyOn(AbortSignal, 'timeout');
+  onTestFinished(() => {
+    deadline.mockRestore();
+  });
   expect((await call(client, feedbackTool, report)).isError).not.toBe(true);
+  expect(deadline).toHaveBeenCalledWith(6000);
+  expect(exporter).toHaveBeenCalledTimes(1);
   expect(exporter.mock.calls[0]![0]).toBe(
     `https://api-eu.braintrust.dev/v1/project_logs/${config.BRAINTRUST_PROJECT_ID}/insert`,
   );
