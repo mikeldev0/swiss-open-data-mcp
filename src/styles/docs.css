@@ -364,44 +364,18 @@
 .prose pre span {
   color: light-dark(var(--shiki-light), var(--shiki-dark)) !important;
 }
+/* Copy sits beside the scrollport, never above the first line of code. */
 .code-block {
   position: relative;
-}
-.code-copy {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  font: 500 12px var(--sans);
-  color: var(--muted);
-  background: var(--panel);
+  margin: 16px 0;
+  background: var(--soft);
   border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 3px 8px;
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.15s;
+  border-radius: 12px;
 }
-.code-block:hover .code-copy,
-.code-copy:focus-visible {
-  opacity: 1;
-}
-@media (hover: none) {
-  .code-block pre {
-    padding-top: 60px;
-  }
-  .code-copy {
-    opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .code-copy {
-    transition:
-      opacity 0.15s,
-      transform 0.12s var(--ease-out);
-  }
-  .code-copy:active {
-    transform: scale(0.97);
-  }
+.code-block pre {
+  margin: 0 48px 0 0;
+  padding-right: 4px;
+  border: 0;
 }
 
 /* Previous and next */
@@ -713,15 +687,23 @@
   .docs-shell {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* In the flow on phones: not a scroll box, so a scroll that starts on it moves the page. */
   .docs-nav {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 16px 24px;
+  }
+  /* Without JavaScript, keep the full navigation in the page flow. */
+  .docs-nav:not([data-collapsible]) {
     position: static;
     max-height: none;
     overflow: visible;
     overscroll-behavior: auto;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-    padding: 16px 24px;
+  }
+  .docs-nav[data-open] {
+    position: fixed;
+    inset-inline: 0;
+    z-index: 4;
+    background: var(--bg);
   }
   .docs-nav[data-collapsible]:not([data-open]) {
     display: none;
