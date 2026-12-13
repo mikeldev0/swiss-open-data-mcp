@@ -156,13 +156,18 @@ export function enableDemo(chat: HTMLElement): void {
         tag.classList.remove(freshness);
         tag.textContent = labels.previous;
       }
-      status.textContent = error instanceof DemoRateLimitError ? labels.limited : labels.error;
+      const fallback = turn.querySelector<HTMLTemplateElement>('template[data-demo-error]');
       if (error instanceof DemoRateLimitError) {
+        status.textContent = labels.limited;
         rateLimited = true;
         window.setTimeout(() => {
           rateLimited = false;
           run.removeAttribute('aria-disabled');
         }, 60_000);
+      } else if (fallback) {
+        status.replaceChildren(fallback.content.cloneNode(true));
+      } else {
+        status.textContent = labels.error;
       }
     } finally {
       busy = false;

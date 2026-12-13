@@ -29,7 +29,12 @@ describe.each(locales)('landing page (%s)', (locale) => {
     const tags = [...html.matchAll(/<span class="tag"[^>]*>([^<]*)<\/span>/g)];
     expect(tags.map((tag) => tag[1]?.trim())).toEqual(Array(3).fill(messages[locale].demoRecorded));
     expect(html.match(/data-demo-stamp/g)).toHaveLength(3);
-    expect(html.match(/<article class="turn">/g)).toHaveLength(3);
+    const turns = html.split('<article class="turn">').slice(1);
+    expect(turns).toHaveLength(3);
+    expect(turns[0]).toContain('<template data-demo-error>');
+    expect(turns[0]).toContain(messages[locale].demoTrainError);
+    expect(turns[0]).toContain(`<a href="https://www.sbb.ch/en">${messages[locale].demoSbb}</a>`);
+    expect(turns.slice(1).join('')).not.toContain('data-demo-error');
     expect(html).toMatch(/class="prompts" hidden/);
     expect(html).toContain('data-demo-run');
     expect(html).toContain('0.91978');
