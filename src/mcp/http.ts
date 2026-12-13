@@ -1,3 +1,4 @@
+import { version } from '@root/package.json';
 import type { Forecast } from '@/mcp/sources/forecast';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
@@ -22,7 +23,7 @@ export interface Api {
   postJson<T>(url: string, data: unknown): Promise<T>;
 }
 
-const userAgent = 'SwissOpenDataMCP/0.2 (public open-data integration)';
+export const providerAgent = `SwissOpenDataMCP/${version}`;
 export const maxProviderBytes = 1_500_000;
 export const maxResultChars = 100_000;
 /** How long a provider has to answer before the call fails. */
@@ -61,7 +62,7 @@ export function createApi(fetcher: Fetcher, forecast?: Api['forecast']): Api {
       ...(body === undefined ? {} : { method: 'POST', body }),
       headers: {
         Accept: providerAccept(url, format),
-        'User-Agent': userAgent,
+        'User-Agent': `${providerAgent} (public open-data integration)`,
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
     });
