@@ -3,7 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import CopyPage from '@/components/CopyPage.astro';
 import DocsLayout from '@/layouts/DocsLayout.astro';
-import { actionDocs, paired } from '@/lib/docs';
+import { paired } from '@/lib/docs';
 import { actionDocFor, docPages, pagePath, type DocEntry } from '@/lib/docs-pages';
 
 // /docs is the introduction; every other page sits at /docs/<id>.
