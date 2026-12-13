@@ -522,6 +522,11 @@
   padding: 6px;
   list-style: none;
   overflow-y: auto;
+  /* The sidebar's thin scrollbar, and the page behind stays put. */
+  overscroll-behavior: contain;
+  scroll-padding-block: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }
 .docs-search li a {
   display: grid;
