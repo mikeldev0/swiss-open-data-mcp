@@ -41,6 +41,56 @@ function copyMenu(): void {
     if (!menuEl.contains(event.target as Node)) menuEl.open = false;
   });
   closeOnEscape(menuEl);
+  const trigger = menuEl.querySelector('summary');
+  const dialog = document.querySelector<HTMLDialogElement>('.copy-sheet');
+  if (trigger && dialog) mobileSheet(trigger, dialog);
+}
+
+/** Use the sidebar's section links in the mobile sheet, including localized anchors. */
+function contentsSheet(): void {
+  const button = document.querySelector<HTMLButtonElement>('.toc-trigger');
+  const dialog = document.querySelector<HTMLDialogElement>('.toc-sheet');
+  const list = document.querySelector('.docs-toc-list');
+  if (!button || !dialog || !list) return;
+
+  button.hidden = false;
+  dialog.appendChild(list.cloneNode(true));
+  mobileSheet(button, dialog);
+}
+
+/** Leave the native details menu alone on desktop and without JavaScript. */
+function mobileSheet(trigger: HTMLElement, dialog: HTMLDialogElement): void {
+  trigger.addEventListener('click', (event) => {
+    if (!matchMedia('(max-width: 600px)').matches) return;
+    event.preventDefault();
+    trigger.focus({ preventScroll: true });
+    dialog.showModal();
+  });
+  swipeToDismiss(dialog);
+  dialog.addEventListener('click', (event) => {
+    // Older mobile browsers ignore closedby. This sheet spans the full width.
+    const outside = event.target === dialog && event.clientY < dialog.getBoundingClientRect().top;
+    if (outside || (event.target instanceof Element && event.target.closest('a'))) dialog.close();
+  });
+}
+
+/** Only a downward swipe started at the top dismisses. Never cancel native scrolling. */
+function swipeToDismiss(dialog: HTMLDialogElement): void {
+  let start: Touch | null = null;
+  dialog.addEventListener(
+    'touchstart',
+    (event) => {
+      start = dialog.scrollTop <= 0 && event.touches.length === 1 ? event.touches.item(0) : null;
+    },
+    { passive: true },
+  );
+  dialog.addEventListener('touchend', (event) => {
+    const end = event.changedTouches.item(0);
+    if (!start || !end) return;
+    const dy = end.clientY - start.clientY;
+    if (dy > 64 && dy > Math.abs(end.clientX - start.clientX)) dialog.close();
+    start = null;
+  });
 }
 
 export function docsEnhance(): void {
@@ -49,5 +99,6 @@ export function docsEnhance(): void {
   copyButtons();
   menu();
   copyMenu();
+  contentsSheet();
   searchDialog();
 }

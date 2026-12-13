@@ -30,4 +30,5 @@ const { target, label, copiedMessage, text, iconOnly = false } = Astro.props;
   <span data-copy-label class:list={{ tip: iconOnly }}>
     {label}
   </span>
+  <slot />
 </button>

@@ -32,7 +32,7 @@ const docs = docsText[locale];
 const home = localePath(locale, '/');
 const allPages = localePath(locale, '/llms-full.txt');
 const canonical = new URL(path, Astro.site).href;
-const toc = headings.filter((h) => h.depth === 2);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const ogImage = new URL('/og-docs.png', Astro.site).href;
 const docsHome = new URL(docsPath('', locale), Astro.site).href;
 // Search engines and answer engines read the page as a technical article inside the docs.
@@ -179,7 +179,7 @@ const structuredData = {
             <p class="docs-toc-title">{docs.toc}</p>
             <ul class="docs-toc-list">
               {toc.map((h) => (
-                <li>
+                <li class:list={{ subsection: h.depth === 3 }}>
                   <a href={`#${h.slug}`}>{h.text}</a>
                 </li>
               ))}
@@ -202,6 +202,16 @@ const structuredData = {
         </div>
       </aside>
     </div>
+    {toc.length > 0 && (
+      <dialog class="docs-sheet toc-sheet" aria-labelledby="toc-heading" closedby="any">
+        <form method="dialog">
+          <strong id="toc-heading" tabindex="-1" autofocus>
+            {docs.toc}
+          </strong>
+          <button>{docs.cancel}</button>
+        </form>
+      </dialog>
+    )}
     <template id="code-copy">
       <CopyButton
         target=""

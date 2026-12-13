@@ -44,8 +44,8 @@ const fallback = action && actionFallback(action, locale);
   headings={headings}
 >
   <article class="doc">
-    <p class="doc-section">{section}</p>
     <div class="doc-head">
+      <p class="doc-section">{section}</p>
       {action ? (
         <h1 class="doc-tool">
           <code {...paired('name', action.tool)}>{action.tool}</code>
@@ -53,7 +53,12 @@ const fallback = action && actionFallback(action, locale);
       ) : (
         <h1>{title}</h1>
       )}
-      <CopyPage locale={locale} path={path} markdown={entry.body} />
+      <div class="doc-actions">
+        <CopyPage locale={locale} path={path} markdown={entry.body} />
+        <button class="toc-trigger" aria-haspopup="dialog" hidden>
+          {text.toc}
+        </button>
+      </div>
     </div>
     <p
       class="doc-lead"

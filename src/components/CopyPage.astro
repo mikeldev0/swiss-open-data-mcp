@@ -15,30 +15,52 @@ interface Props {
 
 const { path, markdown, locale } = Astro.props;
 const text = docsText[locale];
-const allPages = localePath(locale, '/llms-full.txt');
+const copy = {
+  target: 'page-markdown',
+  copiedMessage: text.copiedPage,
+  text: { ...messages[locale], selected: text.selected, selectedMsg: text.selectedMsg },
+};
+const links = [
+  { href: markdownPath(path), label: text.markdown, hint: text.viewHint, icon: 'markdown' },
+  {
+    href: localePath(locale, '/llms-full.txt'),
+    label: text.allPages,
+    hint: text.allHint,
+    icon: 'files',
+  },
+] as const;
 ---
 
 <div class="copy-page">
-  <CopyButton
-    target="page-markdown"
-    label={text.copyPage}
-    copiedMessage={text.copiedPage}
-    text={{ ...messages[locale], selected: text.selected, selectedMsg: text.selectedMsg }}
-  />
+  <CopyButton {...copy} label={text.copyPage} />
   <details class="copy-menu">
     <summary aria-label={text.more}>
       <LucideIcon name="chevron-down" />
     </summary>
     <div class="copy-menu-panel">
-      <a href={markdownPath(path)}>
-        {text.markdown}
-        <small>{markdownPath(path)}</small>
-      </a>
-      <a href={allPages}>
-        {text.allPages}
-        <small>{allPages}</small>
-      </a>
+      {links.map(({ href, label }) => (
+        <a href={href}>
+          {label}
+          <small>{href}</small>
+        </a>
+      ))}
     </div>
   </details>
   <pre id="page-markdown" hidden>{markdown}</pre>
 </div>
+
+<dialog class="docs-sheet copy-sheet" aria-label={text.more} closedby="any">
+  <CopyButton {...copy} label={text.copyMarkdown}>
+    <small>{text.copyHint}</small>
+  </CopyButton>
+  {links.map(({ href, label, icon, hint }) => (
+    <a href={href}>
+      <LucideIcon name={icon} />
+      <span>{label}</span>
+      <small>{hint}</small>
+    </a>
+  ))}
+  <form method="dialog">
+    <button>{text.cancel}</button>
+  </form>
+</dialog>
