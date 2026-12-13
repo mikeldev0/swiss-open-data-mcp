@@ -62,6 +62,11 @@ const groups: Record<string, Row[]> = {
     ['zurich-parking', 'Zürich car park guidance', 'https://www.pls-zh.ch/'],
   ],
   nature: [
+    [
+      'met-norway',
+      'MET Norway Locationforecast',
+      'https://api.met.no/weatherapi/locationforecast/2.0/documentation',
+    ],
     ['meteoswiss', 'MeteoSwiss station measurements', 'https://data.geo.admin.ch/'],
     [
       'open-meteo',

@@ -1,3 +1,4 @@
+import type { Forecast } from '@/mcp/sources/forecast';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 export type Fetcher = typeof fetch;
@@ -14,6 +15,7 @@ export class ProviderHttpError extends Error {
 }
 /** Calls one fixed provider URL. Pass the expected JSON shape, or 'text' for CSV feeds. */
 export interface Api {
+  forecast: (lat: number, lon: number) => Promise<Forecast>;
   <T>(base: string, params?: Params): Promise<T>;
   (base: string, params: Params, format: TextFormat): Promise<string>;
   /** Only fixed, read-only quote providers, never a caller-supplied URL or itinerary. */
@@ -47,7 +49,7 @@ function providerAccept(url: string, format: 'json' | TextFormat) {
   return 'application/json';
 }
 
-export function createApi(fetcher: Fetcher): Api {
+export function createApi(fetcher: Fetcher, forecast?: Api['forecast']): Api {
   async function request(url: string, format: 'json' | TextFormat, body?: string) {
     const response = await fetcher(url, {
       redirect: 'manual',
@@ -79,6 +81,11 @@ export function createApi(fetcher: Fetcher): Api {
     (base: string, params?: Params, format: 'json' | TextFormat = 'json') =>
       request(endpoint(base, params).href, format),
     {
+      forecast:
+        forecast ??
+        (async () => {
+          throw new Error('Forecast cache unavailable');
+        }),
       async postJson<T>(url: string, data: unknown): Promise<T> {
         if (url !== 'https://transport.opendata.ch/v1/fare')
           throw new Error('Unexpected quote provider');

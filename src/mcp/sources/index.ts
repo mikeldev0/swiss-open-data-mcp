@@ -1,4 +1,5 @@
 import { coreTools, type Profile } from '@/mcp/names';
+import { hourlyForecast } from '@/mcp/sources/forecast';
 import { economy } from '@/mcp/sources/economy';
 import { local } from '@/mcp/sources/local';
 import { mobility } from '@/mcp/sources/mobility';
@@ -17,6 +18,7 @@ export const adapters: Record<string, SourceOperations> = {
   ...mobility,
   ...local,
   ...nature,
+  'met-norway': { hourly_forecast: hourlyForecast },
   ...society,
   ...economy,
   ...publicRegisters,

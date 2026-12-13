@@ -107,6 +107,17 @@ describe.each(locales)('docs in %s', (locale) => {
     }
   });
 
+  it('shows a localized, undated forecast example', () => {
+    const action = doc('swiss_weather_forecast');
+    const { input, note } = actionGuidance[action.tool]!;
+    expect(action.input.safeParse(input).success).toBe(true);
+    expect(actionFallback(action, locale)).toBeUndefined();
+    const body = actionBody(action, locale);
+    expect(body).toContain(note[locale]);
+    expect(body).not.toContain('2026-12-14');
+    if (locale !== defaultLocale) expect(note[locale]).not.toBe(note.en);
+  });
+
   it('uses a runnable SLF example without publishing stale danger levels', () => {
     const action = doc('swiss_avalanche_bulletin');
     expect(actionFallback(action, locale)).toBeUndefined();

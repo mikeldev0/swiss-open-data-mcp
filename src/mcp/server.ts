@@ -58,6 +58,7 @@ export function makeServer(
   fetcher: Fetcher = fetch,
   profile: Profile = 'lite',
   tracer?: Tracer,
+  forecast?: Api['forecast'],
 ): McpServer {
   let notice = '';
   if (tracer)
@@ -108,7 +109,7 @@ export function makeServer(
       },
     );
   };
-  const registry: Registry = { tool, api: createApi(fetcher), server };
+  const registry: Registry = { tool, api: createApi(fetcher, forecast), server };
   for (const action of listedActions[profile]) registerAction(registry, action);
   registerCatalog(registry);
   registerActionFinder(registry, profile);

@@ -132,6 +132,13 @@ const summaries: Translations = {
     rm: 'Chatta las staziuns automaticas da MeteoSvizra las pli vischinas e lur codes per las observaziuns.',
     es: 'Busca las estaciones automáticas de MeteoSwiss más cercanas y sus códigos de observación.',
   },
+  swiss_weather_forecast: {
+    de: 'Wettervorhersage für eine Schweizer Gemeinde zu einer Ortszeit abrufen.',
+    es: 'Consulta la previsión para un municipio suizo a una hora local concreta.',
+    fr: 'Consulter les prévisions pour une commune suisse à une heure locale précise.',
+    it: 'Consulta le previsioni per un comune svizzero a una determinata ora locale.',
+    rm: 'Consultescha la previsiun per ina vischnanca svizra ad ina ura locala.',
+  },
   swiss_weather_now: {
     de: 'Neueste 10-Minuten-Messwerte einer MeteoSchweiz-Station abrufen.',
     fr: 'Consulter les dernières mesures sur dix minutes d’une station de MétéoSuisse.',
@@ -300,6 +307,35 @@ const terms: Translations = {
   },
   Canton: { de: 'Kanton', fr: 'Canton', it: 'Cantone', rm: 'Chantun', es: 'Cantón' },
   UID: { de: 'UID', fr: 'IDE', it: 'IDI', rm: 'IDI', es: 'UID' },
+  'Swiss municipality centres; global MET Norway forecast, not MeteoSwiss observations': {
+    de: 'Schweizer Gemeindezentren; globale Prognose von MET Norway, keine Messung von MeteoSchweiz',
+    fr: 'Centres des communes suisses ; prévision mondiale de MET Norway, pas une observation de MétéoSuisse',
+    it: 'Centri dei comuni svizzeri; previsione globale di MET Norway, non una misura di MeteoSvizzera',
+    rm: 'Centers da vischnancas svizras; previsiun globala da MET Norway, betg ina mesiraziun da MeteoSvizra',
+    es: 'Centros de municipios suizos; previsión global de MET Norway, no una observación de MeteoSwiss',
+  },
+  'Municipality name, optionally with canton as returned by the geocoder, e.g. Zürich (ZH).': {
+    de: 'Gemeindename, optional mit dem Kanton aus der Ortssuche, z. B. Zürich (ZH).',
+    fr: 'Nom de la commune, éventuellement suivi du canton indiqué par le géocodeur, p. ex. Zürich (ZH).',
+    it: 'Nome del comune, con il cantone indicato dal geocodificatore se necessario, ad es. Zürich (ZH).',
+    rm: 'Num da la vischnanca, facultativamain cun il chantun inditgà en la tschertga, p. ex. Zürich (ZH).',
+    es: 'Nombre del municipio, opcionalmente con el cantón indicado en la búsqueda, p. ej. Zürich (ZH).',
+  },
+  'Swiss civil date YYYY-MM-DD. Defaults to today in Europe/Zurich.': {
+    de: 'Schweizer Kalenderdatum YYYY-MM-DD. Standard: heute in Europe/Zurich.',
+    fr: 'Date locale suisse YYYY-MM-DD. Par défaut : aujourd’hui en Europe/Zurich.',
+    it: 'Data locale svizzera YYYY-MM-DD. Per impostazione predefinita: oggi in Europe/Zurich.',
+    rm: 'Data locala svizra YYYY-MM-DD. Senza indicaziun: oz en Europe/Zurich.',
+    es: 'Fecha local suiza YYYY-MM-DD. Por defecto: hoy en Europe/Zurich.',
+  },
+  'Local clock hour 0–23 in Europe/Zurich.': {
+    de: 'Ortsstunde 0–23 in Europe/Zurich.',
+    fr: 'Heure locale de 0 à 23 dans Europe/Zurich.',
+    it: 'Ora locale da 0 a 23 in Europe/Zurich.',
+    rm: 'Ura locala da 0 fin 23 en Europe/Zurich.',
+    es: 'Hora local de 0 a 23 en Europe/Zurich.',
+  },
+
   Places: {
     de: 'Orte',
     fr: 'Lieux',
@@ -780,7 +816,7 @@ export function actionFallback(doc: ActionDoc, locale: Locale) {
     : undefined;
 }
 
-// Keep static examples of safety warnings free of historical danger levels.
+// Use undated examples where a historical result would be misleading.
 export const actionGuidance: Record<
   string,
   { input: Record<string, unknown>; note: Record<Locale, string> }
@@ -794,6 +830,17 @@ export const actionGuidance: Record<
       it: 'Davos (WGS84). Se la lingua richiesta manca, l’estratto regionale può essere in tedesco. Verifica pubblicazione e validità. Leggi ogni grado e sottogrado insieme a periodo, quota ed esposizioni. I dati incoerenti o i periodi incompleti vengono rifiutati. Dati mancanti, errori o bollettini scaduti non indicano un pericolo debole. [Bollettino completo](https://whiterisk.ch/it/conditions) del [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
       rm: 'Tavau (WGS84). Sche la lingua giavischada manca, po l’extract regiunal esser en tudestg. Controllescha la publicaziun e la valaivladad. Legia mintga grad e sutgrad da privel cun la perioda, l’autezza e las exposiziuns. Indicaziuns cuntradictoricas u periodas incumplettas vegnan refusadas. Datas che mancan, sbagls u bulletins scadids na signifitgan betg in privel pitschen. [Bulletin cumplet](https://whiterisk.ch/de/conditions) dal [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
       es: 'Davos (WGS84). Si falta el idioma solicitado, el extracto regional puede llegar en alemán. Comprueba la publicación y la vigencia. Lee cada nivel y subdivisión junto con su periodo, altitud y orientaciones. Se rechazan los datos incoherentes y los periodos incompletos. La ausencia de datos, un error o un boletín caducado nunca indican peligro bajo. [Boletín completo](https://whiterisk.ch/en/conditions) del [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+    },
+  },
+  swiss_weather_forecast: {
+    input: { locality: 'Zürich', hour: 18 },
+    note: {
+      en: 'If 18:00 has passed in Zurich, add tomorrow’s date in `date`. A missing forecast hour is not interpolated. The autumn clock change can give two UTC times. Missing precipitation does not mean zero. Extract from MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      de: 'Ist es in Zürich schon nach 18 Uhr, gib unter `date` das morgige Datum an. Fehlende Stunden werden nicht interpoliert. Bei der Zeitumstellung im Herbst sind zwei UTC-Zeiten möglich. Fehlende Niederschlagsdaten bedeuten nicht null. Auszug von MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      fr: 'Après 18 h à Zurich, indiquez la date de demain dans `date`. Les heures absentes ne sont pas interpolées. Le passage à l’heure d’hiver peut donner deux heures UTC. Une valeur de précipitations manquante ne signifie pas zéro. Extrait de MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      it: 'Se a Zurigo sono già passate le 18, specifica la data di domani in `date`. Le ore mancanti non vengono interpolate. Al ritorno all’ora solare sono possibili due orari UTC. Un valore mancante delle precipitazioni non equivale a zero. Estratto di MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      rm: 'Suenter las 18 a Turitg, inditgescha la data da damaun en `date`. Las uras che mancan na vegnan betg interpoladas. Tar il midament a l’ura d’enviern èn pussaivlas duas uras UTC. Ina valur da precipitaziuns che manca na signifitga betg nulla. Extract da MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      es: 'Si ya han pasado las 18:00 en Zúrich, indica la fecha de mañana en `date`. No se interpolan horas sin previsión. El cambio al horario de invierno puede devolver dos horas UTC. Si falta el dato de precipitación, no significa que sea cero. Extracto de MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
     },
   },
 };
