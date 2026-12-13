@@ -22,7 +22,7 @@ One Astro 7 project on Cloudflare Workers: the MCP endpoint (`/mcp`) and a stati
 
 ## Tooling
 
-- Node 24 (`.nvmrc`) and the npm version in `package.json`. Pin dependencies exactly, commit the lockfile, install with `npm ci`.
+- Node 24 (`nvm use 24`, see `.nvmrc`). Pin dependencies exactly, commit the lockfile, install with `npm ci`.
 - Complexity ≤ 10, block depth ≤ 3, parameters ≤ 4, nested callbacks ≤ 3, zero warnings. Name helpers after their purpose rather than splitting only to satisfy the linter.
 - Test success and failure paths next to the affected domain in `test/`. Mock providers for CI.
 - Before a change is ready, run `npm run verify` (lint, format check, `astro check`, Vitest, build and Worker dry-run). CI checks; it never rewrites or deploys.

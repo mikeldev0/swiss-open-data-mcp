@@ -174,7 +174,7 @@ The full directory, including sources without a live integration, is in [`src/mc
 
 ## Self-hosting
 
-**Requirements:** Node.js 24 (see `.nvmrc`), the npm version pinned in `package.json`, and a Cloudflare account for deployment.
+**Requirements:** Node.js 24 (`nvm use 24`) and a Cloudflare account for deployment.
 
 ```bash
 git clone https://github.com/mikeldev0/swiss-open-data-mcp.git

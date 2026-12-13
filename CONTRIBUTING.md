@@ -10,7 +10,7 @@ Thanks for helping. Issues and pull requests are welcome.
 
 ## Setup
 
-1. Use Node.js 24 (`nvm use`) and the npm version pinned in `package.json`.
+1. Use Node.js 24 (`nvm use 24`).
 2. Install with `npm ci`, then start with `npm run dev`.
 3. Read [AGENTS.md](AGENTS.md): it lists the architecture, the limits and the lint rules.
 
