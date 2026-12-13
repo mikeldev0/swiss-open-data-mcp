@@ -1,0 +1,26 @@
+---
+title: 'Aktualität und Quellenangaben'
+description: 'Jedes Ergebnis zeigt, woher die Daten stammen, wo sie gelten und wie aktuell sie sind.'
+section: Grundlagen
+order: 5
+---
+
+Jede Aktion liefert dieselbe Struktur:
+
+{envelope}
+
+## Aktualität
+
+| Kennzeichnung | Bedeutung                                                                           |
+| ------------- | ----------------------------------------------------------------------------------- |
+| `live`        | Echtzeitabfrage beim Anbieter, etwa für Abfahrten oder aktuelles Wetter.            |
+| `published`   | Offizielle Veröffentlichung, etwa monatliche Wechselkurse oder ein Registereintrag. |
+| `estimated`   | Berechnung oder Schätzung, etwa Sonnenaufgang oder Fahrpreis.                       |
+
+## Abdeckung
+
+Lokale Quellen gelten nur für ihr Gebiet, etwa Basel-Stadt oder die Stadt Zürich. Stelle ihre Daten nicht als schweizweit gültig dar.
+
+## Quellen zitieren
+
+Nenne bei jeder Antwort `source` und die Aktualität der Daten. Es gelten Lizenz und Bedingungen des Anbieters. Prüfe Abfahrten vor der Reise direkt an der Quelle.

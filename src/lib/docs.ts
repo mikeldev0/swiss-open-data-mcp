@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import { docsText, type DocsText } from '@/i18n/docs';
+import { defaultLocale, localePath, type Locale } from '@/i18n/locales';
+import { messages } from '@/i18n/messages';
+import { actionSummary, referenceLabel } from '@/i18n/reference';
 import { sources } from '@/mcp/catalog';
 import { coreTools, describeTool, endpointPath, queryTool } from '@/mcp/names';
 import { actions, type Action } from '@/mcp/sources';
@@ -60,10 +64,12 @@ export interface ActionDoc extends Action {
 }
 
 /** Docs pages end in a slash, as the static host serves them; other forms redirect. */
-export const docsPath = (slug = '') => (slug ? `/docs/${slug}/` : '/docs/');
+export const docsPath = (slug = '', locale: Locale = defaultLocale) =>
+  localePath(locale, slug && slug !== 'index' ? `/docs/${slug}/` : '/docs/');
 /** The Markdown twin of a docs page: /docs/install/ is /docs/install.md, /docs/ is /docs.md. */
 export const markdownPath = (path: string) => `${path.replace(/\/$/, '')}.md`;
-export const actionPath = (tool: string) => docsPath(`actions/${tool}`);
+export const actionPath = (tool: string, locale: Locale = defaultLocale) =>
+  docsPath(`actions/${tool}`, locale);
 /** Parts of an action shown on both the home page and its docs page. */
 type PairedPart = 'name' | 'description' | 'freshness';
 /**
@@ -75,10 +81,10 @@ export const paired = (part: PairedPart, tool: string) => ({
   'data-vt-tool': tool,
 });
 
-const span = (min?: number, max?: number) => {
+const span = (text: DocsText, min?: number, max?: number) => {
   if (min === undefined && max === undefined) return '';
-  if (min === undefined) return `up to ${max}`;
-  return max === undefined ? `at least ${min}` : `${min}–${max}`;
+  if (min === undefined) return `${text.upTo} ${max}`;
+  return max === undefined ? `${text.atLeast} ${min}` : `${min}–${max}`;
 };
 
 const labeled = (label: string, text: string) => (text ? `${label} ${text}` : '');
@@ -90,26 +96,31 @@ function typeLabel(s: JsonSchema): string {
 }
 
 /** Allowed values and limits in one short phrase, e.g. "1–10, default 5". */
-function limits(s: JsonSchema): string[] {
+function limits(s: JsonSchema, text: DocsText): string[] {
   const values = s.enum ?? s.items?.enum;
   return [
-    values ? `one of ${values.map((v) => `\`${String(v)}\``).join(', ')}` : '',
-    span(s.minimum, s.maximum),
-    labeled('length', span(s.minLength, s.maxLength)),
-    labeled('items', span(s.minItems, s.maxItems)),
-    s.format ? `format ${s.format}` : '',
-    s.default === undefined ? '' : `default \`${JSON.stringify(s.default)}\``,
+    values ? `${text.oneOf} ${values.map((v) => `\`${String(v)}\``).join(', ')}` : '',
+    span(text, s.minimum, s.maximum),
+    labeled(text.length, span(text, s.minLength, s.maxLength)),
+    labeled(text.items, span(text, s.minItems, s.maxItems)),
+    s.format ? `${text.format} ${s.format}` : '',
+    s.default === undefined ? '' : `${text.defaultValue} \`${JSON.stringify(s.default)}\``,
   ].filter(Boolean);
 }
 
-export function params(action: Action): Param[] {
+export function params(action: Action, locale: Locale = defaultLocale): Param[] {
   const schema = z.toJSONSchema(action.input, { io: 'input' }) as JsonSchema;
   const required = new Set(schema.required);
   return Object.entries(schema.properties ?? {}).map(([name, s]) => ({
     name,
     type: typeLabel(s),
     required: required.has(name),
-    details: [s.description, ...limits(s)].filter(Boolean).join('. '),
+    details: [
+      s.description && referenceLabel(s.description, locale).replace(/\.$/, ''),
+      ...limits(s, docsText[locale]),
+    ]
+      .filter(Boolean)
+      .join('. '),
   }));
 }
 
@@ -146,7 +157,8 @@ function exampleArguments(doc: ActionDoc): Record<string, unknown> {
   );
 }
 
-const json = (value: unknown) => JSON.stringify(value, null, 2);
+export const jsonBlock = (value: unknown) =>
+  ['```json', JSON.stringify(value, null, 2), '```'].join('\n');
 const cell = (value: string | number) => String(value).replaceAll('|', '\\|');
 const table = (columns: string[], rows: (string | number)[][]) =>
   [
@@ -155,50 +167,60 @@ const table = (columns: string[], rows: (string | number)[][]) =>
     ...rows.map((row) => `| ${row.map(cell).join(' | ')} |`),
   ].join('\n');
 
-function paramsSection(doc: ActionDoc): string {
-  if (doc.params.length === 0) return '## Parameters\n\nNone.';
-  const rows = doc.params.map((p) => [
+function paramsSection(doc: ActionDoc, locale: Locale): string {
+  const text = docsText[locale];
+  if (doc.params.length === 0) return `## ${text.parameters}\n\n${text.none}`;
+  const rows = params(doc, locale).map((p) => [
     `\`${p.name}\``,
     `\`${p.type}\``,
-    p.required ? 'yes' : 'no',
+    p.required ? text.yes : text.no,
     p.details || '–',
   ]);
-  return `## Parameters\n\n${table(['Name', 'Type', 'Required', 'Details'], rows)}`;
+  return `## ${text.parameters}\n\n${table([text.name, text.type, text.required, text.details], rows)}`;
 }
 
-function callSection(doc: ActionDoc): string {
+function callSection(doc: ActionDoc, text: DocsText): string {
   const args = exampleArguments(doc);
-  const direct = json({ name: doc.tool, arguments: args });
-  const gateway = json({
+  const direct = jsonBlock({ name: doc.tool, arguments: args });
+  const gateway = jsonBlock({
     name: queryTool,
     arguments: { source: doc.source, operation: doc.operation, params: args },
   });
-  const lite = doc.core
-    ? `On \`${endpointPath.lite}\` it is a core tool too, called the same way.`
-    : `On \`${endpointPath.lite}\` call it through the gateway. \`${describeTool}\` returns the same schema.\n\n\`\`\`json\n${gateway}\n\`\`\``;
-  return `## Call it\n\nOn \`${endpointPath.full}\` it is its own tool (\`tools/call\`):\n\n\`\`\`json\n${direct}\n\`\`\`\n\n${lite}`;
+  const directLabel = text.direct.replace('{full}', endpointPath.full);
+  const lite = (doc.core ? text.core : text.gateway)
+    .replace('{lite}', endpointPath.lite)
+    .replace('{describe}', describeTool);
+  return [`## ${text.call}`, directLabel, direct, lite, ...(doc.core ? [] : [gateway])].join(
+    '\n\n',
+  );
 }
 
-function recordingSection({ recording }: ActionDoc): string {
+function recordingSection({ recording }: ActionDoc, locale: Locale): string {
   if (!recording) return '';
-  return `## Recorded answer\n\nRecorded on ${recording.recordedAt} (Europe/Zurich) from ${recording.source}. Live data changes; this shows the shape, not today's values.\n\n${table(recording.columns, recording.rows)}`;
+  const text = docsText[locale];
+  const note = text.recorded
+    .replace('{date}', recording.recordedAt)
+    .replace('{source}', recording.source);
+  const columns = recording.columns.map((column) => referenceLabel(column, locale));
+  return `## ${text.recording}\n\n${note}\n\n${table(columns, recording.rows)}`;
 }
 
 /** Key facts as a list: the docs page shows them as tags, the Markdown twin as text. */
-export function actionFacts(doc: ActionDoc): string {
+export function actionFacts(doc: ActionDoc, locale: Locale = defaultLocale): string {
+  const text = docsText[locale];
   return [
-    `- Freshness: ${doc.freshness}`,
-    `- Coverage: ${doc.coverage}`,
-    `- Source: [${doc.sourceName}](${doc.citation})`,
-    `- Gateway name: \`${doc.source}.${doc.operation}\``,
+    `- ${text.freshness}: ${messages[locale][doc.freshness]}`,
+    `- ${text.coverage}: ${referenceLabel(doc.coverage, locale)}`,
+    `- ${text.source}: [${doc.sourceName}](${doc.citation})`,
+    `- ${text.gatewayName}: \`${doc.source}.${doc.operation}\``,
   ].join('\n');
 }
 
 /** The page body under its title and facts. */
-export function actionBody(doc: ActionDoc): string {
-  const result =
-    '## Result\n\nEvery result is `{ "source", "data", "coverage", "freshness" }`. Cite `source` and say how fresh the data is.';
-  return [paramsSection(doc), callSection(doc), recordingSection(doc), result]
+export function actionBody(doc: ActionDoc, locale: Locale = defaultLocale): string {
+  const text = docsText[locale];
+  const result = `## ${text.result}\n\n${text.resultText}`;
+  return [paramsSection(doc, locale), callSection(doc, text), recordingSection(doc, locale), result]
     .filter(Boolean)
     .join('\n\n');
 }
@@ -208,17 +230,18 @@ export const markdownPage = (title: string, description: string, ...parts: strin
   `# ${title}\n\n${[description, ...parts].filter(Boolean).join('\n\n')}\n`;
 
 /** The overview of every action, grouped as in the sidebar. */
-export function actionsIndexBody(): string {
+export function actionsIndexBody(locale: Locale = defaultLocale): string {
+  const text = docsText[locale];
   return actionGroups
     .map(
       (group) =>
-        `## ${group.label}\n\n${table(
-          ['Action', 'What it answers', 'Freshness', 'Coverage'],
+        `## ${referenceLabel(group.label, locale)}\n\n${table(
+          [text.action, text.answers, text.freshness, text.coverage],
           group.actions.map((a) => [
-            `[\`${a.tool}\`](${actionPath(a.tool)})`,
-            a.description,
-            a.freshness,
-            a.coverage,
+            `[\`${a.tool}\`](${actionPath(a.tool, locale)})`,
+            actionSummary(a, locale),
+            messages[locale][a.freshness],
+            referenceLabel(a.coverage, locale),
           ]),
         )}`,
     )

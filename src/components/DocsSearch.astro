@@ -1,5 +1,12 @@
 ---
+import { docsText } from '@/i18n/docs';
+import { localePath, type Locale } from '@/i18n/locales';
 import LucideIcon from '@/icons/LucideIcon.astro';
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const text = docsText[locale];
 // The search opens from this button, ⌘K or Ctrl K, or /. Without JavaScript it is not shown and
 // the sidebar remains the way around. The form's dialog method closes it: Esc on a keyboard,
 // Cancel on a phone.
@@ -9,10 +16,10 @@ import LucideIcon from '@/icons/LucideIcon.astro';
   class="docs-search-open js-only"
   type="button"
   aria-haspopup="dialog"
-  aria-label="Search docs"
+  aria-label={text.search}
 >
   <LucideIcon name="search" />
-  <span>Search docs…</span>
+  <span>{text.search}…</span>
   <span class="kbd-group">
     <span class="mac-only">
       <kbd>⌘</kbd>
@@ -24,34 +31,44 @@ import LucideIcon from '@/icons/LucideIcon.astro';
     </span>
   </span>
 </button>
-<dialog class="docs-search" aria-label="Search the docs">
+<dialog
+  class="docs-search"
+  data-index={localePath(locale, '/docs/search.json')}
+  aria-label={text.search}
+>
   <form method="dialog" role="search">
     <LucideIcon name="search" />
     <input
       type="search"
-      placeholder="Search guides and actions"
+      placeholder={text.placeholder}
       autocomplete="off"
       spellcheck="false"
-      aria-label="Search the docs"
+      aria-label={text.search}
       aria-controls="docs-search-results"
       aria-autocomplete="list"
       role="combobox"
       aria-expanded="true"
     />
-    <button class="docs-search-close" aria-label="Close search">
+    <button class="docs-search-close" aria-label={text.close}>
       <kbd>Esc</kbd>
-      <span>Cancel</span>
+      <span>{text.cancel}</span>
     </button>
   </form>
-  <ul id="docs-search-results" role="listbox" aria-label="Results"></ul>
-  <p class="docs-search-empty" role="status" hidden></p>
+  <ul id="docs-search-results" role="listbox" aria-label={text.results}></ul>
+  <p
+    class="docs-search-empty"
+    data-missing={text.noResults}
+    data-retry={text.retry}
+    role="status"
+    hidden
+  ></p>
   <footer>
     <span>
       <kbd>↑</kbd>
-      <kbd>↓</kbd> to move
+      <kbd>↓</kbd> {text.move}
     </span>
     <span>
-      <kbd>↵</kbd> to open
+      <kbd>↵</kbd> {text.open}
     </span>
   </footer>
 </dialog>

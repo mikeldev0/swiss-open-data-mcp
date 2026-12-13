@@ -26,6 +26,17 @@ export interface Agent {
   reload: string;
 }
 
+// Shared verbatim by the install prompt and every translation of the setup guide.
+export const setup = {
+  remote: '"swiss-open-data": { "type": "remote", "url": "{url}" }',
+  http: '"swiss-open-data": { "type": "http", "url": "{url}" }',
+  cursor: '"swiss-open-data": { "url": "{url}" }',
+  claw: 'openclaw mcp add swiss-open-data --url {url} --transport streamable-http',
+  probe: 'openclaw mcp doctor swiss-open-data --probe',
+  connector: 'Connect apps → Add a custom connector → Remote HTTPS',
+  claude: 'claude mcp add --transport http --scope user swiss-open-data {url}',
+};
+
 export const agents: Agent[] = [
   {
     id: 'claude-code',
@@ -34,7 +45,7 @@ export const agents: Agent[] = [
     name: 'Claude Code',
     docs: 'https://code.claude.com/docs/en/mcp',
     inspect: ['claude --version', 'claude mcp list'],
-    add: 'run `claude mcp add --transport http --scope user swiss-open-data {url}`',
+    add: `run \`${setup.claude}\``,
     full: 'Tool Search is on: it is on by default and off only when ENABLE_TOOL_SEARCH is "false" in your environment or in the "env" block of your Claude Code settings. Check both; if either says false, or you cannot tell, Tool Search is off.',
     reload: 'Tell me to start a new Claude Code session (or run /mcp) so the server is loaded.',
   },
@@ -47,7 +58,7 @@ export const agents: Agent[] = [
     inspect: ['opencode --version', 'opencode mcp list'],
     // `opencode mcp add` 2.4.5 writes mcp.servers, which its own `mcp list` ignores; the
     // documented shape below connects.
-    add: 'in your global opencode.json (usually ~/.config/opencode/opencode.json), add "swiss-open-data": { "type": "remote", "url": "{url}" } inside the top-level "mcp" object, keeping valid JSON; then check that `opencode mcp list` shows it connected',
+    add: `in your global opencode.json (usually ~/.config/opencode/opencode.json), add ${setup.remote} inside the top-level "mcp" object, keeping valid JSON; then check that \`opencode mcp list\` shows it connected`,
     full: 'Code Mode is on: the "codemode" setting in your global or project opencode.json is absent or true (it defaults to true). If it is false, or your version has no Code Mode, it is off.',
     reload: 'Tell me to restart OpenCode so the server is loaded.',
   },
@@ -92,7 +103,7 @@ export const agents: Agent[] = [
     name: 'VS Code (Copilot)',
     docs: 'https://code.visualstudio.com/docs/copilot/customization/mcp-servers',
     inspect: ['code --version'],
-    add: 'run the command palette action "MCP: Open User Configuration" (or edit the user-profile mcp.json) and add "swiss-open-data": { "type": "http", "url": "{url}" } inside the top-level "servers" object, keeping valid JSON; then check it with "MCP: List Servers"',
+    add: `run the command palette action "MCP: Open User Configuration" (or edit the user-profile mcp.json) and add ${setup.http} inside the top-level "servers" object, keeping valid JSON; then check it with "MCP: List Servers"`,
     reload:
       'Tell me to start the server from "MCP: List Servers" (or reload the window) and open a new chat in agent mode.',
   },
@@ -103,7 +114,7 @@ export const agents: Agent[] = [
     name: 'Grok Build (Cursor)',
     docs: 'https://docs.grok.com/build/agents-window/mcp',
     inspect: [],
-    add: 'in ~/.cursor/mcp.json add "swiss-open-data": { "url": "{url}" } inside the top-level "mcpServers" object, creating the file if it is missing and keeping valid JSON; then check the server under Customize in the Agents Window',
+    add: `in ~/.cursor/mcp.json add ${setup.cursor} inside the top-level "mcpServers" object, creating the file if it is missing and keeping valid JSON; then check the server under Customize in the Agents Window`,
     reload:
       'Tell me to reload the editor or restart the Grok Build session; if the server fails, read the MCP Logs in the Output panel.',
   },
@@ -114,7 +125,7 @@ export const agents: Agent[] = [
     name: 'OpenClaw',
     docs: 'https://docs.openclaw.ai/tools/mcp',
     inspect: ['openclaw --version', 'openclaw mcp --help'],
-    add: 'only if this version provides the mcp command and remote HTTP transport, run `openclaw mcp add swiss-open-data --url {url} --transport streamable-http`; otherwise stop and tell me this version lacks the documented command. After adding, `openclaw mcp doctor swiss-open-data --probe`',
+    add: `only if this version provides the mcp command and remote HTTP transport, run \`${setup.claw}\`; otherwise stop and tell me this version lacks the documented command. After adding, \`${setup.probe}\``,
     reload: 'Tell me to start a new OpenClaw session so the server is loaded.',
   },
   // The vendor documents remote HTTPS and a manual desktop fallback. Not tested end-to-end.
@@ -127,7 +138,7 @@ export const agents: Agent[] = [
     inspect: [],
     check:
       'Check whether Swiss Open Data is already connected. A team admin may block external servers; if so, stop without trying to bypass the policy.',
-    add: 'add Swiss Open Data by its remote HTTPS MCP URL {url}, without credentials. If manual setup is required, ask me to use the desktop app: Connect apps → Add a custom connector → Remote HTTPS, enter the URL and choose Add plugin',
+    add: `add Swiss Open Data by its remote HTTPS MCP URL {url}, without credentials. If manual setup is required, ask me to use the desktop app: ${setup.connector}, enter the URL and choose Add plugin`,
     reload:
       'Use or attach the connector in the next message. If it is not available, stop and say so.',
   },

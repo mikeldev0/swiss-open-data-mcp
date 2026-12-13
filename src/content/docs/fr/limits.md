@@ -1,0 +1,38 @@
+---
+title: 'Limites et erreurs'
+description: 'Limites de fonctionnement du service et messages reçus par un agent en cas d’échec.'
+section: Concepts
+order: 6
+---
+
+## Limites
+
+| Limite                          | Valeur                                                    |
+| ------------------------------- | --------------------------------------------------------- |
+| Requêtes par IP                 | {rateLimit} par minute, puis `429` avec `Retry-After: 60` |
+| Corps de la requête             | {requestKiB} Kio, puis `413`                              |
+| Délai de réponse du fournisseur | {providerSeconds} s                                       |
+| Réponse du fournisseur          | {providerMB} Mo                                           |
+| Taille du résultat              | {resultChars} caractères                                  |
+
+Le paramètre `limit` de chaque action indique le nombre d’éléments autorisé.
+
+## Erreurs HTTP
+
+| État  | Motif                                                  |
+| ----- | ------------------------------------------------------ |
+| `403` | L’en-tête `Origin` indique un autre site.              |
+| `405` | La méthode n’est pas `POST`.                           |
+| `413` | Le corps dépasse la limite.                            |
+| `429` | Trop de requêtes depuis votre IP. Attendez une minute. |
+
+## Erreurs des outils
+
+Un appel échoué renvoie `isError: true` et un message :
+
+- Si les arguments ne respectent pas le schéma, corrigez-les selon le message de validation puis réessayez.
+- `Provider HTTP <status>` : le fournisseur a renvoyé une erreur.
+- `Result too large; lower the limit` : le résultat est trop volumineux.
+- `The upstream data could not be retrieved. Retry later or visit the source directly.` : autre panne, par exemple un délai dépassé.
+
+Le serveur ne remplace jamais une réponse manquante par des données inventées.

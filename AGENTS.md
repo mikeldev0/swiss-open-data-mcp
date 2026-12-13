@@ -18,7 +18,7 @@ One Astro 7 project on Cloudflare Workers: two MCP endpoints, a static multiling
 
 - Follow `src/pages/[...locale].astro` for homepage composition. Use PascalCase components in `src/components/`, paired like `Actions` and `ActionItem`. Use `SectionContainer` for sections with headings. Keep icons in `src/icons/` and logic in `src/lib/`.
 - Share head defaults through `HeadBase`. Keep page-specific metadata in `Layout` and `DocsLayout`.
-- Translate homepage copy in `src/i18n/messages.ts`. Every locale must match the English keys. Derive counts from `src/lib/facts.ts` and action references from the catalogue. English guides live in `src/content/docs/`.
+- Translate homepage copy in `src/i18n/messages.ts`. Every locale must match the English keys. Derive counts from `src/lib/facts.ts` and action references from the catalogue. English guides live in `src/content/docs/`; keep the same filenames and placeholders under `<locale>/`. Translate docs UI in `src/i18n/docs.ts` and action summaries and labels in `src/i18n/reference.ts`. Keep tool names and example payloads unchanged.
 - When docs generation changes, check the same action in HTML, its Markdown twin, the search index and `llms-full.txt`.
 - Only `/mcp`, `/mcp/full` and `/health` run on demand (`export const prerender = false`). Prerender the rest.
 - `siteUrl` in `site.config.ts` is the single source for canonical URLs, hreflang, the sitemap and `llms.txt`.

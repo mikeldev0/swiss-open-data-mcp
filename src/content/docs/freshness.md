@@ -7,14 +7,7 @@ order: 5
 
 Every action returns the same envelope:
 
-```json
-{
-  "source": "https://transport.opendata.ch/",
-  "data": {},
-  "coverage": "Switzerland",
-  "freshness": "live"
-}
-```
+{envelope}
 
 ## Freshness
 

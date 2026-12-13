@@ -1,5 +1,7 @@
 ---
 import { markdownPath } from '@/lib/docs';
+import { docsText } from '@/i18n/docs';
+import { localePath, type Locale } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import LucideIcon from '@/icons/LucideIcon.astro';
 import CopyButton from '@/components/CopyButton.astro';
@@ -7,31 +9,34 @@ import CopyButton from '@/components/CopyButton.astro';
 interface Props {
   /** The page's address; its Markdown twin comes from markdownPath(). */
   path: string;
+  locale: Locale;
   markdown: string | undefined;
 }
 
-const { path, markdown } = Astro.props;
+const { path, markdown, locale } = Astro.props;
+const text = docsText[locale];
+const allPages = localePath(locale, '/llms-full.txt');
 ---
 
 <div class="copy-page">
   <CopyButton
     target="page-markdown"
-    label="Copy page"
-    copiedMessage="Page copied as Markdown"
-    text={messages.en}
+    label={text.copyPage}
+    copiedMessage={text.copiedPage}
+    text={{ ...messages[locale], selected: text.selected, selectedMsg: text.selectedMsg }}
   />
   <details class="copy-menu">
-    <summary aria-label="More ways to read this page">
+    <summary aria-label={text.more}>
       <LucideIcon name="chevron-down" />
     </summary>
     <div class="copy-menu-panel">
       <a href={markdownPath(path)}>
-        View as Markdown
+        {text.markdown}
         <small>{markdownPath(path)}</small>
       </a>
-      <a href="/llms-full.txt">
-        Every page in one file
-        <small>/llms-full.txt</small>
+      <a href={allPages}>
+        {text.allPages}
+        <small>{allPages}</small>
       </a>
     </div>
   </details>

@@ -3,6 +3,11 @@ export const locales = ['en', 'de', 'fr', 'it', 'rm', 'es'] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = 'en';
 
+/** The default locale has no URL prefix. */
+export const localeParam = (locale: Locale) => (locale === defaultLocale ? undefined : locale);
+export const localePath = (locale: Locale, path: string) =>
+  locale === defaultLocale ? path : `/${locale}${path}`;
+
 /** BCP 47 tags for hreflang and the sitemap. */
 export const languageTags: Record<Locale, string> = {
   en: 'en',

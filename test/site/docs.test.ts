@@ -12,6 +12,10 @@ import {
   markdownPath,
   params,
 } from '@/lib/docs';
+import { agents } from '@/lib/agents';
+import { installStep } from '@/i18n/install';
+import { defaultLocale, locales } from '@/i18n/locales';
+import { actionSummary } from '@/i18n/reference';
 import { recordings } from '@/lib/recordings';
 import { coreTools } from '@/mcp/names';
 import { actions } from '@/mcp/sources';
@@ -85,5 +89,32 @@ describe('action docs', () => {
 
   it('write each page as one Markdown document under its title', () => {
     expect(markdownPage('Title', 'Lead.', '', 'Body')).toBe('# Title\n\nLead.\n\nBody\n');
+  });
+});
+
+const blocks = (body: string) => body.match(/```json[\s\S]*?```/g);
+
+describe.each(locales)('docs in %s', (locale) => {
+  const prefix = locale === defaultLocale ? '' : `/${locale}`;
+
+  it('preserves the endpoint in every client’s setup instructions', () => {
+    const url = 'https://example.org/mcp';
+    for (const agent of agents) {
+      const step = installStep(agent, locale, url);
+      expect(step).toContain(url);
+      expect(step).not.toMatch(/\{\w+\}/);
+    }
+  });
+
+  it('keeps canonical slugs, translates every summary and preserves the calls', () => {
+    const overview = actionsIndexBody(locale);
+    expect(markdownPath(docsPath('index', locale))).toBe(`${prefix}/docs.md`);
+    for (const action of actionDocs) {
+      const summary = actionSummary(action, locale);
+      if (locale !== defaultLocale) expect(summary).not.toBe(actionSummary(action, defaultLocale));
+      expect(overview).toContain(summary);
+      expect(overview).toContain(`(${prefix}/docs/actions/${action.tool}/)`);
+      expect(blocks(actionBody(action, locale))).toEqual(blocks(actionBody(action)));
+    }
   });
 });

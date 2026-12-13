@@ -1,0 +1,26 @@
+---
+title: 'Introducción'
+description: 'Un servidor MCP gratuito de solo lectura para consultar datos públicos suizos. Cada respuesta incluye la fuente y el grado de actualidad.'
+section: Primeros pasos
+order: 1
+---
+
+Swiss Open Data MCP es un servidor del [Model Context Protocol](https://modelcontextprotocol.io). Conéctalo una vez para consultar horarios, lugares, el tiempo, ríos, estadísticas del Banco Nacional Suizo, legislación federal y catálogos de datos abiertos. No necesitas cuenta ni clave de API.
+
+## Qué ofrece
+
+- **{actions} acciones** probadas con sus proveedores públicos. Consulta [todas las acciones]({docs}/actions/).
+- **Dos puntos de acceso** al mismo catálogo: `{liteUrl}` ofrece {tools} herramientas y `{fullUrl}`, {fullTools}. [Cómo elegir]({docs}/endpoints/).
+- **Una fuente por respuesta**, con enlace, cobertura y una etiqueta: `live`, `published` o `estimated`. Más sobre [actualidad y citas]({docs}/freshness/).
+
+## Inicio rápido
+
+Añade el servidor con el comando MCP de tu agente. En Claude Code:
+
+{quickStart}
+
+Prueba con «¿Qué trenes salen de Zürich HB en los próximos minutos?». La [guía de instalación]({docs}/install/) incluye los demás agentes.
+
+## Para agentes
+
+Cambia la barra final de cualquier página por `.md` para obtener su versión Markdown, por ejemplo, [{docs}/actions/swiss_departures.md]({docs}/actions/swiss_departures.md). [/llms.txt](/llms.txt) ofrece un índice en inglés y [{llmsFull}]({llmsFull}) reúne todas las páginas en español.

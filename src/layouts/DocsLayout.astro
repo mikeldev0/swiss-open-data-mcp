@@ -1,4 +1,6 @@
 ---
+import { docsText } from '@/i18n/docs';
+import { languageTags, locales, localePath, ogLocales, type Locale } from '@/i18n/locales';
 import { docsPath, markdownPath } from '@/lib/docs';
 import type { MarkdownHeading } from 'astro';
 import { repositoryUrl } from '@root/site.config';
@@ -16,22 +18,27 @@ import '@/styles/docs.css';
 
 interface Props {
   title: string;
+  locale: Locale;
+  slug: string;
   description: string;
   /** The page's address, e.g. /docs/actions/swiss_departures. */
   path: string;
   headings: MarkdownHeading[];
 }
 
-const { title, description, path, headings } = Astro.props;
-const text = messages.en;
+const { title, description, path, headings, locale, slug } = Astro.props;
+const text = messages[locale];
+const docs = docsText[locale];
+const home = localePath(locale, '/');
+const allPages = localePath(locale, '/llms-full.txt');
 const canonical = new URL(path, Astro.site).href;
 const toc = headings.filter((h) => h.depth === 2);
 const ogImage = new URL('/og-docs.png', Astro.site).href;
-const docsHome = new URL(docsPath(), Astro.site).href;
+const docsHome = new URL(docsPath('', locale), Astro.site).href;
 // Search engines and answer engines read the page as a technical article inside the docs.
 const crumbs = [
-  { name: 'Swiss Open Data MCP', item: new URL('/', Astro.site).href },
-  { name: 'Docs', item: docsHome },
+  { name: 'Swiss Open Data MCP', item: new URL(home, Astro.site).href },
+  { name: text.navDocs, item: docsHome },
   ...(canonical === docsHome ? [] : [{ name: title, item: canonical }]),
 ];
 const structuredData = {
@@ -42,7 +49,7 @@ const structuredData = {
       headline: title,
       description,
       url: canonical,
-      inLanguage: 'en',
+      inLanguage: languageTags[locale],
       isPartOf: { '@type': 'WebSite', name: 'Swiss Open Data MCP', url: crumbs[0]?.item },
       encoding: {
         '@type': 'MediaObject',
@@ -65,12 +72,21 @@ const structuredData = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={languageTags[locale]}>
   <head>
     <HeadBase />
-    <title>{`${title} · Swiss Open Data MCP docs`}</title>
+    <title>{`${title} · Swiss Open Data MCP ${text.navDocs}`}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {locales.map((code) => (
+      <link
+        rel="alternate"
+        hreflang={languageTags[code]}
+        href={new URL(docsPath(slug, code), Astro.site)}
+      />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={new URL(docsPath(slug), Astro.site)} />
+    <meta property="og:locale" content={ogLocales[locale]} />
     <link rel="alternate" type="text/markdown" href={markdownPath(path)} />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Swiss Open Data MCP" />
@@ -82,7 +98,7 @@ const structuredData = {
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Swiss Open Data MCP docs: every action documented from its schema, with a recorded swiss_departures answer from Zürich HB."
+      content={`Swiss Open Data MCP · ${text.navDocs} · swiss_departures · Zürich HB`}
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -97,19 +113,19 @@ const structuredData = {
     </a>
     <header class="top">
       <div class="docs-bar">
-        <a class="brand" href="/">
+        <a class="brand" href={home}>
           <BrandIcon />
           <span>Swiss Open Data MCP</span>
         </a>
         <span class="docs-sep" aria-hidden="true">
           /
         </span>
-        <a class="docs-home docs-link" href={docsPath()}>
-          Docs
+        <a class="docs-home docs-link" href={docsPath('', locale)}>
+          {text.navDocs}
         </a>
-        <DocsSearch />
-        <nav aria-label="Site">
-          <a href="/">Home</a>
+        <DocsSearch locale={locale} />
+        <nav aria-label={text.navPrimary}>
+          <a href={home}>{docs.home}</a>
           <a href="/llms.txt">llms.txt</a>
           <a href={repositoryUrl}>GitHub</a>
         </nav>
@@ -127,7 +143,7 @@ const structuredData = {
           type="button"
           aria-expanded="false"
           aria-controls="docs-nav"
-          aria-label="Menu"
+          aria-label={text.navMenu}
           hidden
         >
           <span></span>
@@ -135,7 +151,7 @@ const structuredData = {
       </div>
     </header>
     <div class="docs-shell">
-      <DocsNav current={path} />
+      <DocsNav locale={locale} slug={slug} current={path} />
       <script is:inline>
         // Before first paint: the sidebar keeps its scroll between pages, so it never jumps.
         (() => {
@@ -144,7 +160,7 @@ const structuredData = {
           try {
             nav.scrollTop = Number(sessionStorage.getItem('docs-nav-scroll') ?? 0);
             // The current page stays in view; only the sidebar scrolls, never the page.
-            const link = nav.querySelector('[aria-current]');
+            const link = nav.querySelector('.docs-nav-group [aria-current]');
             const top = link ? link.offsetTop : 0;
             if (top < nav.scrollTop || top > nav.scrollTop + nav.clientHeight - 48)
               nav.scrollTop = top - nav.clientHeight / 2;
@@ -157,10 +173,10 @@ const structuredData = {
       <main id="main" class="docs-main">
         <slot />
       </main>
-      <aside class="docs-toc" id="docs-toc" aria-label="On this page">
+      <aside class="docs-toc" id="docs-toc" aria-label={docs.toc}>
         {toc.length > 0 && (
           <div>
-            <p class="docs-toc-title">On this page</p>
+            <p class="docs-toc-title">{docs.toc}</p>
             <ul class="docs-toc-list">
               {toc.map((h) => (
                 <li>
@@ -171,16 +187,16 @@ const structuredData = {
           </div>
         )}
         <div class="docs-agents">
-          <p>For agents</p>
+          <p>{docs.agents}</p>
           <ul>
             <li>
-              <a href={markdownPath(path)}>This page as Markdown</a>
+              <a href={markdownPath(path)}>{docs.markdown}</a>
             </li>
             <li>
               <a href="/llms.txt">llms.txt</a>
             </li>
             <li>
-              <a href="/llms-full.txt">llms-full.txt</a>
+              <a href={allPages}>llms-full.txt</a>
             </li>
           </ul>
         </div>
@@ -189,12 +205,12 @@ const structuredData = {
     <template id="code-copy">
       <CopyButton
         target=""
-        label="Copy code"
-        copiedMessage="Code copied"
+        label={docs.copyCode}
+        copiedMessage={docs.copiedCode}
         text={{
           ...text,
-          selected: 'Selected',
-          selectedMsg: 'Code selected. Use your device’s Copy command.',
+          selected: docs.selected,
+          selectedMsg: docs.selectedMsg,
         }}
         iconOnly
       />

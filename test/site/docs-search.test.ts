@@ -26,6 +26,11 @@ describe('docs search', () => {
     ]);
   });
 
+  it('matches localized results even without accents', () => {
+    const intro = page('Introducción', { description: 'Zürich', path: '/es/docs/' });
+    expect(searchDocs([intro], 'introduccion zurich')).toEqual([intro]);
+  });
+
   it('ranks a title match above a match in the description', () => {
     expect(searchDocs(pages, 'departures').map((p) => p.title)).toEqual([
       'swiss_departures',
@@ -55,12 +60,15 @@ it('retries failed index loads and shares the successful request', async () => {
     .mockResolvedValueOnce(Response.json(pages));
   vi.stubGlobal('fetch', request);
   try {
-    await expect(loadIndex()).resolves.toBeUndefined();
-    await expect(loadIndex()).resolves.toBeUndefined();
-    await expect(loadIndex()).resolves.toBeUndefined();
-    await expect(Promise.all([loadIndex(), loadIndex()])).resolves.toEqual([pages, pages]);
-    await expect(loadIndex()).resolves.toEqual(pages);
+    await expect(loadIndex('/es/docs/search.json')).resolves.toBeUndefined();
+    await expect(loadIndex('/es/docs/search.json')).resolves.toBeUndefined();
+    await expect(loadIndex('/es/docs/search.json')).resolves.toBeUndefined();
+    await expect(
+      Promise.all([loadIndex('/es/docs/search.json'), loadIndex('/es/docs/search.json')]),
+    ).resolves.toEqual([pages, pages]);
+    await expect(loadIndex('/es/docs/search.json')).resolves.toEqual(pages);
     expect(request).toHaveBeenCalledTimes(4);
+    expect(request).toHaveBeenCalledWith('/es/docs/search.json');
   } finally {
     vi.unstubAllGlobals();
   }

@@ -17,9 +17,7 @@ Swiss Open Data MCP is a [Model Context Protocol](https://modelcontextprotocol.i
 
 Add the server to your agent with its own MCP command. For Claude Code:
 
-```sh
-claude mcp add --transport http --scope user swiss-open-data {liteUrl}
-```
+{quickStart}
 
 Then ask a question, for example _What leaves Zürich HB in the next few minutes?_ [Install](/docs/install/) covers the other agents.
 
