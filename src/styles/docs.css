@@ -302,6 +302,8 @@
   margin: 48px 0 12px;
   font-size: 1.125rem;
   letter-spacing: -0.01em;
+}
+.prose :is(h2, h3) {
   scroll-margin-top: 80px;
 }
 .prose h3 {
@@ -447,16 +449,15 @@
   display: grid;
   gap: 6px;
 }
-.docs-toc a,
-.toc-sheet a {
+.docs-toc a {
   color: var(--muted);
   text-decoration: none;
 }
-.docs-toc a:hover,
-.toc-sheet a:hover {
+.docs-toc a:hover {
   color: var(--ink);
 }
 
+.docs-toc .subsection,
 .toc-trigger {
   display: none;
 }
@@ -472,17 +473,34 @@
   background: var(--panel);
   color: var(--ink);
   overscroll-behavior: contain;
-  font-size: 15px;
+  font-size: 14px;
+}
+.toc-sheet ul {
+  gap: 0;
 }
 .toc-sheet form,
 .toc-sheet a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 44px;
+  min-height: 36px;
+}
+.toc-sheet a {
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 500;
+}
+.toc-sheet .subsection a {
+  padding-left: 16px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.toc-sheet button:not(:focus-visible) {
+  position: absolute;
+  clip-path: inset(50%);
 }
 .toc-sheet button {
-  min-height: 44px;
+  min-height: 36px;
   padding: 0;
   border: 0;
   background: none;

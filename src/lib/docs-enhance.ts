@@ -57,7 +57,9 @@ function contentsSheet(): void {
   });
   dialog.appendChild(list.cloneNode(true));
   dialog.addEventListener('click', (event) => {
-    if (event.target instanceof HTMLAnchorElement) dialog.close();
+    // Older mobile browsers ignore closedby. This sheet spans the full width.
+    const outside = event.target === dialog && event.clientY < dialog.getBoundingClientRect().top;
+    if (outside || event.target instanceof HTMLAnchorElement) dialog.close();
   });
 }
 
