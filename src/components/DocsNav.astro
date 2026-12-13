@@ -49,9 +49,9 @@ const here = (path: string) => (path === current ? 'page' : undefined);
           <details open>
             <summary>
               {referenceLabel(group.label, locale)}
-              <span>{group.actions.length}</span>
+              <span data-action-count>{group.actions.length}</span>
             </summary>
-            <ul class="docs-nav-tools">
+            <ul class="docs-nav-tools" data-action-list>
               {group.actions.map((a) => (
                 <li>
                   <a
