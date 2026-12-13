@@ -1,4 +1,7 @@
 <script is:inline>
+  // An incoming transition can be skipped before pagereveal gets a transition object.
+  document.activeViewTransition?.ready.catch(() => {});
+
   // Pairs the parts of one action that both pages show (marked with paired() in src/lib/docs.ts),
   // so only those fly between the home page and the action's docs page. Each side names only the
   // parts it shows; a part missing on either side moves with the rest of the page. Inline in

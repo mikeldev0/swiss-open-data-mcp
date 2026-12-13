@@ -228,6 +228,9 @@
   width: 14px;
   height: 14px;
 }
+.copy-menu:not([open]) .copy-menu-panel {
+  display: none;
+}
 .copy-menu-panel {
   position: absolute;
   right: 0;
