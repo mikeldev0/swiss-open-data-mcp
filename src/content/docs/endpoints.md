@@ -12,6 +12,10 @@ Both endpoints speak Streamable HTTP (`POST`, JSON responses) and serve the same
 | `{liteUrl}` | {tools}     | Every client. Core tools plus a gateway that reaches every other action. |
 | `{fullUrl}` | {fullTools} | Clients that load MCP tools on demand, such as tool search.              |
 
+The table counts read-only tools. With `swiss_send_feedback` enabled, `tools/list` returns {toolsWithFeedback} tools on Lite and {fullToolsWithFeedback} on Full.
+
+You can query {live} of the {sources} indexed sources. The rest are listed for reference.
+
 ## Lite
 
 Lite keeps your agent's context small: it loads a schema only for the action it needs. It lists two kinds of tool.

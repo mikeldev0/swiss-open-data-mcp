@@ -12,6 +12,10 @@ Ambas usan Streamable HTTP (`POST` y respuestas JSON) y permiten las mismas {act
 | `{liteUrl}` | {tools}      | Con cualquier cliente. Incluye herramientas básicas y una pasarela para el resto.     |
 | `{fullUrl}` | {fullTools}  | Con clientes que cargan herramientas MCP bajo demanda, por ejemplo mediante búsqueda. |
 
+La tabla cuenta solo las herramientas de lectura. Con `swiss_send_feedback` activado, `tools/list` devuelve {toolsWithFeedback} herramientas en Lite y {fullToolsWithFeedback} en Full.
+
+Puedes consultar {live} de las {sources} fuentes del catálogo. Las demás solo figuran como referencia.
+
 ## Lite
 
 El agente solo carga el esquema que necesita y ahorra contexto. Las herramientas básicas responden directamente a las preguntas frecuentes:

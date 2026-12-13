@@ -43,8 +43,8 @@ Switzerland publishes a lot of useful public data, but every provider has its ow
 | **Free, no account, no key** | Add one URL and start asking.                                                                |
 | **Cited results**            | Every answer links to its source and says if the data is `live`, `published` or `estimated`. |
 | **Bounded data reads**       | Fixed provider hosts, Zod-validated input, capped time, size and requests per IP.            |
-| **Small context footprint**  | `/mcp` lists 11 data tools; source schemas load only when the agent asks for them.           |
-| **58 data sources**          | 32 live, the rest catalogued. Also exposed as MCP resources (`swiss://sources/{id}`).        |
+| **Small context footprint**  | Lite loads extra source schemas only when the agent asks for them.                           |
+| **Source directory**         | Browse both connected and catalogue-only sources via `swiss://sources/{id}`.                 |
 
 ## Quick start
 
@@ -79,12 +79,14 @@ codex mcp add swiss-open-data --url https://swissdatamcp.ch/mcp
 
 ### Which endpoint?
 
-| Endpoint    | Tools | Use it when                                                                                                                                                          |
-| ----------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/mcp`      | 11    | **Default for compatible Streamable HTTP MCP clients.** Long-tail sources go through `swiss_find_sources` → `swiss_describe_source` → `swiss_query_source`.          |
-| `/mcp/full` | 43    | Your client loads tools on demand (Claude Code Tool Search, OpenCode Code Mode, Codex deferred tools, Antigravity lazy loading). Every action is its own typed tool. |
+[Compare current tool, action and source counts](https://swissdatamcp.ch/docs/endpoints/). The table there is built from the server registry and source catalogue.
 
-Both share the same validators, adapters and limits. The six-second timeout applies to each provider request, not the whole tool call. A fare lookup, for example, searches for the journey before requesting its price. These counts cover read-only tools. The hosted endpoints also offer `swiss_send_feedback` (12 tools on Lite, 44 on Full). Use it only with explicit user approval.
+| Endpoint    | Use it when                                                                                                                                                          |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/mcp`      | **Default for compatible Streamable HTTP MCP clients.** Long-tail sources go through `swiss_find_sources` → `swiss_describe_source` → `swiss_query_source`.          |
+| `/mcp/full` | Your client loads tools on demand (Claude Code Tool Search, OpenCode Code Mode, Codex deferred tools, Antigravity lazy loading). Every action is its own typed tool. |
+
+Both share the same validators, adapters and limits. The six-second timeout applies to each provider request, not the whole tool call. A fare lookup, for example, searches for the journey before requesting its price. Use the optional `swiss_send_feedback` tool only with explicit user approval.
 
 <details>
 <summary><b>Client compatibility: setup tested vs. documented only</b></summary>
@@ -120,7 +122,7 @@ Both share the same validators, adapters and limits. The six-second timeout appl
 
 ## Tools
 
-Core tools, available on both endpoints:
+Tools on Lite. Full exposes the individual actions instead of the source gateway:
 
 | Tool                                              | What it does                                                                                   |
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -131,7 +133,7 @@ Core tools, available on both endpoints:
 | `swiss_catalog_search`                            | Search opendata.swiss, Zürich, Basel, St. Gallen, Basel-Landschaft, Thurgau and SBB catalogues |
 | `swiss_open_dataset_records`                      | Read records from an Opendatasoft portal                                                       |
 | `swiss_find_actions`                              | Find the right action; returns up to 3 short cards                                             |
-| `swiss_find_sources`                              | Search the directory of 58 sources                                                             |
+| `swiss_find_sources`                              | Search the source directory                                                                    |
 | `swiss_describe_source`                           | One source's link, terms, operations and JSON Schemas                                          |
 | `swiss_query_source`                              | Run one operation of a live source                                                             |
 
@@ -204,7 +206,7 @@ src/
 ├── mcp/                  # MCP server, framework-free TypeScript
 │   ├── handler.ts        # Streamable HTTP endpoint: origin, method, rate and body limits
 │   ├── http.ts           # Provider client: fixed hosts, timeouts and size limits
-│   ├── catalog.ts        # Directory of 58 sources (live or catalogue_only)
+│   ├── catalog.ts        # Source directory (live or catalogue_only)
 │   ├── server.ts         # Tool registration, annotations and error policy
 │   ├── tools/            # Core and gateway tools
 │   └── sources/          # Operations behind swiss_query_source
