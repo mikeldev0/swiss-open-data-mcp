@@ -6,6 +6,7 @@ import { actions, type Action } from '@/mcp/sources';
 const aliases: Readonly<Record<string, string>> = {
   transport:
     'train timetable|train departures|next train|bus schedule|zugabfahrten|fahrplan|horaire train|départs|orario treni|partenze treno|salidas de tren|horario autobús|traffic public|tren',
+  slf: 'avalanche|avalanches|avalanche danger|lawinenbulletin|lawinengefahr|danger d’avalanche|pericolo valanghe|valanghe|lavinas|privel da lavinas|aludes|avalanchas|alud',
   rivers:
     'river flow|river level|water temperature|abfluss|pegel|wassertemperatur|débit rivière|niveau rivière|portata fiume|livello fiume|caudal río|nivel río|Aare|Rhône|Rhine|Rhein',
   meteoswiss:
@@ -20,6 +21,8 @@ const aliases: Readonly<Record<string, string>> = {
   'geo-layers': 'radon|solar roof|solardach|toit solaire|tetto solare|tejado solar',
   'energy-charts':
     'spot price|electricity price|strompreis|prix électricité|prezzo elettricità|precio electricidad',
+  zefix:
+    'zefix|company|companies|commercial register|legal name|uid|handelsregister|firmenname|firma|unternehmen|registre du commerce|raison sociale|entreprise|registro di commercio|ragione sociale|azienda|register da commerzi|interpresa|registro mercantil|razón social|empresa',
   parliament: 'parliamentary motion|parlament|parlement|parlamento|moción',
   'shared-mobility':
     'bike sharing|shared bikes|leihvelo|vélo partagé|bici condivisa|bicicleta compartida',
@@ -99,6 +102,7 @@ const actionAliases: Readonly<Record<string, string>> = {
 // Source intents are only inherited when they describe this particular operation.
 // For example, "altitude" must not also match the address search at the same provider.
 const aliasSourceByAction: Readonly<Record<string, string>> = {
+  swiss_avalanche_bulletin: 'slf',
   swiss_postal_codes: 'openplz',
   swiss_map_layer_at_point: 'geo-layers',
   swiss_shared_mobility_nearby: 'shared-mobility',
@@ -106,6 +110,7 @@ const aliasSourceByAction: Readonly<Record<string, string>> = {
   swiss_weather_forecast: 'met-norway',
   swiss_electricity_spot_price: 'energy-charts',
   swiss_parliament_search: 'parliament',
+  swiss_company_lookup: 'zefix',
   swiss_zurich_waste_calendar: 'openerz',
   swiss_food_product: 'openfoodfacts',
   swiss_species_count: 'gbif',

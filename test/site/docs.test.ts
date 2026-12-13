@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import {
   actionBody,
   actionDocs,
@@ -15,7 +16,7 @@ import {
 import { agents } from '@/lib/agents';
 import { installStep } from '@/i18n/install';
 import { defaultLocale, locales } from '@/i18n/locales';
-import { actionSummary } from '@/i18n/reference';
+import { actionFallback, actionGuidance, actionSummary } from '@/i18n/reference';
 import { recordings } from '@/lib/recordings';
 import { coreTools } from '@/mcp/names';
 import { actions } from '@/mcp/sources';
@@ -106,15 +107,64 @@ describe.each(locales)('docs in %s', (locale) => {
     }
   });
 
-  it('keeps canonical slugs, translates every summary and preserves the calls', () => {
+  it('shows a localized, undated forecast example', () => {
+    const action = doc('swiss_weather_forecast');
+    const { input, note } = actionGuidance[action.tool]!;
+    expect(action.input.safeParse(input).success).toBe(true);
+    expect(actionFallback(action, locale)).toBeUndefined();
+    const body = actionBody(action, locale);
+    expect(body).toContain(note[locale]);
+    expect(body).not.toContain('2026-12-14');
+    if (locale !== defaultLocale) expect(note[locale]).not.toBe(note.en);
+  });
+
+  it('uses a runnable SLF example without publishing stale danger levels', () => {
+    const action = doc('swiss_avalanche_bulletin');
+    expect(actionFallback(action, locale)).toBeUndefined();
+    const { input, note } = actionGuidance[action.tool]!;
+    expect(action.input.safeParse(input).success).toBe(true);
+    const body = actionBody(action, locale);
+    expect(body).toContain(note[locale]);
+    expect(body).toContain('46.802');
+    expect(body).not.toContain('dangerRatings');
+    if (locale !== defaultLocale) expect(note[locale]).not.toBe(note.en);
+  });
+
+  it('keeps canonical slugs, nonempty summaries and the same calls', () => {
     const overview = actionsIndexBody(locale);
     expect(markdownPath(docsPath('index', locale))).toBe(`${prefix}/docs.md`);
     for (const action of actionDocs) {
       const summary = actionSummary(action, locale);
-      if (locale !== defaultLocale) expect(summary).not.toBe(actionSummary(action, defaultLocale));
+      expect(summary.trim()).not.toBe('');
       expect(overview).toContain(summary);
       expect(overview).toContain(`(${prefix}/docs/actions/${action.tool}/)`);
       expect(blocks(actionBody(action, locale))).toEqual(blocks(actionBody(action)));
+    }
+  });
+});
+
+describe('action translation notice', () => {
+  const departures = doc('swiss_departures');
+  const newAction = { ...departures, tool: 'swiss_new_action' };
+
+  it('uses the English summary only when a translation is missing', () => {
+    expect(actionSummary(newAction, 'es')).toBe(newAction.description);
+    expect(actionFallback(newAction, 'es')).toBe('summary');
+    expect(actionFallback(newAction, 'en')).toBeUndefined();
+  });
+
+  it('distinguishes English details from an untranslated summary', () => {
+    const input = departures.input.extend({ platform: z.string().describe('Platform at arrival') });
+    const mixed = { ...departures, input, params: params({ ...departures, input }) };
+    expect(actionFallback(mixed, 'es')).toBe('details');
+    expect(actionBody(mixed, 'es')).toContain('Platform at arrival');
+    expect(actionFallback({ ...departures, coverage: 'New coverage' }, 'es')).toBe('details');
+  });
+
+  it('ignores technical identifiers and explicit identical translations such as French Train', () => {
+    for (const locale of locales) {
+      expect(actionFallback(departures, locale)).toBeUndefined();
+      expect(actionFallback(doc('swiss_exchange_rates'), locale)).toBeUndefined();
     }
   });
 });
