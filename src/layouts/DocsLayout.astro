@@ -3,7 +3,7 @@ import { docsPath, markdownPath } from '@/lib/docs';
 import type { MarkdownHeading } from 'astro';
 import { repositoryUrl } from '@root/site.config';
 import DocsNav from '@/components/DocsNav.astro';
-import HeadIcons from '@/components/HeadIcons.astro';
+import HeadBase from '@/components/HeadBase.astro';
 import PageTransitions from '@/components/PageTransitions.astro';
 import ThemeScript from '@/components/ThemeScript.astro';
 import { messages } from '@/i18n/messages';
@@ -65,17 +65,7 @@ const structuredData = {
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)" />
-    <link
-      rel="preload"
-      href="/fonts/hanken-grotesk-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <HeadBase />
     <title>{`${title} · Swiss Open Data MCP docs`}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -95,7 +85,6 @@ const structuredData = {
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
-    <HeadIcons />
     <ThemeScript />
     <PageTransitions />
     <link rel="expect" href="#docs-toc" blocking="render" />

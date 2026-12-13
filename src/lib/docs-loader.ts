@@ -21,6 +21,8 @@ interface Page {
   body: string;
   /** Markdown only the twin carries, above the body; the page shows it another way. */
   facts?: string;
+  /** HTML already rendered while reading the frontmatter, so guides render once. */
+  rendered?: Awaited<ReturnType<LoaderContext['renderMarkdown']>>;
 }
 
 const guidesDir = 'src/content/docs/';
@@ -64,11 +66,12 @@ async function guides(context: LoaderContext, values: Record<string, string>): P
     files.map(async (file) => {
       const raw = await readFile(new URL(file, dir), 'utf8');
       const text = raw.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
-      const { metadata } = await context.renderMarkdown(text);
+      const rendered = await context.renderMarkdown(text);
       return {
         id: file.replace(/\.md$/, ''),
-        data: metadata?.frontmatter as Page['data'],
+        data: rendered.metadata?.frontmatter as Page['data'],
         body: text.replace(frontmatter, '').trim(),
+        rendered,
       };
     }),
   );
@@ -113,7 +116,7 @@ export function docsLoader(): Loader {
           id: page.id,
           data,
           body: markdownPage(page.data.title, page.data.description, page.facts ?? '', page.body),
-          rendered: await renderMarkdown(page.body),
+          rendered: page.rendered ?? (await renderMarkdown(page.body)),
         });
       }
     },

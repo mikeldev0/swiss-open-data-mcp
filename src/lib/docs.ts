@@ -65,7 +65,7 @@ export const docsPath = (slug = '') => (slug ? `/docs/${slug}/` : '/docs/');
 export const markdownPath = (path: string) => `${path.replace(/\/$/, '')}.md`;
 export const actionPath = (tool: string) => docsPath(`actions/${tool}`);
 /** Parts of an action shown on both the home page and its docs page. */
-export type PairedPart = 'name' | 'description' | 'freshness';
+type PairedPart = 'name' | 'description' | 'freshness';
 /**
  * Marks a part for the page transition. src/components/PageTransitions.astro names it only when
  * the page on the other side shows the same part, so nothing flies in from nowhere.

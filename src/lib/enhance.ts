@@ -2,6 +2,7 @@
 import { endpointPath } from '@/mcp/names';
 import { agents, installPrompt, manualConfig } from '@/lib/agents';
 import { copyButtons } from '@/lib/copy';
+import { closeOnEscape } from '@/lib/details';
 import { enableDemo } from '@/lib/demo-view';
 import { themeToggle } from '@/lib/theme';
 
@@ -39,11 +40,7 @@ function agentPicker(): void {
   const picker = document.querySelector<HTMLDetailsElement>('.picker');
   if (!picker) return;
   picker.addEventListener('change', () => (picker.open = false));
-  picker.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !picker.open) return;
-    picker.open = false;
-    picker.querySelector('summary')?.focus();
-  });
+  closeOnEscape(picker);
 }
 
 export function enhance(): void {

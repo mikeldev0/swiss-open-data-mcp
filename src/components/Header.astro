@@ -3,6 +3,7 @@ import BrandIcon from '@/icons/BrandIcon.astro';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import type { Locale } from '@/i18n/locales';
 import type { Messages } from '@/i18n/messages';
+import { docsPath } from '@/lib/docs';
 import LucideIcon from '@/icons/LucideIcon.astro';
 import LanguageSelector from '@/components/LanguageSelector.astro';
 
@@ -12,7 +13,7 @@ interface Props {
 }
 
 const { locale, text } = Astro.props;
-// Absolute, so the section links also work from pages other than the home page (the 404).
+// Section links point at the home page, so they work from every page that shows this header.
 const home = getRelativeLocaleUrl(locale);
 ---
 
@@ -29,7 +30,7 @@ const home = getRelativeLocaleUrl(locale);
       <a href={`${home}#install`}>{text.navInstall}</a>
       <a href={`${home}#demo`}>{text.navDemo}</a>
       <a href={`${home}#actions`}>{text.navActions}</a>
-      <a class="docs-link" href="/docs/">
+      <a class="docs-link" href={docsPath()}>
         {text.navDocs}
       </a>
       <LanguageSelector current={locale} />

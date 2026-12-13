@@ -1,22 +1,29 @@
 // Progressive enhancement for the docs: every page reads and navigates without JavaScript.
 import { copyButtons } from '@/lib/copy';
+import { closeOnEscape } from '@/lib/details';
 import { themeToggle } from '@/lib/theme';
 
-/** Adds a copy button to each code block. */
+/** Adds a [data-copy] button to each code block; copyButtons() wires it like every other. */
 function codeCopy(): void {
-  for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
+  for (const [index, code] of document.querySelectorAll('.prose pre > code').entries()) {
+    code.id ||= `code-${index + 1}`;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'code-copy';
-    button.textContent = 'Copy';
-    button.addEventListener('click', () => {
-      const code = pre.querySelector('code')?.textContent ?? '';
-      void navigator.clipboard.writeText(code).then(() => {
-        button.textContent = 'Copied';
-        setTimeout(() => (button.textContent = 'Copy'), 1500);
-      });
+    button.hidden = true;
+    Object.assign(button.dataset, {
+      copy: code.id,
+      label: 'Copy',
+      copied: 'Copied',
+      selected: 'Selected',
+      copiedMsg: 'Code copied',
+      selectedMsg: 'Code selected. Press Ctrl+C or ⌘C to copy it.',
     });
-    pre.appendChild(button);
+    const label = document.createElement('span');
+    label.dataset['copyLabel'] = '';
+    label.textContent = 'Copy';
+    button.appendChild(label);
+    code.parentElement?.appendChild(button);
   }
 }
 
@@ -41,17 +48,13 @@ function copyMenu(): void {
   document.addEventListener('click', (event) => {
     if (!menuEl.contains(event.target as Node)) menuEl.open = false;
   });
-  menuEl.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !menuEl.open) return;
-    menuEl.open = false;
-    menuEl.querySelector('summary')?.focus();
-  });
+  closeOnEscape(menuEl);
 }
 
 export function docsEnhance(): void {
   themeToggle();
-  copyButtons();
   codeCopy();
+  copyButtons();
   menu();
   copyMenu();
 }

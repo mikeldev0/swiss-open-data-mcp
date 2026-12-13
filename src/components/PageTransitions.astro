@@ -1,54 +1,32 @@
 <script is:inline>
   // Pairs the parts of one action that both pages show (marked with paired() in src/lib/docs.ts),
-  // so only those fly between the home page and the action's docs page. A part missing on either
-  // side gets no name and moves with the rest of the page. Inline in <head>, so it is listening
-  // before the first paint; one global object keeps its names together.
+  // so only those fly between the home page and the action's docs page. Each side names only the
+  // parts it shows; a part missing on either side moves with the rest of the page. Inline in
+  // <head>, so it listens before the first paint.
   const pairedTransition = {
-    key: 'paired-transition',
-    actionOf: (url) => /^\/docs\/actions\/([\w-]+)\/?$/.exec(new URL(url).pathname)?.[1],
-    isHome: (url) => /^\/([a-z]{2}\/?)?$/.test(new URL(url).pathname),
-    shown: (tool) =>
-      [...document.querySelectorAll(`[data-vt-tool="${tool}"]`)].filter((e) => e.checkVisibility()),
-    name(parts, on) {
-      for (const e of parts)
-        e.style.viewTransitionName = on ? `${e.dataset.vt}-${e.dataset.vtTool}` : '';
+    actionOf: (url) =>
+      url ? /^\/docs\/actions\/([\w-]+)\/?$/.exec(new URL(url).pathname)?.[1] : undefined,
+    isHome: (url) => Boolean(url) && /^\/([a-z]{2}\/?)?$/.test(new URL(url).pathname),
+    // The action shown on both pages: the one being opened, or the one being left for home.
+    tool(from, to) {
+      return this.actionOf(to) ?? (this.isHome(to) ? this.actionOf(from) : undefined);
     },
-    save(value) {
-      try {
-        if (value) sessionStorage.setItem(this.key, JSON.stringify(value));
-        else sessionStorage.removeItem(this.key);
-      } catch {}
-    },
-    take() {
-      try {
-        const value = JSON.parse(sessionStorage.getItem(this.key) ?? 'null');
-        sessionStorage.removeItem(this.key);
-        return value;
-      } catch {
-        return null;
-      }
-    },
-    // Leaving: to an action's page, or from it back home, name the one action both pages show.
-    swap(event) {
-      this.name(document.querySelectorAll('[data-vt-tool]'), false);
-      this.save(null);
-      const to = event.activation?.entry?.url;
-      if (!event.viewTransition || !to) return;
-      const tool = this.actionOf(to) ?? (this.isHome(to) ? this.actionOf(location.href) : null);
-      const parts = tool ? this.shown(tool) : [];
-      if (parts.length === 0) return;
-      this.name(parts, true);
-      this.save({ tool, parts: parts.map((e) => e.dataset.vt) });
-    },
-    // Arriving: name only the parts the previous page named and this page shows.
-    reveal(event) {
-      const saved = this.take();
-      if (!event.viewTransition || !saved) return;
-      const parts = this.shown(saved.tool).filter((e) => saved.parts.includes(e.dataset.vt));
-      this.name(parts, true);
-      event.viewTransition.finished.finally(() => this.name(parts, false));
+    name(event, from, to) {
+      const tool = event.viewTransition ? this.tool(from, to) : undefined;
+      if (!tool) return;
+      const parts = [...document.querySelectorAll(`[data-vt-tool="${tool}"]`)].filter((e) =>
+        e.checkVisibility(),
+      );
+      for (const e of parts) e.style.viewTransitionName = `${e.dataset.vt}-${tool}`;
+      event.viewTransition.finished.finally(() => {
+        for (const e of parts) e.style.viewTransitionName = '';
+      });
     },
   };
-  addEventListener('pageswap', (event) => pairedTransition.swap(event));
-  addEventListener('pagereveal', (event) => pairedTransition.reveal(event));
+  addEventListener('pageswap', (event) =>
+    pairedTransition.name(event, location.href, event.activation?.entry?.url),
+  );
+  addEventListener('pagereveal', (event) =>
+    pairedTransition.name(event, navigation.activation?.from?.url, location.href),
+  );
 </script>

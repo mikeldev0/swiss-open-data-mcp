@@ -4,7 +4,7 @@ import { repositoryUrl } from '@root/site.config';
 import type { Messages } from '@/i18n/messages';
 import { languageTags, locales, ogLocales, type Locale } from '@/i18n/locales';
 import { faq, tools } from '@/lib/facts';
-import HeadIcons from '@/components/HeadIcons.astro';
+import HeadBase from '@/components/HeadBase.astro';
 import Header from '@/components/Header.astro';
 import PageTransitions from '@/components/PageTransitions.astro';
 import ThemeScript from '@/components/ThemeScript.astro';
@@ -70,17 +70,7 @@ const structuredData = {
 <!doctype html>
 <html lang={languageTags[locale]}>
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)" />
-    <link
-      rel="preload"
-      href="/fonts/hanken-grotesk-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <HeadBase />
     <title>{text.docTitle}</title>
     <meta name="description" content={text.meta} />
     <link rel="canonical" href={canonical} />
@@ -106,7 +96,6 @@ const structuredData = {
     <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image:alt" content={ogImageAlt} />
-    <HeadIcons />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <ThemeScript />
