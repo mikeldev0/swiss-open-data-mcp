@@ -97,10 +97,7 @@ export function searchDialog(): void {
   const parts = dialogParts();
   if (!button || !parts) return;
   const { dialog, input } = parts;
-  const mac = /Mac|iPhone|iPad/.test(navigator.userAgent);
-  const shortcut = button.querySelector('[data-shortcut]');
-  if (shortcut && mac) shortcut.textContent = '⌘K';
-  button.hidden = false;
+  // DocsLayout shows the button and its ⌘K label before first paint.
   button.addEventListener('click', () => open(parts));
   document.addEventListener('keydown', (event) => {
     if (!isShortcut(event)) return;
