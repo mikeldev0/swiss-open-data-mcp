@@ -45,6 +45,20 @@ describe('source discovery through the registered MCP tool', () => {
     expect((await find({ query }))[0]?.id).toBe(expected);
   });
 
+  it.each([
+    'Find a company by UID',
+    'Firma im Handelsregister suchen',
+    'Trouver une entreprise par sa raison sociale',
+    'Cerca una azienda per ragione sociale',
+    'Tschertgar ina interpresa',
+    'Buscar empresa por razón social',
+    'commercial register',
+  ])('discovers the live Zefix source and action for %s', async (query) => {
+    expect((await find({ query }))[0]).toMatchObject({ id: 'zefix', status: 'live' });
+    const actions = await call(client, 'swiss_find_actions', { query });
+    expect(actions.structuredContent?.data).toMatchObject([{ action: 'swiss_company_lookup' }]);
+  });
+
   it('returns five by default; browse lists all; filters stay active', async () => {
     expect(await find()).toHaveLength(5);
     expect(await find({ query: 'data' })).toHaveLength(5);
@@ -54,8 +68,8 @@ describe('source discovery through the registered MCP tool', () => {
     expect(group.map((s) => s.id)).toEqual(
       sources.filter((s) => s.category === 'nature' && s.status === 'live').map((s) => s.id),
     );
-    expect((await find({ query: 'zefix' }))[0]?.status).toBe('catalogue_only');
-    expect(await find({ query: 'zefix', live_only: true })).toEqual([]);
+    expect((await find({ query: 'lobbywatch' }))[0]?.status).toBe('catalogue_only');
+    expect(await find({ query: 'lobbywatch', live_only: true })).toEqual([]);
     expect(await find({ query: 'qzxvbnm' })).toEqual([]);
   });
 

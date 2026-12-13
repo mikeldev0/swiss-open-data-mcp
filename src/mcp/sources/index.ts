@@ -9,6 +9,8 @@ import { places } from '@/mcp/sources/places';
 import { publicRegisters } from '@/mcp/sources/public-registers';
 import { society } from '@/mcp/sources/society';
 
+import { zefix } from '@/mcp/sources/zefix';
+
 /** Live operations by catalogue source id: the single action catalogue for both MCP profiles. */
 export const adapters: Record<string, SourceOperations> = {
   ...places,
@@ -18,6 +20,7 @@ export const adapters: Record<string, SourceOperations> = {
   ...society,
   ...economy,
   ...publicRegisters,
+  zefix,
   ...officialData,
 };
 

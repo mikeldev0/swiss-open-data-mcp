@@ -18,6 +18,8 @@ const aliases: Readonly<Record<string, string>> = {
   'geo-layers': 'radon|solar roof|solardach|toit solaire|tetto solare|tejado solar',
   'energy-charts':
     'spot price|electricity price|strompreis|prix électricité|prezzo elettricità|precio electricidad',
+  zefix:
+    'zefix|company|companies|commercial register|legal name|uid|handelsregister|firmenname|firma|unternehmen|registre du commerce|raison sociale|entreprise|registro di commercio|ragione sociale|azienda|register da commerzi|interpresa|registro mercantil|razón social|empresa',
   parliament: 'parliamentary motion|parlament|parlement|parlamento|moción',
   'shared-mobility':
     'bike sharing|shared bikes|leihvelo|vélo partagé|bici condivisa|bicicleta compartida',
@@ -101,6 +103,7 @@ const aliasSourceByAction: Readonly<Record<string, string>> = {
   swiss_weather_now: 'meteoswiss',
   swiss_electricity_spot_price: 'energy-charts',
   swiss_parliament_search: 'parliament',
+  swiss_company_lookup: 'zefix',
   swiss_zurich_waste_calendar: 'openerz',
   swiss_food_product: 'openfoodfacts',
   swiss_species_count: 'gbif',
