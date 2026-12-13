@@ -145,3 +145,61 @@ it('isolates trace failures, including tool errors, but never claims failed feed
   expect(exporter).toHaveBeenCalledTimes(3);
   expect(String(exporter.mock.calls[2]![1]?.body)).toContain('"outcome":"error"');
 });
+
+const mail = {
+  ...config,
+  MCP_TELEMETRY: 'feedback-only',
+  FEEDBACK_EMAIL_FROM: 'alerts@example.com',
+  FEEDBACK_EMAIL_TO: 'owner@example.org',
+};
+
+it('in feedback-only mode sends only accepted reports and emails only their two labels', async () => {
+  const send = vi.fn();
+  const limit = vi.fn().mockResolvedValue({ success: true });
+  const exporter = vi
+    .fn<Fetcher>(async () => Response.json({}))
+    .mockResolvedValueOnce(new Response(null, { status: 503 }));
+  const { client, pending } = await open('lite', exporter, {
+    ...mail,
+    FEEDBACK_EMAIL: { send },
+    FEEDBACK_EMAIL_LIMITER: { limit },
+  });
+  await call(client, 'swiss_departures', { station: 'private-input', telemetry });
+  expect(exporter).not.toHaveBeenCalled();
+  expect((await call(client, feedbackTool, report)).isError).toBe(true);
+  expect(limit).not.toHaveBeenCalled();
+  expect((await call(client, feedbackTool, report)).isError).not.toBe(true);
+  await Promise.all(pending);
+  expect(limit).toHaveBeenCalledWith({ key: 'feedback' });
+  expect(send.mock.calls).toEqual([
+    [
+      {
+        from: mail.FEEDBACK_EMAIL_FROM,
+        to: mail.FEEDBACK_EMAIL_TO,
+        subject: 'Swiss Open Data MCP: new feedback',
+        text: 'Tool: swiss_departures\nIssue: wrong_result',
+      },
+    ],
+  ]);
+});
+
+it('never retries accepted feedback if mail is throttled or fails', async () => {
+  const send = vi.fn().mockRejectedValue(new Error('mail unavailable'));
+  const limit = vi
+    .fn()
+    .mockResolvedValueOnce({ success: false })
+    .mockResolvedValueOnce({ success: true });
+  const exporter = vi.fn<Fetcher>(async () => Response.json({}));
+  const { client, pending } = await open('full', exporter, {
+    ...mail,
+    FEEDBACK_EMAIL: { send },
+    FEEDBACK_EMAIL_LIMITER: { limit },
+  });
+  expect((await call(client, feedbackTool, report)).isError).not.toBe(true);
+  await Promise.all(pending);
+  expect(send).not.toHaveBeenCalled();
+  expect((await call(client, feedbackTool, report)).isError).not.toBe(true);
+  await Promise.all(pending);
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(exporter).toHaveBeenCalledTimes(2);
+});

@@ -53,7 +53,7 @@ export function makeServer(
   profile: Profile = 'lite',
   tracer?: Tracer,
 ): McpServer {
-  const notice = tracer
+  const notice = tracer?.observe
     ? ' Braintrust receives tool, profile, timing, outcome and optional intent labels. Feedback requires explicit user approval.'
     : '';
   const server = new McpServer(
@@ -88,7 +88,7 @@ export function makeServer(
         } catch (error) {
           result = failure(error);
         }
-        tracer?.observe({
+        tracer?.observe?.({
           tool: name,
           profile,
           start,
