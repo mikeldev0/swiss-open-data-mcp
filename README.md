@@ -7,7 +7,7 @@
 
 # Swiss Open Data MCP
 
-**Swiss public data for AI assistants, through one read-only MCP server.**
+**Swiss public data for AI assistants, through one MCP server.**
 
 [![Verify](https://github.com/mikeldev0/swiss-open-data-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/mikeldev0/swiss-open-data-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -42,8 +42,8 @@ Switzerland publishes a lot of useful public data, but every provider has its ow
 | ---------------------------- | -------------------------------------------------------------------------------------------- |
 | **Free, no account, no key** | Add one URL and start asking.                                                                |
 | **Cited results**            | Every answer links to its source and says if the data is `live`, `published` or `estimated`. |
-| **Read-only and bounded**    | Fixed provider hosts, Zod-validated input, capped time, size and requests per IP.            |
-| **Small context footprint**  | `/mcp` lists 11 tools; source schemas load only when the agent asks for them.                |
+| **Bounded data reads**       | Fixed provider hosts, Zod-validated input, capped time, size and requests per IP.            |
+| **Small context footprint**  | `/mcp` lists 11 data tools; source schemas load only when the agent asks for them.           |
 | **57 Swiss sources**         | 29 live, the rest catalogued. Also exposed as MCP resources (`swiss://sources/{id}`).        |
 
 ## Quick start
@@ -84,7 +84,7 @@ codex mcp add swiss-open-data --url https://swissdatamcp.ch/mcp
 | `/mcp`      | 11    | **Default for compatible Streamable HTTP MCP clients.** Long-tail sources go through `swiss_find_sources` → `swiss_describe_source` → `swiss_query_source`.          |
 | `/mcp/full` | 40    | Your client loads tools on demand (Claude Code Tool Search, OpenCode Code Mode, Codex deferred tools, Antigravity lazy loading). Every action is its own typed tool. |
 
-Both share the same validators, adapters and limits.
+Both share the same validators, adapters and limits. These counts cover read-only tools. The hosted endpoints also offer `swiss_send_feedback` (12 tools on Lite, 41 on Full). Use it only with explicit user approval.
 
 <details>
 <summary><b>Client compatibility: setup tested vs. documented only</b></summary>
@@ -188,7 +188,7 @@ The site runs at `http://localhost:4321/` and the MCP endpoint at `http://localh
 To deploy:
 
 1. Set `siteUrl` in [`site.config.ts`](site.config.ts) to your public address (the hosted instance uses `https://swissdatamcp.ch`). Canonical links, hreflang, the sitemap and `llms.txt` all use it.
-2. If you fork the project, change the custom domain in `wrangler.jsonc` and give the rate limiter a `namespace_id` that is unique in your account.
+2. If you fork the project, change the custom domain in `wrangler.jsonc` and give each rate limiter a distinct `namespace_id` unique in your account. Forks without Email Routing can omit `send_email` and `FEEDBACK_EMAIL_LIMITER`.
 3. Run `npx wrangler login`, then `npm run deploy`.
 
 ## Development
@@ -228,7 +228,7 @@ Husky runs lint-staged on commit, commitlint on the message, and lint, type chec
 
 The [MIT licence](LICENSE) covers only the code. Each data source keeps its own licence, attribution and fair-use terms, for example [Sunrise-Sunset.org](https://sunrise-sunset.org/api) and [Open Food Facts](https://world.openfoodfacts.org/terms-of-use).
 
-The default server stores no queries and has logging turned off. It forwards only the relevant input to the upstream provider. Self-hosters can opt into [category-only Braintrust traces and feedback](docs/telemetry.md). Neither endpoint requires telemetry to work.
+The default server stores no queries and has logging turned off. It forwards only the relevant input to the upstream provider. The hosted service does not trace ordinary queries. Explicit feedback goes to Braintrust EU with the target tool, issue category and optional intent, plus timing and profile. The operator may receive the target tool and issue by email. Self-hosters can opt into [category-only Braintrust traces and feedback](docs/telemetry.md). Neither endpoint requires telemetry to work.
 
 > [!WARNING]
 > Do not send sensitive information. Check the original source before relying on live departures or other time-sensitive data.

@@ -10,8 +10,15 @@
   // Off on purpose: invocation logs would store request metadata, and this service keeps no user data.
   "observability": { "enabled": false },
   "assets": { "directory": "./dist", "binding": "ASSETS" },
-  // Per-IP limit at each Cloudflare location. Forks need a namespace_id unique to their account.
+  // Inert without feedback secrets. The Worker takes both addresses from secrets, never callers.
+  "send_email": [{ "name": "FEEDBACK_EMAIL" }],
+  // Per location: requests per IP, then a shared limit for operator notifications.
   "ratelimits": [
     { "name": "RATE_LIMITER", "namespace_id": "2001", "simple": { "limit": 24, "period": 60 } },
+    {
+      "name": "FEEDBACK_EMAIL_LIMITER",
+      "namespace_id": "26121301",
+      "simple": { "limit": 1, "period": 60 },
+    },
   ],
 }
