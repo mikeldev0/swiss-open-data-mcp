@@ -71,7 +71,7 @@ export function createTracer(
       const response = await fetcher(url, {
         method: 'POST',
         redirect: 'manual',
-        signal: AbortSignal.timeout(2000),
+        signal: AbortSignal.timeout(6000),
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ events: [eventFor(trace)] }),
       });
