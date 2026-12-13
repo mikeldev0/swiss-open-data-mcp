@@ -284,11 +284,11 @@
   color: var(--ink);
 }
 .prose :not(pre) > code {
+  /* A quiet tint, no border: runs of names read as text, not as a row of chips. */
   font-size: 0.86em;
   background: var(--raised);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 1px 5px;
+  border-radius: 4px;
+  padding: 0.1em 0.3em;
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -495,4 +495,14 @@
     opacity: 0;
     transform: translateY(6px);
   }
+}
+
+/* Code that links somewhere still reads as a link. */
+.prose a > code {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+.prose a:hover > code {
+  text-decoration-color: currentColor;
 }

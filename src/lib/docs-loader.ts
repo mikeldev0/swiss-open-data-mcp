@@ -2,13 +2,14 @@ import { readdir, readFile } from 'node:fs/promises';
 import type { Loader, LoaderContext } from 'astro/loaders';
 import { maxRequestBytes } from '@/mcp/handler';
 import { maxProviderBytes, maxResultChars, providerTimeoutMs } from '@/mcp/http';
-import { coreTools, endpointPath } from '@/mcp/names';
+import { endpointPath } from '@/mcp/names';
 import { agents } from '@/lib/agents';
 import {
   actionBody,
   actionDocs,
   actionFacts,
   actionGroups,
+  actionPath,
   actionsIndexBody,
   markdownPage,
 } from '@/lib/docs';
@@ -42,7 +43,14 @@ async function facts(site: URL, root: URL): Promise<Record<string, string>> {
     tools: String(counts.tools),
     fullTools: String(counts.fullTools),
     actions: String(counts.actions),
-    coreTools: coreTools.map((tool) => `\`${tool}\``).join(', '),
+    // A whole table, one row per core tool linked to its page, instead of a run of names.
+    coreTools: [
+      '| Tool | Answers |',
+      '| ---- | ------- |',
+      ...actionDocs
+        .filter((doc) => doc.core)
+        .map((doc) => `| [\`${doc.tool}\`](${actionPath(doc.tool)}) | ${doc.description} |`),
+    ].join('\n'),
     agents: agents
       .map((a) => {
         const docs = a.docs ? ` ([docs](${a.docs}))` : '';

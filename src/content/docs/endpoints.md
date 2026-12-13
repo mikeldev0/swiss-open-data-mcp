@@ -14,7 +14,20 @@ Both endpoints speak Streamable HTTP (`POST`, JSON responses) and serve the same
 
 ## Lite
 
-Lite lists the core tools ({coreTools}) and the gateway: `swiss_find_actions`, `swiss_find_sources`, `swiss_describe_source` and `swiss_query_source`. Your agent's context stays small; it loads a schema only for the action it needs. See [The gateway](/docs/gateway/).
+Lite keeps your agent's context small: it loads a schema only for the action it needs. It lists two kinds of tool.
+
+The core tools answer the most common questions directly:
+
+{coreTools}
+
+The gateway reaches every other action. [The gateway](/docs/gateway/) shows a full round trip.
+
+| Tool                    | Does                                               |
+| ----------------------- | -------------------------------------------------- |
+| `swiss_find_actions`    | Finds the actions that answer a question.          |
+| `swiss_find_sources`    | Ranks the sources that match a topic.              |
+| `swiss_describe_source` | Shows a source's terms, operations and parameters. |
+| `swiss_query_source`    | Runs one operation of a live source.               |
 
 ## Full
 
