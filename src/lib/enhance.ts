@@ -62,6 +62,7 @@ function toTop(): void {
   let away: boolean | undefined;
   const update = () => {
     if (away === (away = scrollY < 400)) return;
+    button.inert = away;
     button.classList.toggle('away', away);
   };
   addEventListener('scroll', update, { passive: true });

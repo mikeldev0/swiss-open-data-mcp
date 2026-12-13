@@ -23,7 +23,7 @@ const { locale, text } = Astro.props;
       <BrandIcon />
       Swiss Open Data MCP
     </a>
-    <nav aria-label="Primary">
+    <nav aria-label={text.navPrimary}>
       <a href="#install">{text.navInstall}</a>
       <a href="#demo">{text.navDemo}</a>
       <a href="#actions">{text.navActions}</a>

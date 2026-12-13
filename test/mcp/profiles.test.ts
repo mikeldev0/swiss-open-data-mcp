@@ -180,7 +180,9 @@ describe('one catalogue, two endpoints', () => {
         arguments: { source: 'geo-layers', operation: 'at_point', params },
       });
       const direct = await full.callTool({ name: 'swiss_map_layer_at_point', arguments: params });
-      expect(direct.structuredContent).toEqual(viaGateway.structuredContent);
+      expect(direct.isError).not.toBe(true);
+      expect(direct.structuredContent).toBeDefined();
+      expect(direct).toEqual(viaGateway);
       const invalid = await full.callTool({
         name: 'swiss_map_layer_at_point',
         arguments: { ...params, latitude: 52 },

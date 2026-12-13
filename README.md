@@ -84,7 +84,7 @@ codex mcp add swiss-open-data --url https://swissdatamcp.ch/mcp
 | `/mcp`      | 11    | **Default for compatible Streamable HTTP MCP clients.** Long-tail sources go through `swiss_find_sources` → `swiss_describe_source` → `swiss_query_source`.          |
 | `/mcp/full` | 40    | Your client loads tools on demand (Claude Code Tool Search, OpenCode Code Mode, Codex deferred tools, Antigravity lazy loading). Every action is its own typed tool. |
 
-Both share the same validators, adapters and limits. These counts cover read-only tools. The hosted endpoints also offer `swiss_send_feedback` (12 tools on Lite, 41 on Full). Use it only with explicit user approval.
+Both share the same validators, adapters and limits. The six-second timeout applies to each provider request, not the whole tool call. A fare lookup, for example, searches for the journey before requesting its price. These counts cover read-only tools. The hosted endpoints also offer `swiss_send_feedback` (12 tools on Lite, 41 on Full). Use it only with explicit user approval.
 
 <details>
 <summary><b>Client compatibility: setup tested vs. documented only</b></summary>
