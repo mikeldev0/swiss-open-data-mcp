@@ -61,13 +61,13 @@ const action = actionDocFor(entry);
       {previous && (
         <a href={pagePath(previous)} rel="prev">
           <small>Previous</small>
-          {previous.data.title}
+          <span>{previous.data.title}</span>
         </a>
       )}
       {next && (
         <a href={pagePath(next)} rel="next">
           <small>Next</small>
-          {next.data.title}
+          <span>{next.data.title}</span>
         </a>
       )}
     </nav>

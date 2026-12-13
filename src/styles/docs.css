@@ -732,3 +732,72 @@
 .prose a:hover > code {
   text-decoration-color: currentColor;
 }
+
+/* Phones: tables become one card per row, each cell under its column's name (set at build time
+   by labelTableCells); the pager stacks. */
+@media (max-width: 600px) {
+  .prose table {
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+  .prose thead {
+    display: none;
+  }
+  .prose tbody,
+  .prose tr,
+  .prose td {
+    display: block;
+  }
+  .prose tr {
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .prose tr:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .prose td {
+    position: relative;
+    min-width: 0;
+    padding: 3px 0 3px 6.5rem;
+    border: 0;
+    white-space: normal;
+  }
+  .prose td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    font-size: 12px;
+    line-height: 1.9;
+    color: var(--faint);
+  }
+  /* The first cell names the row, so it leads without a label. */
+  .prose td:first-child {
+    padding: 0 0 6px;
+    color: var(--ink);
+  }
+  .prose td:first-child::before {
+    content: none;
+  }
+  .doc-meta {
+    gap: 6px 10px;
+  }
+  .copy-page [data-copy] {
+    padding: 5px 10px;
+  }
+  .copy-menu summary {
+    width: 30px;
+  }
+  .doc-pager {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .doc-pager [rel='next'] {
+    grid-column: 1;
+  }
+  .doc-pager span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

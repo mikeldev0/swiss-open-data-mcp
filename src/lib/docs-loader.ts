@@ -14,6 +14,7 @@ import {
   markdownPage,
 } from '@/lib/docs';
 import { counts } from '@/lib/facts';
+import { labelTableCells } from '@/lib/table-labels';
 
 /** One docs page: its sidebar data and its Markdown body (without the title block). */
 interface Page {
@@ -23,7 +24,7 @@ interface Page {
   /** Markdown only the twin carries, above the body; the page shows it another way. */
   facts?: string;
   /** HTML already rendered while reading the frontmatter, so guides render once. */
-  rendered?: Awaited<ReturnType<LoaderContext['renderMarkdown']>>;
+  rendered?: Rendered;
 }
 
 const guidesDir = 'src/content/docs/';
@@ -67,6 +68,14 @@ async function facts(site: URL, root: URL): Promise<Record<string, string>> {
 
 const frontmatter = /^---\n[\s\S]*?\n---\n/;
 
+type Rendered = Awaited<ReturnType<LoaderContext['renderMarkdown']>>;
+
+/** Rendered Markdown whose table cells name their column, for the phone layout. */
+const labelled = (rendered: Rendered): Rendered => ({
+  ...rendered,
+  html: labelTableCells(rendered.html),
+});
+
 async function guides(context: LoaderContext, values: Record<string, string>): Promise<Page[]> {
   const dir = new URL(guidesDir, context.config.root);
   const files = (await readdir(dir)).filter((file) => file.endsWith('.md'));
@@ -74,7 +83,7 @@ async function guides(context: LoaderContext, values: Record<string, string>): P
     files.map(async (file) => {
       const raw = await readFile(new URL(file, dir), 'utf8');
       const text = raw.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
-      const rendered = await context.renderMarkdown(text);
+      const rendered = labelled(await context.renderMarkdown(text));
       return {
         id: file.replace(/\.md$/, ''),
         data: rendered.metadata?.frontmatter as Page['data'],
@@ -124,7 +133,7 @@ export function docsLoader(): Loader {
           id: page.id,
           data,
           body: markdownPage(page.data.title, page.data.description, page.facts ?? '', page.body),
-          rendered: page.rendered ?? (await renderMarkdown(page.body)),
+          rendered: page.rendered ?? labelled(await renderMarkdown(page.body)),
         });
       }
     },
