@@ -351,7 +351,6 @@
 }
 /* Shiki writes both themes as variables; light-dark() follows the page's colour scheme. */
 .prose pre {
-  position: relative;
   margin: 16px 0;
   padding: 16px 18px;
   overflow-x: auto;
@@ -364,6 +363,9 @@
 .prose pre,
 .prose pre span {
   color: light-dark(var(--shiki-light), var(--shiki-dark)) !important;
+}
+.code-block {
+  position: relative;
 }
 .code-copy {
   position: absolute;
@@ -379,13 +381,13 @@
   opacity: 0;
   transition: opacity 0.15s;
 }
-.prose pre:hover .code-copy,
+.code-block:hover .code-copy,
 .code-copy:focus-visible {
   opacity: 1;
 }
 @media (hover: none) {
-  .prose pre:has(.code-copy) {
-    padding-top: 44px;
+  .code-block pre {
+    padding-top: 60px;
   }
   .code-copy {
     opacity: 1;

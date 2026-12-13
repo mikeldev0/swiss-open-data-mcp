@@ -25,7 +25,14 @@ function codeCopy(): void {
     label.dataset['copyLabel'] = '';
     label.textContent = 'Copy';
     button.appendChild(label);
-    code.parentElement?.appendChild(button);
+    // Only the pre scrolls, so Copy stays in reach even on long lines.
+    const pre = code.parentElement;
+    if (!pre) continue;
+    const block = document.createElement('div');
+    block.className = 'code-block';
+    pre.replaceWith(block);
+    block.appendChild(pre);
+    block.appendChild(button);
   }
 }
 

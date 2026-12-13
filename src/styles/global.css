@@ -185,11 +185,13 @@ h2 {
 .top-menu {
   display: contents;
 }
-.top nav .langs {
-  order: 1;
-}
-.top nav .theme {
-  order: 2;
+@media (min-width: 901px) {
+  .top nav .langs {
+    order: 1;
+  }
+  .top nav .theme {
+    order: 2;
+  }
 }
 .top nav a {
   text-decoration: none;
@@ -337,6 +339,8 @@ h2 {
 /* Sun and moon share one cell; the one for the next theme turns in, the other turns out. */
 .theme .lucide-icon {
   grid-area: 1 / 1;
+  width: 20px;
+  height: 20px;
   transition:
     transform 0.4s var(--ease-out),
     opacity 0.3s;
@@ -1185,7 +1189,8 @@ h1 span::selection {
     padding-block: 10px;
   }
   .top nav {
-    gap: 12px;
+    margin-left: auto;
+    gap: 4px;
   }
   .langs a {
     display: inline-grid;
