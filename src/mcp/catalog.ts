@@ -113,10 +113,10 @@ const groups: Record<string, Row[]> = {
     ['tax', 'Federal tax calculator', 'https://swisstaxcalculator.estv.admin.ch/'],
     [
       'zefix',
-      'Commercial register',
-      'https://www.zefix.ch/',
+      'Zefix',
+      'https://www.zefix.admin.ch/',
       '',
-      'The REST API needs provider credentials; not proxied.',
+      'Active-entity extract from the Federal Commercial Registry Office via LINDAS; not a certified extract.',
     ],
     ['snb', 'National Bank statistics', 'https://data.snb.ch/'],
     ['coinpaprika', 'Cryptocurrency market data', 'https://coinpaprika.com/'],

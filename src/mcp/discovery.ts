@@ -35,6 +35,8 @@ const aliases: Readonly<Record<string, string>> = {
 const toiletTerms =
   'toilet|toilets|wc|toilette|toilettes|rollstuhlgängig|bagno|bagni|servizi igienici|baño|baños|aseo';
 const actionAliases: Readonly<Record<string, string>> = {
+  swiss_company_lookup:
+    'company lookup|commercial register|legal name|company uid|handelsregister|firmenname|registre du commerce|registro di commercio|register da commerzi|registro mercantil|razón social|zefix',
   swiss_trail_closures:
     'trail closure|hiking trail closed|hiking detour|wegsperrung|wanderweg gesperrt|fermeture sentier|chiusura sentiero|cierre senderos|cierre de senderos|desvío sendero',
   swiss_weather_stations_nearby:

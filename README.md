@@ -24,6 +24,8 @@
 
 </div>
 
+**Company lookup:** Use `zefix.search` (full tool: `swiss_company_lookup`) with an exact, case-sensitive legal name such as `Swisscom AG` or a UID such as `CHE-102.753.938`. The Federal Commercial Registry Office’s published active-entity extract on LINDAS is not a certified register extract. An empty result does not prove a company does not exist.
+
 ## Overview
 
 Switzerland publishes a lot of useful public data, but every provider has its own API, format and terms. Swiss Open Data MCP puts them behind **one remote [MCP](https://modelcontextprotocol.io/) endpoint**, so your assistant can answer questions like these without you wiring up any API:

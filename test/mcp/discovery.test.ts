@@ -54,8 +54,8 @@ describe('source discovery through the registered MCP tool', () => {
     expect(group.map((s) => s.id)).toEqual(
       sources.filter((s) => s.category === 'nature' && s.status === 'live').map((s) => s.id),
     );
-    expect((await find({ query: 'zefix' }))[0]?.status).toBe('catalogue_only');
-    expect(await find({ query: 'zefix', live_only: true })).toEqual([]);
+    expect((await find({ query: 'lobbywatch' }))[0]?.status).toBe('catalogue_only');
+    expect(await find({ query: 'lobbywatch', live_only: true })).toEqual([]);
     expect(await find({ query: 'qzxvbnm' })).toEqual([]);
   });
 
