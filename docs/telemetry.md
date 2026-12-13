@@ -47,10 +47,10 @@ The report is a separate trace, not linked to any person or earlier call. A time
 
 ### Optional operator email
 
-Use `feedback-only` with the Braintrust credentials and region above to keep ordinary queries out of Braintrust. Patterns and Braintrust alerts are not required. In **Workers & Pages → your Worker**:
+Use `feedback-only` with the Braintrust credentials and region above to keep ordinary queries out of Braintrust. Patterns and Braintrust alerts are not required.
 
-1. Under **Bindings**, add a [Send Email binding](https://developers.cloudflare.com/email-service/configuration/send-bindings/) named `FEEDBACK_EMAIL`. Restrict `destination_address` to one [verified Email Routing destination](https://developers.cloudflare.com/email-service/configuration/destination-addresses/). Use a sender on your Email Routing domain.
-2. Under **Settings → Variables and Secrets**, set `FEEDBACK_EMAIL_FROM` and `FEEDBACK_EMAIL_TO` as secrets with those exact addresses.
-3. Add a separate [rate limit binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) named `FEEDBACK_EMAIL_LIMITER` with a unique namespace and a limit of 1 per 60 seconds. This shared key applies per Cloudflare location, not globally. If a binding is unavailable in the dashboard, configure it in private Wrangler deployment settings. Keep those settings across deployments and never commit addresses.
+`wrangler.jsonc` is the source of truth for the [Send Email binding](https://developers.cloudflare.com/email-service/configuration/send-bindings/) and the separate [notification limit](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) (approximately one per minute per Cloudflare location, not globally). Dashboard-only binding changes may be overwritten on deploy.
 
-Only after Braintrust accepts a report, the Worker attempts one background email with the tool name and issue category. No intent or other arguments are included. Missing mail settings, throttling or delivery failures skip the notification without retrying the report. Remove the email binding to disable alerts.
+Keep all six settings as Worker secrets in **Workers & Pages → your Worker → Settings → Variables and Secrets**: the four above (use `MCP_TELEMETRY=feedback-only`), plus `FEEDBACK_EMAIL_FROM` on your Email Routing domain and `FEEDBACK_EMAIL_TO` set to a [verified destination](https://developers.cloudflare.com/email-service/configuration/destination-addresses/). The binding itself does not restrict recipients; the Worker uses only the configured address. For an additional restriction, set `destination_address` in private deployment configuration. Never commit addresses. Test previews on a separate Worker without production secrets.
+
+Only after Braintrust accepts a report, the Worker attempts one background email with the tool name and issue category. No intent or other arguments are included. Missing mail settings, throttling or delivery failures skip the notification without retrying the report. Remove the `FEEDBACK_EMAIL_TO` secret to disable alerts.
