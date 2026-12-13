@@ -38,10 +38,12 @@ const { call, text } = Astro.props;
     </span>
   </div>
   <p class="src">
-    <span class:list={['tag', call.freshness]}>{text[call.freshness]}</span>
+    <span class="tag" data-freshness={call.freshness} data-label={text[call.freshness]}>
+      {text.demoRecorded}
+    </span>
     <a href={call.source}>{new URL(call.source).host}</a>
     <span>{call.coverage}</span>
-    <span data-demo-stamp>{text.demoRecorded}</span>
+    <span data-demo-stamp>{text.demoRecordedDate}</span>
   </p>
   <span class="demo-status" role="status" aria-atomic="true"></span>
 </article>
