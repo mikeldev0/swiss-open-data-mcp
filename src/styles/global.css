@@ -39,6 +39,12 @@
 [hidden] {
   display: none !important;
 }
+/* Controls that need JavaScript; ThemeScript sets .js before first paint. */
+:root:not(.js) .js-only,
+:root.mac .not-mac,
+:root:not(.mac) .mac-only {
+  display: none;
+}
 :root {
   interpolate-size: allow-keywords;
   /* Linear-like: hierarchy by luminance, hairline borders, one red brand accent. Each colour holds
@@ -185,10 +191,6 @@ h2 {
 .top nav .theme {
   order: 2;
 }
-.top-menu-toggle {
-  display: none;
-  order: 3;
-}
 .top nav a {
   text-decoration: none;
 }
@@ -198,6 +200,7 @@ h2 {
 /* Menu button: three bars on whole pixels; the middle fades and the outer two cross into an X
    while its menu is open. */
 .burger {
+  display: none;
   position: relative;
   width: 36px;
   height: 36px;
@@ -220,10 +223,6 @@ h2 {
   height: 1.5px;
   border-radius: 1px;
   background: currentColor;
-  transition:
-    translate 0.2s var(--ease-out),
-    rotate 0.2s var(--ease-out),
-    opacity 0.15s;
 }
 .burger::before {
   top: 11px;
@@ -248,8 +247,16 @@ h2 {
 .burger:hover {
   color: var(--ink);
 }
-/* Folding menus drop in lightly when opened; off when motion is reduced. */
+/* The bars morph and folding menus drop in lightly; off when motion is reduced. */
 @media (prefers-reduced-motion: no-preference) {
+  .burger::before,
+  .burger::after,
+  .burger span {
+    transition:
+      translate 0.2s var(--ease-out),
+      rotate 0.2s var(--ease-out),
+      opacity 0.15s;
+  }
   .top-menu[data-open],
   .docs-nav[data-open] {
     transition:
@@ -259,13 +266,6 @@ h2 {
       opacity: 0;
       translate: 0 -8px;
     }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .burger::before,
-  .burger::after,
-  .burger span {
-    transition: none;
   }
 }
 /* The theme toggle draws its own circular reveal (src/lib/theme.ts). */
@@ -1155,7 +1155,7 @@ h1 span::selection {
   .top-menu .langs {
     padding-top: 12px;
   }
-  .top-menu-toggle:not([hidden]) {
+  .burger:not([hidden]) {
     display: block;
   }
 }

@@ -5,6 +5,7 @@ const plainText = (html: string) => html.replace(/<[^>]+>/g, '').trim();
 
 /** Adds data-label="<column heading>" to every <td> of every table in rendered HTML. */
 export function labelTableCells(html: string): string {
+  if (!html.includes('<table')) return html;
   return html.replace(/<table>[\s\S]*?<\/table>/g, (table) => {
     const headings = [...table.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) =>
       plainText(m[1] ?? ''),

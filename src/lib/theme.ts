@@ -7,7 +7,6 @@ export function themeToggle(): void {
     root.dataset['theme'] ??
     (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   root.dataset['theme'] = current();
-  button.hidden = false;
   const apply = () => {
     const next = current() === 'dark' ? 'light' : 'dark';
     root.dataset['theme'] = next;

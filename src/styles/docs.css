@@ -22,7 +22,7 @@
 .docs-bar nav {
   margin-left: auto;
 }
-.docs-search-open:not([hidden]) ~ nav {
+.docs-search-open ~ nav {
   margin-left: 16px;
 }
 .docs-bar nav {
@@ -37,9 +37,6 @@
 }
 .docs-bar nav a:hover {
   color: var(--ink);
-}
-.docs-menu {
-  display: none;
 }
 
 /* Three columns: sidebar, page, on this page. */
@@ -83,6 +80,7 @@
 .docs-nav a,
 .docs-nav summary {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
   padding: 5px 10px;
@@ -216,7 +214,7 @@
   list-style: none;
 }
 /* Without JavaScript the copy button stays hidden and the chevron stands alone. */
-.copy-page [data-copy]:not([hidden]) + .copy-menu summary {
+:root.js .copy-page [data-copy] + .copy-menu summary {
   border-left: 0;
   border-radius: 0 8px 8px 0;
 }
@@ -445,7 +443,7 @@
   color: var(--muted);
   border-color: var(--line-strong);
 }
-.docs-search-open span {
+.docs-search-open > span:not(.kbd-group) {
   flex: 1;
   text-align: left;
 }
@@ -455,14 +453,24 @@
   height: 15px;
   flex: none;
 }
+/* Keys as shadcn/ui draws them: small soft chips, no border, one key per <kbd>. */
 .docs-search-open kbd,
 .docs-search kbd {
-  font: 11px var(--mono);
-  color: var(--faint);
-  padding: 2px 5px;
-  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  font: 500 12px/1 var(--sans);
+  color: var(--muted);
+  background: var(--soft);
   border-radius: 4px;
-  background: var(--panel);
+}
+.kbd-group,
+.kbd-group > span {
+  display: inline-flex;
+  gap: 4px;
 }
 .docs-search {
   width: min(640px, calc(100vw - 32px));
@@ -559,7 +567,7 @@
   color: var(--faint);
 }
 .docs-search footer kbd + kbd {
-  margin-left: 2px;
+  margin-left: 4px;
 }
 
 /* Opening motion, CSS only: the palette settles in, a phone sheet rises; off when motion is reduced. */
@@ -631,7 +639,7 @@
     padding-block: 12px;
   }
   .docs-search-open span,
-  .docs-search-open kbd,
+  .docs-search-open .kbd-group,
   .docs-search footer {
     display: none;
   }
@@ -639,13 +647,15 @@
   .docs-bar {
     gap: 4px;
   }
-  .docs-search-open,
-  .docs-bar .theme {
+  .docs-search-open {
     display: inline-grid;
     place-items: center;
+    padding: 0;
+  }
+  .docs-search-open,
+  .docs-bar .theme {
     width: 36px;
     height: 36px;
-    padding: 0;
   }
   .docs-bar nav,
   .docs-sep,
@@ -668,7 +678,7 @@
   .docs-nav[data-collapsible]:not([data-open]) {
     display: none;
   }
-  .docs-menu:not([hidden]) {
+  .burger:not([hidden]) {
     display: block;
   }
   .docs-main {

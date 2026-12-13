@@ -113,9 +113,8 @@ const structuredData = {
           <a href={repositoryUrl}>GitHub</a>
         </nav>
         <button
-          class="theme"
+          class="theme js-only"
           type="button"
-          hidden
           aria-label={text.themeToggle}
           title={text.themeToggle}
         >
@@ -134,16 +133,6 @@ const structuredData = {
         </button>
       </div>
     </header>
-    <script is:inline>
-      // Search and theme appear before first paint, so moving between pages keeps them still. Their
-      // modules wire them up later; the Menu waits for its script, which folds the sidebar.
-      for (const button of document.querySelectorAll('.docs-search-open, .docs-bar .theme')) {
-        button.hidden = false;
-      }
-      if (/Mac|iPhone|iPad/.test(navigator.userAgent)) {
-        document.querySelector('[data-shortcut]').textContent = '⌘K';
-      }
-    </script>
     <div class="docs-shell">
       <DocsNav current={path} />
       <script is:inline>

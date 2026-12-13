@@ -97,7 +97,6 @@ export function searchDialog(): void {
   const parts = dialogParts();
   if (!button || !parts) return;
   const { dialog, input } = parts;
-  // DocsLayout shows the button and its ⌘K label before first paint.
   button.addEventListener('click', () => open(parts));
   document.addEventListener('keydown', (event) => {
     if (!isShortcut(event)) return;

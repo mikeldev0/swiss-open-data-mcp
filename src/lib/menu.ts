@@ -4,16 +4,17 @@ export function foldingMenu(button: HTMLButtonElement, panel: HTMLElement): void
     button.setAttribute('aria-expanded', String(open));
     panel.toggleAttribute('data-open', open);
   };
+  const closeOnEscape = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || !panel.hasAttribute('data-open')) return;
+    toggle(false);
+    button.focus();
+  };
   button.hidden = false;
   panel.dataset['collapsible'] = '';
   button.addEventListener('click', () => toggle(button.getAttribute('aria-expanded') !== 'true'));
+  button.addEventListener('keydown', closeOnEscape);
+  panel.addEventListener('keydown', closeOnEscape);
   panel.addEventListener('click', (event) => {
     if ((event.target as Element).closest('a')) toggle(false);
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && panel.hasAttribute('data-open')) {
-      toggle(false);
-      button.focus();
-    }
   });
 }
