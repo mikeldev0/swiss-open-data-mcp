@@ -466,14 +466,14 @@
   max-width: none;
   max-height: 65dvh;
   margin: auto 0 0;
-  padding: 8px 20px calc(12px + env(safe-area-inset-bottom));
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
   border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 14px 14px 0 0;
-  background: var(--panel);
+  border-top: 1px solid var(--line-strong);
+  border-radius: 8px 8px 0 0;
+  background: var(--bg);
   color: var(--ink);
   overscroll-behavior: contain;
-  font-size: 14px;
+  font-size: 15px;
 }
 .toc-sheet ul {
   gap: 0;
@@ -485,15 +485,16 @@
   justify-content: space-between;
   min-height: 36px;
 }
+.toc-sheet strong {
+  font-size: 16px;
+  font-weight: 400;
+}
 .toc-sheet a {
   text-decoration: none;
-  color: var(--ink);
-  font-weight: 500;
+  color: var(--muted);
 }
 .toc-sheet .subsection a {
-  padding-left: 16px;
-  color: var(--muted);
-  font-weight: 400;
+  padding-inline-start: 16px;
 }
 .toc-sheet button:not(:focus-visible) {
   position: absolute;
