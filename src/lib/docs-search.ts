@@ -10,29 +10,37 @@ export interface SearchEntry {
   terms: string[];
 }
 
-const fieldWeights = [
-  ['title', 10],
-  ['terms', 4],
-  ['description', 2],
-  ['section', 1],
-] as const;
+/** A page's searchable text, lowercased once, with the weight of each field. */
+function haystack(entry: SearchEntry): { bareTitle: string; fields: [string, number][] } {
+  const title = entry.title.toLowerCase();
+  return {
+    bareTitle: title.replace(/^swiss_/, ''),
+    fields: [
+      [title, 10],
+      [entry.terms.join(' ').toLowerCase(), 4],
+      [entry.description.toLowerCase(), 2],
+      [entry.section.toLowerCase(), 1],
+    ],
+  };
+}
 
-/** How well one query word fits a page; 0 when the page does not contain it. */
-function wordScore(entry: SearchEntry, word: string): number {
-  let score = 0;
-  for (const [field, weight] of fieldWeights) {
-    const text = (field === 'terms' ? entry.terms.join(' ') : entry[field]).toLowerCase();
-    if (text.includes(word)) score += weight;
+const haystacks = new WeakMap<SearchEntry, ReturnType<typeof haystack>>();
+
+/** The sum of field weights for every word, or 0 when one word is missing from the page. */
+function pageScore(entry: SearchEntry, words: string[]): number {
+  let text = haystacks.get(entry);
+  if (!text) haystacks.set(entry, (text = haystack(entry)));
+  let total = 0;
+  for (const word of words) {
+    const score = text.fields.reduce(
+      (sum, [field, weight]) => (field.includes(word) ? sum + weight : sum),
+      0,
+    );
+    if (score === 0) return 0;
+    // A title that starts with the word, ignoring the swiss_ prefix, ranks first.
+    total += score + (text.bareTitle.startsWith(word) ? 5 : 0);
   }
-  // A title that starts with the word, ignoring the swiss_ prefix, ranks first.
-  if (
-    entry.title
-      .toLowerCase()
-      .replace(/^swiss_/, '')
-      .startsWith(word)
-  )
-    score += 5;
-  return score;
+  return total;
 }
 
 /** Pages containing every word of the query, best first; reading order breaks ties. */
@@ -40,10 +48,7 @@ export function searchDocs(entries: SearchEntry[], query: string, limit = 8): Se
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length === 0) return entries.slice(0, limit);
   return entries
-    .map((entry, order) => {
-      const scores = words.map((word) => wordScore(entry, word));
-      return { entry, order, score: scores.includes(0) ? 0 : scores.reduce((a, b) => a + b, 0) };
-    })
+    .map((entry, order) => ({ entry, order, score: pageScore(entry, words) }))
     .filter((hit) => hit.score > 0)
     .toSorted((a, b) => b.score - a.score || a.order - b.order)
     .slice(0, limit)

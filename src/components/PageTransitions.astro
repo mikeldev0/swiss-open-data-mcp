@@ -18,12 +18,12 @@
         e.checkVisibility(),
       );
       for (const e of parts) e.style.viewTransitionName = `${e.dataset.vt}-${tool}`;
-      // Cleared whether the transition runs or the browser skips it (then ready rejects).
-      const clear = () => {
+      // finished settles even when the browser skips the transition; ready then rejects, so
+      // silence it rather than log an unhandled rejection.
+      event.viewTransition.ready.catch(() => {});
+      event.viewTransition.finished.finally(() => {
         for (const e of parts) e.style.viewTransitionName = '';
-      };
-      event.viewTransition.ready.catch(clear);
-      event.viewTransition.finished.then(clear, clear);
+      });
     },
   };
   addEventListener('pageswap', (event) =>

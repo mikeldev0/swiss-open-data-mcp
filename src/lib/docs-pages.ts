@@ -1,9 +1,13 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { docsPath } from '@/lib/docs';
+import { actionDocs, docsPath, type ActionDoc } from '@/lib/docs';
 
 export type DocEntry = CollectionEntry<'docs'>;
 
 const isAction = (entry: DocEntry) => entry.id.startsWith('actions');
+
+/** The catalogue action an action page documents; undefined for guides. */
+export const actionDocFor = (entry: DocEntry): ActionDoc | undefined =>
+  actionDocs.find((doc) => entry.id === `actions/${doc.tool}`);
 
 /** Reading order: guides, the action overview, then each action as in the sidebar. */
 export async function docPages(): Promise<DocEntry[]> {
