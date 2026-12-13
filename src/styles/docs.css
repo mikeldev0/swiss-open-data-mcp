@@ -464,13 +464,10 @@
   padding: 0 4px;
   font: 500 12px/1 var(--sans);
   color: var(--muted);
-  background: var(--soft);
-  border-radius: 4px;
-}
-/* On the tinted search button the keys take the page colour, so they still stand out. */
-.docs-search-open kbd {
+  /* The page colour and a hairline, so keys stand out on the tinted button and the panel alike. */
   background: var(--bg);
-  box-shadow: 0 0 0 1px var(--line);
+  box-shadow: 0 0 0 1px var(--line-strong);
+  border-radius: 4px;
 }
 .kbd-group,
 .kbd-group > span {
