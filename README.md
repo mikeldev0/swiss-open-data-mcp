@@ -75,7 +75,7 @@ codex mcp add swiss-open-data --url https://swissdatamcp.ch/mcp
 }
 ```
 
-**Check it works:** ask _"What are the next three departures from Zürich HB?"_. The answer should list trains and link to its source.
+**Check the connection:** discover and call `swiss_find_actions` with `{"query":"swiss_departures"}`. The built-in catalogue should return the departures action on either endpoint. Then ask for three departures from Zürich HB. A transport outage does not mean you need to reinstall.
 
 ### Which endpoint?
 

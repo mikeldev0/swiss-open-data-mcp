@@ -26,6 +26,7 @@ describe.each(locales)('landing page (%s)', (locale) => {
     expect(html.match(/property="og:locale:alternate"/g)).toHaveLength(locales.length - 1);
     expect(html).toContain('claude mcp add --transport http --scope user swiss-open-data');
     expect(html).toContain('swiss_zurich_waste_calendar');
+    expect(html).toContain('swiss_send_feedback');
     const tags = [...html.matchAll(/<span class="tag"[^>]*>([^<]*)<\/span>/g)];
     expect(tags.map((tag) => tag[1]?.trim())).toEqual(Array(3).fill(messages[locale].demoRecorded));
     expect(html.match(/data-demo-stamp/g)).toHaveLength(3);

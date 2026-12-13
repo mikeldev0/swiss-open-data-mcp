@@ -3,7 +3,13 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { version } from '../../package.json';
 import { createApi, InputError, toolError, type Api, type Fetcher } from './http';
-import { closedWorldTools, findActionsTool, gatewayTools, type Profile } from './names';
+import {
+  closedWorldTools,
+  feedbackTool,
+  findActionsTool,
+  gatewayTools,
+  type Profile,
+} from './names';
 import { listedActions } from './sources';
 import { registerFeedback, telemetrySchema, type Tracer } from './telemetry';
 import { registerCatalog } from './tools/catalog';
@@ -26,13 +32,13 @@ const publicError =
   /^Provider HTTP \d{3}$|^Provider response exceeds size limit$|^Result too large; lower the limit$/;
 const instructions: Record<Profile, string> = {
   lite: [
-    'Swiss public data, read-only.',
+    'Swiss data queries are read-only.',
     'Core tools cover places, public transport and open-data catalogues.',
     `For anything else call ${findActionsTool}, or ${gatewayTools.join(', then ')}.`,
     'Cite the source link, coverage and freshness of each result.',
   ].join(' '),
   full: [
-    'Swiss public data, read-only. Each tool is one action with its own schema.',
+    'Swiss data queries are read-only. Each tool is one action with its own schema.',
     `If unsure which tool fits, call ${findActionsTool}.`,
     'Cite the source link, coverage and freshness of each result.',
   ].join(' '),
@@ -53,9 +59,12 @@ export function makeServer(
   profile: Profile = 'lite',
   tracer?: Tracer,
 ): McpServer {
-  const notice = tracer?.observe
-    ? ' Braintrust receives tool, profile, timing, outcome and optional intent labels. Feedback requires explicit user approval.'
-    : '';
+  let notice = '';
+  if (tracer)
+    notice += ` ${feedbackTool} sends reports to Braintrust only with explicit user approval.`;
+  if (tracer?.observe)
+    notice +=
+      ' Braintrust also receives tool, profile, timing, outcome and optional intent labels for data queries.';
   const server = new McpServer(
     { name: 'swiss-open-data-mcp', version },
     { instructions: instructions[profile] + notice },
