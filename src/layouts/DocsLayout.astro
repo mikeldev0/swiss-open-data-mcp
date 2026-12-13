@@ -3,6 +3,7 @@ import { docsPath, markdownPath } from '@/lib/docs';
 import type { MarkdownHeading } from 'astro';
 import { repositoryUrl } from '@root/site.config';
 import DocsNav from '@/components/DocsNav.astro';
+import DocsSearch from '@/components/DocsSearch.astro';
 import HeadBase from '@/components/HeadBase.astro';
 import PageTransitions from '@/components/PageTransitions.astro';
 import ThemeScript from '@/components/ThemeScript.astro';
@@ -105,6 +106,7 @@ const structuredData = {
         <a class="docs-home docs-link" href={docsPath()}>
           Docs
         </a>
+        <DocsSearch />
         <nav aria-label="Site">
           <a href="/">Home</a>
           <a href="/llms.txt">llms.txt</a>

@@ -1,0 +1,116 @@
+// The search dialog: loads /docs/search.json on first open and ranks it with searchDocs().
+import { searchDocs, type SearchEntry } from '@/lib/docs-search';
+
+interface Parts {
+  dialog: HTMLDialogElement;
+  input: HTMLInputElement;
+  list: HTMLUListElement;
+  empty: HTMLElement;
+}
+
+let index: Promise<SearchEntry[]> | undefined;
+const loadIndex = () =>
+  (index ??= fetch('/docs/search.json').then(
+    (response) => response.json() as Promise<SearchEntry[]>,
+  ));
+
+function result(entry: SearchEntry, id: string): HTMLLIElement {
+  const item = document.createElement('li');
+  item.id = id;
+  item.setAttribute('role', 'option');
+  const link = document.createElement('a');
+  link.href = entry.path;
+  link.tabIndex = -1;
+  const title = document.createElement('strong');
+  title.textContent = entry.title;
+  const meta = document.createElement('span');
+  meta.textContent = `${entry.section} · ${entry.description}`;
+  link.appendChild(title);
+  link.appendChild(meta);
+  item.appendChild(link);
+  return item;
+}
+
+/** Marks one result as active, for the arrow keys and for screen readers. */
+function activate(parts: Parts, position: number): void {
+  const options = [...parts.list.children];
+  const active =
+    options.length > 0 ? options[(position + options.length) % options.length] : undefined;
+  for (const option of options) option.setAttribute('aria-selected', String(option === active));
+  if (active) {
+    parts.input.setAttribute('aria-activedescendant', active.id);
+    active.scrollIntoView({ block: 'nearest' });
+  } else {
+    parts.input.removeAttribute('aria-activedescendant');
+  }
+}
+
+async function render(parts: Parts): Promise<void> {
+  const query = parts.input.value.trim();
+  const hits = searchDocs(await loadIndex(), query);
+  parts.list.replaceChildren(...hits.map((entry, i) => result(entry, `docs-search-${i}`)));
+  parts.empty.hidden = hits.length > 0;
+  parts.empty.textContent = `No pages match “${query}”.`;
+  activate(parts, 0);
+}
+
+function onKey(parts: Parts, event: KeyboardEvent): void {
+  const options = [...parts.list.children];
+  const current = options.findIndex((option) => option.getAttribute('aria-selected') === 'true');
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault();
+    activate(parts, current + (event.key === 'ArrowDown' ? 1 : -1));
+  } else if (event.key === 'Escape') {
+    // A search field spends the first Escape on clearing itself; here it always closes.
+    event.preventDefault();
+    parts.dialog.close();
+  } else if (event.key === 'Enter') {
+    event.preventDefault();
+    options[current]?.querySelector('a')?.click();
+  }
+}
+
+function open(parts: Parts): void {
+  if (parts.dialog.open) return;
+  parts.dialog.showModal();
+  parts.input.select();
+  void render(parts);
+}
+
+/** ⌘K or Ctrl K anywhere, or / outside a text field, opens the search. */
+function isShortcut(event: KeyboardEvent): boolean {
+  if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) return true;
+  const typing = event.target instanceof HTMLElement && event.target.closest('input, textarea');
+  return event.key === '/' && !typing;
+}
+
+function dialogParts(): Parts | undefined {
+  const dialog = document.querySelector<HTMLDialogElement>('.docs-search');
+  const input = dialog?.querySelector('input');
+  const list = dialog?.querySelector('ul');
+  const empty = dialog?.querySelector<HTMLElement>('.docs-search-empty');
+  return dialog && input && list && empty ? { dialog, input, list, empty } : undefined;
+}
+
+export function searchDialog(): void {
+  const button = document.querySelector<HTMLButtonElement>('.docs-search-open');
+  const parts = dialogParts();
+  if (!button || !parts) return;
+  const { dialog, input } = parts;
+  const mac = /Mac|iPhone|iPad/.test(navigator.userAgent);
+  const shortcut = button.querySelector('[data-shortcut]');
+  if (shortcut && mac) shortcut.textContent = '⌘K';
+  button.hidden = false;
+  button.addEventListener('click', () => open(parts));
+  document.addEventListener('keydown', (event) => {
+    if (!isShortcut(event)) return;
+    event.preventDefault();
+    open(parts);
+  });
+  input.addEventListener('input', () => void render(parts));
+  input.addEventListener('keydown', (event) => onKey(parts, event));
+  // A click on the backdrop, outside the panel, closes it.
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+}

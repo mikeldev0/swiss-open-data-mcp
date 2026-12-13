@@ -1,6 +1,7 @@
 // Progressive enhancement for the docs: every page reads and navigates without JavaScript.
 import { copyButtons } from '@/lib/copy';
 import { closeOnEscape } from '@/lib/details';
+import { searchDialog } from '@/lib/docs-search-dialog';
 import { themeToggle } from '@/lib/theme';
 
 /** Adds a [data-copy] button to each code block; copyButtons() wires it like every other. */
@@ -57,4 +58,5 @@ export function docsEnhance(): void {
   copyButtons();
   menu();
   copyMenu();
+  searchDialog();
 }
