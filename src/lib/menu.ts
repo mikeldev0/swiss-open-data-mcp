@@ -7,7 +7,7 @@ export function foldingMenu(button: HTMLButtonElement, panel: HTMLElement): void
   const closeOnEscape = (event: KeyboardEvent) => {
     if (event.key !== 'Escape' || !panel.hasAttribute('data-open')) return;
     toggle(false);
-    button.focus();
+    button.focus({ preventScroll: true });
   };
   button.hidden = false;
   panel.dataset['collapsible'] = '';
