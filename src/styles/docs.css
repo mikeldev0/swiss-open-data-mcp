@@ -61,6 +61,14 @@
   border-right: 1px solid var(--line);
   font-size: 14px;
 }
+.docs-nav .langs {
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.docs-nav .langs a {
+  padding: 6px 5px;
+}
 .docs-nav-group + .docs-nav-group {
   margin-top: 24px;
 }

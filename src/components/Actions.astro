@@ -1,4 +1,5 @@
 ---
+import type { Locale } from '@/i18n/locales';
 import type { Messages } from '@/i18n/messages';
 import { actions } from '@/mcp/sources';
 import ActionItem from '@/components/ActionItem.astro';
@@ -6,24 +7,25 @@ import SectionContainer from '@/components/SectionContainer.astro';
 
 interface Props {
   text: Messages;
+  locale: Locale;
 }
 
-const { text } = Astro.props;
+const { text, locale } = Astro.props;
 /** The first rows stay visible; the rest fold away so the page keeps its rhythm on phones. */
 const shown = 8;
 ---
 
 <SectionContainer id="actions" title={text.actionsTitle} intro={text.actionsP}>
-  <ul class="actions" lang="en">
+  <ul class="actions">
     {actions.slice(0, shown).map((action) => (
-      <ActionItem action={action} text={text} />
+      <ActionItem locale={locale} action={action} text={text} />
     ))}
   </ul>
   <details class="more">
     <summary>{text.actionsMore}</summary>
-    <ul class="actions" lang="en">
+    <ul class="actions">
       {actions.slice(shown).map((action) => (
-        <ActionItem action={action} text={text} />
+        <ActionItem locale={locale} action={action} text={text} />
       ))}
     </ul>
   </details>

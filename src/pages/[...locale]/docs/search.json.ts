@@ -1,12 +1,14 @@
+import type { Locale } from '@/i18n/locales';
 import type { APIRoute } from 'astro';
 import { render } from 'astro:content';
-import { actionDocFor, docPages, pagePath } from '@/lib/docs-pages';
+import { actionDocFor, docPages, pagePath, localePaths } from '@/lib/docs-pages';
 import type { SearchEntry } from '@/lib/docs-search';
 
 /** /docs/search.json: every docs page, in reading order, for the search dialog. */
-export const GET: APIRoute = async () => {
+export const getStaticPaths = localePaths;
+export const GET: APIRoute<{ locale: Locale }> = async ({ props }) => {
   const entries: SearchEntry[] = await Promise.all(
-    (await docPages()).map(async (entry) => {
+    (await docPages(props.locale)).map(async (entry) => {
       const { headings } = await render(entry);
       return {
         title: entry.data.title,

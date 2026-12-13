@@ -3,16 +3,20 @@ import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import CopyPage from '@/components/CopyPage.astro';
 import DocsLayout from '@/layouts/DocsLayout.astro';
+import { docsText } from '@/i18n/docs';
+import { messages } from '@/i18n/messages';
+import { referenceLabel } from '@/i18n/reference';
 import { paired } from '@/lib/docs';
-import { actionDocFor, docPages, pagePath, type DocEntry } from '@/lib/docs-pages';
+import { actionDocFor, localizedPages, pagePath, type DocEntry } from '@/lib/docs-pages';
 
 // /docs is the introduction; every other page sits at /docs/<id>.
 export const getStaticPaths = (async () => {
-  const pages = await docPages();
-  return pages.map((entry, i) => ({
-    params: { slug: entry.id === 'index' ? undefined : entry.id },
-    props: { entry, previous: pages[i - 1], next: pages[i + 1] },
-  }));
+  return (await localizedPages()).flatMap(({ locale, pages }) =>
+    pages.map((entry, i) => ({
+      params: { locale, slug: entry.data.slug === 'index' ? undefined : entry.data.slug },
+      props: { entry, previous: pages[i - 1], next: pages[i + 1] },
+    })),
+  );
 }) satisfies GetStaticPaths;
 
 interface Props {
@@ -23,12 +27,20 @@ interface Props {
 
 const { entry, previous, next } = Astro.props;
 const { Content, headings } = await render(entry);
-const { title, description, section } = entry.data;
+const { title, description, section, locale, slug } = entry.data;
+const text = docsText[locale];
 const path = pagePath(entry);
 const action = actionDocFor(entry);
 ---
 
-<DocsLayout title={title} description={description} path={path} headings={headings}>
+<DocsLayout
+  locale={locale}
+  slug={slug}
+  title={title}
+  description={description}
+  path={path}
+  headings={headings}
+>
   <article class="doc">
     <p class="doc-section">{section}</p>
     <div class="doc-head">
@@ -39,7 +51,7 @@ const action = actionDocFor(entry);
       ) : (
         <h1>{title}</h1>
       )}
-      <CopyPage path={path} markdown={entry.body} />
+      <CopyPage locale={locale} path={path} markdown={entry.body} />
     </div>
     <p class="doc-lead" {...(action && paired('description', action.tool))}>
       {description}
@@ -47,26 +59,26 @@ const action = actionDocFor(entry);
     {action && (
       <p class="doc-meta">
         <span class:list={['tag', action.freshness]} {...paired('freshness', action.tool)}>
-          {action.freshness}
+          {messages[locale][action.freshness]}
         </span>
-        <span>{action.coverage}</span>
-        <span>{action.core ? 'Core tool on /mcp and /mcp/full' : 'Own tool on /mcp/full'}</span>
+        <span>{referenceLabel(action.coverage, locale)}</span>
+        <span>{action.core ? text.coreTool : text.ownTool}</span>
         <a href={action.citation}>{action.sourceName}</a>
       </p>
     )}
     <div class="prose">
       <Content />
     </div>
-    <nav class="doc-pager" aria-label="Pages">
+    <nav class="doc-pager" aria-label={text.pages}>
       {previous && (
         <a href={pagePath(previous)} rel="prev">
-          <small>Previous</small>
+          <small>{text.previous}</small>
           <span>{previous.data.title}</span>
         </a>
       )}
       {next && (
         <a href={pagePath(next)} rel="next">
-          <small>Next</small>
+          <small>{text.next}</small>
           <span>{next.data.title}</span>
         </a>
       )}

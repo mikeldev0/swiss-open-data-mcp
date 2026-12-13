@@ -10,16 +10,19 @@ export interface SearchEntry {
   terms: string[];
 }
 
+// Let "Zürich" and "Zurich" match, including keyboards without accents.
+const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+
 /** A page's searchable text, lowercased once, with the weight of each field. */
 function haystack(entry: SearchEntry): { bareTitle: string; fields: [string, number][] } {
-  const title = entry.title.toLowerCase();
+  const title = normalize(entry.title);
   return {
     bareTitle: title.replace(/^swiss_/, ''),
     fields: [
       [title, 10],
-      [entry.terms.join(' ').toLowerCase(), 4],
-      [entry.description.toLowerCase(), 2],
-      [entry.section.toLowerCase(), 1],
+      [normalize(entry.terms.join(' ')), 4],
+      [normalize(entry.description), 2],
+      [normalize(entry.section), 1],
     ],
   };
 }
@@ -45,7 +48,7 @@ function pageScore(entry: SearchEntry, words: string[]): number {
 
 /** Pages containing every word of the query, best first; reading order breaks ties. */
 export function searchDocs(entries: SearchEntry[], query: string, limit = 8): SearchEntry[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = normalize(query).split(/\s+/).filter(Boolean);
   if (words.length === 0) return entries.slice(0, limit);
   return entries
     .map((entry, order) => ({ entry, order, score: pageScore(entry, words) }))

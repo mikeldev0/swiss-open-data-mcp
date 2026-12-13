@@ -1,18 +1,26 @@
 ---
+import { docsText } from '@/i18n/docs';
+import { messages } from '@/i18n/messages';
+import type { Locale } from '@/i18n/locales';
+import { referenceLabel } from '@/i18n/reference';
+import LanguageSelector from '@/components/LanguageSelector.astro';
 import { actionGroups, actionPath, docsPath } from '@/lib/docs';
 import { guideSections, pagePath } from '@/lib/docs-pages';
 
 interface Props {
   /** Address of the page being read, marked as current. */
   current: string;
+  locale: Locale;
+  slug: string;
 }
 
-const { current } = Astro.props;
-const sections = await guideSections();
+const { current, locale, slug } = Astro.props;
+const sections = await guideSections(locale);
 const here = (path: string) => (path === current ? 'page' : undefined);
 ---
 
-<nav class="docs-nav" id="docs-nav" aria-label="Docs">
+<nav class="docs-nav" id="docs-nav" aria-label={messages[locale].navDocs}>
+  <LanguageSelector current={locale} path={(code) => docsPath(slug, code)} />
   {sections.map((section) => (
     <div class="docs-nav-group">
       <p>{section.label}</p>
@@ -28,27 +36,27 @@ const here = (path: string) => (path === current ? 'page' : undefined);
     </div>
   ))}
   <div class="docs-nav-group">
-    <p>Actions</p>
+    <p>{messages[locale].navActions}</p>
     <ul>
       <li>
-        <a href={docsPath('actions')} aria-current={here(docsPath('actions'))}>
-          All actions
+        <a href={docsPath('actions', locale)} aria-current={here(docsPath('actions', locale))}>
+          {docsText[locale].allActions}
         </a>
       </li>
       {actionGroups.map((group) => (
         <li>
           <details open>
             <summary>
-              {group.label}
+              {referenceLabel(group.label, locale)}
               <span>{group.actions.length}</span>
             </summary>
             <ul class="docs-nav-tools">
               {group.actions.map((a) => (
                 <li>
                   <a
-                    href={actionPath(a.tool)}
+                    href={actionPath(a.tool, locale)}
                     title={a.tool}
-                    aria-current={here(actionPath(a.tool))}
+                    aria-current={here(actionPath(a.tool, locale))}
                   >
                     {a.tool.replace(/^swiss_/, '')}
                   </a>

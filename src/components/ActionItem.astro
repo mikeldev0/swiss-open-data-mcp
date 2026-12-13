@@ -1,26 +1,29 @@
 ---
+import type { Locale } from '@/i18n/locales';
+import { actionSummary, referenceLabel } from '@/i18n/reference';
 import type { Messages } from '@/i18n/messages';
 import { actionPath, paired } from '@/lib/docs';
 import type { Action } from '@/mcp/sources';
 
 interface Props {
   action: Action;
+  locale: Locale;
   text: Messages;
 }
 
-const { action, text } = Astro.props;
+const { action, text, locale } = Astro.props;
 // The whole row opens the action's docs page; name, description and tag fly there (paired).
 ---
 
 <li>
-  <a href={actionPath(action.tool)}>
+  <a href={actionPath(action.tool, locale)}>
     <code {...paired('name', action.tool)}>{action.tool}</code>
   </a>
-  <span {...paired('description', action.tool)}>{action.description}</span>
+  <span {...paired('description', action.tool)}>{actionSummary(action, locale)}</span>
   <small>
     <span class:list={['tag', action.freshness]} {...paired('freshness', action.tool)}>
       {text[action.freshness]}
     </span>
-    {action.coverage}
+    {referenceLabel(action.coverage, locale)}
   </small>
 </li>

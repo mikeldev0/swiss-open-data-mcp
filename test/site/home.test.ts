@@ -1,6 +1,7 @@
 import { siteUrl } from '@root/site.config';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
+import { actionPath, docsPath } from '@/lib/docs';
 import { messages } from '@/i18n/messages';
 import Home from '@/pages/[...locale].astro';
 import { languageTags, locales, ogLocales } from '@/i18n/locales';
@@ -26,7 +27,8 @@ describe.each(locales)('landing page (%s)', (locale) => {
     expect(html.match(/property="og:locale:alternate"/g)).toHaveLength(locales.length - 1);
     expect(html).toContain('claude mcp add --transport http --scope user swiss-open-data');
     expect(html).toContain('swiss_zurich_waste_calendar');
-    expect(html).toContain('href="/docs/actions/swiss_zurich_waste_calendar/"');
+    expect(html).toContain(`href="${docsPath('', locale)}"`);
+    expect(html).toContain(`href="${actionPath('swiss_zurich_waste_calendar', locale)}"`);
     expect(html).toContain('data-vt="description" data-vt-tool="swiss_zurich_waste_calendar"');
     expect(html).toContain('swiss_send_feedback');
     const tags = [...html.matchAll(/<span class="tag"[^>]*>([^<]*)<\/span>/g)];

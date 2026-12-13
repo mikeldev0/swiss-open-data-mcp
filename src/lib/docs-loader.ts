@@ -2,8 +2,13 @@ import { readdir, readFile } from 'node:fs/promises';
 import type { Loader, LoaderContext } from 'astro/loaders';
 import { maxRequestBytes } from '@/mcp/handler';
 import { maxProviderBytes, maxResultChars, providerTimeoutMs } from '@/mcp/http';
-import { endpointPath } from '@/mcp/names';
-import { agents } from '@/lib/agents';
+import { endpointPath, findActionsTool, queryTool } from '@/mcp/names';
+import { docsText } from '@/i18n/docs';
+import { defaultLocale, locales, localePath, type Locale } from '@/i18n/locales';
+import { messages } from '@/i18n/messages';
+import { installStep } from '@/i18n/install';
+import { actionSummary, referenceLabel } from '@/i18n/reference';
+import { agents, setup } from '@/lib/agents';
 import {
   actionBody,
   actionDocs,
@@ -12,6 +17,7 @@ import {
   actionPath,
   actionsIndexBody,
   markdownPage,
+  jsonBlock,
 } from '@/lib/docs';
 import { counts } from '@/lib/facts';
 import { labelTableCells } from '@/lib/table-labels';
@@ -36,33 +42,55 @@ async function rateLimit(root: URL): Promise<string> {
 }
 
 /** Values the guides quote, taken from the code so the prose cannot drift from the server. */
-async function facts(site: URL, root: URL): Promise<Record<string, string>> {
+async function facts(site: URL, root: URL, locale: Locale): Promise<Record<string, string>> {
+  const text = docsText[locale];
   const liteUrl = new URL(endpointPath.lite, site).href;
   return {
+    home: localePath(locale, '/'),
+    docs: localePath(locale, '/docs'),
+    llmsFull: localePath(locale, '/llms-full.txt'),
     liteUrl,
+    quickStart: ['```sh', setup.claude.replace('{url}', liteUrl), '```'].join('\n'),
+    findExample: jsonBlock({
+      name: findActionsTool,
+      arguments: { query: 'river temperature', limit: 3 },
+    }),
+    queryExample: jsonBlock({
+      name: queryTool,
+      arguments: { source: 'rivers', operation: 'latest', params: { station: '2091' } },
+    }),
+    envelope: jsonBlock({
+      source: 'https://transport.opendata.ch/',
+      data: {},
+      coverage: 'Switzerland',
+      freshness: 'live',
+    }),
     fullUrl: new URL(endpointPath.full, site).href,
     tools: String(counts.tools),
     fullTools: String(counts.fullTools),
     actions: String(counts.actions),
     // A whole table, one row per core tool linked to its page, instead of a run of names.
     coreTools: [
-      '| Tool | Answers |',
+      `| ${text.tool} | ${text.answers} |`,
       '| ---- | ------- |',
       ...actionDocs
         .filter((doc) => doc.core)
-        .map((doc) => `| [\`${doc.tool}\`](${actionPath(doc.tool)}) | ${doc.description} |`),
+        .map(
+          (doc) =>
+            `| [\`${doc.tool}\`](${actionPath(doc.tool, locale)}) | ${actionSummary(doc, locale)} |`,
+        ),
     ].join('\n'),
     agents: agents
       .map((a) => {
         const docs = a.docs ? ` ([docs](${a.docs}))` : '';
-        return `- **${a.name}**${docs}: ${a.add.replaceAll('{url}', liteUrl)}.`;
+        return `- **${a.name}**${docs}: ${installStep(a, locale, liteUrl)}.`;
       })
       .join('\n'),
     rateLimit: await rateLimit(root),
     requestKiB: String(maxRequestBytes / 1024),
     providerSeconds: String(providerTimeoutMs / 1000),
     providerMB: String(maxProviderBytes / 1_000_000),
-    resultChars: maxResultChars.toLocaleString('en'),
+    resultChars: maxResultChars.toLocaleString(locale),
   };
 }
 
@@ -76,12 +104,17 @@ const labelled = (rendered: Rendered): Rendered => ({
   html: labelTableCells(rendered.html),
 });
 
-async function guides(context: LoaderContext, values: Record<string, string>): Promise<Page[]> {
-  const dir = new URL(guidesDir, context.config.root);
+async function guides(context: LoaderContext, locale: Locale): Promise<Page[]> {
+  const { config } = context;
+  const values = await facts(new URL(config.site ?? 'http://localhost'), config.root, locale);
+  const dir = new URL(guidesDir, config.root);
   const files = (await readdir(dir)).filter((file) => file.endsWith('.md'));
   return Promise.all(
     files.map(async (file) => {
-      const raw = await readFile(new URL(file, dir), 'utf8');
+      const raw = await readFile(
+        new URL(locale === defaultLocale ? file : `${locale}/${file}`, dir),
+        'utf8',
+      );
       const text = raw.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
       const rendered = labelled(await context.renderMarkdown(text));
       return {
@@ -94,16 +127,17 @@ async function guides(context: LoaderContext, values: Record<string, string>): P
   );
 }
 
-function actionPages(): Page[] {
+function actionPages(locale: Locale): Page[] {
+  const text = docsText[locale];
   const overview: Page = {
     id: 'actions',
     data: {
-      title: 'All actions',
-      description: `${actionDocs.length} actions, each tested against its public provider. Every page is generated from the server's own catalogue.`,
-      section: 'Actions',
+      title: text.allActions,
+      description: text.overview.replace('{count}', String(actionDocs.length)),
+      section: messages[locale].navActions,
       order: 0,
     },
-    body: actionsIndexBody(),
+    body: actionsIndexBody(locale),
   };
   return [
     overview,
@@ -111,9 +145,14 @@ function actionPages(): Page[] {
       .flatMap((group) => group.actions)
       .map((doc, order) => ({
         id: `actions/${doc.tool}`,
-        data: { title: doc.tool, description: doc.description, section: doc.group, order },
-        body: actionBody(doc),
-        facts: actionFacts(doc),
+        data: {
+          title: doc.tool,
+          description: actionSummary(doc, locale),
+          section: referenceLabel(doc.group, locale),
+          order,
+        },
+        body: actionBody(doc, locale),
+        facts: actionFacts(doc, locale),
       })),
   ];
 }
@@ -123,18 +162,20 @@ export function docsLoader(): Loader {
   return {
     name: 'docs-loader',
     async load(context) {
-      const { config, store, parseData, renderMarkdown } = context;
-      const site = new URL(config.site ?? 'http://localhost');
-      const pages = [...(await guides(context, await facts(site, config.root))), ...actionPages()];
+      const { store, parseData, renderMarkdown } = context;
       store.clear();
-      for (const page of pages) {
-        const data = await parseData({ id: page.id, data: page.data });
-        store.set({
-          id: page.id,
-          data,
-          body: markdownPage(page.data.title, page.data.description, page.facts ?? '', page.body),
-          rendered: page.rendered ?? labelled(await renderMarkdown(page.body)),
-        });
+      for (const locale of locales) {
+        const pages = [...(await guides(context, locale)), ...actionPages(locale)];
+        for (const page of pages) {
+          const id = `${locale}/${page.id}`;
+          const data = await parseData({ id, data: { ...page.data, locale, slug: page.id } });
+          store.set({
+            id,
+            data,
+            body: markdownPage(page.data.title, page.data.description, page.facts ?? '', page.body),
+            rendered: page.rendered ?? labelled(await renderMarkdown(page.body)),
+          });
+        }
       }
     },
   };

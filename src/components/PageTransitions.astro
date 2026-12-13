@@ -8,7 +8,9 @@
   // <head>, so it listens before the first paint.
   const pairedTransition = {
     actionOf: (url) =>
-      url ? /^\/docs\/actions\/([\w-]+)\/?$/.exec(new URL(url).pathname)?.[1] : undefined,
+      url
+        ? /^\/(?:[a-z]{2}\/)?docs\/actions\/([\w-]+)\/?$/.exec(new URL(url).pathname)?.[1]
+        : undefined,
     isHome: (url) => Boolean(url) && /^\/([a-z]{2}\/?)?$/.test(new URL(url).pathname),
     // The action shown on both pages: the one being opened, or the one being left for home.
     tool(from, to) {
