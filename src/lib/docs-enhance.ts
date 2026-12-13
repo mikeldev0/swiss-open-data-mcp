@@ -66,12 +66,25 @@ function mobileSheet(trigger: HTMLElement, dialog: HTMLDialogElement): void {
     trigger.focus({ preventScroll: true });
     dialog.showModal();
   });
+  sheetFocus(trigger, dialog);
   swipeToDismiss(dialog);
   dialog.addEventListener('click', (event) => {
-    // Older mobile browsers ignore closedby. This sheet spans the full width.
+    // Close on click, not pointer-up: a tap must not reach the control behind the sheet.
     const outside = event.target === dialog && event.clientY < dialog.getBoundingClientRect().top;
     if (outside || (event.target instanceof Element && event.target.closest('a'))) dialog.close();
   });
+}
+
+// Safari can show a keyboard ring for focus moved by showModal() and restored by close().
+function sheetFocus(trigger: HTMLElement, dialog: HTMLDialogElement): void {
+  const touch = (active: boolean) => {
+    trigger.toggleAttribute('data-touch-focus', active);
+    dialog.toggleAttribute('data-touch-focus', active);
+  };
+  for (const element of [trigger, dialog]) {
+    element.addEventListener('pointerdown', (event) => touch(event.pointerType === 'touch'));
+  }
+  document.addEventListener('keydown', () => touch(false));
 }
 
 /** Only a downward swipe started at the top dismisses. Never cancel native scrolling. */
