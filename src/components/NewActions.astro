@@ -21,6 +21,9 @@ const label = docsText[Astro.props.locale].newAction;
     border: 3px solid var(--ink);
     border-radius: 50%;
   }
+  :global(details[open] > summary) .new-action {
+    display: none;
+  }
 </style>
 <script>
   import { markNewActions } from '@/lib/new-actions';

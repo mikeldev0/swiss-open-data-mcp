@@ -37,6 +37,10 @@ export function markNewActions(): void {
       for (const link of document.querySelectorAll(links))
         link.appendChild(marker.content.cloneNode(true));
     }
+    for (const group of document.querySelectorAll('.docs-nav details')) {
+      if (group.querySelector('.new-action'))
+        group.querySelector('summary span')?.appendChild(marker.content.cloneNode(true));
+    }
   };
   window.addEventListener('pageshow', refresh);
   window.addEventListener('storage', refresh);
