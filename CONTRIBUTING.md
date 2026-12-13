@@ -22,12 +22,12 @@ Thanks for helping. Issues and pull requests are welcome.
 
 ## Adding a data source
 
-1. Add or find the source in `src/mcp/catalog.ts`.
-2. Check its terms allow reuse and it needs no credentials.
-3. Add an operation under `src/mcp/sources/` with a fixed HTTPS endpoint, a strict Zod input, a typed response and a compact output.
-4. Call it against the public endpoint. Then add a mocked test.
+1. **Verify the source.** Check [the catalogue](src/mcp/catalog.ts) first. Link the publisher’s documentation, terms and attribution. Keep sources catalogue-only unless anonymous reads, proxying and reuse are allowed.
+2. **Implement once.** Use `operation` in the relevant [adapter](src/mcp/sources/), with a fixed HTTPS endpoint, bounded Zod inputs, validated output, units, coverage, freshness and a citation. Register new modules in [the registry](src/mcp/sources/index.ts). For compatible [point layers](src/mcp/sources/point-layer.ts), extend the allowlist instead of adding a tool.
+3. **Record and test.** Verify one public example. Save a [minimal fixture](test/fixtures/federal-point-layers.json) without private data if redistribution is allowed. Otherwise label synthetic data clearly. Test success, empty results, invalid input and provider failure. Run `npm run verify`.
+4. **Compare profiles.** In Lite, check `swiss_describe_source` then `swiss_query_source`. In Full, pass the same parameters to the named tool. Compare results and citations. [Site counts](src/lib/facts.ts) are derived; update documentation only for verified changes.
 
-Sources that need credentials, or whose public instance forbids proxying, stay catalogue-only.
+Example: pass `{"source":"geo-layers","operation":"at_point","params":{"layer":"radon","latitude":46.95,"longitude":7.44}}` to the Lite gateway, or just its `params` to `swiss_map_layer_at_point` in Full. See the [map layer checklist](docs/geo-layer-rollout.md).
 
 ## Translations
 
