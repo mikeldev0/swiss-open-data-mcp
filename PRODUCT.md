@@ -28,7 +28,7 @@ The visitor reads the page on a laptop or phone, then switches to their agent to
 - Six locales: English, German, French, Italian, Romansh, Spanish. Every key must exist in every locale.
 - Counters come from the running server at build time; never round up or pad.
 - Municipal sources cover only their city (Basel-Stadt, Zürich); never imply national coverage.
-- Law search (Fedlex) is not live yet: the endpoint is too slow for the 6 s limit.
+- Fedlex supports exact SR or ELI lookups and dated versions by ELI, not full-text search or legal status checks.
 - Lucide for interface icons (ISC). Client logos only where brand terms allow; otherwise names.
 - Respect `prefers-reduced-motion`, keyboard use and mobile reading.
 

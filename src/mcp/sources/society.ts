@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { InputError } from '../http';
 import { isoDate, resultLimit, term } from '../schema';
 import { operation, type SourceOperations } from './operation';
+import { todayInZurich } from './swiss-date';
 
 interface Prices {
   unix_seconds: number[];
@@ -34,7 +35,7 @@ interface FoodProduct {
 
 /** OData dates look like "/Date(1796688000000)/". */
 const odataDate = (value: string) =>
-  new Date(Number(/\d+/.exec(value)?.[0])).toISOString().slice(0, 10);
+  new Date(Number(/-?\d+/.exec(value)?.[0])).toISOString().slice(0, 10);
 const per100g = [
   'energy-kcal',
   'fat',
@@ -273,7 +274,7 @@ export const society = {
       async (api, { zip, region, area, waste_type, start, end, offset, limit }) => {
         if (!zip && !region)
           throw new InputError('Specify a supported OpenERZ region or postcode.');
-        const from = start ?? new Date().toISOString().slice(0, 10);
+        const from = start ?? todayInZurich();
         checkRange(from, end);
         return (
           await api<{ result: { date: string; waste_type: string }[] }>(
