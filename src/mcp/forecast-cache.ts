@@ -1,6 +1,7 @@
 import { repositoryUrl } from '@root/site.config';
 import {
   maxProviderBytes,
+  providerAgent,
   providerTimeoutMs,
   ProviderHttpError,
   readBoundedBody,
@@ -67,7 +68,7 @@ export class ForecastCache {
   private async refresh(key: string, entry?: Entry) {
     const headers = new Headers({
       Accept: 'application/json',
-      'User-Agent': `SwissOpenDataMCP/0.2 (${repositoryUrl})`,
+      'User-Agent': `${providerAgent} (${repositoryUrl})`,
     });
     if (entry?.modified) headers.set('If-Modified-Since', entry.modified);
     const response = await this.fetcher(forecastUrl + '?' + key, {
