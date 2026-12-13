@@ -17,6 +17,14 @@ export interface Recording {
 
 export const recordings: Recording[] = [
   {
+    tool: 'swiss_company_lookup',
+    input: { query: 'Swisscom AG', limit: 1 },
+    recordedAt: '2026-12-13',
+    source: 'https://register.ld.admin.ch/zefix/company/434694',
+    columns: ['Legal name', 'UID', 'Registered seat', 'Canton'],
+    rows: [['Swisscom AG', 'CHE102753938', 'Ittigen', 'BE']],
+  },
+  {
     // Recorded through the deployed /mcp endpoint.
     tool: 'swiss_departures',
     input: { station: 'Zürich HB', limit: 3 },

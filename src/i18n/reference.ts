@@ -6,6 +6,13 @@ import type { Action } from '@/mcp/sources';
 type Translations = Record<string, Partial<Record<Exclude<Locale, 'en'>, string>>>;
 
 const summaries: Translations = {
+  swiss_company_lookup: {
+    de: 'Im veröffentlichten Auszug aktiver Rechtseinheiten nach dem exakten Firmennamen (Gross-/Kleinschreibung beachten) oder der UID suchen. Ein Treffer ist kein beglaubigter Nachweis; kein Treffer beweist nicht, dass die Firma nicht existiert.',
+    fr: 'Rechercher une raison sociale exacte (casse comprise) ou un IDE dans l’extrait publié des entités actives. Un résultat ne vaut pas attestation ; son absence ne prouve pas l’inexistence.',
+    it: 'Cerca la ragione sociale esatta, rispettando le maiuscole, o l’IDI nell’estratto pubblicato degli enti attivi. Un risultato non è un certificato e la sua assenza non prova l’inesistenza.',
+    rm: 'Tschertga en l’extract publitgà da las unitads giuridicas activas tenor il num exact (resguarda maiusclas e minusclas) u tenor il numer IDI. In resultat n’è betg in attestat; nagin resultat na cumprova betg che l’interpresa na exista betg.',
+    es: 'Busca por razón social exacta, respetando las mayúsculas, o por UID en el extracto publicado de entidades activas. Una coincidencia no es un certificado y la ausencia de resultados no demuestra que la empresa no exista.',
+  },
   swiss_postal_codes: {
     de: 'Schweizer Orte nach Postleitzahl oder Name suchen.',
     fr: 'Rechercher des localités suisses par code postal ou par nom.',
@@ -276,6 +283,23 @@ const summaries: Translations = {
 
 // Shared labels, coverage and descriptions from the catalogue and its Zod schemas.
 const terms: Translations = {
+  'Swiss Federal Commercial Registry Office (Zefix/LINDAS)': {
+    de: 'Eidgenössisches Amt für das Handelsregister (Zefix/LINDAS)',
+    fr: 'Office fédéral du registre du commerce (Zefix/LINDAS)',
+    it: 'Ufficio federale del registro di commercio (Zefix/LINDAS)',
+    rm: 'Uffizi federal dal register da commerzi (Zefix/LINDAS)',
+    es: 'Oficina Federal del Registro Mercantil suizo (Zefix/LINDAS)',
+  },
+  'Registered seat': { de: 'Sitz', fr: 'Siège', it: 'Sede', rm: 'Sedia', es: 'Sede' },
+  'Legal name': {
+    de: 'Firmenname',
+    fr: 'Raison sociale',
+    it: 'Ragione sociale',
+    rm: 'Num legal',
+    es: 'Razón social',
+  },
+  Canton: { de: 'Kanton', fr: 'Canton', it: 'Cantone', rm: 'Chantun', es: 'Cantón' },
+  UID: { de: 'UID', fr: 'IDE', it: 'IDI', rm: 'IDI', es: 'UID' },
   Places: {
     de: 'Orte',
     fr: 'Lieux',
