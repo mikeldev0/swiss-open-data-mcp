@@ -10,7 +10,7 @@ Swiss Open Data MCP is a [Model Context Protocol](https://modelcontextprotocol.i
 ## What you get
 
 - **{actions} actions**, each tested against its public provider. See [all actions](/docs/actions/).
-- **Two endpoints** on one catalogue: `{liteUrl}` lists {tools} tools, `{fullUrl}` lists {fullTools}. See [Endpoints](/docs/endpoints/).
+- **Two endpoints** on one catalogue: `{liteUrl}` lists {tools} read-only tools, `{fullUrl}` lists {fullTools}. See [Endpoints](/docs/endpoints/).
 - **A source on every result.** Each answer carries its source link, its coverage and whether it is `live`, `published` or `estimated`. See [Freshness and citations](/docs/freshness/).
 
 ## Quick start

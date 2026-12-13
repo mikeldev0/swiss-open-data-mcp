@@ -12,6 +12,10 @@ Omadus dovran Streamable HTTP (`POST` cun respostas JSON) e porschan las medemas
 | `{liteUrl}` | {tools}     | Cun mintga client. Utensils principals ed ina porta d’access per las ulteriuras acziuns. |
 | `{fullUrl}` | {fullTools} | Cun clients che chargian ils utensils sin dumonda, per exempel cun ina tschertga.        |
 
+La tabella quinta mo ils utensils da lectura. Sche `swiss_send_feedback` è activà, returna `tools/list` {toolsWithFeedback} utensils per Lite e {fullToolsWithFeedback} per Full.
+
+Ti pos consultar directamain {live} da las {sources} funtaunas registradas. Las autras èn mo enumeradas en il catalog.
+
 ## Lite
 
 L’agent chargia mo il schema necessari e spargna spazi en il context. Ils utensils principals respundan a dumondas frequentas:

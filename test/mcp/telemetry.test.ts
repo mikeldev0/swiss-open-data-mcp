@@ -1,6 +1,7 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { counts } from '@/lib/facts';
 import { handleMcp } from '@/mcp/handler';
 import type { Fetcher } from '@/mcp/http';
 import { endpointPath, feedbackTool, type Profile } from '@/mcp/names';
@@ -60,6 +61,10 @@ describe.each(['lite', 'full'] as const)('MCP telemetry: %s', (profile) => {
       expect(instructions.includes('explicit user approval')).toBe(mode !== 'off');
       expect(instructions.includes('optional intent labels')).toBe(mode === 'braintrust');
       const { tools } = await client.listTools();
+      const readOnly = profile === 'lite' ? counts.tools : counts.fullTools;
+      const withFeedback =
+        profile === 'lite' ? counts.toolsWithFeedback : counts.fullToolsWithFeedback;
+      expect(tools).toHaveLength(mode === 'off' ? readOnly : withFeedback);
       expect(tools.filter((t) => !t.annotations?.readOnlyHint).map((t) => t.name)).toEqual(
         mode === 'off' ? [] : [feedbackTool],
       );

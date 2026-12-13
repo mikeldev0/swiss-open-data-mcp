@@ -10,7 +10,7 @@ Swiss Open Data MCP es un servidor del [Model Context Protocol](https://modelcon
 ## Qué ofrece
 
 - **{actions} acciones** probadas con sus proveedores públicos. Consulta [todas las acciones]({docs}/actions/).
-- **Dos puntos de acceso** al mismo catálogo: `{liteUrl}` ofrece {tools} herramientas y `{fullUrl}`, {fullTools}. [Cómo elegir]({docs}/endpoints/).
+- **Dos puntos de acceso** al mismo catálogo: `{liteUrl}` ofrece {tools} herramientas de lectura y `{fullUrl}`, {fullTools}. [Cómo elegir]({docs}/endpoints/).
 - **Una fuente por respuesta**, con enlace, cobertura y una etiqueta: `live`, `published` o `estimated`. Más sobre [actualidad y citas]({docs}/freshness/).
 
 ## Inicio rápido

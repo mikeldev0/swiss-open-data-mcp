@@ -10,7 +10,7 @@ Swiss Open Data MCP è in server per il [Model Context Protocol](https://modelco
 ## Tge che ti survegns
 
 - **{actions} acziuns**, mintgina testada cun il purschider public. Guarda [tut las acziuns]({docs}/actions/).
-- **Dus puncts d’access** al medem catalog: `{liteUrl}` porscha {tools} utensils e `{fullUrl}` {fullTools}. [Tgenin tscherner?]({docs}/endpoints/)
+- **Dus puncts d’access** al medem catalog: `{liteUrl}` porscha {tools} utensils da lectura e `{fullUrl}` {fullTools}. [Tgenin tscherner?]({docs}/endpoints/)
 - **Ina funtauna per mintga resultat**, cun colliaziun, territori e l’indicaziun `live`, `published` u `estimated`. Dapli davart [actualitad e citaziuns]({docs}/freshness/).
 
 ## Cumenzar svelt

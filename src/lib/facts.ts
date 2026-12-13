@@ -11,25 +11,31 @@ import { actions } from '@/mcp/sources';
 async function listTools(profile: Profile): Promise<Tool[]> {
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'site-build', version: '1.0.0' });
-  await makeServer(fetch, profile).connect(serverSide);
+  // Include the optional report tool in discovery. The build never sends a report.
+  await makeServer(fetch, profile, { send: async () => false }).connect(serverSide);
   await client.connect(clientSide);
   const { tools } = await client.listTools();
   await client.close();
   return tools;
 }
 
-export const [tools, fullTools] = await Promise.all([listTools('lite'), listTools('full')]);
+const [lite, full] = await Promise.all([listTools('lite'), listTools('full')]);
+const readOnly = (tool: Tool) => tool.annotations?.readOnlyHint === true;
+export const tools = lite.filter(readOnly);
+export const fullTools = full.filter(readOnly);
 export const liveSources = sources.filter((s) => s.status === 'live');
 /** Only what the catalogue verifies: tools each endpoint lists, actions and sources. */
 export const counts = {
   tools: tools.length,
   fullTools: fullTools.length,
+  toolsWithFeedback: lite.length,
+  fullToolsWithFeedback: full.length,
   actions: actions.length,
   live: liveSources.length,
   sources: sources.length,
 };
 
-/** Fills {tools}, {fullTools}, {actions}, {live} and {sources} in translated copy. */
+/** Fills catalogue totals in translated copy. */
 const fill = (value: string) =>
   value.replace(/\{(\w+)\}/g, (_, name: keyof typeof counts) => String(counts[name]));
 

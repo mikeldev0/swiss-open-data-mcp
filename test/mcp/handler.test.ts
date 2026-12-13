@@ -2,6 +2,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { describe, expect, it } from 'vitest';
 import { handleMcp } from '@/mcp/handler';
+import { coreTools, findActionsTool, gatewayTools } from '@/mcp/names';
 import { noUpstream } from '@test/helpers';
 
 const url = 'https://swiss-mcp.test/mcp';
@@ -45,7 +46,15 @@ describe('Streamable HTTP', () => {
     await client.connect(transport);
     try {
       const { tools } = await client.listTools();
-      expect(tools).toHaveLength(11);
+      expect(tools.map((tool) => tool.name).toSorted()).toEqual(
+        [
+          ...coreTools,
+          ...gatewayTools,
+          findActionsTool,
+          'swiss_catalog_search',
+          'swiss_open_dataset_records',
+        ].toSorted(),
+      );
       expect(tools.every((tool) => tool.annotations?.readOnlyHint)).toBe(true);
       const found = await client.callTool({
         name: 'swiss_find_sources',

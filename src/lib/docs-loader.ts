@@ -44,7 +44,11 @@ async function rateLimit(root: URL): Promise<string> {
 }
 
 /** Values the guides quote, taken from the code so the prose cannot drift from the server. */
-async function facts(site: URL, root: URL, locale: Locale): Promise<Record<string, string>> {
+async function facts(
+  site: URL,
+  root: URL,
+  locale: Locale,
+): Promise<Record<string, string | number>> {
   const text = docsText[locale];
   const liteUrl = new URL(endpointPath.lite, site).href;
   const command = (template: string) =>
@@ -74,9 +78,7 @@ async function facts(site: URL, root: URL, locale: Locale): Promise<Record<strin
       freshness: 'live',
     }),
     fullUrl: new URL(endpointPath.full, site).href,
-    tools: String(counts.tools),
-    fullTools: String(counts.fullTools),
-    actions: String(counts.actions),
+    ...counts,
     // A whole table, one row per core tool linked to its page, instead of a run of names.
     coreTools: [
       `| ${text.tool} | ${text.answers} |`,
@@ -123,7 +125,7 @@ async function guides(context: LoaderContext, locale: Locale): Promise<Page[]> {
         new URL(locale === defaultLocale ? file : `${locale}/${file}`, dir),
         'utf8',
       );
-      const text = raw.replace(/\{(\w+)\}/g, (match, key: string) => values[key] ?? match);
+      const text = raw.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
       const rendered = labelled(await context.renderMarkdown(text));
       return {
         id: file.replace(/\.md$/, ''),
@@ -141,7 +143,7 @@ function actionPages(locale: Locale): Page[] {
     id: 'actions',
     data: {
       title: text.allActions,
-      description: text.overview.replace('{count}', String(actionDocs.length)),
+      description: text.overview.replace('{count}', String(counts.actions)),
       section: messages[locale].navActions,
       order: 0,
     },

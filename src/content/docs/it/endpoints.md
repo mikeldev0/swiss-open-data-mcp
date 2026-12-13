@@ -12,6 +12,10 @@ Entrambi usano Streamable HTTP (`POST` con risposte JSON) e offrono le stesse {a
 | `{liteUrl}` | {tools}     | Con qualsiasi client. Strumenti principali e un gateway per le altre azioni.    |
 | `{fullUrl}` | {fullTools} | Con client che caricano gli strumenti su richiesta, ad esempio tramite ricerca. |
 
+La tabella conta solo gli strumenti di lettura. Se `swiss_send_feedback` è attivo, `tools/list` restituisce {toolsWithFeedback} strumenti su Lite e {fullToolsWithFeedback} su Full.
+
+Puoi interrogare direttamente {live} delle {sources} fonti indicizzate. Le altre sono solo elencate nel catalogo.
+
 ## Lite
 
 L’agente carica solo lo schema necessario per risparmiare spazio nel contesto. Gli strumenti principali rispondono alle domande più frequenti:

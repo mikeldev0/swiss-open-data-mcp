@@ -12,6 +12,10 @@ Les deux utilisent Streamable HTTP (`POST`, réponses JSON) et donnent accès au
 | `{liteUrl}` | {tools}     | Tous les clients. Outils de base et passerelle vers les autres actions.  |
 | `{fullUrl}` | {fullTools} | Clients qui chargent les outils à la demande, par exemple par recherche. |
 
+Le tableau compte uniquement les outils de lecture. Si `swiss_send_feedback` est activé, `tools/list` renvoie {toolsWithFeedback} outils sur Lite et {fullToolsWithFeedback} sur Full.
+
+Sur les {sources} sources répertoriées, {live} sont consultables directement. Les autres figurent au catalogue à titre indicatif.
+
 ## Lite
 
 L’agent ne charge que le schéma nécessaire et préserve son contexte. Les outils de base répondent directement aux questions courantes :
