@@ -228,7 +228,7 @@ Husky runs lint-staged on commit, commitlint on the message, and lint, type chec
 
 The [MIT licence](LICENSE) covers only the code. Each data source keeps its own licence, attribution and fair-use terms, for example [Sunrise-Sunset.org](https://sunrise-sunset.org/api) and [Open Food Facts](https://world.openfoodfacts.org/terms-of-use).
 
-The server stores no queries and has logging turned off. It does forward the relevant input to the upstream provider.
+The default server stores no queries and has logging turned off. It forwards only the relevant input to the upstream provider. Self-hosters can opt into [category-only Braintrust traces and feedback](docs/telemetry.md). Neither endpoint requires telemetry to work.
 
 > [!WARNING]
 > Do not send sensitive information. Check the original source before relying on live departures or other time-sensitive data.
