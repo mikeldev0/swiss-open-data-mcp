@@ -802,6 +802,11 @@
   .doc-meta {
     gap: 6px 10px;
   }
+  /* Copy page always on its own row under the title, whatever the title's length. */
+  .doc-head {
+    flex-direction: column;
+    gap: 12px;
+  }
   .copy-page [data-copy] {
     padding: 5px 10px;
   }
