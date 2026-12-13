@@ -1,11 +1,12 @@
 ---
+import { repositoryUrl } from '@root/site.config';
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import CopyPage from '@/components/CopyPage.astro';
 import DocsLayout from '@/layouts/DocsLayout.astro';
 import { docsText } from '@/i18n/docs';
 import { messages } from '@/i18n/messages';
-import { referenceLabel } from '@/i18n/reference';
+import { actionFallback, referenceLabel } from '@/i18n/reference';
 import { paired } from '@/lib/docs';
 import { actionDocFor, localizedPages, pagePath, type DocEntry } from '@/lib/docs-pages';
 
@@ -31,6 +32,7 @@ const { title, description, section, locale, slug } = entry.data;
 const text = docsText[locale];
 const path = pagePath(entry);
 const action = actionDocFor(entry);
+const fallback = action && actionFallback(action, locale);
 ---
 
 <DocsLayout
@@ -53,7 +55,11 @@ const action = actionDocFor(entry);
       )}
       <CopyPage locale={locale} path={path} markdown={entry.body} />
     </div>
-    <p class="doc-lead" {...(action && paired('description', action.tool))}>
+    <p
+      class="doc-lead"
+      lang={fallback === 'summary' ? 'en' : undefined}
+      {...(action && paired('description', action.tool))}
+    >
       {description}
     </p>
     {action && (
@@ -64,6 +70,12 @@ const action = actionDocFor(entry);
         <span>{referenceLabel(action.coverage, locale)}</span>
         <span>{action.core ? text.coreTool : text.ownTool}</span>
         <a href={action.citation}>{action.sourceName}</a>
+      </p>
+    )}
+    {fallback && (
+      <p class="doc-translation" role="note">
+        {text.englishFallback}{' '}
+        <a href={`${repositoryUrl}/edit/main/src/i18n/reference.ts`}>{text.translatePage}</a>
       </p>
     )}
     <div class="prose">

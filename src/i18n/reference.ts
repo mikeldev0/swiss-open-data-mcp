@@ -1,8 +1,9 @@
+import type { ActionDoc } from '@/lib/docs';
 import type { Locale } from '@/i18n/locales';
 import type { Action } from '@/mcp/sources';
 
 // Translations are for readers only. Never change tool IDs, the wire schema or recorded data.
-type Translations = Record<string, Record<Exclude<Locale, 'en'>, string>>;
+type Translations = Record<string, Partial<Record<Exclude<Locale, 'en'>, string>>>;
 
 const summaries: Translations = {
   swiss_postal_codes: {
@@ -401,6 +402,8 @@ const terms: Translations = {
     rm: 'Rimnada',
     es: 'Recogida',
   },
+  // The recorded currency column is intentionally identical in every language.
+  CHF: { de: 'CHF', fr: 'CHF', it: 'CHF', rm: 'CHF', es: 'CHF' },
   Month: {
     de: 'Monat',
     fr: 'Mois',
@@ -726,11 +729,32 @@ const terms: Translations = {
   },
 };
 
+// An explicit translation can match the English text (e.g. French “Train”).
+// Missing or blank entries use the catalogue text until someone translates them.
+function translation(table: Translations, key: string, locale: Locale) {
+  return locale === 'en' ? undefined : table[key]?.[locale]?.trim() || undefined;
+}
+
 export const referenceLabel = (label: string, locale: Locale) =>
-  locale === 'en' ? label : (terms[label]?.[locale] ?? label);
+  translation(terms, label, locale) ?? label;
 
 export const actionSummary = (action: Action, locale: Locale) =>
-  locale === 'en' ? action.description : (summaries[action.tool]?.[locale] ?? action.description);
+  translation(summaries, action.tool, locale) ?? action.description;
+
+/** Only reader-facing text: tool IDs, schema types, provider names and examples are verbatim. */
+export function actionFallback(doc: ActionDoc, locale: Locale) {
+  if (locale === 'en') return undefined;
+  if (!translation(summaries, doc.tool, locale)) return 'summary';
+  const labels = [
+    doc.group,
+    doc.coverage,
+    ...doc.params.map((param) => param.description),
+    ...(doc.recording?.columns ?? []),
+  ];
+  return labels.some((label) => label && !translation(terms, label, locale))
+    ? 'details'
+    : undefined;
+}
 
 // Keep static examples of safety warnings free of historical danger levels.
 export const actionGuidance: Record<
