@@ -12,15 +12,15 @@
       return this.actionOf(to) ?? (this.isHome(to) ? this.actionOf(from) : undefined);
     },
     name(event, from, to) {
-      const tool = event.viewTransition ? this.tool(from, to) : undefined;
+      if (!event.viewTransition) return;
+      // Even an unpaired page transition can be skipped during rapid navigation.
+      event.viewTransition.ready.catch(() => {});
+      const tool = this.tool(from, to);
       if (!tool) return;
       const parts = [...document.querySelectorAll(`[data-vt-tool="${tool}"]`)].filter((e) =>
         e.checkVisibility(),
       );
       for (const e of parts) e.style.viewTransitionName = `${e.dataset.vt}-${tool}`;
-      // finished settles even when the browser skips the transition; ready then rejects, so
-      // silence it rather than log an unhandled rejection.
-      event.viewTransition.ready.catch(() => {});
       event.viewTransition.finished.finally(() => {
         for (const e of parts) e.style.viewTransitionName = '';
       });
