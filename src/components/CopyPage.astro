@@ -37,3 +37,7 @@ const { path, markdown } = Astro.props;
   </details>
   <pre id="page-markdown" hidden>{markdown}</pre>
 </div>
+<script is:inline>
+  // Shown before first paint, so a page transition captures it in place instead of fading it in.
+  document.currentScript.previousElementSibling.querySelector('[data-copy]').hidden = false;
+</script>
