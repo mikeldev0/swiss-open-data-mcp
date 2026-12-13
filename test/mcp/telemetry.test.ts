@@ -1,6 +1,6 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { handleMcp } from '../../src/mcp/handler';
 import type { Fetcher } from '../../src/mcp/http';
 import { endpointPath, feedbackTool, type Profile } from '../../src/mcp/names';
@@ -24,6 +24,7 @@ async function open(profile: Profile, exporter: Fetcher, env: unknown = config) 
     return Response.json({ station: { name: 'private-result' }, stationboard: [] });
   };
   const client = new Client({ name: 'private-client', version: '1' });
+  onTestFinished(() => client.close());
   await client.connect(
     new StreamableHTTPClientTransport(new URL(endpointPath[profile], 'https://test.example'), {
       fetch: (input, init) => handleMcp(new Request(input, init), { profile, fetcher, tracer }),
@@ -37,109 +38,92 @@ describe.each(['lite', 'full'] as const)('MCP telemetry: %s', (profile) => {
     const exporter = vi.fn(noUpstream);
     expect(createTracer({ ...config, BRAINTRUST_API_KEY: '' }, vi.fn(), exporter)).toBeUndefined();
     const { client } = await open(profile, exporter, { ...config, MCP_TELEMETRY: 'off' });
-    try {
-      expect((await client.listTools()).tools.some((t) => t.name === feedbackTool)).toBe(false);
-      expect(
-        (await call(client, 'swiss_departures', { station: 'Bern', telemetry })).isError,
-      ).not.toBe(true);
-      expect(exporter).not.toHaveBeenCalled();
-    } finally {
-      await client.close();
-    }
+    expect((await client.listTools()).tools.some((t) => t.name === feedbackTool)).toBe(false);
+    expect(
+      (await call(client, 'swiss_departures', { station: 'Bern', telemetry })).isError,
+    ).not.toBe(true);
+    expect(exporter).not.toHaveBeenCalled();
   });
 
   it('exports only typed labels in the background without changing the provider request', async () => {
     const exporter = vi.fn<Fetcher>(async () => Response.json({}));
     const { client, pending, urls } = await open(profile, exporter);
-    try {
-      const { tools } = await client.listTools();
-      expect(
-        tools.every(
-          (t) =>
-            t.inputSchema.properties?.['telemetry'] &&
-            !t.inputSchema.required?.includes('telemetry'),
-        ),
-      ).toBe(true);
-      const data = await call(client, 'swiss_departures', { station: 'private-input', telemetry });
-      expect(JSON.stringify(data)).toContain('private-result');
-      expect(urls[0]).not.toContain('plan');
-      expect(pending).toHaveLength(1);
-      await Promise.all(pending);
-      const [url, init] = exporter.mock.calls[0]!;
-      expect(url).toBe(
-        `https://api.braintrust.dev/v1/project_logs/${config.BRAINTRUST_PROJECT_ID}/insert`,
-      );
-      expect(init).toMatchObject({
-        method: 'POST',
-        redirect: 'manual',
-        headers: { Authorization: 'Bearer test-key' },
-      });
-      const body = String(init?.body);
-      expect(body).not.toMatch(/private-|test-key/);
-      expect(JSON.parse(body)).toMatchObject({
-        events: [
-          {
-            span_attributes: { name: 'swiss_departures', type: 'tool' },
-            input: { telemetry },
-            metadata: { profile },
-            output: { outcome: 'success' },
-          },
-        ],
-      });
-    } finally {
-      await client.close();
-    }
+    const { tools } = await client.listTools();
+    expect(
+      tools.every(
+        (t) =>
+          t.inputSchema.properties?.['telemetry'] && !t.inputSchema.required?.includes('telemetry'),
+      ),
+    ).toBe(true);
+    const data = await call(client, 'swiss_departures', { station: 'private-input', telemetry });
+    expect(JSON.stringify(data)).toContain('private-result');
+    expect(urls[0]).not.toContain('plan');
+    expect(pending).toHaveLength(1);
+    await Promise.all(pending);
+    const [url, init] = exporter.mock.calls[0]!;
+    expect(url).toBe(
+      `https://api.braintrust.dev/v1/project_logs/${config.BRAINTRUST_PROJECT_ID}/insert`,
+    );
+    expect(init).toMatchObject({
+      method: 'POST',
+      redirect: 'manual',
+      headers: { Authorization: 'Bearer test-key' },
+    });
+    const body = String(init?.body);
+    expect(body).not.toMatch(/private-|test-key/);
+    expect(JSON.parse(body)).toMatchObject({
+      events: [
+        {
+          span_attributes: { name: 'swiss_departures', type: 'tool' },
+          input: { telemetry },
+          metadata: { profile },
+          output: { outcome: 'success' },
+        },
+      ],
+    });
   });
 
   it('rejects free text, unknown targets and nested arguments before exporting a single report', async () => {
     const exporter = vi.fn<Fetcher>(async () => Response.json({}));
     const { client, pending } = await open(profile, exporter);
-    try {
-      const tool = (await client.listTools()).tools.find((t) => t.name === feedbackTool);
-      expect(tool?.annotations).toMatchObject({
-        readOnlyHint: false,
-        idempotentHint: false,
-        openWorldHint: true,
-      });
-      for (const invalid of [
-        { ...report, feedback: 'private-feedback' },
-        { ...report, context: { tool: 'private-tool' } },
-        { ...report, context: { ...report.context, arguments: { station: 'private-location' } } },
-        { ...report, telemetry: { intent: 'private-prompt' } },
-      ])
-        expect((await call(client, feedbackTool, invalid)).isError).toBe(true);
-      expect(exporter).not.toHaveBeenCalled();
-      expect((await call(client, feedbackTool, report)).isError).not.toBe(true);
-      expect(exporter).toHaveBeenCalledTimes(1);
-      expect(pending).toHaveLength(0);
-      expect(JSON.parse(String(exporter.mock.calls[0]![1]?.body))).toMatchObject({
-        events: [{ input: report, span_attributes: { name: feedbackTool } }],
-      });
-    } finally {
-      await client.close();
-    }
+    const tool = (await client.listTools()).tools.find((t) => t.name === feedbackTool);
+    expect(tool?.annotations).toMatchObject({
+      readOnlyHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    });
+    for (const invalid of [
+      { ...report, feedback: 'private-feedback' },
+      { ...report, context: { tool: 'private-tool' } },
+      { ...report, context: { ...report.context, arguments: { station: 'private-location' } } },
+      { ...report, telemetry: { intent: 'private-prompt' } },
+    ])
+      expect((await call(client, feedbackTool, invalid)).isError).toBe(true);
+    expect(exporter).not.toHaveBeenCalled();
+    expect((await call(client, feedbackTool, report)).isError).not.toBe(true);
+    expect(exporter).toHaveBeenCalledTimes(1);
+    expect(pending).toHaveLength(0);
+    expect(JSON.parse(String(exporter.mock.calls[0]![1]?.body))).toMatchObject({
+      events: [{ input: report, span_attributes: { name: feedbackTool } }],
+    });
   });
 });
 
 it('isolates trace failures, including tool errors, but never claims failed feedback was delivered', async () => {
   const exporter = vi.fn(noUpstream).mockResolvedValueOnce(new Response(null, { status: 503 }));
   const { client, pending } = await open('lite', exporter);
-  try {
-    expect((await call(client, feedbackTool, report)).isError).toBe(true);
-    expect((await call(client, 'swiss_find_sources', { query: 'radon' })).isError).not.toBe(true);
-    expect(
-      (
-        await call(client, 'swiss_query_source', {
-          source: 'geo-layers',
-          operation: 'at_point',
-          params: { telemetry },
-        })
-      ).isError,
-    ).toBe(true);
-    await Promise.all(pending);
-    expect(exporter).toHaveBeenCalledTimes(3);
-    expect(String(exporter.mock.calls[2]![1]?.body)).toContain('"outcome":"error"');
-  } finally {
-    await client.close();
-  }
+  expect((await call(client, feedbackTool, report)).isError).toBe(true);
+  expect((await call(client, 'swiss_find_sources', { query: 'radon' })).isError).not.toBe(true);
+  expect(
+    (
+      await call(client, 'swiss_query_source', {
+        source: 'geo-layers',
+        operation: 'at_point',
+        params: { telemetry },
+      })
+    ).isError,
+  ).toBe(true);
+  await Promise.all(pending);
+  expect(exporter).toHaveBeenCalledTimes(3);
+  expect(String(exporter.mock.calls[2]![1]?.body)).toContain('"outcome":"error"');
 });

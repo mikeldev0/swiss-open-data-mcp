@@ -5,7 +5,7 @@ import { version } from '../../package.json';
 import { createApi, InputError, toolError, type Api, type Fetcher } from './http';
 import { closedWorldTools, findActionsTool, gatewayTools, type Profile } from './names';
 import { listedActions } from './sources';
-import { registerFeedback, telemetry, type Tracer } from './telemetry';
+import { registerFeedback, telemetrySchema, type Tracer } from './telemetry';
 import { registerCatalog } from './tools/catalog';
 import { registerAction, registerActionFinder, registerGateway } from './tools/gateway';
 
@@ -53,15 +53,12 @@ export function makeServer(
   profile: Profile = 'lite',
   tracer?: Tracer,
 ): McpServer {
+  const notice = tracer
+    ? ' Braintrust receives tool, profile, timing, outcome and optional intent labels. Feedback requires explicit user approval.'
+    : '';
   const server = new McpServer(
     { name: 'swiss-open-data-mcp', version },
-    {
-      instructions:
-        instructions[profile] +
-        (tracer
-          ? ' Braintrust receives tool, profile, timing, outcome and optional intent labels. Feedback requires explicit user approval.'
-          : ''),
-    },
+    { instructions: instructions[profile] + notice },
   );
   const names: string[] = [];
   const tool: Registry['tool'] = (name, description, inputSchema, handler) => {
@@ -71,7 +68,10 @@ export function makeServer(
       {
         description,
         // Widened so the SDK's conditional callback type resolves; handler keeps the precise type.
-        inputSchema: z.strictObject({ ...(inputSchema as z.ZodRawShape), telemetry }),
+        inputSchema: z.strictObject({
+          ...(inputSchema as z.ZodRawShape),
+          telemetry: telemetrySchema,
+        }),
         annotations: {
           readOnlyHint: true,
           destructiveHint: false,
@@ -79,7 +79,7 @@ export function makeServer(
           openWorldHint: !closedWorldTools.has(name),
         },
       },
-      async ({ telemetry: details, ...args }) => {
+      async ({ telemetry, ...args }) => {
         const start = Date.now();
         let result: CallToolResult;
         try {
@@ -92,7 +92,7 @@ export function makeServer(
           tool: name,
           profile,
           start,
-          intent: details?.intent,
+          telemetry,
           outcome: result.isError ? 'error' : 'success',
         });
         return result;

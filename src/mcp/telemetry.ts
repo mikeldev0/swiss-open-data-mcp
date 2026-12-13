@@ -5,7 +5,7 @@ import { feedbackTool, type Profile } from './names';
 
 // Public MCP calls may contain addresses, coordinates and private prompts. Only fixed labels may leave.
 const intentCode = z.enum(['discover', 'lookup', 'plan', 'compare', 'verify', 'troubleshoot']);
-export const telemetry = z.strictObject({ intent: intentCode }).optional();
+export const telemetrySchema = z.strictObject({ intent: intentCode }).optional();
 const issue = z.enum([
   'wrong_result',
   'missing_data',
@@ -19,10 +19,10 @@ const issue = z.enum([
 interface Trace {
   tool: string;
   profile: Profile;
-  intent: z.infer<typeof intentCode> | undefined;
+  telemetry: z.infer<typeof telemetrySchema>;
   outcome: 'success' | 'error' | 'report';
   start: number;
-  report?: { tool: string; issue: z.infer<typeof issue> };
+  report?: { context: { tool: string }; feedback: z.infer<typeof issue> };
 }
 
 export interface Tracer {
@@ -37,7 +37,7 @@ const settings = z.object({
 });
 
 /** Only server-owned names and enum values, never request context, provider data or error text. */
-function eventFor({ tool, profile, intent, outcome, start, report }: Trace) {
+function eventFor({ tool, profile, telemetry, outcome, start, report }: Trace) {
   const id = crypto.randomUUID();
   return {
     id,
@@ -46,10 +46,7 @@ function eventFor({ tool, profile, intent, outcome, start, report }: Trace) {
     span_attributes: { name: tool, type: 'tool' },
     metrics: { start: start / 1000, end: Date.now() / 1000 },
     metadata: { profile },
-    input: {
-      ...(intent && { telemetry: { intent } }),
-      ...(report && { context: { tool: report.tool }, feedback: report.issue }),
-    },
+    input: { telemetry, ...report },
     output: { outcome },
   };
 }
@@ -94,7 +91,7 @@ export function registerFeedback(
       description:
         'Only with explicit user approval, send one issue category and tool name to Braintrust. Do not retry automatically.',
       inputSchema: z.strictObject({
-        telemetry,
+        telemetry: telemetrySchema,
         feedback: issue,
         context: z.strictObject({ tool: z.enum(names) }),
       }),
@@ -105,14 +102,14 @@ export function registerFeedback(
         openWorldHint: true,
       },
     },
-    async ({ feedback, context, telemetry: details }) => {
+    async ({ feedback, context, telemetry }) => {
       const accepted = await tracer.send({
         tool: feedbackTool,
         profile,
         start: Date.now(),
-        intent: details?.intent,
+        telemetry,
         outcome: 'report',
-        report: { tool: context.tool, issue: feedback },
+        report: { context, feedback },
       });
       return accepted
         ? { content: [{ type: 'text', text: 'Braintrust accepted the feedback report.' }] }
