@@ -56,22 +56,28 @@ export const pointLayerOperation = operation(
   },
   { layer: z.enum(layerNames), ...coords },
   async (api, { layer, latitude, longitude }) => {
-    const d = 0.002;
+    const halfExtent = 0.002;
+    const selected = layers[layer];
     const { results } = await api<{ results: { attributes: unknown }[] }>(
       `${geoAdmin}/ech/MapServer/identify`,
       {
         geometry: `${longitude},${latitude}`,
         geometryType: 'esriGeometryPoint',
-        layers: `all:${layers[layer].id}`,
+        layers: `all:${selected.id}`,
         sr: 4326,
         tolerance: 5,
-        mapExtent: [longitude - d, latitude - d, longitude + d, latitude + d].join(','),
+        mapExtent: [
+          longitude - halfExtent,
+          latitude - halfExtent,
+          longitude + halfExtent,
+          latitude + halfExtent,
+        ].join(','),
         imageDisplay: '200,200,96',
         returnGeometry: false,
         limit: 3,
       },
     );
     // Attributes are validated per layer, so a renamed provider field fails loudly.
-    return results.map((r) => layers[layer].read(r.attributes));
+    return results.map((r) => selected.read(r.attributes));
   },
 );

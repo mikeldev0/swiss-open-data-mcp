@@ -17,7 +17,10 @@ describe.each(agents)('install prompt for $name', (agent) => {
     expect(prompt).toContain('exactly matches');
     expect(prompt).toContain('stop and report a name collision without printing that URL');
     expect(prompt).toMatch(/Do not use web search/);
-    expect(prompt).toMatch(/do not say it worked until a real swiss_departures call/);
+    expect(prompt).toContain('Discover swiss_find_actions');
+    expect(prompt).toContain('{"query":"swiss_departures"}');
+    expect(prompt).toContain('A provider outage does not invalidate the connection');
+    expect(prompt).toContain('Never send feedback during setup');
     expect(prompt).toMatch(/do not install software, change permissions or ask me for credentials/);
   });
 

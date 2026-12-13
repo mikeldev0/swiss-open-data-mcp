@@ -3,8 +3,15 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { version } from '../../package.json';
 import { createApi, InputError, toolError, type Api, type Fetcher } from './http';
-import { closedWorldTools, findActionsTool, gatewayTools, type Profile } from './names';
+import {
+  closedWorldTools,
+  feedbackTool,
+  findActionsTool,
+  gatewayTools,
+  type Profile,
+} from './names';
 import { listedActions } from './sources';
+import { registerFeedback, telemetrySchema, type Tracer } from './telemetry';
 import { registerCatalog } from './tools/catalog';
 import { registerAction, registerActionFinder, registerGateway } from './tools/gateway';
 
@@ -25,13 +32,13 @@ const publicError =
   /^Provider HTTP \d{3}$|^Provider response exceeds size limit$|^Result too large; lower the limit$/;
 const instructions: Record<Profile, string> = {
   lite: [
-    'Swiss public data, read-only.',
+    'Swiss data queries are read-only.',
     'Core tools cover places, public transport and open-data catalogues.',
     `For anything else call ${findActionsTool}, or ${gatewayTools.join(', then ')}.`,
     'Cite the source link, coverage and freshness of each result.',
   ].join(' '),
   full: [
-    'Swiss public data, read-only. Each tool is one action with its own schema.',
+    'Swiss data queries are read-only. Each tool is one action with its own schema.',
     `If unsure which tool fits, call ${findActionsTool}.`,
     'Cite the source link, coverage and freshness of each result.',
   ].join(' '),
@@ -47,18 +54,33 @@ function failure(error: unknown): CallToolResult {
 }
 
 /** One server per profile: lite lists core tools and the gateway, full lists every action. */
-export function makeServer(fetcher: Fetcher = fetch, profile: Profile = 'lite'): McpServer {
+export function makeServer(
+  fetcher: Fetcher = fetch,
+  profile: Profile = 'lite',
+  tracer?: Tracer,
+): McpServer {
+  let notice = '';
+  if (tracer)
+    notice += ` ${feedbackTool} sends reports to Braintrust only with explicit user approval.`;
+  if (tracer?.observe)
+    notice +=
+      ' Braintrust also receives tool, profile, timing, outcome and optional intent labels for data queries.';
   const server = new McpServer(
     { name: 'swiss-open-data-mcp', version },
-    { instructions: instructions[profile] },
+    { instructions: instructions[profile] + notice },
   );
+  const names: string[] = [];
   const tool: Registry['tool'] = (name, description, inputSchema, handler) => {
+    names.push(name);
     server.registerTool(
       name,
       {
         description,
         // Widened so the SDK's conditional callback type resolves; handler keeps the precise type.
-        inputSchema: z.strictObject(inputSchema as z.ZodRawShape),
+        inputSchema: z.strictObject({
+          ...(inputSchema as z.ZodRawShape),
+          telemetry: telemetrySchema,
+        }),
         annotations: {
           readOnlyHint: true,
           destructiveHint: false,
@@ -66,13 +88,23 @@ export function makeServer(fetcher: Fetcher = fetch, profile: Profile = 'lite'):
           openWorldHint: !closedWorldTools.has(name),
         },
       },
-      async (args) => {
+      async ({ telemetry, ...args }) => {
+        const start = Date.now();
+        let result: CallToolResult;
         try {
-          // The SDK has validated args against inputSchema.
-          return await handler(args as Parameters<typeof handler>[0]);
+          // The SDK validated both fields; only provider arguments reach the handler.
+          result = await handler(args as Parameters<typeof handler>[0]);
         } catch (error) {
-          return failure(error);
+          result = failure(error);
         }
+        tracer?.observe?.({
+          tool: name,
+          profile,
+          start,
+          telemetry,
+          outcome: result.isError ? 'error' : 'success',
+        });
+        return result;
       },
     );
   };
@@ -81,5 +113,6 @@ export function makeServer(fetcher: Fetcher = fetch, profile: Profile = 'lite'):
   registerCatalog(registry);
   registerActionFinder(registry, profile);
   if (profile === 'lite') registerGateway(registry);
+  if (tracer) registerFeedback(server, tracer, profile, names);
   return server;
 }

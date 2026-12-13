@@ -27,6 +27,7 @@ const wasteKind = {
 };
 const labels = {
   checked: text.demoChecked,
+  previous: text.demoPrevious,
   loading: text.demoLoading,
   empty: text.demoEmpty,
   error: text.demoError,
@@ -85,6 +86,9 @@ const say = {
           ))}
         </tbody>
       </table>
+      <template data-demo-error>
+        {text.demoTrainError} <a href="https://www.sbb.ch/en">{text.demoSbb}</a>
+      </template>
     </DemoItem>
     <DemoItem call={say.waste} text={text}>
       <table>

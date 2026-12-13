@@ -5,6 +5,7 @@ import { demoPresentation } from './motion';
 type Labels = Record<
   | 'loading'
   | 'checked'
+  | 'previous'
   | 'empty'
   | 'error'
   | 'limited'
@@ -134,6 +135,8 @@ export function enableDemo(chat: HTMLElement): void {
     busy = true;
     presentation.stop();
     const turn = turns[selected]!;
+    const tag = turn.querySelector<HTMLElement>('[data-freshness]')!;
+    const freshness = tag.dataset['freshness']!;
     const status = turn.querySelector<HTMLElement>('[role="status"]')!;
     status.classList.remove('sr');
     status.textContent = labels.loading;
@@ -142,18 +145,29 @@ export function enableDemo(chat: HTMLElement): void {
     try {
       const result = await queryDemo(keys[selected]!);
       const message = showResult(turn, result, labels, locale);
+      tag.classList.add(freshness);
+      tag.textContent = tag.dataset['label']!;
       presentation.reveal(turn);
       // The visible provenance is non-live; announce the checked time without repeating it visually.
       status.classList.add('sr');
       status.textContent = message;
     } catch (error) {
-      status.textContent = error instanceof DemoRateLimitError ? labels.limited : labels.error;
+      if (tag.classList.contains(freshness)) {
+        tag.classList.remove(freshness);
+        tag.textContent = labels.previous;
+      }
+      const fallback = turn.querySelector<HTMLTemplateElement>('template[data-demo-error]');
       if (error instanceof DemoRateLimitError) {
+        status.textContent = labels.limited;
         rateLimited = true;
         window.setTimeout(() => {
           rateLimited = false;
           run.removeAttribute('aria-disabled');
         }, 60_000);
+      } else if (fallback) {
+        status.replaceChildren(fallback.content.cloneNode(true));
+      } else {
+        status.textContent = labels.error;
       }
     } finally {
       busy = false;

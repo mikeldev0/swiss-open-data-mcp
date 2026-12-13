@@ -1,6 +1,7 @@
 import { siteUrl } from '../../site.config';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
+import { messages } from '../../src/i18n/messages';
 import Home from '../../src/pages/[...locale].astro';
 import { languageTags, locales, ogLocales } from '../../src/i18n/locales';
 
@@ -25,8 +26,16 @@ describe.each(locales)('landing page (%s)', (locale) => {
     expect(html.match(/property="og:locale:alternate"/g)).toHaveLength(locales.length - 1);
     expect(html).toContain('claude mcp add --transport http --scope user swiss-open-data');
     expect(html).toContain('swiss_zurich_waste_calendar');
+    expect(html).toContain('swiss_send_feedback');
+    const tags = [...html.matchAll(/<span class="tag"[^>]*>([^<]*)<\/span>/g)];
+    expect(tags.map((tag) => tag[1]?.trim())).toEqual(Array(3).fill(messages[locale].demoRecorded));
     expect(html.match(/data-demo-stamp/g)).toHaveLength(3);
-    expect(html.match(/<article class="turn">/g)).toHaveLength(3);
+    const turns = html.split('<article class="turn">').slice(1);
+    expect(turns).toHaveLength(3);
+    expect(turns[0]).toContain('<template data-demo-error>');
+    expect(turns[0]).toContain(messages[locale].demoTrainError);
+    expect(turns[0]).toContain(`<a href="https://www.sbb.ch/en">${messages[locale].demoSbb}</a>`);
+    expect(turns.slice(1).join('')).not.toContain('data-demo-error');
     expect(html).toMatch(/class="prompts" hidden/);
     expect(html).toContain('data-demo-run');
     expect(html).toContain('0.91978');
