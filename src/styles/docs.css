@@ -682,6 +682,10 @@
     place-items: center;
     padding: 0;
   }
+  .docs-search-open .lucide-icon {
+    width: 20px;
+    height: 20px;
+  }
   .docs-search-open,
   .docs-bar .theme {
     width: 36px;
