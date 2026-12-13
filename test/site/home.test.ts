@@ -1,9 +1,9 @@
-import { siteUrl } from '../../site.config';
+import { siteUrl } from '@root/site.config';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
-import { messages } from '../../src/i18n/messages';
-import Home from '../../src/pages/[...locale].astro';
-import { languageTags, locales, ogLocales } from '../../src/i18n/locales';
+import { messages } from '@/i18n/messages';
+import Home from '@/pages/[...locale].astro';
+import { languageTags, locales, ogLocales } from '@/i18n/locales';
 
 const container = await AstroContainer.create({ astroConfig: { site: siteUrl } });
 
@@ -26,6 +26,8 @@ describe.each(locales)('landing page (%s)', (locale) => {
     expect(html.match(/property="og:locale:alternate"/g)).toHaveLength(locales.length - 1);
     expect(html).toContain('claude mcp add --transport http --scope user swiss-open-data');
     expect(html).toContain('swiss_zurich_waste_calendar');
+    expect(html).toContain('href="/docs/actions/swiss_zurich_waste_calendar/"');
+    expect(html).toContain('data-vt="description" data-vt-tool="swiss_zurich_waste_calendar"');
     expect(html).toContain('swiss_send_feedback');
     const tags = [...html.matchAll(/<span class="tag"[^>]*>([^<]*)<\/span>/g)];
     expect(tags.map((tag) => tag[1]?.trim())).toEqual(Array(3).fill(messages[locale].demoRecorded));

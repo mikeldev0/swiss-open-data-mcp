@@ -181,14 +181,39 @@ h2 {
 .top nav > a:hover {
   color: var(--ink);
 }
-/* The theme toggle draws its own circular reveal (src/lib/enhance.ts). */
-::view-transition-old(root),
-::view-transition-new(root) {
+/* The theme toggle draws its own circular reveal (src/lib/theme.ts). */
+:root.switching::view-transition-old(root),
+:root.switching::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-::view-transition-new(root) {
+:root.switching::view-transition-new(root) {
   z-index: 1;
+}
+/* Between pages the header stays put, and an action's shared parts fly to its docs page (paired()). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0.35s;
+    animation-timing-function: var(--ease-out);
+  }
+  /* The header stays put across every page, landing and docs alike. */
+  .top {
+    view-transition-name: site-header;
+  }
+  /* Brand and theme switch glide to their place when the two headers differ in width. */
+  .top .brand {
+    view-transition-name: site-brand;
+  }
+  .top .theme {
+    view-transition-name: site-theme;
+  }
+  /* "Docs" moves from the home page's menu to its place beside the brand. */
+  .top .docs-link {
+    view-transition-name: site-docs;
+  }
 }
 /* No colour transitions while the snapshot is taken, so the reveal has nothing to wait for. */
 .switching *:not(.theme *),
@@ -831,7 +856,8 @@ h1 span::selection {
   grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 16rem);
   gap: 8px 24px;
   align-items: baseline;
-  padding: 12px 0;
+  padding: 12px 10px;
+  margin-inline: -10px;
   border-bottom: 1px solid var(--line);
   font-size: 14px;
 }
@@ -845,8 +871,26 @@ h1 span::selection {
   color: var(--faint);
   font-size: 12px;
 }
-.actions code {
+.actions li > a {
   justify-self: start;
+  text-decoration: none;
+}
+/* The link covers the row, so the whole row is one target. */
+.actions li {
+  position: relative;
+}
+.actions li > a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.actions li:hover {
+  background: var(--soft);
+}
+.actions li:hover code {
+  border-color: var(--line-strong);
+}
+.actions code {
   overflow-wrap: anywhere;
 }
 .more summary {

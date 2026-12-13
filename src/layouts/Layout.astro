@@ -6,6 +6,7 @@ import { languageTags, locales, ogLocales, type Locale } from '@/i18n/locales';
 import { faq, tools } from '@/lib/facts';
 import HeadIcons from '@/components/HeadIcons.astro';
 import Header from '@/components/Header.astro';
+import PageTransitions from '@/components/PageTransitions.astro';
 import ThemeScript from '@/components/ThemeScript.astro';
 import '@/styles/global.css';
 
@@ -109,6 +110,7 @@ const structuredData = {
     <link rel="sitemap" href="/sitemap-index.xml" />
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <ThemeScript />
+    <PageTransitions />
   </head>
   <body>
     <Header locale={locale} text={text} />
