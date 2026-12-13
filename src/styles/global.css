@@ -293,20 +293,25 @@ h2 {
     animation-duration: 0.35s;
     animation-timing-function: var(--ease-out);
   }
-  /* The header stays put across every page, landing and docs alike. */
-  .top {
-    view-transition-name: site-header;
-  }
-  /* Brand and theme switch glide to their place when the two headers differ in width. */
-  .top .brand {
-    view-transition-name: site-brand;
-  }
   .top .theme {
     view-transition-name: site-theme;
   }
-  /* "Docs" moves from the home page's menu to its place beside the brand. */
-  .top .docs-link {
-    view-transition-name: site-docs;
+  /* Mobile Docs hides the wordmark. Pair only the logo so the text fades in place. */
+  @media (max-width: 900px) {
+    .top .brand-icon {
+      view-transition-name: site-brand;
+    }
+  }
+  @media (width > 900px) {
+    .top {
+      view-transition-name: site-header;
+    }
+    .top .brand {
+      view-transition-name: site-brand;
+    }
+    .top .docs-link {
+      view-transition-name: site-docs;
+    }
   }
 }
 /* No colour transitions while the snapshot is taken, so the reveal has nothing to wait for. */
