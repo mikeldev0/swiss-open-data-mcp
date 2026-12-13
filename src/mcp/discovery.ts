@@ -11,7 +11,7 @@ const aliases: Readonly<Record<string, string>> = {
   meteoswiss:
     'current weather|air temperature|wetter|lufttemperatur|météo|temperatura aria|meteo attuale|tiempo actual|temperatura aire',
   'met-norway':
-    'weather forecast|hourly forecast|wettervorhersage|prévisions météo|previsioni meteo|pronóstico|qué tiempo hará',
+    'weather forecast|hourly forecast|wettervorhersage|wetter morgen|prévisions météo|météo demain|previsioni meteo|tempo farà|pronóstico|qué tiempo hará|tiempo mañana|previsiun',
   'open-meteo': 'weather forecast|wettervorhersage|prévisions météo|previsioni meteo|pronóstico',
   openplz:
     'postcode|postal code|postleitzahl|code postal|codice postale|código postal|numers postals',
@@ -75,7 +75,7 @@ const actionAliases: Readonly<Record<string, string>> = {
   swiss_policy_rate:
     'interest rate|policy rate|saron|leitzins|taux directeur|tasso guida|tipo de interés|tipo oficial',
   swiss_weather_forecast:
-    'hourly forecast|weather forecast|forecast|will it rain|weather tomorrow|pronóstico|previsión|qué tiempo hará|va a llover|lloverá|temperatura hará|prévisions météo|fera-t-il|wettervorhersage|wird es regnen|previsioni meteo|previsiun',
+    'forecast|will it rain|weather tomorrow|previsión|va a llover|lloverá|temperatura hará|fera-t-il|wird es regnen|meteo domani',
   swiss_weather_now:
     'weather|temperature now|how warm|wie warm|il fait combien|quanto fa caldo|qué temperatura',
   swiss_river_stations: 'gauging station|gauging stations|river station|river stations',
@@ -103,6 +103,7 @@ const aliasSourceByAction: Readonly<Record<string, string>> = {
   swiss_map_layer_at_point: 'geo-layers',
   swiss_shared_mobility_nearby: 'shared-mobility',
   swiss_weather_now: 'meteoswiss',
+  swiss_weather_forecast: 'met-norway',
   swiss_electricity_spot_price: 'energy-charts',
   swiss_parliament_search: 'parliament',
   swiss_zurich_waste_calendar: 'openerz',

@@ -1,5 +1,5 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
-import { readBoundedBody, type Fetcher } from '@/mcp/http';
+import { readBoundedBody, type Api, type Fetcher } from '@/mcp/http';
 import type { Profile } from '@/mcp/names';
 import type { Tracer } from '@/mcp/telemetry';
 import { makeServer } from '@/mcp/server';
@@ -9,6 +9,7 @@ export const maxRequestBytes = 24_576;
 export interface McpContext {
   rateLimiter?: RateLimit | undefined;
   fetcher?: Fetcher;
+  forecast?: Api['forecast'];
   profile?: Profile;
   tracer?: Tracer | undefined;
 }
@@ -36,7 +37,7 @@ export async function handleMcp(request: Request, context: McpContext = {}): Pro
   if (body === null) return plain('Body too large', 413);
 
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
-  const server = makeServer(context.fetcher, context.profile, context.tracer);
+  const server = makeServer(context.fetcher, context.profile, context.tracer, context.forecast);
   await server.connect(transport);
   try {
     return await transport.handleRequest(

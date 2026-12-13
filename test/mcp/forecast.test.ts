@@ -3,21 +3,20 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { handleMcp } from '@/mcp/handler';
-import { fetchForecast, forecastUrl } from '@/mcp/forecast-cache';
+import { ForecastCache, forecastUrl } from '@/mcp/forecast-cache';
 import { findActions } from '@/mcp/discovery';
 import { call } from '@test/helpers';
 import type { Profile } from '@/mcp/names';
 
 afterEach(() => {
   vi.useRealTimers();
-  vi.unstubAllGlobals();
 });
 function memoryCache() {
-  const responses = new Map<string, Response>();
+  const values = new Map<string, unknown>();
   return {
-    match: async (key: string) => responses.get(key)?.clone(),
-    put: async (key: string, r: Response) => {
-      responses.set(key, r.clone());
+    get: <T = unknown>(key: string) => values.get(key) as T | undefined,
+    put: (key: string, value: unknown) => {
+      values.set(key, value);
     },
   };
 }
@@ -48,11 +47,13 @@ const makeModel = (timeseries: ReturnType<typeof sample>[]) => ({
   },
 });
 async function open(profile: Profile, fetcher: typeof fetch) {
+  const cache = new ForecastCache(memoryCache(), fetcher);
   const client = new Client({ name: 'forecast-test', version: '1' });
   const url = new URL(profile === 'lite' ? '/mcp' : '/mcp/full', 'https://swiss-mcp.test');
   await client.connect(
     new StreamableHTTPClientTransport(url, {
-      fetch: (input, init) => handleMcp(new Request(input, init), { profile, fetcher }),
+      fetch: (input, init) =>
+        handleMcp(new Request(input, init), { profile, fetcher, forecast: cache.read.bind(cache) }),
     }),
   );
   return client;
@@ -67,7 +68,6 @@ it.each(['lite', 'full'] as const)(
   'reports exact local hours and units through %s Streamable HTTP',
   async (profile) => {
     vi.setSystemTime(new Date('2026-10-24T21:00:00Z'));
-    vi.stubGlobal('caches', { default: memoryCache() });
     const upstream = vi.fn<typeof fetch>(async (input) => {
       if (String(input).includes('SearchServer')) return Response.json({ results: [place] });
       expect(String(input)).toBe(forecastUrl + '?lat=47.3772&lon=8.5273');
@@ -137,25 +137,21 @@ it('does not send an ambiguous or unknown locality to MET', async () => {
 it('honours the longer Expires and revalidates using the original Last-Modified, never a personal identifier', async () => {
   const start = Date.UTC(2026, 0, 1);
   vi.setSystemTime(start);
-  vi.stubGlobal('caches', { default: memoryCache() });
   const stamp = new Date(start).toUTCString();
   const upstream = vi
     .fn<typeof fetch>()
     .mockResolvedValueOnce(
-      Response.json(
-        { a: 1 },
-        {
-          headers: { Expires: new Date(start + 5 * 3600000).toUTCString(), 'Last-Modified': stamp },
-        },
-      ),
+      Response.json(observed.forecast_response, {
+        headers: { Expires: new Date(start + 5 * 3600000).toUTCString(), 'Last-Modified': stamp },
+      }),
     )
     .mockResolvedValueOnce(new Response(null, { status: 304 }));
-  const key = forecastUrl + '?lat=47&lon=8';
-  expect(await fetchForecast(key, upstream)).toEqual({ a: 1 });
+  const cache = new ForecastCache(memoryCache(), upstream);
+  expect(await cache.read(47, 8)).toHaveProperty('properties');
   vi.setSystemTime(start + 4 * 3600000);
-  expect(await fetchForecast(key, upstream)).toEqual({ a: 1 });
+  expect(await cache.read(47, 8)).toHaveProperty('properties');
   vi.setSystemTime(start + 6 * 3600000);
-  expect(await fetchForecast(key, upstream)).toEqual({ a: 1 });
+  expect(await cache.read(47, 8)).toHaveProperty('properties');
   const headers = new Headers(upstream.mock.calls[1]?.[1]?.headers);
   expect(headers.get('If-Modified-Since')).toBe(stamp);
   expect(headers.get('User-Agent')).toContain('github.com/mikeldev0/swiss-open-data-mcp');
@@ -164,7 +160,6 @@ it('honours the longer Expires and revalidates using the original Last-Modified,
 
 it('replays the exact Swiss municipality forecast captured from the public providers', async () => {
   vi.setSystemTime(new Date('2026-12-13T23:00:00Z'));
-  vi.stubGlobal('caches', { default: memoryCache() });
   const fetcher = vi.fn<typeof fetch>(async (url) => {
     if (String(url).includes('SearchServer')) return Response.json(observed.locality_response);
     expect(String(url)).toBe(observed.forecast_url);
@@ -193,4 +188,89 @@ it('replays the exact Swiss municipality forecast captured from the public provi
   } finally {
     await client.close();
   }
+});
+
+it.each([
+  'Will it rain in Zürich tomorrow at 18:00?',
+  'Wie wird das Wetter morgen in Zürich?',
+  'Météo demain à Lausanne',
+  'Che tempo farà domani a Lugano?',
+  'Tiempo mañana en Berna',
+  'Previsiun per Turitg',
+])('routes a forecast request, not an observation: %s', (query) => {
+  expect(findActions(query, 1)[0]?.tool).toBe('swiss_weather_forecast');
+});
+
+it('shares a cold miss and persists the three-hour minimum over restarts', async () => {
+  const start = Date.UTC(2026, 0, 1);
+  vi.setSystemTime(start);
+  const store = memoryCache();
+  const upstream = vi.fn<typeof fetch>(async () => Response.json(observed.forecast_response));
+  const cache = new ForecastCache(store, upstream);
+  const [first, second] = await Promise.all([cache.read(47, 8), cache.read(47, 8)]);
+  expect(second).toEqual(first);
+  vi.setSystemTime(start + 3 * 3600000 - 1);
+  await new ForecastCache(store, upstream).read(47, 8);
+  expect(upstream).toHaveBeenCalledTimes(1);
+  vi.setSystemTime(start + 3 * 3600000);
+  await cache.read(47, 8);
+  expect(upstream).toHaveBeenCalledTimes(2);
+});
+
+it('never saves malformed data or serves stale data after an invalid refresh', async () => {
+  const start = Date.UTC(2026, 0, 1);
+  vi.setSystemTime(start);
+  const store = memoryCache();
+  const upstream = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json(observed.forecast_response))
+    .mockResolvedValueOnce(
+      Response.json(
+        { error: 'invalid' },
+        { headers: { Expires: new Date(start + 8 * 3600000).toUTCString() } },
+      ),
+    )
+    .mockResolvedValueOnce(Response.json(observed.forecast_response));
+  const cache = new ForecastCache(store, upstream);
+  await cache.read(47, 8);
+  vi.setSystemTime(start + 3 * 3600000);
+  await expect(cache.read(47, 8)).rejects.toThrow();
+  expect(store.get('lat=47&lon=8')).toEqual({ until: start + 8 * 3600000 });
+  vi.setSystemTime(start + 7 * 3600000);
+  await expect(new ForecastCache(store, upstream).read(47, 8)).rejects.toThrow(
+    'temporarily unavailable',
+  );
+  expect(upstream).toHaveBeenCalledTimes(2);
+  vi.setSystemTime(start + 8 * 3600000);
+  await expect(cache.read(47, 8)).resolves.toHaveProperty('properties');
+});
+
+it('applies Retry-After to all locations after MET throttling', async () => {
+  const start = Date.UTC(2026, 0, 1);
+  vi.setSystemTime(start);
+  const store = memoryCache();
+  const upstream = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(new Response(null, { status: 429, headers: { 'Retry-After': '120' } }))
+    .mockResolvedValueOnce(Response.json(observed.forecast_response));
+  await expect(new ForecastCache(store, upstream).read(47, 8)).rejects.toThrow('429');
+  const restarted = new ForecastCache(store, upstream);
+  vi.setSystemTime(start + 119000);
+  await expect(restarted.read(46, 8)).rejects.toThrow('429');
+  expect(upstream).toHaveBeenCalledTimes(1);
+  vi.setSystemTime(start + 120000);
+  await expect(restarted.read(46, 8)).resolves.toHaveProperty('properties');
+});
+
+it('never starts 20 provider calls within a rolling second', async () => {
+  const start = Date.UTC(2026, 0, 1);
+  vi.setSystemTime(start);
+  const upstream = vi.fn<typeof fetch>(async () => Response.json(observed.forecast_response));
+  const cache = new ForecastCache(memoryCache(), upstream);
+  await Promise.all(Array.from({ length: 19 }, (_, i) => cache.read(47, 8 + i / 100)));
+  vi.setSystemTime(start + 999);
+  await expect(cache.read(46, 7)).rejects.toThrow('429');
+  expect(upstream).toHaveBeenCalledTimes(19);
+  vi.setSystemTime(start + 1000);
+  await expect(cache.read(46, 7)).resolves.toHaveProperty('properties');
 });

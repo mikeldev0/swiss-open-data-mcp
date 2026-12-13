@@ -4,7 +4,6 @@ import { InputError } from '@/mcp/http';
 import { searchLocations } from '@/mcp/sources/location-search';
 import { operation } from '@/mcp/sources/operation';
 import { todayInZurich } from '@/mcp/sources/swiss-date';
-import { forecastUrl } from '@/mcp/forecast-cache';
 
 const timezone = 'Europe/Zurich';
 const civilTime = new Intl.DateTimeFormat('sv-SE', {
@@ -31,7 +30,7 @@ const forecastSlot = z.object({
       .optional(),
   }),
 });
-const model = z.object({
+export const forecastModel = z.object({
   properties: z.object({
     meta: z.object({
       updated_at: z.iso.datetime(),
@@ -44,6 +43,7 @@ const model = z.object({
     timeseries: z.array(forecastSlot).min(1),
   }),
 });
+export type Forecast = z.infer<typeof forecastModel>;
 const roundCoord = (coordinate: number) => Math.trunc(coordinate * 10000) / 10000;
 
 function projectSlot(slot: z.infer<typeof forecastSlot>) {
@@ -96,11 +96,13 @@ export const hourlyForecast = operation(
     const place = matches[0]!;
     if (!z.object(coords).safeParse(place).success)
       throw new InputError('Location is outside Swiss coverage.');
-    const { properties } = model.parse(
-      await api(forecastUrl, { lat: roundCoord(place.latitude), lon: roundCoord(place.longitude) }),
+    const { properties } = await api.forecast(
+      roundCoord(place.latitude),
+      roundCoord(place.longitude),
     );
     const key = when + ' ' + String(hour).padStart(2, '0');
-    const future = properties.timeseries.filter((s) => Date.parse(s.time) >= Date.now());
+    const now = Date.now();
+    const future = properties.timeseries.filter((s) => Date.parse(s.time) >= now);
     const slots = future.filter((s) => localKey(s.time) === key).map(projectSlot);
     return {
       status: slots.length ? 'forecast' : 'no_exact_forecast',
