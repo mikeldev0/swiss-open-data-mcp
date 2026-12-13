@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { loadIndex } from '@/lib/docs-search-dialog';
 import { searchDocs, type SearchEntry } from '@/lib/docs-search';
 
 const page = (title: string, extra: Partial<SearchEntry> = {}): SearchEntry => ({
@@ -43,4 +44,24 @@ describe('docs search', () => {
     ]);
     expect(searchDocs(pages, 'nothing here')).toEqual([]);
   });
+});
+
+it('retries failed index loads and shares the successful request', async () => {
+  const request = vi
+    .fn()
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(Response.json([], { status: 503 }))
+    .mockResolvedValueOnce(new Response('invalid JSON'))
+    .mockResolvedValueOnce(Response.json(pages));
+  vi.stubGlobal('fetch', request);
+  try {
+    await expect(loadIndex()).resolves.toBeUndefined();
+    await expect(loadIndex()).resolves.toBeUndefined();
+    await expect(loadIndex()).resolves.toBeUndefined();
+    await expect(Promise.all([loadIndex(), loadIndex()])).resolves.toEqual([pages, pages]);
+    await expect(loadIndex()).resolves.toEqual(pages);
+    expect(request).toHaveBeenCalledTimes(4);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

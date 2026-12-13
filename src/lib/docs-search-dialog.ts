@@ -8,11 +8,21 @@ interface Parts {
   empty: HTMLElement;
 }
 
-let index: Promise<SearchEntry[]> | undefined;
-const loadIndex = () =>
-  (index ??= fetch('/docs/search.json').then(
-    (response) => response.json() as Promise<SearchEntry[]>,
-  ));
+let index: Promise<SearchEntry[] | undefined> | undefined;
+
+async function fetchIndex(): Promise<SearchEntry[] | undefined> {
+  const response = await fetch('/docs/search.json');
+  if (!response.ok) return undefined;
+  const entries: unknown = await response.json();
+  return Array.isArray(entries) ? entries : undefined;
+}
+
+/** Share pending requests, but retry on the next input or open after a failure. */
+export async function loadIndex(): Promise<SearchEntry[] | undefined> {
+  const entries = await (index ??= fetchIndex().catch(() => undefined));
+  if (!entries) index = undefined;
+  return entries;
+}
 
 function result(entry: SearchEntry, id: string): HTMLLIElement {
   const item = document.createElement('li');
@@ -47,10 +57,14 @@ function activate(parts: Parts, position: number): void {
 
 async function render(parts: Parts): Promise<void> {
   const query = parts.input.value.trim();
-  const hits = searchDocs(await loadIndex(), query);
+  const entries = await loadIndex();
+  if (query !== parts.input.value.trim()) return;
+  const hits = entries ? searchDocs(entries, query) : [];
   parts.list.replaceChildren(...hits.map((entry, i) => result(entry, `docs-search-${i}`)));
   parts.empty.hidden = hits.length > 0;
-  parts.empty.textContent = `No pages match “${query}”.`;
+  parts.empty.textContent = entries
+    ? `No pages match “${query}”.`
+    : 'Could not load search. Type or reopen search to try again.';
   activate(parts, 0);
 }
 
