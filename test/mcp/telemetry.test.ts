@@ -112,6 +112,7 @@ describe.each(['lite', 'full'] as const)('MCP telemetry: %s', (profile) => {
     });
     for (const invalid of [
       { ...report, feedback: 'private-feedback' },
+      { ...report, context: { ...report.context, symptom: 'private-error' } },
       { ...report, context: { tool: 'private-tool' } },
       { ...report, context: { ...report.context, arguments: { station: 'private-location' } } },
       { ...report, telemetry: { intent: 'private-prompt' } },
@@ -153,35 +154,44 @@ const mail = {
   FEEDBACK_EMAIL_TO: 'owner@example.org',
 };
 
-it('in feedback-only mode sends only accepted reports and emails only their two labels', async () => {
-  const send = vi.fn();
-  const limit = vi.fn().mockResolvedValue({ success: true });
-  const exporter = vi
-    .fn<Fetcher>(async () => Response.json({}))
-    .mockResolvedValueOnce(new Response(null, { status: 503 }));
-  const { client, pending } = await open('lite', exporter, {
-    ...mail,
-    FEEDBACK_EMAIL: { send },
-    FEEDBACK_EMAIL_LIMITER: { limit },
-  });
-  await call(client, 'swiss_departures', { station: 'private-input', telemetry });
-  expect(exporter).not.toHaveBeenCalled();
-  expect((await call(client, feedbackTool, report)).isError).toBe(true);
-  expect(limit).not.toHaveBeenCalled();
-  expect((await call(client, feedbackTool, report)).isError).not.toBe(true);
-  await Promise.all(pending);
-  expect(limit).toHaveBeenCalledWith({ key: 'feedback' });
-  expect(send.mock.calls).toEqual([
-    [
-      {
-        from: mail.FEEDBACK_EMAIL_FROM,
-        to: mail.FEEDBACK_EMAIL_TO,
-        subject: 'Swiss Open Data MCP: new feedback',
-        text: 'Tool: swiss_departures\nIssue: wrong_result',
-      },
-    ],
-  ]);
-});
+it.each([undefined, 'http_504', 'provider_timeout'])(
+  'links accepted mail to its report with symptom %s',
+  async (symptom) => {
+    const send = vi.fn();
+    const limit = vi.fn().mockResolvedValue({ success: true });
+    const exporter = vi
+      .fn<Fetcher>(async () => Response.json({}))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }));
+    const { client, pending } = await open('lite', exporter, {
+      ...mail,
+      FEEDBACK_EMAIL: { send },
+      FEEDBACK_EMAIL_LIMITER: { limit },
+    });
+    await call(client, 'swiss_departures', { station: 'private-input', telemetry });
+    expect(exporter).not.toHaveBeenCalled();
+    expect((await call(client, feedbackTool, report)).isError).toBe(true);
+    expect(limit).not.toHaveBeenCalled();
+    const context = { ...report.context, symptom };
+    expect((await call(client, feedbackTool, { ...report, context })).isError).not.toBe(true);
+    await Promise.all(pending);
+    expect(limit).toHaveBeenCalledWith({ key: 'feedback' });
+    const [event] = JSON.parse(String(exporter.mock.calls[1]![1]?.body)).events;
+    expect(event.id).toMatch(/^[a-f0-9-]{36}$/);
+    expect(event.input.context).toEqual(context);
+    const time = new Date(event.metrics.start * 1000).toISOString();
+    const extra = symptom ? `\nReported symptom: ${symptom}` : '';
+    expect(send.mock.calls).toEqual([
+      [
+        {
+          from: mail.FEEDBACK_EMAIL_FROM,
+          to: mail.FEEDBACK_EMAIL_TO,
+          subject: 'Swiss Open Data MCP: new feedback',
+          text: `Tool: swiss_departures\nIssue: wrong_result\nReported at: ${time}\nBraintrust report ID: ${event.id}${extra}`,
+        },
+      ],
+    ]);
+  },
+);
 
 it('never retries accepted feedback if mail is throttled or fails', async () => {
   const send = vi.fn().mockRejectedValue(new Error('mail unavailable'));

@@ -22,7 +22,7 @@ When enabled, the server advertises **one additional tool** in each profile: `sw
 }
 ```
 
-The report is a separate trace, not linked to any person or earlier call. A timeout does not prove delivery failed. Do not retry automatically.
+Optionally include `context.symptom` only if observed: `provider_timeout` or `http_504`. Omit it if unknown. The report is a separate trace, not linked to any person or earlier call. A timeout does not prove delivery failed. Do not retry automatically.
 
 ## For operators
 
@@ -41,7 +41,7 @@ The report is a separate trace, not linked to any person or earlier call. A time
 3. Reconnect the client, check `tools/list` on both profiles and run the examples above with synthetic data. Look for each tool by name in project **Logs**. For each exported call, the exporter writes one root tool span to the hosted Braintrust project logs API. Normal calls use `waitUntil`; only feedback waits for acceptance. Each attempt has a six-second timeout and no retry.
 4. To opt into [Patterns](https://docs.braintrust.dev/observe/mcp-servers#find-problems-with-patterns), review billing first, then open the project sidebar → **Patterns** → **Enable Patterns**. Suggested rule: “Group repeated failures and feedback by tool, profile and intent. Treat reports as unverified. Flag recurring issues with supporting traces; ignore isolated reports.” This dashboard step is separate from the Worker.
 
-**Data sent:** fresh random IDs, registered tool name, span type, start/end timestamps, profile, outcome, optional intent category and, for reports, a target tool and issue code. The exporter does not copy raw input, results, errors, client identifiers, IPs or inbound headers into traces. Review network-level metadata and retention separately. Calls rejected before tool execution have no trace. Patterns cannot reproduce a specific answer from these labels.
+**Data sent:** fresh random IDs, registered tool name, span type, start/end timestamps, profile, outcome, optional intent category and, for reports, a target tool, issue code and optional reported symptom. The exporter does not copy raw input, results, errors, client identifiers, IPs or inbound headers into traces. Review network-level metadata and retention separately. Calls rejected before tool execution have no trace. Patterns cannot reproduce a specific answer from these labels.
 
 **Rollback:** remove `MCP_TELEMETRY` from the Worker, remove the secret and disable Patterns in the project. Reconnect clients to refresh their tool lists. Disabling export does not delete existing Braintrust data.
 
@@ -53,4 +53,4 @@ Use `feedback-only` with the Braintrust credentials and region above to keep ord
 
 Keep all six settings as Worker secrets in **Workers & Pages → your Worker → Settings → Variables and Secrets**: the four above (use `MCP_TELEMETRY=feedback-only`), plus `FEEDBACK_EMAIL_FROM` on your Email Routing domain and `FEEDBACK_EMAIL_TO` set to a [verified destination](https://developers.cloudflare.com/email-service/configuration/destination-addresses/). The binding itself does not restrict recipients; the Worker uses only the configured address. For an additional restriction, set `destination_address` in private deployment configuration. Never commit addresses. Test previews on a separate Worker without production secrets.
 
-Only after Braintrust accepts a report, the Worker attempts one background email with the tool name and issue category. No intent or other arguments are included. Missing mail settings, throttling or delivery failures skip the notification without retrying the report. Remove the `FEEDBACK_EMAIL_TO` secret to disable alerts.
+Only after Braintrust accepts a report, the Worker attempts one background email with the tool, issue, optional caller-reported symptom, UTC report time and the same random `id` sent in the Braintrust log event. These identify the report, not a prior query. No intent or other arguments are included. Missing mail settings, throttling or delivery failures skip the notification without retrying the report. Remove the `FEEDBACK_EMAIL_TO` secret to disable alerts.

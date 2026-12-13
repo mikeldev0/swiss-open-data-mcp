@@ -16,13 +16,18 @@ const issue = z.enum([
   'tool_failed',
 ]);
 
+const symptom = z.enum(['provider_timeout', 'http_504']).optional();
+
 interface Trace {
   tool: string;
   profile: Profile;
   telemetry: z.infer<typeof telemetrySchema>;
   outcome: 'success' | 'error' | 'report';
   start: number;
-  report?: { context: { tool: string }; feedback: z.infer<typeof issue> };
+  report?: {
+    context: { tool: string; symptom?: z.infer<typeof symptom> };
+    feedback: z.infer<typeof issue>;
+  };
 }
 
 export interface Tracer {
@@ -52,14 +57,23 @@ const emailSettings = z.object({
 async function notifyOwner(
   mail: z.infer<typeof emailSettings>,
   report: NonNullable<Trace['report']>,
+  id: string,
+  start: number,
 ) {
   const { success } = await mail.FEEDBACK_EMAIL_LIMITER.limit({ key: 'feedback' });
   if (!success) return;
+  const lines = [
+    `Tool: ${report.context.tool}`,
+    `Issue: ${report.feedback}`,
+    `Reported at: ${new Date(start).toISOString()}`,
+    `Braintrust report ID: ${id}`,
+  ];
+  if (report.context.symptom) lines.push(`Reported symptom: ${report.context.symptom}`);
   await mail.FEEDBACK_EMAIL.send({
     from: mail.FEEDBACK_EMAIL_FROM,
     to: mail.FEEDBACK_EMAIL_TO,
     subject: 'Swiss Open Data MCP: new feedback',
-    text: `Tool: ${report.context.tool}\nIssue: ${report.feedback}`,
+    text: lines.join('\n'),
   });
 }
 
@@ -93,6 +107,7 @@ export function createTracer(
       : 'https://api.braintrust.dev';
   const url = `${origin}/v1/project_logs/${project}/insert`;
   async function send(trace: Trace) {
+    const event = eventFor(trace);
     let response: Response;
     try {
       response = await fetcher(url, {
@@ -100,7 +115,7 @@ export function createTracer(
         redirect: 'manual',
         signal: AbortSignal.timeout(6000),
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ events: [eventFor(trace)] }),
+        body: JSON.stringify({ events: [event] }),
       });
       void response.body?.cancel().catch(() => {});
     } catch {
@@ -108,7 +123,8 @@ export function createTracer(
     }
     if (response.ok && trace.report) {
       const mail = emailSettings.safeParse(env);
-      if (mail.success) waitUntil(notifyOwner(mail.data, trace.report).catch(() => {}));
+      if (mail.success)
+        waitUntil(notifyOwner(mail.data, trace.report, event.id, trace.start).catch(() => {}));
     }
     return response.ok;
   }
@@ -126,11 +142,11 @@ export function registerFeedback(
     feedbackTool,
     {
       description:
-        'Only with explicit user approval, send one issue category and tool name to Braintrust. The operator may receive these two labels by email. Do not retry automatically.',
+        'Only with explicit user approval, send a tool name, issue and optional observed symptom to Braintrust. Omit unknown symptoms. The operator may receive these labels, report time and ID by email. Do not retry automatically.',
       inputSchema: z.strictObject({
         telemetry: telemetrySchema,
         feedback: issue,
-        context: z.strictObject({ tool: z.enum(names) }),
+        context: z.strictObject({ tool: z.enum(names), symptom }),
       }),
       annotations: {
         readOnlyHint: false,
