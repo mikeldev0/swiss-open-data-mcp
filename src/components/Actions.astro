@@ -17,14 +17,14 @@ const shown = 8;
 ---
 
 <SectionContainer id="actions" title={text.actionsTitle} intro={text.actionsP}>
-  <ul class="actions">
+  <ul class="actions" data-action-list>
     {actions.slice(0, shown).map((action) => (
       <ActionItem locale={locale} action={action} text={text} />
     ))}
   </ul>
   <details class="more">
     <summary>{text.actionsMore}</summary>
-    <ul class="actions">
+    <ul class="actions" data-action-list>
       {actions.slice(shown).map((action) => (
         <ActionItem locale={locale} action={action} text={text} />
       ))}
