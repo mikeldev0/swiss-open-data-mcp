@@ -202,6 +202,14 @@ const structuredData = {
         </div>
       </aside>
     </div>
+    {toc.length > 0 && (
+      <dialog class="toc-sheet" aria-labelledby="toc-heading" closedby="any">
+        <form method="dialog">
+          <strong id="toc-heading">{docs.toc}</strong>
+          <button>{docs.cancel}</button>
+        </form>
+      </dialog>
+    )}
     <template id="code-copy">
       <CopyButton
         target=""

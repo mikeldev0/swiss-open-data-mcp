@@ -145,6 +145,7 @@
   max-width: 760px;
 }
 .doc-section {
+  flex-basis: 100%;
   margin: 0;
   font-size: 13px;
   color: var(--faint);
@@ -154,8 +155,7 @@
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin-top: 10px;
+  gap: 10px 16px;
 }
 .doc-head h1 {
   margin: 0;
@@ -439,19 +439,56 @@
   margin: 0 0 8px;
   font-weight: 500;
 }
-.docs-toc ul {
+.docs-toc ul,
+.toc-sheet ul {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   gap: 6px;
 }
-.docs-toc a {
+.docs-toc a,
+.toc-sheet a {
   color: var(--muted);
   text-decoration: none;
 }
-.docs-toc a:hover {
+.docs-toc a:hover,
+.toc-sheet a:hover {
   color: var(--ink);
+}
+
+.toc-trigger {
+  display: none;
+}
+.toc-sheet {
+  width: 100%;
+  max-width: none;
+  max-height: 65dvh;
+  margin: auto 0 0;
+  padding: 8px 20px calc(12px + env(safe-area-inset-bottom));
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 14px 14px 0 0;
+  background: var(--panel);
+  color: var(--ink);
+  overscroll-behavior: contain;
+  font-size: 15px;
+}
+.toc-sheet form,
+.toc-sheet a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.toc-sheet button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
 }
 
 /* Search: a field-like button in the bar, a command-palette dialog over the page. */
@@ -519,6 +556,7 @@
   display: flex;
   flex-direction: column;
 }
+.toc-sheet::backdrop,
 .docs-search::backdrop {
   background: rgb(0 0 0 / 0.4);
 }
@@ -844,16 +882,46 @@
   .doc-meta {
     gap: 6px 10px;
   }
-  /* Copy page always on its own row under the title, whatever the title's length. */
-  .doc-head {
-    flex-direction: column;
-    gap: 12px;
+  .doc-actions {
+    order: -1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 4px;
+    margin-bottom: 8px;
+  }
+  .toc-trigger:not([hidden]) {
+    display: block;
+    font: 500 13px var(--sans);
+    color: var(--ink);
+    background: var(--panel);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    padding: 0 8px;
+    cursor: pointer;
   }
   .copy-page [data-copy] {
-    padding: 5px 10px;
+    padding: 0 8px;
+    gap: 5px;
   }
   .copy-menu summary {
-    width: 30px;
+    width: 44px;
+  }
+  /* A compact outline with a full-height touch target. */
+  .copy-page [data-copy],
+  .copy-menu summary,
+  .toc-trigger {
+    position: relative;
+    min-height: 32px;
+  }
+  .copy-page [data-copy]::after,
+  .copy-menu summary::after,
+  .toc-trigger::after {
+    content: '';
+    position: absolute;
+    inset: -7px 0;
   }
   .doc-pager {
     grid-template-columns: minmax(0, 1fr);
@@ -866,5 +934,13 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+}
+
+@media (max-width: 350px) {
+  .copy-page [data-copy],
+  .toc-trigger:not([hidden]) {
+    padding-inline: 5px;
+    font-size: 12px;
   }
 }

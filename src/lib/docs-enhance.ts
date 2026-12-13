@@ -43,11 +43,30 @@ function copyMenu(): void {
   closeOnEscape(menuEl);
 }
 
+/** Use the sidebar's section links in the mobile sheet, including localized anchors. */
+function contentsSheet(): void {
+  const button = document.querySelector<HTMLButtonElement>('.toc-trigger');
+  const dialog = document.querySelector<HTMLDialogElement>('.toc-sheet');
+  const list = document.querySelector('.docs-toc-list');
+  if (!button || !dialog || !list) return;
+
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    button.focus({ preventScroll: true });
+    dialog.showModal();
+  });
+  dialog.appendChild(list.cloneNode(true));
+  dialog.addEventListener('click', (event) => {
+    if (event.target instanceof HTMLAnchorElement) dialog.close();
+  });
+}
+
 export function docsEnhance(): void {
   themeToggle();
   codeCopy();
   copyButtons();
   menu();
   copyMenu();
+  contentsSheet();
   searchDialog();
 }
