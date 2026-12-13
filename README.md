@@ -24,8 +24,6 @@
 
 </div>
 
-**Company lookup:** Use `zefix.search` (full tool: `swiss_company_lookup`) with an exact, case-sensitive legal name such as `Swisscom AG` or a UID such as `CHE-102.753.938`. The Federal Commercial Registry Office’s published active-entity extract on LINDAS is not a certified register extract. An empty result does not prove a company does not exist.
-
 ## Overview
 
 Switzerland publishes a lot of useful public data, but every provider has its own API, format and terms. Swiss Open Data MCP puts them behind **one remote [MCP](https://modelcontextprotocol.io/) endpoint**, so your assistant can answer questions like these without you wiring up any API:
@@ -46,7 +44,7 @@ Switzerland publishes a lot of useful public data, but every provider has its ow
 | **Cited results**            | Every answer links to its source and says if the data is `live`, `published` or `estimated`. |
 | **Bounded data reads**       | Fixed provider hosts, Zod-validated input, capped time, size and requests per IP.            |
 | **Small context footprint**  | `/mcp` lists 11 data tools; source schemas load only when the agent asks for them.           |
-| **57 Swiss sources**         | 29 live, the rest catalogued. Also exposed as MCP resources (`swiss://sources/{id}`).        |
+| **57 Swiss sources**         | 30 live, the rest catalogued. Also exposed as MCP resources (`swiss://sources/{id}`).        |
 
 ## Quick start
 
@@ -84,9 +82,9 @@ codex mcp add swiss-open-data --url https://swissdatamcp.ch/mcp
 | Endpoint    | Tools | Use it when                                                                                                                                                          |
 | ----------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/mcp`      | 11    | **Default for compatible Streamable HTTP MCP clients.** Long-tail sources go through `swiss_find_sources` → `swiss_describe_source` → `swiss_query_source`.          |
-| `/mcp/full` | 40    | Your client loads tools on demand (Claude Code Tool Search, OpenCode Code Mode, Codex deferred tools, Antigravity lazy loading). Every action is its own typed tool. |
+| `/mcp/full` | 41    | Your client loads tools on demand (Claude Code Tool Search, OpenCode Code Mode, Codex deferred tools, Antigravity lazy loading). Every action is its own typed tool. |
 
-Both share the same validators, adapters and limits. The six-second timeout applies to each provider request, not the whole tool call. A fare lookup, for example, searches for the journey before requesting its price. These counts cover read-only tools. The hosted endpoints also offer `swiss_send_feedback` (12 tools on Lite, 41 on Full). Use it only with explicit user approval.
+Both share the same validators, adapters and limits. The six-second timeout applies to each provider request, not the whole tool call. A fare lookup, for example, searches for the journey before requesting its price. These counts cover read-only tools. The hosted endpoints also offer `swiss_send_feedback` (12 tools on Lite, 42 on Full). Use it only with explicit user approval.
 
 <details>
 <summary><b>Client compatibility: setup tested vs. documented only</b></summary>
@@ -148,6 +146,7 @@ On `/mcp/full` these are named tools. On `/mcp`, discover the extra actions with
 
 ### More ways to query public data
 
+- **Company lookup:** Use `zefix.search` (full tool: `swiss_company_lookup`) with an exact, case-sensitive legal name such as `Swisscom AG` or a UID such as `CHE-102.753.938` or `CHE102753938`. The Federal Commercial Registry Office’s published active-entity extract on LINDAS is not a certified register extract. An empty result does not prove a company does not exist.
 - **Catalogues:** page through CKAN or Opendatasoft results. Use the supported portal filters, and select, compare or sort Opendatasoft fields by their published types. No raw query expressions are accepted.
 - **Everyday and geography:** filter published waste calendars and shared vehicles; search federal maps by type and area; look up the official municipality code on a specified date. A municipality match is not a procedure or a registration service.
 - **Environment:** choose measurement variables and dates where the source publishes them. Seismic events are observations, not forecasts or alerts.
@@ -163,7 +162,7 @@ Source coverage, terms and availability differ. An empty result is not proof tha
 | Places          | `ortsnamen` (gazetteer), `geo-layers` (radon, solar roofs, building zones)                                                          |
 | Mobility        | `shared-mobility` (bikes, scooters, cars nearby)                                                                                    |
 | Local services  | `basel` (accessible toilets, dog areas), `zurich` (toilets)                                                                         |
-| Economy         | `snb` (exchange rates, consumer prices, policy rate)                                                                                |
+| Economy         | `snb` (exchange rates, consumer prices, policy rate), `zefix` (active companies by exact legal name or UID)                         |
 | Weather, nature | `meteoswiss` (station measurements), `rivers` (FOEN temperature and flow), `gbif`, `sun`                                            |
 | Society         | `energy-charts` (spot price), `parliament` (Curia Vista), `openerz` (Zürich waste), `openfoodfacts`, `als-wikipedia`, `coinpaprika` |
 

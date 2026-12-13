@@ -11,7 +11,7 @@ const queryTerm = z
   .min(2)
   .max(120)
   .refine(
-    (text) => !/\p{Cc}/u.test(text) && (!/^CHE[-\d]/i.test(text) || uidPattern.test(text)),
+    (text) => !/\p{Cc}/u.test(text) && (!/^CHE[.\s\d-]+$/i.test(text) || uidPattern.test(text)),
     'Use an exact legal name or a UID such as CHE-102.753.938.',
   );
 interface Binding {

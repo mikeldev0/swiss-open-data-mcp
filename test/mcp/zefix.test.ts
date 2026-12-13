@@ -64,7 +64,7 @@ it('rejects malformed identifiers before calling the provider', async () => {
   }
 });
 it('keeps register punctuation literal and returns no invented match', async () => {
-  const name = 'Union "ABC" AG';
+  const name = 'Che-Design "ABC" AG';
   const client = await connect(async (url) => {
     expect(new URL(String(url)).searchParams.get('query')).toContain(
       'VALUES ?name { ' + JSON.stringify(name) + ' }',
