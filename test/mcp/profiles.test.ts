@@ -44,6 +44,27 @@ describe.each(['lite', 'full'] as const)('%s profile', (profile) => {
     expect((await initialize(profile, version)).result.protocolVersion).toBe(version);
   });
 
+  it('verifies the connection locally even when the live train check fails', async () => {
+    const client = await open(profile, async () => new Response(null, { status: 504 }));
+    try {
+      expect((await client.listTools()).tools.some((t) => t.name === 'swiss_find_actions')).toBe(
+        true,
+      );
+      const check = await client.callTool({
+        name: 'swiss_find_actions',
+        arguments: { query: 'swiss_departures' },
+      });
+      expect(check.structuredContent).toMatchObject({ data: [{ action: 'swiss_departures' }] });
+      const trains = await client.callTool({
+        name: 'swiss_departures',
+        arguments: { station: 'Zürich HB', limit: 3 },
+      });
+      expect(trains.isError).toBe(true);
+    } finally {
+      await client.close();
+    }
+  });
+
   it.each([
     ['Station/Location;Date;tre200s0\nBER;202612102310;0', /no current observation/i],
     ['Station/Location;Date;tre200s0\nSMA;202612102310;-', /no current measurements/i],

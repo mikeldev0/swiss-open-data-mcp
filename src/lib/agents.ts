@@ -164,16 +164,17 @@ export function installPrompt(agent: Agent, origin: string): string {
   const choose = agent.full
     ? `2. Choose ONE endpoint. Use ${full} only if all of these are true: it answers an MCP initialize request, and ${agent.full} Otherwise use ${lite}. Do not change any setting to make the full endpoint possible.`
     : `2. Use ${lite}. ${agent.name} has no on-demand tool loading this server has verified, so do not use ${full}.`;
-  return `Install the Swiss Open Data MCP server in ${agent.name} and prove it works. It is a read-only remote server over Streamable HTTP and needs no API key.
+  return `Install the Swiss Open Data MCP server in ${agent.name} and prove it works. Use Streamable HTTP and only read-only tools. No API key is needed. Never send feedback during setup.
 
 1. ${firstStep(agent)}
 ${choose}
 3. If the name swiss-open-data is already used by a different URL than either official endpoint, stop and report a name collision without printing that URL or changing anything. If any server whose URL exactly matches ${lite} or ${full} (ignoring a trailing slash), already exists: keep it if it points to the endpoint you chose; if it points to the other one, replace only that entry. Never add a second connection to this server, and leave every other server untouched.
 4. Otherwise add it: ${fill(agent.add, '<chosen endpoint>')}.
 5. ${agent.reload}
-6. Then call the swiss_departures tool with station "Zürich HB" and limit 3. Do not use web search. Tell me the departures, the source link and the freshness the tool returned.
+6. Discover swiss_find_actions on that connection and call it with {"query":"swiss_departures"}. Confirm the connection only if the built-in catalogue returns the swiss_departures action. Do not use web search.
+7. Separately, call swiss_departures with station "Zürich HB" and limit 3. Report departures, source link and freshness, or the live check failure. A provider outage does not invalidate the connection. Do not reconfigure or retry on failure.
 
 Privacy: filter any configuration or CLI output locally before displaying it. Report only Swiss Open Data connection status, its public endpoint, and the feature flags needed here. Never print full settings, unrelated URLs, headers, tokens, or environment variables.
-Rules: do not install software, change permissions or ask me for credentials. If you cannot edit the configuration or the tool is not available yet, tell me the exact step to take and do not say it worked until a real swiss_departures call has returned data.
+Rules: do not install software, change permissions or ask me for credentials. If you cannot edit the configuration or cannot verify the connection, stop and tell me the exact step to take.
 (Optional, Linux only: if I already use the mcpfs adapter, mention that it can mount this server too; do not install it.)`;
 }

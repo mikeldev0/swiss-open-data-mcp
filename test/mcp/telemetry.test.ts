@@ -52,6 +52,20 @@ it('routes EU projects to the EU endpoint and rejects unknown regions', async ()
 });
 
 describe.each(['lite', 'full'] as const)('MCP telemetry: %s', (profile) => {
+  it.each(['off', 'feedback-only', 'braintrust'])(
+    'discloses only enabled writes in %s mode',
+    async (mode) => {
+      const { client } = await open(profile, noUpstream, { ...config, MCP_TELEMETRY: mode });
+      const instructions = client.getInstructions()!;
+      expect(instructions.includes('explicit user approval')).toBe(mode !== 'off');
+      expect(instructions.includes('optional intent labels')).toBe(mode === 'braintrust');
+      const { tools } = await client.listTools();
+      expect(tools.filter((t) => !t.annotations?.readOnlyHint).map((t) => t.name)).toEqual(
+        mode === 'off' ? [] : [feedbackTool],
+      );
+    },
+  );
+
   it('keeps ordinary calls and read-only discovery when opt-in or credentials are missing', async () => {
     const exporter = vi.fn(noUpstream);
     expect(createTracer({ ...config, BRAINTRUST_API_KEY: '' }, vi.fn(), exporter)).toBeUndefined();
