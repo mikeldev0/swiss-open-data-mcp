@@ -199,7 +199,7 @@ function callSection(doc: ActionDoc, text: DocsText): string {
   );
 }
 
-function recordingSection({ recording }: ActionDoc, locale: Locale): string {
+export function recordingSection({ recording }: ActionDoc, locale: Locale): string {
   if (!recording) return '';
   const text = docsText[locale];
   const note = text.recorded
