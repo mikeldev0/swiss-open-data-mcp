@@ -33,6 +33,18 @@ async function open(profile: Profile, exporter: Fetcher, env: unknown = config) 
   return { client, pending, urls };
 }
 
+it('routes EU projects to the EU endpoint and rejects unknown regions', async () => {
+  const exporter = vi.fn<Fetcher>(async () => Response.json({}));
+  const { client } = await open('lite', exporter, { ...config, MCP_TELEMETRY_REGION: 'eu' });
+  expect((await call(client, feedbackTool, report)).isError).not.toBe(true);
+  expect(exporter.mock.calls[0]![0]).toBe(
+    `https://api-eu.braintrust.dev/v1/project_logs/${config.BRAINTRUST_PROJECT_ID}/insert`,
+  );
+  expect(
+    createTracer({ ...config, MCP_TELEMETRY_REGION: 'other' }, vi.fn(), exporter),
+  ).toBeUndefined();
+});
+
 describe.each(['lite', 'full'] as const)('MCP telemetry: %s', (profile) => {
   it('keeps ordinary calls and read-only discovery when opt-in or credentials are missing', async () => {
     const exporter = vi.fn(noUpstream);
