@@ -1432,3 +1432,186 @@ h1 span::selection {
   width: 16px;
   height: 16px;
 }
+
+/* 404: the address is a cancelled train; the board lists the connections that do run. */
+.not-found {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  gap: 64px;
+  align-items: center;
+  padding-block: 112px 96px;
+  min-height: calc(100dvh - 64px);
+}
+.not-found h1 {
+  text-wrap: balance;
+}
+.not-found .lead {
+  max-width: 30rem;
+}
+.not-found-home {
+  display: inline-block;
+  padding: 11px 18px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.not-found-home:is(:hover, :focus-visible) {
+  color: var(--bg);
+  background: color-mix(in srgb, var(--ink) 86%, var(--bg));
+}
+.not-found-board {
+  padding: 20px 8px 8px;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 16px 40px rgb(0 0 0 / 0.08);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.not-found-board header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+.not-found-board h2 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+.not-found-line {
+  width: 120px;
+  height: 10px;
+  overflow: visible;
+}
+.not-found-line path {
+  stroke: var(--line-strong);
+  stroke-width: 2;
+  stroke-linecap: round;
+  fill: none;
+}
+.not-found-line .cut {
+  stroke: var(--accent-soft);
+  stroke-dasharray: 2 4;
+}
+.not-found-line circle {
+  fill: var(--ink);
+}
+.not-found-line .lost {
+  fill: var(--panel);
+  stroke: var(--accent-soft);
+  stroke-width: 2;
+}
+.not-found-board ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.board-row {
+  display: grid;
+  grid-template-columns: 4.2rem 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 15px;
+}
+a.board-row:hover,
+a.board-row:focus-visible {
+  background: var(--soft);
+}
+.board-row .time {
+  color: var(--muted);
+}
+.board-row .platform {
+  min-width: 26px;
+  padding: 2px 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  text-align: center;
+  font-size: 13px;
+}
+.board-row.cancelled {
+  font-size: 22px;
+  padding-block: 14px 16px;
+}
+.board-row.cancelled .time {
+  text-decoration: line-through;
+  text-decoration-color: var(--accent-soft);
+  font-size: 15px;
+}
+.board-row .note {
+  font-size: 12px;
+  color: var(--accent-soft);
+}
+/* Split-flap digits: each cell shows its last glyph; with motion they spin through the rest. */
+.board-row .dest:has(.flap) {
+  display: flex;
+  gap: 3px;
+}
+.flap {
+  display: block;
+  height: 1.2em;
+  width: 0.9em;
+  overflow: hidden;
+  line-height: 1.2em;
+  text-align: center;
+  border-radius: 4px;
+  background: var(--soft);
+}
+.flap > span {
+  display: block;
+  transform: translateY(-3.6em);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flap > span {
+    animation: flap 0.9s steps(3, end) calc(0.25s + var(--n) * 0.18s) both;
+  }
+}
+@keyframes flap {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-3.6em);
+  }
+}
+@media (max-width: 860px) {
+  .not-found {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    padding-block: 64px 72px;
+    align-items: start;
+  }
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.not-found h1 span {
+  display: block;
+}
+/* The hinge across the middle of each flap, as on a station board. */
+.flap {
+  position: relative;
+}
+.flap::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px solid var(--bg);
+}
