@@ -33,13 +33,13 @@ export function markNewActions(): void {
     for (const dot of document.querySelectorAll('.new-action')) dot.remove();
     if (!remainingMs()) return;
     for (const tool of unreadTools()) {
-      const links = `:is(.docs-nav-tools, .actions, .prose td) a[href$="/docs/actions/${tool}/"]`;
+      const links = `[data-action-list] a[href$="/docs/actions/${tool}/"]`;
       for (const link of document.querySelectorAll(links))
         link.appendChild(marker.content.cloneNode(true));
     }
-    for (const group of document.querySelectorAll('.docs-nav details')) {
-      if (group.querySelector('.new-action'))
-        group.querySelector('summary span')?.appendChild(marker.content.cloneNode(true));
+    for (const count of document.querySelectorAll('[data-action-count]')) {
+      if (count.closest('details')?.querySelector('.new-action'))
+        count.appendChild(marker.content.cloneNode(true));
     }
   };
   window.addEventListener('pageshow', refresh);

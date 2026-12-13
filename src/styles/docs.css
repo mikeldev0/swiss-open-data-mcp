@@ -510,6 +510,15 @@
   cursor: pointer;
 }
 
+/* Keep native dialog focus and its return target, without a ring on touch. */
+.doc-actions [data-touch-focus]:focus-visible,
+.docs-sheet[data-touch-focus] :focus-visible {
+  outline: none;
+}
+/* The usual hover animation stacks the two sheets exactly on top of each other. */
+.copy-sheet [data-copy] :is(.la-front, .la-back) {
+  transform: none;
+}
 .copy-sheet a,
 .copy-sheet [data-copy] {
   display: grid;
