@@ -28,6 +28,8 @@ export interface Agent {
 
 // Shared verbatim by the install prompt and every translation of the setup guide.
 export const setup = {
+  antigravity: 'agy mcp add --type http swiss-open-data {url}',
+  opencodeList: 'opencode mcp list',
   remote: '"swiss-open-data": { "type": "remote", "url": "{url}" }',
   http: '"swiss-open-data": { "type": "http", "url": "{url}" }',
   cursor: '"swiss-open-data": { "url": "{url}" }',
@@ -56,10 +58,10 @@ export const agents: Agent[] = [
     logo: '/agents/opencode.svg',
     name: 'OpenCode',
     docs: 'https://opencode.ai/docs/mcp-servers/',
-    inspect: ['opencode --version', 'opencode mcp list'],
+    inspect: ['opencode --version', setup.opencodeList],
     // `opencode mcp add` 2.4.5 writes mcp.servers, which its own `mcp list` ignores; the
     // documented shape below connects.
-    add: `in your global opencode.json (usually ~/.config/opencode/opencode.json), add ${setup.remote} inside the top-level "mcp" object, keeping valid JSON; then check that \`opencode mcp list\` shows it connected`,
+    add: `in your global opencode.json (usually ~/.config/opencode/opencode.json), add ${setup.remote} inside the top-level "mcp" object, keeping valid JSON; then check that \`${setup.opencodeList}\` shows it connected`,
     full: 'Code Mode is on: the "codemode" setting in your global or project opencode.json is absent or true (it defaults to true). If it is false, or your version has no Code Mode, it is off.',
     reload: 'Tell me to restart OpenCode so the server is loaded.',
   },
@@ -81,7 +83,7 @@ export const agents: Agent[] = [
     name: 'Google Antigravity',
     docs: 'https://antigravity.google/docs/mcp',
     inspect: ['agy --version', 'agy mcp list'],
-    add: 'run `agy mcp add --type http swiss-open-data {url}`',
+    add: `run \`${setup.antigravity}\``,
     full: 'MCP tools load lazily: that is the default, so it holds unless ~/.gemini/config/mcp_config.json or the workspace .agents/mcp_config.json sets "eager": true for tools of this server, or you are running a mode that the Antigravity docs say loads every tool up front.',
     reload: 'Tell me to reload Antigravity (or open a new conversation) so the server is loaded.',
   },

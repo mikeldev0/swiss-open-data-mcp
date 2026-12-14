@@ -384,6 +384,15 @@
 .prose pre span {
   color: light-dark(var(--shiki-light), var(--shiki-dark)) !important;
 }
+/* Wrap the install examples visually without changing what Copy sends to the clipboard. */
+.prose[data-install] pre {
+  padding-left: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.prose[data-install] pre[data-language='sh'] {
+  text-wrap: balance;
+}
 /* Copy sits beside the scrollport, never above the first line of code. */
 .code-block {
   position: relative;

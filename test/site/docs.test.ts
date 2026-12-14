@@ -97,16 +97,18 @@ describe('action docs', () => {
   });
 });
 
-const blocks = (body: string) => body.match(/```json[\s\S]*?```/g);
+const blocks = (text: string) => text.match(/```\w+\n[\s\S]*?\n```/g);
 
 describe.each(locales)('docs in %s', (locale) => {
   const prefix = locale === defaultLocale ? '' : `/${locale}`;
 
-  it('preserves the endpoint in every client’s setup instructions', () => {
+  it('keeps each client’s setup blocks copyable and identical across translations', () => {
     const url = 'https://example.org/mcp';
     for (const agent of agents) {
       const step = installStep(agent, locale, url);
-      expect(step).toContain(url);
+      const code = blocks(step);
+      expect(code?.join('\n')).toContain(url);
+      expect(code).toEqual(blocks(installStep(agent, defaultLocale, url)));
       expect(step).not.toMatch(/\{\w+\}/);
     }
   });

@@ -83,7 +83,11 @@ const fallback = action && actionFallback(action, locale);
         <a href={`${repositoryUrl}/edit/main/src/i18n/reference.ts`}>{text.translatePage}</a>
       </p>
     )}
-    <div class="prose" data-action-list={slug === 'actions' ? '' : undefined}>
+    <div
+      class="prose"
+      data-install={slug === 'install' ? '' : undefined}
+      data-action-list={slug === 'actions' ? '' : undefined}
+    >
       <Content />
     </div>
     <nav class="doc-pager" aria-label={text.pages}>
