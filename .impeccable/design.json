@@ -136,14 +136,14 @@
       }
     ],
     "dos": [
-      "Do show only data recorded from real calls, with its source and date.",
+      "Do pair each agent’s official logo with its name.",
+      "Do distinguish recorded examples from live results and show their source and date.",
       "Do keep motion to entrances and icon micro-motions, and switch it all off under reduced motion.",
       "Do derive every counter from the tested catalogue."
     ],
     "donts": [
       "Don't add eyebrow labels, gradient text or a hero metric band; counts read inline in a sentence.",
-      "Don't use red for anything except the mark, delays and selection.",
-      "Don't use brand logos for agents; use their names."
+      "Don't use red for anything except the mark, delays and selection."
     ]
   }
 }

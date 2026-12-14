@@ -81,12 +81,6 @@ components:
     textColor: '{colors.ground-dark}'
     rounded: '{rounded.control}'
     padding: '10px 14px'
-  agent-chip:
-    textColor: '{colors.muted-dark}'
-    rounded: '{rounded.pill}'
-  agent-chip-selected:
-    backgroundColor: '{colors.ink-dark}'
-    textColor: '{colors.ground-dark}'
   card:
     backgroundColor: '{colors.panel-dark}'
     rounded: '{rounded.card}'
@@ -151,11 +145,11 @@ Flat surfaces. Elevation is declared once, by a hairline border and a step in lu
 
 ## Shapes
 
-Radii: 6px tags, 8px controls, 14px cards and panels, full pill for agent chips and freshness tags. Chat bubbles are 12px with one 4px corner.
+Radii: 6px tags, 8px controls, 14px cards and panels, full pill for freshness tags. Chat bubbles are 12px with one 4px corner.
 
 ## Components
 
-- **Installer panel:** agent chips (a radio group), the prompt with an ink copy button, and a collapsed manual block.
+- **Installer panel:** a grouped agent picker, the selected prompt, a copy button and manual setup instructions.
 - **Recorded chat card:** the question bubble, a "called `tool`" line, a data table, then the freshness tag, source link and coverage.
 - **Action row:** mono tool name, a one-sentence purpose, the freshness tag and the coverage; 8 rows, then a disclosure.
 - **Footer:** brand and licence, then Project, Use and Resources columns.
@@ -164,7 +158,8 @@ Radii: 6px tags, 8px controls, 14px cards and panels, full pill for agent chips 
 
 Do's:
 
-- Do show only data recorded from real calls, with its source and date.
+- Do pair each agent’s official logo with its name.
+- Do distinguish recorded examples from live results and show their source and date.
 - Do keep motion to entrances and icon micro-motions, and switch it all off under reduced motion.
 - Do derive every counter from the tested catalogue.
 
@@ -172,4 +167,3 @@ Don'ts:
 
 - Don't add eyebrow labels, gradient text or a hero metric band; counts read inline in a sentence.
 - Don't use red for anything except the mark, delays and selection.
-- Don't use brand logos for agents; use their names.
