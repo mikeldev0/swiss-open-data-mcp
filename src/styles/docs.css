@@ -360,13 +360,15 @@ body:has(dialog[open]) .to-top {
 .prose a:hover {
   text-decoration-color: var(--accent);
 }
-.prose table {
-  display: block;
-  width: 100%;
+.prose .table-frame {
   overflow-x: auto;
-  border-collapse: collapse;
   border: 1px solid var(--line);
   border-radius: 12px;
+}
+/* The frame scrolls and draws the border, so the table fills it and row lines reach both edges. */
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
   font-size: 14px;
 }
 .prose th {
@@ -933,10 +935,13 @@ body:has(dialog[open]) .to-top {
 /* Phones: tables become one card per row, each cell under its column's name (set at build time
    by labelTableCells); the pager stacks. */
 @media (max-width: 600px) {
-  .prose table {
+  .prose .table-frame {
     border: 0;
     border-radius: 0;
     overflow: visible;
+  }
+  .prose table {
+    display: block;
   }
   .prose thead {
     display: none;

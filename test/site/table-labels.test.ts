@@ -11,6 +11,13 @@ describe('labelTableCells', () => {
     );
   });
 
+  it('wraps each table in a frame so it fills the bordered width', () => {
+    const out = labelTableCells('<p>a</p><table><tr><td>x</td></tr></table>');
+    expect(out).toBe(
+      '<p>a</p><div class="table-frame"><table><tr><td data-label="">x</td></tr></table></div>',
+    );
+  });
+
   it('leaves text outside tables alone and escapes quotes in headings', () => {
     const html = '<p><td>not a cell</p><table><tr><th>A "b"</th></tr><tr><td>x</td></tr></table>';
     const out = labelTableCells(html);
