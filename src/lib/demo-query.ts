@@ -130,7 +130,8 @@ export async function queryDemo(key: DemoKey, fetcher: typeof fetch = fetch): Pr
     credentials: 'same-origin',
     redirect: 'error',
     cache: 'no-store',
-    signal: AbortSignal.timeout(8000),
+    // Trains can take three 6 s provider attempts plus 600 ms of backoff.
+    signal: AbortSignal.timeout(key === 'commute' ? 20_000 : 8000),
     headers: {
       'Content-Type': 'application/json',
       Accept: 'application/json, text/event-stream',
