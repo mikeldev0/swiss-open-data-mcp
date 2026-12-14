@@ -1,13 +1,10 @@
 import observed from '@test/fixtures/zurich-forecast.json';
 import { afterEach, expect, it, vi } from 'vitest';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { handleMcp } from '@/mcp/handler';
 import { ForecastCache, forecastUrl } from '@/mcp/forecast-cache';
 import { hourlyForecast, selectHours } from '@/mcp/sources/forecast';
 import { findActions } from '@/mcp/discovery';
-import { call } from '@test/helpers';
-import type { Profile } from '@/mcp/names';
+import { call, connectHttp } from '@test/helpers';
+import { endpointPath, type Profile } from '@/mcp/names';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -47,17 +44,13 @@ const makeModel = (timeseries: ReturnType<typeof sample>[]) => ({
     timeseries,
   },
 });
-async function open(profile: Profile, fetcher: typeof fetch) {
+function open(profile: Profile, fetcher: typeof fetch) {
   const cache = new ForecastCache(memoryCache(), fetcher);
-  const client = new Client({ name: 'forecast-test', version: '1' });
-  const url = new URL(profile === 'lite' ? '/mcp' : '/mcp/full', 'https://swiss-mcp.test');
-  await client.connect(
-    new StreamableHTTPClientTransport(url, {
-      fetch: (input, init) =>
-        handleMcp(new Request(input, init), { profile, fetcher, forecast: cache.read.bind(cache) }),
-    }),
-  );
-  return client;
+  return connectHttp(new URL(endpointPath[profile], 'https://swiss-mcp.test'), {
+    profile,
+    fetcher,
+    forecast: cache.read.bind(cache),
+  });
 }
 it('finds forecast rather than an observation for a future Swiss weather question', () => {
   expect(findActions('¿Qué tiempo hará mañana en Zürich a las 18?', 1)[0]?.tool).toBe(
@@ -77,60 +70,56 @@ it.each(['lite', 'full'] as const)(
       );
     });
     const client = await open(profile, upstream);
-    try {
-      const ask = (hour: number, end_hour?: number) => {
-        const params = { locality: 'Zürich', date: '2026-10-25', hour, end_hour };
-        return profile === 'full'
-          ? call(client, 'swiss_weather_forecast', params)
-          : call(client, 'swiss_query_source', {
-              source: 'met-norway',
-              operation: 'hourly_forecast',
-              params,
-            });
-      };
-      expect((await ask(3, 2)).isError).toBe(true);
-      expect(upstream).not.toHaveBeenCalled();
-      const range = await ask(1, 3);
-      expect(range.structuredContent?.data).toMatchObject({
-        status: 'forecast',
-        hour: 1,
-        end_hour: 3,
-        missing_hours: [1, 3],
-        slots: [
-          { local_hour: 2, valid_at_utc: '2026-10-25T00:00:00Z' },
-          { local_hour: 2, valid_at_utc: '2026-10-25T01:00:00Z' },
-        ],
-      });
-      // One geocoding lookup and one forecast, regardless of the requested span.
-      expect(upstream).toHaveBeenCalledTimes(2);
-      const { data } = (await ask(2)).structuredContent!;
-      expect(data).not.toHaveProperty('end_hour');
-      expect(data).not.toHaveProperty('missing_hours');
-      expect(data).not.toHaveProperty('slots.0.local_hour');
-      expect(data).toMatchObject({
-        status: 'forecast',
-        locality: 'Zürich (ZH)',
-        provider_updated_at: '2026-10-24T18:00:00Z',
-        slots: [
-          {
-            valid_at_utc: '2026-10-25T00:00:00Z',
-            temperature_c: 4.5,
-            precipitation_mm_next_hour: 0,
-          },
-          { valid_at_utc: '2026-10-25T01:00:00Z' },
-        ],
-      });
-      expect(JSON.stringify(data).match(/precipitation_mm_next_hour/g)).toHaveLength(1);
-      expect((await ask(3)).structuredContent?.data).toMatchObject({
-        status: 'no_exact_forecast',
-        slots: [],
-      });
-      expect(
-        upstream.mock.calls.filter(([url]) => String(url).startsWith(forecastUrl)),
-      ).toHaveLength(1);
-    } finally {
-      await client.close();
-    }
+    const ask = (hour: number, end_hour?: number) => {
+      const params = { locality: 'Zürich', date: '2026-10-25', hour, end_hour };
+      return profile === 'full'
+        ? call(client, 'swiss_weather_forecast', params)
+        : call(client, 'swiss_query_source', {
+            source: 'met-norway',
+            operation: 'hourly_forecast',
+            params,
+          });
+    };
+    expect((await ask(3, 2)).isError).toBe(true);
+    expect(upstream).not.toHaveBeenCalled();
+    const range = await ask(1, 3);
+    expect(range.structuredContent?.data).toMatchObject({
+      status: 'forecast',
+      hour: 1,
+      end_hour: 3,
+      missing_hours: [1, 3],
+      slots: [
+        { local_hour: 2, valid_at_utc: '2026-10-25T00:00:00Z' },
+        { local_hour: 2, valid_at_utc: '2026-10-25T01:00:00Z' },
+      ],
+    });
+    // One geocoding lookup and one forecast, regardless of the requested span.
+    expect(upstream).toHaveBeenCalledTimes(2);
+    const { data } = (await ask(2)).structuredContent!;
+    expect(data).not.toHaveProperty('end_hour');
+    expect(data).not.toHaveProperty('missing_hours');
+    expect(data).not.toHaveProperty('slots.0.local_hour');
+    expect(data).toMatchObject({
+      status: 'forecast',
+      locality: 'Zürich (ZH)',
+      provider_updated_at: '2026-10-24T18:00:00Z',
+      slots: [
+        {
+          valid_at_utc: '2026-10-25T00:00:00Z',
+          temperature_c: 4.5,
+          precipitation_mm_next_hour: 0,
+        },
+        { valid_at_utc: '2026-10-25T01:00:00Z' },
+      ],
+    });
+    expect(JSON.stringify(data).match(/precipitation_mm_next_hour/g)).toHaveLength(1);
+    expect((await ask(3)).structuredContent?.data).toMatchObject({
+      status: 'no_exact_forecast',
+      slots: [],
+    });
+    expect(upstream.mock.calls.filter(([url]) => String(url).startsWith(forecastUrl))).toHaveLength(
+      1,
+    );
   },
 );
 
@@ -183,15 +172,11 @@ it('does not send an ambiguous or unknown locality to MET', async () => {
     }),
   );
   const client = await open('full', fetcher);
-  try {
-    expect(
-      (await call(client, 'swiss_weather_forecast', { locality: 'Rüti', hour: 18 }))
-        .structuredContent?.data,
-    ).toEqual({ status: 'choose_locality', options: ['Rüti (ZH)', 'Rüti (GL)'] });
-    expect(fetcher).toHaveBeenCalledTimes(1);
-  } finally {
-    await client.close();
-  }
+  expect(
+    (await call(client, 'swiss_weather_forecast', { locality: 'Rüti', hour: 18 })).structuredContent
+      ?.data,
+  ).toEqual({ status: 'choose_locality', options: ['Rüti (ZH)', 'Rüti (GL)'] });
+  expect(fetcher).toHaveBeenCalledTimes(1);
 });
 it('honours the longer Expires and revalidates using the original Last-Modified, never a personal identifier', async () => {
   const start = Date.UTC(2026, 0, 1);
@@ -225,28 +210,24 @@ it('replays the exact Swiss municipality forecast captured from the public provi
     return Response.json(observed.forecast_response);
   });
   const client = await open('lite', fetcher);
-  try {
-    const result = await call(client, 'swiss_query_source', {
-      source: 'met-norway',
-      operation: 'hourly_forecast',
-      params: { locality: 'Zürich', date: '2026-12-14', hour: 18 },
-    });
-    expect(result.structuredContent).toMatchObject({
-      freshness: 'estimated',
-      data: {
-        provider_updated_at: observed.forecast_response.properties.meta.updated_at,
-        slots: [
-          {
-            valid_at_utc: '2026-12-14T17:00:00Z',
-            temperature_c: 4.3,
-            precipitation_mm_next_hour: 0.0,
-          },
-        ],
-      },
-    });
-  } finally {
-    await client.close();
-  }
+  const result = await call(client, 'swiss_query_source', {
+    source: 'met-norway',
+    operation: 'hourly_forecast',
+    params: { locality: 'Zürich', date: '2026-12-14', hour: 18 },
+  });
+  expect(result.structuredContent).toMatchObject({
+    freshness: 'estimated',
+    data: {
+      provider_updated_at: observed.forecast_response.properties.meta.updated_at,
+      slots: [
+        {
+          valid_at_utc: '2026-12-14T17:00:00Z',
+          temperature_c: 4.3,
+          precipitation_mm_next_hour: 0.0,
+        },
+      ],
+    },
+  });
 });
 
 it.each([
