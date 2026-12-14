@@ -34,6 +34,8 @@ const en = {
   retry: 'Could not load search. Type or reopen search to try again.',
   newAction: 'New action',
   allActions: 'All actions',
+  overviewDescription:
+    'Browse Swiss public data by topic. Each action lists its source, parameters and an example request.',
   overview:
     "{count} actions, each tested against its public provider. Every page is generated from the server's own catalogue.",
   coreTool: 'Core tool on /mcp and /mcp/full',
@@ -110,6 +112,8 @@ export const docsText: Record<Locale, DocsText> = {
     retry: 'Die Suche konnte nicht geladen werden. Tippe weiter oder öffne sie erneut.',
     newAction: 'Neue Aktion',
     allActions: 'Alle Aktionen',
+    overviewDescription:
+      'Durchsuche öffentliche Daten der Schweiz nach Thema. Zu jeder Aktion findest du die Quelle, die Parameter und eine Beispielanfrage.',
     overview:
       '{count} Aktionen, alle beim jeweiligen öffentlichen Anbieter getestet. Die Seiten entstehen direkt aus dem Serverkatalog.',
     coreTool: 'Basiswerkzeug auf /mcp und /mcp/full',
@@ -183,6 +187,8 @@ export const docsText: Record<Locale, DocsText> = {
       'La recherche n’a pas pu être chargée. Continuez à saisir du texte ou rouvrez la recherche.',
     newAction: 'Nouvelle action',
     allActions: 'Toutes les actions',
+    overviewDescription:
+      'Explorez les données publiques suisses par thème. Chaque action indique sa source, ses paramètres et un exemple de requête.',
     overview:
       '{count} actions testées auprès de leurs fournisseurs publics. Chaque page est générée à partir du catalogue du serveur.',
     coreTool: 'Outil de base sur /mcp et /mcp/full',
@@ -254,6 +260,8 @@ export const docsText: Record<Locale, DocsText> = {
     retry: 'Ricerca non disponibile. Continua a scrivere o riapri la ricerca.',
     newAction: 'Nuova azione',
     allActions: 'Tutte le azioni',
+    overviewDescription:
+      'Esplora i dati pubblici svizzeri per tema. Per ogni azione trovi la fonte, i parametri e un esempio di richiesta.',
     overview:
       '{count} azioni verificate con i rispettivi fornitori pubblici. Ogni pagina è generata dal catalogo del server.',
     coreTool: 'Strumento di base su /mcp e /mcp/full',
@@ -325,6 +333,8 @@ export const docsText: Record<Locale, DocsText> = {
     retry: 'Impussibel da chargiar la tschertga. Scriva vinavant u avra danovamain la tschertga.',
     newAction: 'Acziun nova',
     allActions: 'Tut las acziuns',
+    overviewDescription:
+      'Tschertga datas publicas svizras tenor tema. Mintga acziun inditgescha la funtauna, ils parameters ed in exempel da dumonda.',
     overview:
       '{count} acziuns, tuttas testadas tar lur purschiders publics. Las paginas vegnan generadas dal catalog dal server.',
     coreTool: 'Utensil da basa sin /mcp e /mcp/full',
@@ -396,6 +406,8 @@ export const docsText: Record<Locale, DocsText> = {
     retry: 'No se ha podido cargar la búsqueda. Sigue escribiendo o vuelve a abrirla.',
     newAction: 'Acción nueva',
     allActions: 'Todas las acciones',
+    overviewDescription:
+      'Explora los datos públicos de Suiza por tema. Cada acción incluye su fuente, los parámetros y un ejemplo de consulta.',
     overview:
       '{count} acciones probadas con sus proveedores públicos. Cada página se genera a partir del catálogo del servidor.',
     coreTool: 'Herramienta básica en /mcp y /mcp/full',

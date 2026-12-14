@@ -8,7 +8,7 @@ import { endpointPath } from '@/mcp/names';
 import { actionPath, markdownPath } from '@/lib/docs';
 import { guideSections, pagePath } from '@/lib/docs-pages';
 import { actions } from '@/mcp/sources';
-import { counts, faq, localize, tools } from '@/lib/facts';
+import { faq, localize, tools } from '@/lib/facts';
 
 /** A plain-text map of the server for language models (https://llmstxt.org). */
 export const GET: APIRoute = async ({ site }) => {
@@ -17,8 +17,8 @@ export const GET: APIRoute = async ({ site }) => {
 
 > ${text.meta}
 
-- MCP endpoint: ${new URL(endpointPath.lite, site).href} (Streamable HTTP, POST, no API key): ${counts.tools} read-only tools including core tools plus a search gateway.
-- Full endpoint: ${new URL(endpointPath.full, site).href}: ${counts.fullTools} read-only tools, with every action as its own tool, for clients that load MCP tools on demand. Connect one of the two, never both.
+- MCP endpoint: ${new URL(endpointPath.lite, site).href} (Streamable HTTP, POST, no API key): core read-only tools plus a gateway to the full action catalogue.
+- Full endpoint: ${new URL(endpointPath.full, site).href}: each action is a separate read-only tool for clients that load MCP tools on demand. Connect one of the two, never both.
 - Source code: ${repositoryUrl} (MIT)
 - Complete source catalogue (includes catalogue-only entries): ${repositoryUrl}/blob/main/src/mcp/catalog.ts
 - Requests are rate-limited per IP; results are capped and include a source link.

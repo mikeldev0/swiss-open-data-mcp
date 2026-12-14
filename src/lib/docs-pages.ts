@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { docsText } from '@/i18n/docs';
 import { defaultLocale, locales, localeParam, type Locale } from '@/i18n/locales';
 import { actionDocs, docsPath, type ActionDoc } from '@/lib/docs';
 
@@ -28,6 +29,10 @@ export async function guideSections(
   }
   return [...sections].map(([label, pages]) => ({ label, pages }));
 }
+
+// The visible overview counts today's actions; search results can outlive that catalogue.
+export const indexDescription = ({ data }: DocEntry) =>
+  data.slug === 'actions' ? docsText[data.locale].overviewDescription : data.description;
 
 /** The address of a page: /docs for the introduction, /docs/<id> for the rest. */
 export const pagePath = (entry: DocEntry) => docsPath(entry.data.slug, entry.data.locale);
