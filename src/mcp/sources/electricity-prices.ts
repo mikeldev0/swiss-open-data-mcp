@@ -1,0 +1,70 @@
+import { InputError } from '@/mcp/http';
+import { operation } from '@/mcp/sources/operation';
+import { checkRange, dateRange } from '@/mcp/sources/society-filters';
+
+interface Prices {
+  unix_seconds: number[];
+  price: (number | null)[];
+  unit: string;
+}
+
+const isFiniteNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
+
+type PricePoint = { time: Date; price: number };
+function latestElapsed(previous: PricePoint | undefined, time: Date, price: number, now: number) {
+  return time.getTime() <= now && (!previous || time >= previous.time) ? { time, price } : previous;
+}
+
+export function summarizePrices({ unix_seconds: times, price, unit }: Prices) {
+  const now = Date.now();
+  let latest: PricePoint | undefined;
+  let min = Infinity;
+  let max = -Infinity;
+  let sum = 0;
+  let mean = 0;
+  let count = 0;
+  for (let i = 0; i < Math.min(times.length, price.length); i++) {
+    const timestamp = times[i];
+    const value = price[i];
+    if (!isFiniteNumber(value) || !isFiniteNumber(timestamp)) continue;
+    const time = new Date(timestamp * 1000);
+    if (!Number.isFinite(time.getTime())) continue;
+    latest = latestElapsed(latest, time, value, now);
+    min = Math.min(min, value);
+    max = Math.max(max, value);
+    sum += value;
+    count++;
+    // Use a weighted mean without summing huge prices or subtracting opposite extremes.
+    mean = mean - mean / count + value / count;
+  }
+  if (!count) return { unit, latest: null, min: null, max: null, mean: null };
+  if (Number.isFinite(sum)) mean = sum / count;
+  else mean = Math.min(max, Math.max(min, mean));
+
+  return {
+    unit,
+    latest: latest ? { time: latest.time.toISOString(), price: latest.price } : null,
+    min,
+    max,
+    mean: Math.abs(mean) > Number.MAX_VALUE / 100 ? mean : Math.round(mean * 100) / 100,
+  };
+}
+
+export const spotPrice = operation(
+  {
+    tool: 'swiss_electricity_spot_price',
+    description:
+      'Swiss day-ahead spot prices: latest elapsed delivery interval and statistics across the published period.',
+    coverage: 'Switzerland bidding zone',
+    freshness: 'published',
+  },
+  dateRange,
+  async (api, { start, end }) => {
+    if (!!start !== !!end) throw new InputError('Specify both start and end, or neither.');
+    checkRange(start, end, 31);
+    return summarizePrices(
+      await api<Prices>('https://api.energy-charts.info/price', { bzn: 'CH', start, end }),
+    );
+  },
+);

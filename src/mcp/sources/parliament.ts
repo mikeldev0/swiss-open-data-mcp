@@ -1,0 +1,88 @@
+import { z } from 'zod';
+import { InputError } from '@/mcp/http';
+import { resultLimit, term } from '@/mcp/schema';
+import { operation } from '@/mcp/sources/operation';
+import { checkRange, dateRange, pageOffset } from '@/mcp/sources/society-filters';
+
+interface Business {
+  ID: number;
+  BusinessShortNumber: string;
+  Title: string;
+  BusinessTypeName: string;
+  BusinessStatusText: string;
+  SubmissionDate: string;
+}
+
+/** OData dates look like "/Date(1796688000000)/". */
+const odataDate = (value: string) =>
+  new Date(Number(/-?\d+/.exec(value)?.[0])).toISOString().slice(0, 10);
+
+const numericId = z.number().int().min(1).max(2147483647).optional();
+const searchParams = {
+  query: term.optional(),
+  language: z.enum(['DE', 'FR', 'IT']).default('DE'),
+  limit: resultLimit,
+  id: numericId,
+  business_number: z
+    .string()
+    .regex(/^\d{2}\.\d{3,5}$/)
+    .optional(),
+  type_id: numericId,
+  status_id: numericId,
+  council_id: numericId,
+  ...dateRange,
+  offset: pageOffset,
+};
+type SearchParams = z.output<z.ZodObject<typeof searchParams>>;
+
+function businessFilter(input: SearchParams): string {
+  const { query, id, business_number, type_id, status_id, council_id, start, end } = input;
+  checkRange(start, end);
+  const filters: string[] = [];
+  if (query) filters.push(`substringof('${query.replaceAll("'", "''")}',Title)`);
+  if (id) filters.push(`ID eq ${id}`);
+  if (business_number) filters.push(`BusinessShortNumber eq '${business_number}'`);
+  if (type_id) filters.push(`BusinessType eq ${type_id}`);
+  if (status_id) filters.push(`BusinessStatus eq ${status_id}`);
+  if (council_id) filters.push(`SubmissionCouncil eq ${council_id}`);
+  if (start) filters.push(`SubmissionDate ge datetime'${start}T00:00:00'`);
+  if (end) filters.push(`SubmissionDate le datetime'${end}T23:59:59'`);
+  if (!filters.length) throw new InputError('Specify a title, identifier, date or subject filter.');
+  filters.push(`Language eq '${input.language}'`);
+  return filters.join(' and ');
+}
+
+function businessSummary(business: Business) {
+  return {
+    number: business.BusinessShortNumber,
+    title: business.Title,
+    type: business.BusinessTypeName,
+    status: business.BusinessStatusText,
+    submitted: odataDate(business.SubmissionDate),
+    link: `https://www.parlament.ch/de/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=${business.ID}`,
+  };
+}
+
+export const searchBusiness = operation(
+  {
+    tool: 'swiss_parliament_search',
+    description: 'Search Federal Parliament business (motions, questions, bills) by title.',
+    coverage: 'Federal Parliament',
+    freshness: 'published',
+  },
+  searchParams,
+  async (api, input) => {
+    const { d: businesses } = await api<{ d: Business[] }>(
+      'https://ws.parlament.ch/odata.svc/Business',
+      {
+        $filter: businessFilter(input),
+        $skip: input.offset,
+        $orderby: 'SubmissionDate desc',
+        $top: input.limit,
+        $select: 'ID,BusinessShortNumber,Title,BusinessTypeName,BusinessStatusText,SubmissionDate',
+        $format: 'json',
+      },
+    );
+    return businesses.map(businessSummary);
+  },
+);
