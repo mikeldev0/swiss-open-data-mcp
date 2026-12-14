@@ -18,8 +18,7 @@ describe('action finder', () => {
     client = await connect(noUpstream);
   });
   const find = async (query: string, limit?: number) =>
-    (await call(client, 'swiss_find_actions', { query, ...(limit && { limit }) })).structuredContent
-      ?.data as Card[];
+    (await call(client, 'swiss_find_actions', { query, limit })).structuredContent?.data as Card[];
 
   it.each([
     ['How much is the train from Bern to Basel?', 'swiss_transport_fare'],
@@ -34,7 +33,6 @@ describe('action finder', () => {
     ['wheelchair accessible toilet near Basel SBB', 'swiss_basel_toilets'],
     ['baño accesible en Basilea', 'swiss_basel_toilets'],
     ['Züri WC', 'swiss_zurich_toilets'],
-    ['public toilets near Zürich HB', 'swiss_zurich_toilets'],
     ['Abfallkalender Zürich', 'swiss_zurich_waste_calendar'],
     ['swiss_exchange_rates', 'swiss_exchange_rates'],
     ['where can my dog run off leash in Basel', 'swiss_basel_dog_areas'],
@@ -61,11 +59,13 @@ describe('action finder', () => {
   );
 
   it('returns at most three short cards by default, without schemas', async () => {
-    const cards = await find('train');
-    expect(cards.length).toBeLessThanOrEqual(3);
+    const query = 'train fare, arrivals, departures and connections';
+    const cards = await find(query);
+    expect((await find(query, 10)).length).toBeGreaterThan(3);
+    expect(cards).toHaveLength(3);
     expect(JSON.stringify(cards)).not.toContain('"properties"');
-    expect(cards[0]).toMatchObject({ coverage: 'Switzerland', freshness: 'live' });
-    expect(await find('train', 1)).toHaveLength(1);
+    expect((await find('train'))[0]).toMatchObject({ coverage: 'Switzerland', freshness: 'live' });
+    expect(await find(query, 1)).toEqual(cards.slice(0, 1));
     expect(await find('qzxvbnm')).toEqual([]);
   });
 

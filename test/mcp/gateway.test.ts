@@ -21,12 +21,13 @@ describe('gateway tools', () => {
     const { tools } = await client.listTools();
     expect(JSON.stringify(tools)).not.toContain('radon');
     const res = await call(client, 'swiss_describe_source', { source: 'geo-layers' });
-    expect(JSON.stringify(res.structuredContent)).toContain(
-      '"enum":["radon","solar_roof","building_zone"]',
-    );
-    const live = await call(client, 'swiss_find_sources', { live_only: true });
-    const data = live.structuredContent?.data as { status: string }[];
-    expect(data.every((s) => s.status === 'live')).toBe(true);
+    const data = res.structuredContent?.data as { operations: { name: string }[] };
+    const point = data.operations.find((op) => op.name === 'at_point');
+    expect(point).toHaveProperty('params.properties.layer.enum', [
+      'radon',
+      'solar_roof',
+      'building_zone',
+    ]);
   });
 
   it('validate params, run the operation and cite the source', async () => {

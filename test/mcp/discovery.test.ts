@@ -58,6 +58,8 @@ describe('source discovery through the registered MCP tool', () => {
 
   it('returns five by default; browse lists all; filters stay active', async () => {
     expect(await find()).toHaveLength(5);
+    const live = await find({ live_only: true });
+    expect(live.map((source) => source.status)).toEqual(Array(5).fill('live'));
     expect(await find({ query: 'data' })).toHaveLength(5);
     expect((await find({ query: 'data', browse: true })).length).toBeGreaterThan(5);
     expect(await find({ browse: true })).toHaveLength(sources.length);
