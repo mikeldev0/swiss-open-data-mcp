@@ -1,4 +1,4 @@
-/** A burger button folds a panel away on narrow screens; Escape and a followed link close it. */
+/** A navigation panel closes on Escape, link activation or interaction outside its controls. */
 export function foldingMenu(button: HTMLButtonElement, panel: HTMLElement): void {
   const toggle = (open: boolean) => {
     button.setAttribute('aria-expanded', String(open));
@@ -9,11 +9,17 @@ export function foldingMenu(button: HTMLButtonElement, panel: HTMLElement): void
     toggle(false);
     button.focus({ preventScroll: true });
   };
+  const closeOutside = (event: Event) => {
+    if (!panel.hasAttribute('data-open')) return;
+    const path = event.composedPath();
+    if (!path.includes(panel) && !path.includes(button)) toggle(false);
+  };
   button.removeAttribute('inert');
   panel.dataset['collapsible'] = '';
   button.addEventListener('click', () => toggle(button.getAttribute('aria-expanded') !== 'true'));
-  button.addEventListener('keydown', closeOnEscape);
-  panel.addEventListener('keydown', closeOnEscape);
+  document.addEventListener('keydown', closeOnEscape);
+  document.addEventListener('focusin', closeOutside);
+  document.addEventListener('pointerdown', closeOutside);
   panel.addEventListener('click', (event) => {
     if ((event.target as Element).closest('a')) toggle(false);
   });

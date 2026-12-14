@@ -181,17 +181,8 @@ h2 {
   font-size: 14px;
   color: var(--muted);
 }
-/* The section links and languages sit inline with Docs and the theme on wide screens. */
 .top-menu {
   display: contents;
-}
-@media (min-width: 901px) {
-  .top nav .langs {
-    order: 1;
-  }
-  .top nav .theme {
-    order: 2;
-  }
 }
 .top nav a {
   text-decoration: none;
@@ -1139,8 +1130,8 @@ h1 span::selection {
   .actions li {
     grid-template-columns: 1fr;
   }
-  /* Without JavaScript the section links hide; with it they fold into the burger's panel. */
-  .top-menu:not([data-collapsible]) > a {
+  /* Keep Docs and language links available if the menu script never loads. */
+  .top-menu:not([data-collapsible]) > :is(a:not(.docs-link), .theme) {
     display: none;
   }
   .menu-pending .top-menu,
@@ -1148,27 +1139,42 @@ h1 span::selection {
     display: none;
     position: absolute;
     inset: 100% 0 auto;
-    flex-direction: column;
-    align-items: stretch;
+    max-height: calc(100dvh - 100%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 4px 16px 16px;
     background: var(--bg);
     border-bottom: 1px solid var(--line);
   }
   .top-menu[data-open] {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 8px;
   }
-  .top-menu > a {
+  .top-menu[data-collapsible] > a {
+    grid-column: 1 / -1;
     padding-block: 14px;
     font-size: 16px;
     color: var(--ink);
     border-bottom: 1px solid var(--line);
   }
+  .top-menu[data-open] :is(.langs, .theme) {
+    margin-top: 12px;
+  }
   .top-menu .langs {
-    padding-top: 12px;
+    flex-wrap: wrap;
+  }
+  .top-menu .theme {
+    width: 44px;
+    height: 44px;
   }
   .menu-pending .burger,
   .burger:not([inert]) {
     display: block;
+  }
+  .top:has(.burger[aria-expanded='true']) {
+    background: var(--bg);
   }
   .burger[inert] {
     visibility: hidden;

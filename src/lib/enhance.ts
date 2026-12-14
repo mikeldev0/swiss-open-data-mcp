@@ -44,7 +44,7 @@ function agentPicker(): void {
   closeOnEscape(picker);
 }
 
-/** On phones the section links and languages fold behind the burger. */
+/** On phones the navigation and preferences fold behind the burger. */
 function topMenu(): void {
   const button = document.querySelector<HTMLButtonElement>('.top-menu-toggle');
   const panel = document.querySelector<HTMLElement>('.top-menu');
