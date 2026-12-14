@@ -5,16 +5,21 @@ section: Primeros pasos
 order: 3
 ---
 
-Ambas usan Streamable HTTP (`POST` y respuestas JSON) y permiten las mismas {actions} acciones. Solo cambia el resultado de `tools/list`.
+Los dos puntos de acceso usan Streamable HTTP (`POST` con respuestas JSON). Permiten las mismas {actions} acciones, pero la lista de herramientas que devuelve `tools/list` es distinta.
 
-| Dirección   | Herramientas | Cuándo usarla                                                                         |
-| ----------- | ------------ | ------------------------------------------------------------------------------------- |
-| `{liteUrl}` | {tools}      | Con cualquier cliente. Incluye herramientas básicas y una pasarela para el resto.     |
-| `{fullUrl}` | {fullTools}  | Con clientes que cargan herramientas MCP bajo demanda, por ejemplo mediante búsqueda. |
+| Dirección   | Herramientas de lectura | Cuándo usarla                                                                         |
+| ----------- | ----------------------- | ------------------------------------------------------------------------------------- |
+| `{liteUrl}` | {tools}                 | Con cualquier cliente. Incluye herramientas básicas y una pasarela para el resto.     |
+| `{fullUrl}` | {fullTools}             | Con clientes que cargan herramientas MCP bajo demanda, por ejemplo mediante búsqueda. |
 
-La tabla cuenta solo las herramientas de lectura. Con `swiss_send_feedback` activado, `tools/list` devuelve {toolsWithFeedback} herramientas en Lite y {fullToolsWithFeedback} en Full.
+- **Full**: {actions} acciones del catálogo + {fullUtilities} utilidades = **{fullTools} herramientas de lectura**.
+- **Lite** ofrece las mismas utilidades, pero solo muestra las acciones principales como herramientas individuales. La [pasarela]({docs}/gateway/) permite ejecutar las demás.
 
-Puedes consultar {live} de las {sources} fuentes del catálogo. Las demás solo figuran como referencia.
+Ambos incluyen `swiss_find_actions` para encontrar una acción, `swiss_catalog_search` para buscar conjuntos de datos y `swiss_open_dataset_records` para leer sus registros en los portales compatibles.
+
+**Feedback opcional.** `swiss_send_feedback` añade una herramienta a cada lista: {toolsWithFeedback} en Lite y {fullToolsWithFeedback} en Full. Envía un informe, así que no cuenta como acción del catálogo ni como herramienta de lectura.
+
+**Fuentes.** Puedes consultar {live} de las {sources} fuentes del catálogo. Las demás solo figuran como referencia.
 
 ## Lite
 
@@ -26,7 +31,6 @@ Para el resto, consulta [cómo usar la pasarela]({docs}/gateway/).
 
 | Herramienta             | Función                                                          |
 | ----------------------- | ---------------------------------------------------------------- |
-| `swiss_find_actions`    | Encuentra acciones que responden a una pregunta.                 |
 | `swiss_find_sources`    | Ordena las fuentes por relevancia.                               |
 | `swiss_describe_source` | Muestra las condiciones, operaciones y parámetros de una fuente. |
 | `swiss_query_source`    | Ejecuta una operación de una fuente activa.                      |

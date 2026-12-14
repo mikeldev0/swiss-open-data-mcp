@@ -5,20 +5,25 @@ section: Get started
 order: 3
 ---
 
-Both endpoints speak Streamable HTTP (`POST`, JSON responses) and serve the same {actions} actions. They differ only in what `tools/list` returns.
+Both endpoints use Streamable HTTP (`POST`, JSON responses). They support the same {actions} actions, but `tools/list` returns different tools for each endpoint.
 
-| Endpoint    | Tools       | Best for                                                                 |
-| ----------- | ----------- | ------------------------------------------------------------------------ |
-| `{liteUrl}` | {tools}     | Every client. Core tools plus a gateway that reaches every other action. |
-| `{fullUrl}` | {fullTools} | Clients that load MCP tools on demand, such as tool search.              |
+| Endpoint    | Read-only tools | Best for                                                                 |
+| ----------- | --------------- | ------------------------------------------------------------------------ |
+| `{liteUrl}` | {tools}         | Every client. Core tools plus a gateway that reaches every other action. |
+| `{fullUrl}` | {fullTools}     | Clients that load MCP tools on demand, such as tool search.              |
 
-The table counts read-only tools. With `swiss_send_feedback` enabled, `tools/list` returns {toolsWithFeedback} tools on Lite and {fullToolsWithFeedback} on Full.
+- **Full**: {actions} catalogue actions + {fullUtilities} utilities = **{fullTools} read-only tools**.
+- **Lite** includes the same utilities but lists only core actions as individual tools. Use the [gateway](/docs/gateway/) for the rest.
 
-You can query {live} of the {sources} indexed sources. The rest are listed for reference.
+Both include `swiss_find_actions` to find an action, `swiss_catalog_search` to search for datasets and `swiss_open_dataset_records` to read records from supported portals.
+
+**Optional feedback.** `swiss_send_feedback` adds one tool to each list: {toolsWithFeedback} on Lite and {fullToolsWithFeedback} on Full. It sends a report, so it counts as neither a catalogue action nor a read-only tool.
+
+**Sources.** You can query {live} of the {sources} indexed sources. The rest are listed for reference.
 
 ## Lite
 
-Lite keeps your agent's context small: it loads a schema only for the action it needs. It lists two kinds of tool.
+Lite keeps your agent's context small: it loads a schema only for the action it needs.
 
 The core tools answer the most common questions directly:
 
@@ -28,7 +33,6 @@ The gateway reaches every other action. [The gateway](/docs/gateway/) shows a fu
 
 | Tool                    | Does                                               |
 | ----------------------- | -------------------------------------------------- |
-| `swiss_find_actions`    | Finds the actions that answer a question.          |
 | `swiss_find_sources`    | Ranks the sources that match a topic.              |
 | `swiss_describe_source` | Shows a source's terms, operations and parameters. |
 | `swiss_query_source`    | Runs one operation of a live source.               |

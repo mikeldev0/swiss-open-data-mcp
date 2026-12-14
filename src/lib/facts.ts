@@ -28,6 +28,7 @@ export const liveSources = sources.filter((s) => s.status === 'live');
 export const counts = {
   tools: tools.length,
   fullTools: fullTools.length,
+  fullUtilities: fullTools.length - actions.length,
   toolsWithFeedback: lite.length,
   fullToolsWithFeedback: full.length,
   actions: actions.length,

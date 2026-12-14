@@ -5,16 +5,21 @@ section: Emprims pass
 order: 3
 ---
 
-Omadus dovran Streamable HTTP (`POST` cun respostas JSON) e porschan las medemas {actions} acziuns. Mo il resultat da `tools/list` è different.
+Omadus puncts d’access dovran Streamable HTTP (`POST` cun respostas JSON). Els porschan las medemas {actions} acziuns, ma `tools/list` las preschenta a moda differenta.
 
-| Adressa     | Utensils    | Cura duvrar                                                                              |
-| ----------- | ----------- | ---------------------------------------------------------------------------------------- |
-| `{liteUrl}` | {tools}     | Cun mintga client. Utensils principals ed ina porta d’access per las ulteriuras acziuns. |
-| `{fullUrl}` | {fullTools} | Cun clients che chargian ils utensils sin dumonda, per exempel cun ina tschertga.        |
+| Adressa     | Utensils da lectura | Cura duvrar                                                                              |
+| ----------- | ------------------- | ---------------------------------------------------------------------------------------- |
+| `{liteUrl}` | {tools}             | Cun mintga client. Utensils principals ed ina porta d’access per las ulteriuras acziuns. |
+| `{fullUrl}` | {fullTools}         | Cun clients che chargian ils utensils sin dumonda, per exempel cun ina tschertga.        |
 
-La tabella quinta mo ils utensils da lectura. Sche `swiss_send_feedback` è activà, returna `tools/list` {toolsWithFeedback} utensils per Lite e {fullToolsWithFeedback} per Full.
+- **Full**: {actions} acziuns dal catalog + {fullUtilities} utensils auxiliars = **{fullTools} utensils da lectura**.
+- **Lite** cuntegna ils medems utensils auxiliars, ma mo las acziuns principalas han in agen utensil. Per las autras dovra la [porta d’access]({docs}/gateway/).
 
-Ti pos consultar directamain {live} da las {sources} funtaunas registradas. Las autras èn mo enumeradas en il catalog.
+Omadus porschan `swiss_find_actions` per chattar in’acziun, `swiss_catalog_search` per tschertgar collecziuns da datas e `swiss_open_dataset_records` per leger las registraziuns dals portals sustegnids.
+
+**Feedback facultativ.** `swiss_send_feedback` agiunta in utensil a mintga glista: {toolsWithFeedback} per Lite e {fullToolsWithFeedback} per Full. El trametta in rapport e na quinta perquai ni sco acziun dal catalog ni sco utensil da lectura.
+
+**Funtaunas.** Ti pos consultar directamain {live} da las {sources} funtaunas registradas. Las autras èn mo enumeradas en il catalog.
 
 ## Lite
 
@@ -26,7 +31,6 @@ Per las autras acziuns guarda [la porta d’access]({docs}/gateway/).
 
 | Utensil                 | Funcziun                                                               |
 | ----------------------- | ---------------------------------------------------------------------- |
-| `swiss_find_actions`    | Chatta las acziuns adattadas per ina dumonda.                          |
 | `swiss_find_sources`    | Ordinescha las funtaunas tenor relevanza.                              |
 | `swiss_describe_source` | Mussa las cundiziuns, las operaziuns ed ils parameters d’ina funtauna. |
 | `swiss_query_source`    | Exequescha in’operaziun d’ina funtauna activa.                         |

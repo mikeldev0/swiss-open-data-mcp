@@ -5,16 +5,21 @@ section: Erste Schritte
 order: 3
 ---
 
-Beide nutzen Streamable HTTP (`POST` mit JSON-Antworten) und bieten dieselben {actions} Aktionen. Nur die Ausgabe von `tools/list` unterscheidet sich.
+Beide Endpunkte nutzen Streamable HTTP (`POST` mit JSON-Antworten) und bieten dieselben {actions} Aktionen. Die Liste der Tools in `tools/list` unterscheidet sich jedoch.
 
-| Adresse     | Tools       | Einsatz                                                                |
+| Adresse     | Lesetools   | Einsatz                                                                |
 | ----------- | ----------- | ---------------------------------------------------------------------- |
 | `{liteUrl}` | {tools}     | Für alle Clients: zentrale Tools und ein Gateway für weitere Aktionen. |
 | `{fullUrl}` | {fullTools} | Für Clients, die Tools bei Bedarf laden, etwa über die Tool-Suche.     |
 
-Die Tabelle zählt nur Lesetools. Ist `swiss_send_feedback` aktiviert, liefert `tools/list` bei Lite {toolsWithFeedback} und bei Full {fullToolsWithFeedback} Tools.
+- **Full**: {actions} Katalogaktionen + {fullUtilities} Hilfswerkzeuge = **{fullTools} Lesetools**.
+- **Lite** enthält dieselben Hilfswerkzeuge, listet aber nur die wichtigsten Aktionen als eigene Tools auf. Die übrigen erreichst du über das [Gateway]({docs}/gateway/).
 
-Von den {sources} erfassten Quellen lassen sich {live} direkt abfragen. Die übrigen sind nur im Katalog aufgeführt.
+Beide bieten `swiss_find_actions` zum Finden einer Aktion, `swiss_catalog_search` für die Suche nach Datensätzen und `swiss_open_dataset_records` zum Lesen von Einträgen auf unterstützten Portalen.
+
+**Optionales Feedback.** `swiss_send_feedback` ergänzt jede Liste um ein Tool: {toolsWithFeedback} bei Lite und {fullToolsWithFeedback} bei Full. Es sendet einen Bericht und zählt daher weder als Katalogaktion noch als Lesetool.
+
+**Quellen.** Von den {sources} erfassten Quellen lassen sich {live} direkt abfragen. Die übrigen sind nur im Katalog aufgeführt.
 
 ## Lite
 
@@ -26,7 +31,6 @@ Für die übrigen Aktionen gibt es das [Gateway]({docs}/gateway/).
 
 | Tool                    | Aufgabe                                                    |
 | ----------------------- | ---------------------------------------------------------- |
-| `swiss_find_actions`    | Findet passende Aktionen für eine Frage.                   |
 | `swiss_find_sources`    | Sortiert Datenquellen nach Relevanz.                       |
 | `swiss_describe_source` | Zeigt Bedingungen, Operationen und Parameter einer Quelle. |
 | `swiss_query_source`    | Führt eine Operation einer aktiven Quelle aus.             |
