@@ -177,6 +177,10 @@ it('does not send an ambiguous or unknown locality to MET', async () => {
       ?.data,
   ).toEqual({ status: 'choose_locality', options: ['Rüti (ZH)', 'Rüti (GL)'] });
   expect(fetcher).toHaveBeenCalledTimes(1);
+  fetcher.mockResolvedValueOnce(Response.json({ results: [] }));
+  const unknown = await call(client, 'swiss_weather_forecast', { locality: 'Unknown', hour: 18 });
+  expect(unknown.structuredContent?.data).toEqual({ status: 'choose_locality', options: [] });
+  expect(fetcher).toHaveBeenCalledTimes(2);
 });
 it('honours the longer Expires and revalidates using the original Last-Modified, never a personal identifier', async () => {
   const start = Date.UTC(2026, 0, 1);
@@ -277,14 +281,16 @@ it('never saves malformed data or serves stale data after an invalid refresh', a
   await cache.read(47, 8);
   vi.setSystemTime(start + 3 * 3600000);
   await expect(cache.read(47, 8)).rejects.toThrow();
+  // The persisted entry must contain only the retry deadline after a bad refresh.
   expect(store.get('lat=47&lon=8')).toEqual({ until: start + 8 * 3600000 });
-  vi.setSystemTime(start + 7 * 3600000);
+  vi.setSystemTime(start + 8 * 3600000 - 1);
   await expect(new ForecastCache(store, upstream).read(47, 8)).rejects.toThrow(
     'temporarily unavailable',
   );
   expect(upstream).toHaveBeenCalledTimes(2);
   vi.setSystemTime(start + 8 * 3600000);
   await expect(cache.read(47, 8)).resolves.toHaveProperty('properties');
+  expect(upstream).toHaveBeenCalledTimes(3);
 });
 
 it('applies Retry-After to all locations after MET throttling', async () => {

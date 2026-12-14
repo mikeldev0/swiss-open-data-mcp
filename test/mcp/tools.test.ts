@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { call, connect } from '@test/helpers';
+import { describe, expect, it, vi } from 'vitest';
+import { call, connect, noUpstream } from '@test/helpers';
 
 describe('core tools', () => {
   it('map provider data, bound the request and report provider failures', async () => {
@@ -60,11 +60,14 @@ describe('core tools', () => {
   });
 
   it('rejects dataset ids that are paths', async () => {
-    const client = await connect(async () => Response.json({}));
+    const provider = vi.fn(noUpstream);
+    const client = await connect(provider);
     const bad = await call(client, 'swiss_open_dataset_records', {
       portal: 'sbb',
       dataset: '../private',
     });
     expect(bad.isError).toBe(true);
+    expect(bad.content[0]?.text).toContain('dataset');
+    expect(provider).not.toHaveBeenCalled();
   });
 });

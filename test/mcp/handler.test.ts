@@ -27,9 +27,9 @@ describe('HTTP safeguards', () => {
   });
 
   it('applies the rate limit before reading the body', async () => {
-    const response = await handleMcp(new Request(url, { method: 'POST', body: '{}' }), {
-      rateLimiter: deny,
-    });
+    const request = new Request(url, { method: 'POST', body: '{}' });
+    const response = await handleMcp(request, { rateLimiter: deny });
+    expect(request.bodyUsed).toBe(false);
     expect(response.status).toBe(429);
     expect(response.headers.get('Retry-After')).toBe('60');
   });

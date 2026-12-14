@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { call, connect, noUpstream } from '@test/helpers';
 const uid = 'CHE102753938';
 const cell = (value: string) => ({ value });
@@ -50,10 +50,12 @@ it.each(['lite', 'full'] as const)(
   },
 );
 it('rejects malformed identifiers before calling the provider', async () => {
-  const client = await connect(noUpstream, 'full');
-  expect((await call(client, 'swiss_company_lookup', { query: 'CHE-102.753.93' })).isError).toBe(
-    true,
-  );
+  const provider = vi.fn(noUpstream);
+  const client = await connect(provider, 'full');
+  const result = await call(client, 'swiss_company_lookup', { query: 'CHE-102.753.93' });
+  expect(result.isError).toBe(true);
+  expect(result.content[0]?.text).toContain('UID');
+  expect(provider).not.toHaveBeenCalled();
 });
 it('keeps register punctuation literal and returns no invented match', async () => {
   const name = 'Che-Design "ABC" AG';
