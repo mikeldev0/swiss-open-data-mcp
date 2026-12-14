@@ -4,6 +4,10 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
+# Each Markdown document mirrors the HTML page at the same path with a trailing slash.
+/*.md
+  Link: <https://swissdatamcp.ch/:splat/>; rel="canonical"
+
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 

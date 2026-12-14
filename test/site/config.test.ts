@@ -8,4 +8,9 @@ describe('deployment config', () => {
     const patterns = [...wrangler.matchAll(/^\s*[^/\n]*"pattern":\s*"([^"]+)"/gm)].map((m) => m[1]);
     expect(patterns).toEqual([new URL(siteUrl).hostname]);
   });
+
+  it('points Markdown copies to their HTML canonical on the configured site', () => {
+    const headers = readFileSync(new URL('../../public/_headers', import.meta.url), 'utf8');
+    expect(headers).toContain(`/*.md\n  Link: <${siteUrl}/:splat/>; rel="canonical"`);
+  });
 });
