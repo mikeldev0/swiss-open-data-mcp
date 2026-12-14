@@ -251,6 +251,7 @@ it('replays the exact Swiss municipality forecast captured from the public provi
 
 it.each([
   'Will it rain in Zürich tomorrow at 18:00?',
+  'Weather: forecast temperature for Bern',
   '¿Qué tiempo hará en Zúrich entre las 15:00 y las 18:00?',
   'Wie wird das Wetter morgen in Zürich?',
   'Météo demain à Lausanne',

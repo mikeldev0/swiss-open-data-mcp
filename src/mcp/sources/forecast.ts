@@ -65,6 +65,7 @@ export function selectHours(
   endHour?: number,
 ) {
   const now = Date.now();
+  const isRange = endHour !== undefined;
   const last = endHour ?? hour;
   const missing = new Set(Array.from({ length: last - hour + 1 }, (_, i) => hour + i));
   const available: string[] = [];
@@ -76,20 +77,16 @@ export function selectHours(
     if (day !== date) continue;
     available.push(slot.time);
     const localHour = Number(clock);
-    if (hour <= localHour && localHour <= last) {
-      missing.delete(localHour);
-      slots.push({
-        ...projectSlot(slot),
-        ...(endHour !== undefined && { local_hour: localHour }),
-      });
-    }
+    if (localHour < hour || localHour > last) continue;
+    missing.delete(localHour);
+    slots.push({ ...projectSlot(slot), ...(isRange && { local_hour: localHour }) });
   }
   return {
     ...(slots.length
       ? { status: 'forecast' }
       : { status: 'no_exact_forecast', available_utc_on_date: available }),
     slots,
-    ...(endHour !== undefined && { end_hour: endHour, missing_hours: [...missing] }),
+    ...(isRange && { end_hour: endHour, missing_hours: [...missing] }),
   };
 }
 
@@ -97,7 +94,7 @@ export const hourlyForecast = operation(
   {
     tool: 'swiss_weather_forecast',
     description:
-      'Get a Swiss municipality’s forecast for one local hour or an inclusive range on the same day, not station observations.',
+      'Forecast temperature, wind and next-hour rain in a Swiss municipality for one local hour or a same-day range, not station observations.',
     coverage: 'Swiss municipality centres; global MET Norway forecast, not MeteoSwiss observations',
     freshness: 'estimated',
     citation: 'https://api.met.no/weatherapi/locationforecast/2.0/documentation',
