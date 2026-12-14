@@ -47,6 +47,21 @@
   margin-inline: auto;
 }
 
+/* Extend the 36px arrow to a 44px touch target. */
+.to-top::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+body:has(dialog[open]) .to-top {
+  display: none;
+}
+
 /* Sidebar */
 .docs-nav {
   position: sticky;
@@ -824,6 +839,14 @@
     border-bottom: 1px solid var(--line);
     padding: 16px 24px;
   }
+  /* Keep the control clear of the pager and phone safe area. */
+  .to-top {
+    right: calc(12px + env(safe-area-inset-right));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  body:has(.docs-nav[data-open]) .to-top {
+    display: none;
+  }
   /* Without JavaScript, keep the full navigation in the page flow. */
   .docs-nav:not([data-collapsible]) {
     position: static;
@@ -842,7 +865,7 @@
     display: none;
   }
   .docs-main {
-    padding: 28px 20px 56px;
+    padding: 28px 20px calc(56px + env(safe-area-inset-bottom));
   }
   .copy-menu-panel {
     right: auto;
