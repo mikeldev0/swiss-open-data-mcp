@@ -1,0 +1,45 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { docsText } from '@/i18n/docs';
+import { localePath, type Locale } from '@/i18n/locales';
+import { markdownPath } from '@/lib/docs';
+
+interface Props {
+  locale: Locale;
+  path: string;
+  headings: MarkdownHeading[];
+}
+
+const { locale, path, headings } = Astro.props;
+const docs = docsText[locale];
+const allPages = localePath(locale, '/llms-full.txt');
+---
+
+<aside class="docs-toc" id="docs-toc" aria-label={docs.toc}>
+  {headings.length > 0 && (
+    <div>
+      <p class="docs-toc-title">{docs.toc}</p>
+      <ul class="docs-toc-list">
+        {headings.map((h) => (
+          <li class:list={{ subsection: h.depth === 3 }}>
+            <a href={`#${h.slug}`}>{h.text}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+  <div class="docs-agents">
+    <p>{docs.agents}</p>
+    <ul>
+      <li>
+        <a href={markdownPath(path)}>{docs.markdown}</a>
+      </li>
+      <li>
+        <a href="/llms.txt">llms.txt</a>
+      </li>
+      <li>
+        <a href={allPages}>llms-full.txt</a>
+      </li>
+    </ul>
+  </div>
+</aside>
