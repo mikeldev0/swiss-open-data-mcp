@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { economy } from '@/mcp/sources/economy';
-import { society, summarizePrices } from '@/mcp/sources/society';
+import { society } from '@/mcp/sources/society';
+import { summarizePrices } from '@/mcp/sources/electricity-prices';
 import type { Api } from '@/mcp/http';
 import type { Operation } from '@/mcp/sources/operation';
 const run = (op: Operation, input: unknown, fn: unknown) =>
@@ -39,6 +40,24 @@ describe('bounded provider filters', () => {
       summarizePrices({ unix_seconds: [Date.now() / 1000 + 86400], price: [0], unit: 'EUR/MWh' }),
     ).toMatchObject({ latest: null, min: 0 });
     await expect(run(op, { start: '2025-04-04' }, api)).rejects.toThrow();
+  });
+  it('counts both endpoints of the 31-day electricity window', async () => {
+    const api = vi.fn().mockResolvedValue({ unix_seconds: [], price: [], unit: 'EUR/MWh' });
+    const price = society['energy-charts'].spot_price;
+    await run(price, { start: '2026-03-01', end: '2026-03-31' }, api);
+    await expect(run(price, { start: '2026-03-01', end: '2026-04-01' }, api)).rejects.toThrow(
+      'Invalid or excessively long date range.',
+    );
+    expect(api).toHaveBeenCalledTimes(1);
+  });
+  it('rejects empty parliament searches and reversed dates before calling the provider', async () => {
+    const api = vi.fn();
+    const search = society.parliament.search_business;
+    await expect(run(search, { language: 'IT' }, api)).rejects.toThrow('Specify a title');
+    await expect(run(search, { start: '2025-03-02', end: '2025-03-01' }, api)).rejects.toThrow(
+      'Invalid or excessively long date range.',
+    );
+    expect(api).not.toHaveBeenCalled();
   });
   it('preserves pre-1970 parliamentary submission dates', async () => {
     const api = vi.fn().mockResolvedValue({ d: [{ SubmissionDate: '/Date(-315619200000)/' }] });

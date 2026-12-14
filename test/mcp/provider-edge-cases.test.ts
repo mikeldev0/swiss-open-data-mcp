@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { meteoRow } from '@/mcp/sources/nature';
-import { summarizePrices } from '@/mcp/sources/society';
+import { summarizePrices } from '@/mcp/sources/electricity-prices';
 import recorded from '@test/fixtures/providers.json';
 import { call, connect } from '@test/helpers';
 
