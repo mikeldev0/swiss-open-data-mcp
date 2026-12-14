@@ -4,7 +4,7 @@ One Astro 7 project on Cloudflare Workers: three MCP endpoints, a static multili
 
 ## Principles
 
-- Implement the smallest complete change. Prefer clear algorithms and names over abstractions. Add a layer only to separate a real responsibility.
+- Implement the smallest complete change. Prefer clear algorithms and names over abstractions. Keep helpers beside their domain. Extract a named module with a small interface when it makes the main flow clearer or replaces repeated logic, not to hit a line count. Preserve existing contracts.
 - Keep the MCP server framework-free in `src/mcp/`. The `/mcp` and `/mcp/full` routes pass the request, rate limiter and tracer to `handleMcp`. The full route selects the full profile. The directory route `/mcp/openai` only exposes reviewed actions without a tracer, feedback or generic gateway.
 - When registration changes, check `tools/list` for all profiles. Describe when to use a tool and how it differs from nearby choices. Test discovery with a realistic user question.
 - Transport safeguards live in `src/mcp/handler.ts`, the provider client in `src/mcp/http.ts`, tool registration and error policy in `src/mcp/server.ts`.
@@ -16,7 +16,8 @@ One Astro 7 project on Cloudflare Workers: three MCP endpoints, a static multili
 
 ## Site
 
-- Follow `src/pages/[...locale].astro` for homepage composition. Use PascalCase components in `src/components/`, paired like `Actions` and `ActionItem`. Use `SectionContainer` for sections with headings. Keep icons in `src/icons/` and logic in `src/lib/`.
+- Compose Astro pages in visual order like `src/pages/[...locale].astro`. Extract meaningful blocks that obscure a section’s outline, even if used once (`Actions` and `ActionItem`). Use PascalCase in `src/components/` and `SectionContainer` for sections with headings.
+- Keep icons in `src/icons/` and client logic in `src/lib/`. Prefer plain TypeScript functions in Astro. Use hooks only in components whose framework and state or lifecycle call for them.
 - Share head defaults through `HeadBase`. Keep page-specific metadata in `Layout` and `DocsLayout`.
 - Translate homepage copy in `src/i18n/messages.ts`. Every locale must match the English keys. Derive counts from `src/lib/facts.ts` and action references from the catalogue. English guides live in `src/content/docs/`; keep the same filenames and placeholders under `<locale>/`. Translate docs UI in `src/i18n/docs.ts` and action summaries and labels in `src/i18n/reference.ts`. Keep tool names and example payloads unchanged.
 - When docs generation changes, check the same action in HTML, its Markdown twin, the search index and `llms-full.txt`.
