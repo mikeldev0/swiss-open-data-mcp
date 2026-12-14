@@ -12,6 +12,7 @@ import HeadBase from '@/components/HeadBase.astro';
 import PageTransitions from '@/components/PageTransitions.astro';
 import ThemeScript from '@/components/ThemeScript.astro';
 import { messages } from '@/i18n/messages';
+import LucideIcon from '@/icons/LucideIcon.astro';
 import '@/styles/global.css';
 import '@/styles/docs.css';
 
@@ -130,6 +131,9 @@ const structuredData = {
         </form>
       </dialog>
     )}
+    <button class="to-top" type="button" aria-label={text.toTop} hidden>
+      <LucideIcon name="arrow-up" />
+    </button>
     <template id="code-copy">
       <CopyButton
         target=""

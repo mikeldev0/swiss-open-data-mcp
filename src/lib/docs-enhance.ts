@@ -106,6 +106,19 @@ function swipeToDismiss(dialog: HTMLDialogElement): void {
   });
 }
 
+function backToTop(): void {
+  const button = document.querySelector<HTMLButtonElement>('.to-top');
+  if (!button) return;
+
+  const update = () => button.toggleAttribute('hidden', scrollY < 400);
+  update();
+  addEventListener('scroll', update, { passive: true });
+  button.addEventListener('click', () => {
+    document.querySelector<HTMLElement>('.docs-home')?.focus({ preventScroll: true });
+    scrollTo({ top: 0 });
+  });
+}
+
 export function docsEnhance(): void {
   themeToggle();
   codeCopy();
@@ -114,4 +127,5 @@ export function docsEnhance(): void {
   copyMenu();
   contentsSheet();
   searchDialog();
+  backToTop();
 }
