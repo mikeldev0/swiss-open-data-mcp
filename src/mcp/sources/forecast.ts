@@ -14,7 +14,7 @@ const civilTime = new Intl.DateTimeFormat('sv-SE', {
   hour: '2-digit',
   hourCycle: 'h23',
 });
-const localKey = (time: string) => civilTime.format(new Date(time));
+const clockHour = z.number().int().min(0).max(23);
 const normalize = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
 const forecastSlot = z.object({
   time: z.iso.datetime(),
@@ -57,11 +57,47 @@ function projectSlot(slot: z.infer<typeof forecastSlot>) {
   };
 }
 
+/** Match Swiss clock labels, not elapsed hours: a label can occur twice or not at all. */
+export function selectHours(
+  series: Forecast['properties']['timeseries'],
+  date: string,
+  hour: number,
+  endHour?: number,
+) {
+  const now = Date.now();
+  const last = endHour ?? hour;
+  const missing = new Set(Array.from({ length: last - hour + 1 }, (_, i) => hour + i));
+  const available: string[] = [];
+  const slots = [];
+  for (const slot of series) {
+    const instant = Date.parse(slot.time);
+    if (instant < now) continue;
+    const [day, clock] = civilTime.format(instant).split(' ');
+    if (day !== date) continue;
+    available.push(slot.time);
+    const localHour = Number(clock);
+    if (hour <= localHour && localHour <= last) {
+      missing.delete(localHour);
+      slots.push({
+        ...projectSlot(slot),
+        ...(endHour !== undefined && { local_hour: localHour }),
+      });
+    }
+  }
+  return {
+    ...(slots.length
+      ? { status: 'forecast' }
+      : { status: 'no_exact_forecast', available_utc_on_date: available }),
+    slots,
+    ...(endHour !== undefined && { end_hour: endHour, missing_hours: [...missing] }),
+  };
+}
+
 export const hourlyForecast = operation(
   {
     tool: 'swiss_weather_forecast',
     description:
-      'Forecast temperature, wind and next-hour rain for a Swiss municipality at a local date and hour, not a current station observation.',
+      'Get a Swiss municipality’s forecast for one local hour or an inclusive range on the same day, not station observations.',
     coverage: 'Swiss municipality centres; global MET Norway forecast, not MeteoSwiss observations',
     freshness: 'estimated',
     citation: 'https://api.met.no/weatherapi/locationforecast/2.0/documentation',
@@ -78,9 +114,14 @@ export const hourlyForecast = operation(
     date: isoDate
       .optional()
       .describe('Swiss civil date YYYY-MM-DD. Defaults to today in Europe/Zurich.'),
-    hour: z.number().int().min(0).max(23).describe('Local clock hour 0–23 in Europe/Zurich.'),
+    hour: clockHour.describe('Local clock hour 0–23 in Europe/Zurich.'),
+    end_hour: clockHour
+      .optional()
+      .describe('Last local hour, inclusive, on the same date. Omit for a single hour.'),
   },
-  async (api, { locality, date, hour }) => {
+  async (api, { locality, date, hour, end_hour }) => {
+    if (end_hour !== undefined && end_hour < hour)
+      throw new InputError('Choose an end_hour at or after hour on the same date.');
     const when = date ?? todayInZurich();
     const query = locality.replace(/\s*\([A-Z]{2}\)\s*$/i, '');
     const options = await searchLocations(api, { query, kind: 'localities', limit: 10 });
@@ -100,12 +141,8 @@ export const hourlyForecast = operation(
       roundCoord(place.latitude),
       roundCoord(place.longitude),
     );
-    const key = when + ' ' + String(hour).padStart(2, '0');
-    const now = Date.now();
-    const future = properties.timeseries.filter((s) => Date.parse(s.time) >= now);
-    const slots = future.filter((s) => localKey(s.time) === key).map(projectSlot);
     return {
-      status: slots.length ? 'forecast' : 'no_exact_forecast',
+      ...selectHours(properties.timeseries, when, hour, end_hour),
       locality: place.label,
       timezone,
       date: when,
@@ -113,12 +150,6 @@ export const hourlyForecast = operation(
       provider: 'Norwegian Meteorological Institute (MET Norway) / Locationforecast',
       license: 'https://creativecommons.org/licenses/by/4.0/',
       provider_updated_at: properties.meta.updated_at,
-      slots,
-      ...(!slots.length && {
-        available_utc_on_date: future
-          .filter((s) => localKey(s.time).startsWith(when))
-          .map((s) => s.time),
-      }),
     };
   },
 );
