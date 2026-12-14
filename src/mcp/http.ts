@@ -7,10 +7,13 @@ export type Fetcher = typeof fetch;
 /** A problem with the caller's input; its message is safe to return verbatim. */
 export class InputError extends Error {}
 type Param = string | number | boolean;
-type Params = Record<string, Param | readonly Param[] | undefined>;
+export type Params = Record<string, Param | readonly Param[] | undefined>;
 type TextFormat = 'text' | 'text-latin1';
 export class ProviderHttpError extends Error {
-  constructor(readonly status: number) {
+  constructor(
+    readonly status: number,
+    readonly hasRetryAfter = false,
+  ) {
     super(`Provider HTTP ${status}`);
   }
 }
@@ -66,7 +69,8 @@ export function createApi(fetcher: Fetcher, forecast?: Api['forecast']): Api {
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
     });
-    if (!response.ok) throw new ProviderHttpError(response.status);
+    if (!response.ok)
+      throw new ProviderHttpError(response.status, response.headers.has('Retry-After'));
     const reader = response.body?.getReader();
     if (!reader) throw new Error('Provider returned an empty body');
     const text = await readBoundedBody(

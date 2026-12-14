@@ -9,12 +9,6 @@ const from = { departure: '2026-12-10T23:46:00+0100', platform: '43/44', delay: 
 const to = { arrival: '2026-12-11T00:08:00+01:00' };
 const connection = { from, to, products: ['S 12'] };
 
-const handlerFetcher: typeof fetch = (path, init) =>
-  handleMcp(new Request(new URL(String(path), 'https://swiss-mcp.test'), init), {
-    profile: 'full',
-    fetcher: async () => Response.json({ connections: [connection] }),
-  });
-
 describe('homepage demo queries', () => {
   it('uses a same-origin POST to call only the fixed demo tool', async () => {
     const fetcher = callback([connection]);
@@ -52,10 +46,22 @@ describe('homepage demo queries', () => {
     });
   });
 
-  it('runs a direct stateless tool call through the actual MCP handler', async () => {
-    const data = await queryDemo('commute', handlerFetcher);
-    expect(data.kind).toBe('commute');
-    expect(data.rows).toHaveLength(1);
+  it('recovers from a timeout and a gateway outage inside one Full demo call', async () => {
+    const provider = vi
+      .fn<typeof fetch>()
+      .mockRejectedValueOnce(new DOMException('Timed out', 'TimeoutError'))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(Response.json({ connections: [connection] }));
+    const handler = vi.fn<typeof fetch>((path, init) =>
+      handleMcp(new Request(new URL(String(path), 'https://swiss-mcp.test'), init), {
+        profile: 'full',
+        fetcher: provider,
+      }),
+    );
+    const data = await queryDemo('commute', handler);
+    expect(data).toMatchObject({ kind: 'commute', rows: [{ train: 'S 12' }] });
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(provider).toHaveBeenCalledTimes(3);
   });
 
   it('keeps missing platform and delay unknown and limits displayed trains', async () => {

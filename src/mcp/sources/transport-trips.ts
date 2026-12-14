@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { InputError, ProviderHttpError, type Api } from '@/mcp/http';
+import { InputError, ProviderHttpError, type Api, type Params } from '@/mcp/http';
 import { isoDate, term } from '@/mcp/schema';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
@@ -88,13 +88,34 @@ async function summarize({ from, to, duration, transfers, products, sections }: 
   return { itinerary_id, from: stop(from), to: stop(to), duration, transfers, products };
 }
 
+const retryDelaysMs = [200, 400] as const;
+
+function transientFailure(error: unknown) {
+  if (error instanceof ProviderHttpError)
+    return !error.hasRetryAfter && [502, 503, 504].includes(error.status);
+  return error instanceof TypeError || (error instanceof Error && error.name === 'TimeoutError');
+}
+
+// Retry only the fixed GET. Inspect the returned data and request any fare outside this loop.
+async function requestConnections(api: Api, query: Params) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await api<{ connections: Connection[] }>(`${transportBase}/connections`, query);
+    } catch (error) {
+      const delay = retryDelaysMs[attempt];
+      if (delay === undefined || !transientFailure(error)) throw error;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+}
+
 async function findTrips(api: Api, params: TripParams, limit: number) {
   if (Boolean(params.date) !== Boolean(params.time) || (params.arrive_by && !params.date)) {
     throw new InputError(
       'Supply date (YYYY-MM-DD) and time (HH:mm) together, including for arrive_by.',
     );
   }
-  const { connections } = await api<{ connections: Connection[] }>(`${transportBase}/connections`, {
+  const { connections } = await requestConnections(api, {
     from: params.from,
     to: params.to,
     limit,

@@ -36,6 +36,37 @@ describe('public transport connections', () => {
     ]);
   });
 
+  it('stops after three failed lookups and reports the final provider status on Lite', async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockRejectedValueOnce(new TypeError('fetch failed'))
+      .mockResolvedValueOnce(new Response(null, { status: 502 }))
+      .mockResolvedValueOnce(new Response(null, { status: 504 }))
+      .mockResolvedValue(responseWith(connection));
+    const client = await connect(fetcher);
+    const result = await call(client, 'swiss_transport_connections', query);
+    expect(result.isError).toBe(true);
+    expect(result.content[0]?.text).toBe('Provider HTTP 504');
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
+  it.each([
+    { response: new Response(null, { status: 429 }), error: 'Provider HTTP 429' },
+    {
+      response: new Response(null, { status: 503, headers: { 'Retry-After': '60' } }),
+      error: 'Provider HTTP 503',
+    },
+    { response: new Response('{'), error: SyntaxError },
+    { response: Response.json(null), error: TypeError },
+  ])('does not retry a refusal or malformed answer ($error)', async ({ response, error }) => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(response)
+      .mockResolvedValue(responseWith(connection));
+    await expect(run(connections, fetcher, query)).rejects.toThrow(error);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
   it('uses repeated array keys, paired local time and provider-specific query names', async () => {
     const fetcher = vi.fn<typeof fetch>(async () =>
       Response.json({ connections: [connection, connection] }),
@@ -142,6 +173,7 @@ describe('non-binding fare for one itinerary', () => {
       fare: null,
       reason,
     });
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
   it('distinguishes a partial fare with a real zero from a malformed quote', async () => {
