@@ -27,26 +27,6 @@ const home = getRelativeLocaleUrl(locale);
       Swiss Open Data MCP
     </a>
     <nav aria-label={text.navPrimary}>
-      <!-- Inline on wide screens; on phones a panel the burger opens, while Docs and the theme stay
-           in the bar. -->
-      <div class="top-menu" id="top-menu">
-        <a href={`${home}#install`}>{text.navInstall}</a>
-        <a href={`${home}#demo`}>{text.navDemo}</a>
-        <a href={`${home}#actions`}>{text.navActions}</a>
-        <LanguageSelector current={locale} />
-      </div>
-      <a class="docs-link" href={docsPath('', locale)}>
-        {text.navDocs}
-      </a>
-      <button
-        class="theme js-only"
-        type="button"
-        aria-label={text.themeToggle}
-        title={text.themeToggle}
-      >
-        <LucideIcon name="sun" />
-        <LucideIcon name="moon" />
-      </button>
       <button
         class="top-menu-toggle burger"
         type="button"
@@ -57,6 +37,24 @@ const home = getRelativeLocaleUrl(locale);
       >
         <span></span>
       </button>
+      <div class="top-menu" id="top-menu">
+        <a href={`${home}#install`}>{text.navInstall}</a>
+        <a href={`${home}#demo`}>{text.navDemo}</a>
+        <a href={`${home}#actions`}>{text.navActions}</a>
+        <a class="docs-link" href={docsPath('', locale)}>
+          {text.navDocs}
+        </a>
+        <LanguageSelector current={locale} />
+        <button
+          class="theme js-only"
+          type="button"
+          aria-label={text.themeToggle}
+          title={text.themeToggle}
+        >
+          <LucideIcon name="sun" />
+          <LucideIcon name="moon" />
+        </button>
+      </div>
     </nav>
   </div>
 </header>
