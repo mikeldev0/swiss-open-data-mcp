@@ -11,11 +11,11 @@ Tscherna tes agent sin la [pagina iniziala]({home}) e copiescha il prompt. L’a
 
 ## Configuraziun manuala
 
-Agiunta `{liteUrl}` sco server MCP extern via Streamable HTTP. Ti na dovras ni champs supplementars en il chau da la dumonda ni datas d’access.
+Dovra `{liteUrl}` via Streamable HTTP senza champs supplementars en il chau da la dumonda e senza datas d’access. Tscherna enstagl [Full]({docs}/endpoints/) (`{fullUrl}`) mo sch’il client chargia ils utensils sin dumonda.
+
+Sche ti has gia ina datoteca JSON u YAML, agiunta mo l’endata `swiss-open-data`.
 
 {agents}
-
-Collia mo in’adressa. Dovra `{fullUrl}` mo sch’il client chargia ils utensils sin dumonda. Guarda [Lite e Full]({docs}/endpoints/).
 
 ## Controllar la connexiun
 

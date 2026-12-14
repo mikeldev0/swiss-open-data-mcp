@@ -11,11 +11,11 @@ Open the [home page](/), pick your agent and copy the prompt. Your agent checks 
 
 ## By hand
 
-Add `{liteUrl}` as a remote (Streamable HTTP) MCP server. It needs no headers and no credentials.
+Use `{liteUrl}` over Streamable HTTP without custom headers or credentials. Choose [Full](/docs/endpoints/) (`{fullUrl}`) instead only if your client loads tools on demand.
+
+If you already have a JSON or YAML file, merge only the `swiss-open-data` entry.
 
 {agents}
-
-Connect one endpoint, never both. Use `{fullUrl}` only when your client loads MCP tools on demand; see [Endpoints](/docs/endpoints/).
 
 ## Check it works
 

@@ -1,61 +1,117 @@
 import type { Locale } from '@/i18n/locales';
 import { setup, type Agent } from '@/lib/agents';
+import { jsonBlock } from '@/lib/docs';
 
-// Installation commands are not translated. Only clients with manual steps need copy.
-const installSteps: Record<string, Record<Exclude<Locale, 'en'>, string>> = {
-  opencode: {
-    de: 'Füge {remote} unter `mcp` in `~/.config/opencode/opencode.json` ein. Prüfe mit `opencode mcp list`, ob der Server verbunden ist',
-    fr: 'Ajoutez {remote} sous `mcp` dans `~/.config/opencode/opencode.json`. Vérifiez la connexion avec `opencode mcp list`',
-    it: 'Aggiungi {remote} sotto `mcp` in `~/.config/opencode/opencode.json`. Verifica la connessione con `opencode mcp list`',
-    rm: 'Agiunta {remote} sut `mcp` en `~/.config/opencode/opencode.json`. Controlla la connexiun cun `opencode mcp list`',
-    es: 'Añade {remote} dentro de `mcp` en `~/.config/opencode/opencode.json`. Comprueba la conexión con `opencode mcp list`',
-  },
-  hermes: {
-    de: 'Füge in `~/.hermes/config.yaml` unter `mcp_servers` den Eintrag `swiss-open-data` mit `url: {url}` ein',
-    fr: 'Dans `~/.hermes/config.yaml`, ajoutez `swiss-open-data` avec `url: {url}` sous `mcp_servers`',
-    it: 'In `~/.hermes/config.yaml` aggiungi `swiss-open-data` con `url: {url}` sotto `mcp_servers`',
-    rm: 'En `~/.hermes/config.yaml` agiunta `swiss-open-data` cun `url: {url}` sut `mcp_servers`',
-    es: 'En `~/.hermes/config.yaml` añade `swiss-open-data` con `url: {url}` bajo `mcp_servers`',
-  },
-  vscode: {
-    de: 'Öffne «MCP: Open User Configuration». Füge {http} unter `servers` ein und prüfe den Eintrag mit «MCP: List Servers»',
-    fr: 'Ouvrez « MCP: Open User Configuration ». Ajoutez {http} sous `servers` et vérifiez avec « MCP: List Servers »',
-    it: 'Apri «MCP: Open User Configuration». Aggiungi {http} sotto `servers` e verifica con «MCP: List Servers»',
-    rm: 'Avra «MCP: Open User Configuration». Agiunta {http} sut `servers` e controlla cun «MCP: List Servers»',
-    es: 'Abre «MCP: Open User Configuration». Añade {http} dentro de `servers` y compruébalo con «MCP: List Servers»',
-  },
-  'grok-build': {
-    de: 'Füge {cursor} unter `mcpServers` in `~/.cursor/mcp.json` ein. Erstelle die Datei bei Bedarf und prüfe den Server unter «Customize» im Agentenfenster',
-    fr: 'Ajoutez {cursor} sous `mcpServers` dans `~/.cursor/mcp.json`. Créez le fichier si nécessaire et vérifiez le serveur dans « Customize » de la fenêtre des agents',
-    it: 'Aggiungi {cursor} sotto `mcpServers` in `~/.cursor/mcp.json`. Crea il file se manca e verifica il server in «Customize» nella finestra degli agenti',
-    rm: 'Agiunta {cursor} sut `mcpServers` en `~/.cursor/mcp.json`. Creescha la datoteca sch’i fa da basegn e controlla il server sut «Customize» en la fanestra dals agents',
-    es: 'Añade {cursor} dentro de `mcpServers` en `~/.cursor/mcp.json`. Crea el archivo si no existe y comprueba el servidor en «Customize» en la ventana de agentes',
-  },
-  openclaw: {
-    de: 'Nur wenn deine Version `mcp` und Remote-HTTP unterstützt: {claw}. Prüfe danach mit {probe}',
-    fr: 'Uniquement si votre version prend en charge `mcp` et HTTP distant : {claw}. Vérifiez ensuite avec {probe}',
-    it: 'Solo se la versione supporta `mcp` e HTTP remoto: {claw}. Poi verifica con {probe}',
-    rm: 'Mo sche tia versiun sustegna `mcp` ed HTTP extern: {claw}. Controlla lura cun {probe}',
-    es: 'Solo si tu versión admite `mcp` y HTTP remoto: {claw}. Después compruébalo con {probe}',
-  },
-  'grok-bot': {
-    de: 'Wähle in der Desktop-App {connector}, gib `{url}` ohne Zugangsdaten ein und klicke auf «Add plugin»',
-    fr: 'Dans l’application de bureau, choisissez {connector}, saisissez `{url}` sans identifiants puis sélectionnez « Add plugin »',
-    it: 'Nell’app desktop scegli {connector}, inserisci `{url}` senza credenziali e seleziona «Add plugin»',
-    rm: 'En l’app da desktop tscherna {connector}, inditgescha `{url}` senza datas d’access e tscherna «Add plugin»',
-    es: 'En la aplicación de escritorio elige {connector}, introduce `{url}` sin credenciales y selecciona «Add plugin»',
-  },
+const block = (language: string, value: string) => ['```' + language, value, '```'].join('\n');
+
+// The install prompt embeds an entry. Show it under the right root key as valid JSON.
+const config = (key: string, entry: string) => jsonBlock({ [key]: JSON.parse(`{${entry}}`) });
+
+// Share commands and config across all locales. Each item is one Markdown paragraph or code block.
+const steps: Record<string, (string | Record<Locale, string>)[]> = {
+  'claude-code': [block('sh', setup.claude)],
+  opencode: [
+    {
+      en: 'In your global `opencode.json` (usually `~/.config/opencode/opencode.json`), add the entry under `mcp`.',
+      de: 'Füge den Eintrag in deiner globalen `opencode.json` (meist `~/.config/opencode/opencode.json`) unter `mcp` hinzu.',
+      fr: 'Dans le fichier global `opencode.json` (en général `~/.config/opencode/opencode.json`), ajoutez cette entrée sous `mcp`.',
+      it: 'Nel file globale `opencode.json` (di solito `~/.config/opencode/opencode.json`), aggiungi la voce sotto `mcp`.',
+      rm: 'En la datoteca globala `opencode.json` (per ordinari `~/.config/opencode/opencode.json`) agiunta questa endata sut `mcp`.',
+      es: 'En el archivo global de OpenCode, normalmente `~/.config/opencode/opencode.json`, añade la entrada dentro de `mcp`.',
+    },
+    config('mcp', setup.remote),
+    {
+      en: 'Check that the server appears as connected:',
+      de: 'Prüfe, ob der Server verbunden ist:',
+      fr: 'Vérifiez que le serveur est connecté :',
+      it: 'Verifica che il server sia connesso:',
+      rm: 'Controlla sche la connexiun cun il server funcziuna:',
+      es: 'Comprueba que el servidor figure como conectado:',
+    },
+    block('sh', setup.opencodeList),
+  ],
+  codex: [block('sh', setup.codex)],
+  antigravity: [block('sh', setup.antigravity)],
+  hermes: [
+    {
+      en: 'In `~/.hermes/config.yaml`, add this entry under `mcp_servers`. Keep the indentation shown.',
+      de: 'Füge in `~/.hermes/config.yaml` unter `mcp_servers` diesen Eintrag hinzu. Behalte die Einrückung bei.',
+      fr: 'Dans `~/.hermes/config.yaml`, ajoutez cette entrée sous `mcp_servers` en respectant l’indentation.',
+      it: 'In `~/.hermes/config.yaml` aggiungi la voce sotto `mcp_servers` mantenendo l’indentazione.',
+      rm: 'En `~/.hermes/config.yaml` agiunta questa endata sut `mcp_servers`. Mantegna ils spazis al cumenzament da las lingias.',
+      es: 'En `~/.hermes/config.yaml`, añade la entrada bajo `mcp_servers`. Respeta la sangría del ejemplo.',
+    },
+    block('yaml', 'mcp_servers:\n  swiss-open-data:\n    url: {url}'),
+  ],
+  vscode: [
+    {
+      en: 'Run «MCP: Open User Configuration» from the command palette or open your user profile’s `mcp.json`. Add the entry under `servers`.',
+      de: 'Öffne «MCP: Open User Configuration» und füge den Eintrag unter `servers` hinzu.',
+      fr: 'Ouvrez « MCP: Open User Configuration » et ajoutez cette entrée sous `servers`.',
+      it: 'Apri «MCP: Open User Configuration» e aggiungi la voce sotto `servers`.',
+      rm: 'Avra «MCP: Open User Configuration» ed agiunta questa endata sut `servers`.',
+      es: 'Abre «MCP: Open User Configuration» y añade la entrada dentro de `servers`.',
+    },
+    config('servers', setup.http),
+    {
+      en: 'Check the entry with «MCP: List Servers».',
+      de: 'Prüfe den Eintrag mit «MCP: List Servers».',
+      fr: 'Vérifiez l’entrée avec « MCP: List Servers ».',
+      it: 'Verifica la voce con «MCP: List Servers».',
+      rm: 'Controlla l’endata cun «MCP: List Servers».',
+      es: 'Comprueba la entrada con «MCP: List Servers».',
+    },
+  ],
+  'grok-build': [
+    {
+      en: 'Add the entry under `mcpServers` in `~/.cursor/mcp.json`. If the file does not exist, create it with this content.',
+      de: 'Füge den Eintrag in `~/.cursor/mcp.json` unter `mcpServers` hinzu. Fehlt die Datei, erstelle sie mit diesem Inhalt.',
+      fr: 'Dans `~/.cursor/mcp.json`, ajoutez cette entrée sous `mcpServers`. Si le fichier n’existe pas, créez-le avec ce contenu.',
+      it: 'In `~/.cursor/mcp.json` aggiungi la voce sotto `mcpServers`. Se il file non esiste, crealo con questo contenuto.',
+      rm: 'En `~/.cursor/mcp.json` agiunta questa endata sut `mcpServers`. Sche la datoteca manca, creescha ella cun quest cuntegn.',
+      es: 'Añade la entrada dentro de `mcpServers` en `~/.cursor/mcp.json`. Si el archivo no existe, créalo con este contenido.',
+    },
+    config('mcpServers', setup.cursor),
+    {
+      en: 'Check the server under «Customize» in the Agents Window.',
+      de: 'Prüfe den Server unter «Customize» im Agentenfenster.',
+      fr: 'Vérifiez le serveur dans « Customize » dans la fenêtre des agents.',
+      it: 'Verifica il server in «Customize» nella finestra degli agenti.',
+      rm: 'Controlla il server sut «Customize» en la fanestra dals agents.',
+      es: 'Comprueba el servidor en «Customize», en la ventana de agentes.',
+    },
+  ],
+  openclaw: [
+    {
+      en: 'Only run these commands if your version supports both `mcp` and remote HTTP. Otherwise stop.',
+      de: 'Führe diese Befehle nur aus, wenn deine Version `mcp` und Remote-HTTP unterstützt.',
+      fr: 'Exécutez ces commandes uniquement si votre version prend en charge `mcp` et HTTP distant.',
+      it: 'Esegui questi comandi solo se la versione supporta `mcp` e HTTP remoto.',
+      rm: 'Exequescha quests cumonds mo sche tia versiun sustegna `mcp` ed HTTP extern.',
+      es: 'Ejecuta estos comandos solo si tu versión admite `mcp` y HTTP remoto.',
+    },
+    block('sh', setup.claw),
+    block('sh', setup.probe),
+  ],
+  'grok-bot': [
+    {
+      en: 'In the desktop app, choose {connector}. Enter this URL without credentials and select «Add plugin».',
+      de: 'Wähle in der Desktop-App {connector}. Gib diese URL ohne Zugangsdaten ein und klicke auf «Add plugin».',
+      fr: 'Dans l’application de bureau, choisissez {connector}. Saisissez cette URL sans identifiants puis sélectionnez « Add plugin ».',
+      it: 'Nell’app desktop scegli {connector}. Inserisci questo URL senza credenziali e seleziona «Add plugin».',
+      rm: 'En l’app da desktop tscherna {connector}. Inditgescha questa URL senza datas d’access e tscherna «Add plugin».',
+      es: 'En la aplicación de escritorio elige {connector}. Introduce esta URL sin credenciales y selecciona «Add plugin».',
+    },
+    block('text', '{url}'),
+  ],
 };
 
 export function installStep(agent: Agent, locale: Locale, url: string): string {
-  if (locale === 'en') return agent.add.replaceAll('{url}', url);
-  const step = installSteps[agent.id]?.[locale] ?? agent.add.replace(/^run /, '');
-  return step
-    .replace('{remote}', `\`${setup.remote}\``)
-    .replace('{http}', `\`${setup.http}\``)
-    .replace('{cursor}', `\`${setup.cursor}\``)
-    .replace('{claw}', `\`${setup.claw}\``)
-    .replace('{probe}', `\`${setup.probe}\``)
+  const instructions = steps[agent.id];
+  if (!instructions) throw new Error(`Missing setup guide for ${agent.name}`);
+  return instructions
+    .map((part) => (typeof part === 'string' ? part : part[locale]))
+    .join('\n\n')
     .replace('{connector}', setup.connector)
     .replaceAll('{url}', url);
 }

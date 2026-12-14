@@ -11,11 +11,11 @@ En la [portada]({home}), elige tu agente y copia el prompt. El agente comprueba 
 
 ## Configuración manual
 
-Añade `{liteUrl}` como servidor MCP remoto por Streamable HTTP. No hace falta configurar cabeceras ni credenciales.
+Usa `{liteUrl}` por Streamable HTTP, sin cabeceras ni credenciales. Elige [Full]({docs}/endpoints/) (`{fullUrl}`) en su lugar solo si tu cliente carga herramientas bajo demanda.
+
+Si ya tienes un archivo JSON o YAML, añade solo la entrada `swiss-open-data`.
 
 {agents}
-
-Conecta una sola dirección. Usa `{fullUrl}` solo si el cliente carga las herramientas bajo demanda. Consulta [Lite y Full]({docs}/endpoints/).
 
 ## Comprueba la conexión
 

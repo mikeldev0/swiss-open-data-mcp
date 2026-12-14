@@ -91,11 +91,10 @@ async function facts(
         ),
     ].join('\n'),
     agents: agents
-      .map((a) => {
-        const docs = a.docs ? ` ([docs](${a.docs}))` : '';
-        return `- **${a.name}**${docs}: ${installStep(a, locale, liteUrl)}.`;
-      })
-      .join('\n'),
+      .map(
+        (agent) => `### [${agent.name}](${agent.docs})\n\n${installStep(agent, locale, liteUrl)}`,
+      )
+      .join('\n\n'),
     rateLimit: await rateLimit(root),
     requestKiB: String(maxRequestBytes / 1024),
     providerSeconds: String(providerTimeoutMs / 1000),

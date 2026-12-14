@@ -11,11 +11,11 @@ Wähle auf der [Startseite]({home}) deinen Agenten und kopiere den Prompt. Der A
 
 ## Manuelle Einrichtung
 
-Füge `{liteUrl}` als entfernten MCP-Server mit Streamable HTTP hinzu. Eigene Header oder Zugangsdaten sind nicht nötig.
+Nutze `{liteUrl}` über Streamable HTTP ohne eigene Header oder Zugangsdaten. Verwende stattdessen [Full]({docs}/endpoints/) (`{fullUrl}`) nur, wenn dein Client Tools bei Bedarf lädt.
+
+Hast du schon eine JSON- oder YAML-Datei, ergänze nur den Eintrag `swiss-open-data`.
 
 {agents}
-
-Verbinde nur einen Endpunkt. Verwende `{fullUrl}` nur mit Clients, die Tools bei Bedarf laden. Mehr zu [Lite und Full]({docs}/endpoints/).
 
 ## Verbindung prüfen
 
