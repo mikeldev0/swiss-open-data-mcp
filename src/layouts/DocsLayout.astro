@@ -1,4 +1,5 @@
 ---
+import { actionTitle } from '@/i18n/reference';
 import { docsText } from '@/i18n/docs';
 import { languageTags, locales, localePath, ogLocales, type Locale } from '@/i18n/locales';
 import { docsPath, markdownPath } from '@/lib/docs';
@@ -28,6 +29,9 @@ interface Props {
 
 const { title, description, path, headings, locale, slug } = Astro.props;
 const text = messages[locale];
+const isAction = slug.startsWith('actions/');
+const pageTitle = isAction ? actionTitle(title, locale) : title;
+const siteTitle = isAction ? 'Swiss Open Data MCP' : `Swiss Open Data MCP ${text.navDocs}`;
 const docs = docsText[locale];
 const home = localePath(locale, '/');
 const allPages = localePath(locale, '/llms-full.txt');
@@ -75,7 +79,7 @@ const structuredData = {
 <html lang={languageTags[locale]}>
   <head>
     <HeadBase />
-    <title>{`${title} · Swiss Open Data MCP ${text.navDocs}`}</title>
+    <title>{`${pageTitle} · ${siteTitle}`}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {locales.map((code) => (
@@ -90,7 +94,7 @@ const structuredData = {
     <link rel="alternate" type="text/markdown" href={markdownPath(path)} />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Swiss Open Data MCP" />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
@@ -144,7 +148,7 @@ const structuredData = {
           aria-expanded="false"
           aria-controls="docs-nav"
           aria-label={text.navMenu}
-          hidden
+          inert
         >
           <span></span>
         </button>

@@ -16,7 +16,7 @@ import {
 import { agents } from '@/lib/agents';
 import { installStep } from '@/i18n/install';
 import { defaultLocale, locales } from '@/i18n/locales';
-import { actionFallback, actionGuidance, actionSummary } from '@/i18n/reference';
+import { actionFallback, actionGuidance, actionSummary, actionTitle } from '@/i18n/reference';
 import { recordings } from '@/lib/recordings';
 import { coreTools } from '@/mcp/names';
 import { actions } from '@/mcp/sources';
@@ -28,6 +28,10 @@ const doc = (tool: string) => {
 };
 
 describe('action docs', () => {
+  it('uses the exact ID when a new action has no short title yet', () => {
+    expect(actionTitle('swiss_future', 'de')).toBe('swiss_future');
+  });
+
   it('give every action one page under a labelled group', () => {
     expect(actionDocs).toHaveLength(actions.length);
     expect(actionDocs.every((d) => d.category in categoryLabels)).toBe(true);
@@ -128,6 +132,15 @@ describe.each(locales)('docs in %s', (locale) => {
     expect(body).toContain('46.802');
     expect(body).not.toContain('dangerRatings');
     if (locale !== defaultLocale) expect(note[locale]).not.toBe(note.en);
+  });
+
+  it('leads with a localized purpose and keeps the complete tool ID before the brand', () => {
+    for (const { tool } of actionDocs) {
+      const title = actionTitle(tool, locale);
+      expect(title.split(' · ')).toEqual([expect.stringMatching(/^\S.*\S$/), tool]);
+      expect(`${title} · Swiss Open Data MCP`.length).toBeLessThanOrEqual(80);
+      if (locale !== defaultLocale) expect(title).not.toBe(actionTitle(tool, defaultLocale));
+    }
   });
 
   it('keeps canonical slugs, nonempty summaries and the same calls', () => {

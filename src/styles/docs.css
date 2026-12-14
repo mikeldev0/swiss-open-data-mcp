@@ -166,8 +166,12 @@
 .doc-tool code {
   font-weight: 500;
   font-size: 0.86em;
-  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
+}
+/* Rounding every glyph can rewrap long IDs and inline code when JetBrains Mono arrives. */
+.doc-tool code,
+.prose :not(pre) > code {
+  text-rendering: geometricPrecision;
 }
 .doc-lead {
   max-width: 65ch;
@@ -815,11 +819,9 @@
     z-index: 4;
     background: var(--bg);
   }
+  .menu-pending .docs-nav,
   .docs-nav[data-collapsible]:not([data-open]) {
     display: none;
-  }
-  .burger:not([hidden]) {
-    display: block;
   }
   .docs-main {
     padding: 28px 20px 56px;

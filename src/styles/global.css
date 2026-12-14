@@ -1143,6 +1143,7 @@ h1 span::selection {
   .top-menu:not([data-collapsible]) > a {
     display: none;
   }
+  .menu-pending .top-menu,
   .top-menu[data-collapsible] {
     display: none;
     position: absolute;
@@ -1165,8 +1166,12 @@ h1 span::selection {
   .top-menu .langs {
     padding-top: 12px;
   }
-  .burger:not([hidden]) {
+  .menu-pending .burger,
+  .burger:not([inert]) {
     display: block;
+  }
+  .burger[inert] {
+    visibility: hidden;
   }
 }
 @media (max-width: 560px) {
