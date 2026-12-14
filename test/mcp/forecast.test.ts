@@ -4,6 +4,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { handleMcp } from '@/mcp/handler';
 import { ForecastCache, forecastUrl } from '@/mcp/forecast-cache';
+import { hourlyForecast, selectHours } from '@/mcp/sources/forecast';
 import { findActions } from '@/mcp/discovery';
 import { call } from '@test/helpers';
 import type { Profile } from '@/mcp/names';
@@ -77,8 +78,8 @@ it.each(['lite', 'full'] as const)(
     });
     const client = await open(profile, upstream);
     try {
-      const ask = (hour: number) => {
-        const params = { locality: 'Zürich', date: '2026-10-25', hour };
+      const ask = (hour: number, end_hour?: number) => {
+        const params = { locality: 'Zürich', date: '2026-10-25', hour, end_hour };
         return profile === 'full'
           ? call(client, 'swiss_weather_forecast', params)
           : call(client, 'swiss_query_source', {
@@ -87,7 +88,25 @@ it.each(['lite', 'full'] as const)(
               params,
             });
       };
+      expect((await ask(3, 2)).isError).toBe(true);
+      expect(upstream).not.toHaveBeenCalled();
+      const range = await ask(1, 3);
+      expect(range.structuredContent?.data).toMatchObject({
+        status: 'forecast',
+        hour: 1,
+        end_hour: 3,
+        missing_hours: [1, 3],
+        slots: [
+          { local_hour: 2, valid_at_utc: '2026-10-25T00:00:00Z' },
+          { local_hour: 2, valid_at_utc: '2026-10-25T01:00:00Z' },
+        ],
+      });
+      // One geocoding lookup and one forecast, regardless of the requested span.
+      expect(upstream).toHaveBeenCalledTimes(2);
       const { data } = (await ask(2)).structuredContent!;
+      expect(data).not.toHaveProperty('end_hour');
+      expect(data).not.toHaveProperty('missing_hours');
+      expect(data).not.toHaveProperty('slots.0.local_hour');
       expect(data).toMatchObject({
         status: 'forecast',
         locality: 'Zürich (ZH)',
@@ -114,6 +133,46 @@ it.each(['lite', 'full'] as const)(
     }
   },
 );
+
+it('keeps both endpoints, skips the spring gap and never includes past instants', () => {
+  vi.setSystemTime(new Date('2026-03-28T23:30:00Z'));
+  const series = [
+    sample('2026-03-28T23:00:00Z'), // midnight in Zürich, already past
+    sample('2026-03-29T00:00:00Z', 0),
+    sample('2026-03-29T01:00:00Z'), // 03:00 after the spring jump
+    sample('2026-03-29T02:00:00Z', 1),
+    sample('2026-03-29T22:00:00Z'), // midnight on the next local date
+  ];
+  expect(selectHours(series, '2026-03-29', 0, 3)).toMatchObject({
+    missing_hours: [0, 2],
+    slots: [{ local_hour: 1, precipitation_mm_next_hour: 0 }, { local_hour: 3 }],
+  });
+  expect(selectHours(series, '2026-03-29', 2, 2)).toEqual({
+    status: 'no_exact_forecast',
+    end_hour: 2,
+    missing_hours: [2],
+    slots: [],
+    available_utc_on_date: ['2026-03-29T00:00:00Z', '2026-03-29T01:00:00Z', '2026-03-29T02:00:00Z'],
+  });
+});
+
+it('reports sparse model steps without creating hourly rain or interpolating gaps', () => {
+  vi.setSystemTime(new Date('2026-10-21T00:00:00Z'));
+  const series = [sample('2026-10-25T06:00:00Z'), sample('2026-10-25T12:00:00Z')];
+  const result = selectHours(series, '2026-10-25', 7, 13);
+  expect(result.missing_hours).toEqual([8, 9, 10, 11, 12]);
+  expect(result.slots.map((slot) => slot.local_hour)).toEqual([7, 13]);
+  expect(JSON.stringify(result)).not.toContain('precipitation_mm_next_hour');
+});
+
+it('accepts a full day and rejects malformed final hours', () => {
+  const params = { locality: 'Zürich', hour: 0 };
+  expect(hourlyForecast.input.safeParse({ ...params, end_hour: 23 }).success).toBe(true);
+  for (const end_hour of [-1, 1.5, 24, '16', null]) {
+    expect(hourlyForecast.input.safeParse({ ...params, end_hour }).success).toBe(false);
+  }
+});
+
 it('does not send an ambiguous or unknown locality to MET', async () => {
   const fetcher = vi.fn<typeof fetch>(async () =>
     Response.json({
@@ -192,6 +251,8 @@ it('replays the exact Swiss municipality forecast captured from the public provi
 
 it.each([
   'Will it rain in Zürich tomorrow at 18:00?',
+  'Weather: forecast temperature for Bern',
+  '¿Qué tiempo hará en Zúrich entre las 15:00 y las 18:00?',
   'Wie wird das Wetter morgen in Zürich?',
   'Météo demain à Lausanne',
   'Che tempo farà domani a Lugano?',

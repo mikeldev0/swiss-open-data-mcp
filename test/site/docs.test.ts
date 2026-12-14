@@ -120,6 +120,8 @@ describe.each(locales)('docs in %s', (locale) => {
     expect(actionFallback(action, locale)).toBeUndefined();
     const body = actionBody(action, locale);
     expect(body).toContain(note[locale]);
+    expect(body).toContain('"end_hour": 18');
+    expect(body).toContain('missing_hours');
     expect(body).not.toContain('2026-12-14');
     if (locale !== defaultLocale) expect(note[locale]).not.toBe(note.en);
   });

@@ -462,11 +462,11 @@ const summaries: Translations = {
     es: 'Busca las estaciones automáticas de MeteoSwiss más cercanas y sus códigos de observación.',
   },
   swiss_weather_forecast: {
-    de: 'Wettervorhersage für eine Schweizer Gemeinde zu einer Ortszeit abrufen.',
-    es: 'Consulta la previsión para un municipio suizo a una hora local concreta.',
-    fr: 'Consulter les prévisions pour une commune suisse à une heure locale précise.',
-    it: 'Consulta le previsioni per un comune svizzero a una determinata ora locale.',
-    rm: 'Consultescha la previsiun per ina vischnanca svizra ad ina ura locala.',
+    de: 'Wettervorhersage für eine Schweizer Gemeinde zu einer bestimmten Stunde oder für mehrere Stunden desselben Tages.',
+    es: 'Consulta la previsión para un municipio suizo a una hora o durante una franja del mismo día.',
+    fr: 'Consulter les prévisions pour une commune suisse à une heure précise ou sur une plage horaire de la même journée.',
+    it: 'Consulta le previsioni per un comune svizzero a un’ora precisa o per una fascia oraria dello stesso giorno.',
+    rm: 'Consultescha la previsiun per ina vischnanca svizra per ina u pliras uras dal medem di.',
   },
   swiss_weather_now: {
     de: 'Neueste 10-Minuten-Messwerte einer MeteoSchweiz-Station abrufen.',
@@ -663,6 +663,14 @@ const terms: Translations = {
     it: 'Ora locale da 0 a 23 in Europe/Zurich.',
     rm: 'Ura locala da 0 fin 23 en Europe/Zurich.',
     es: 'Hora local de 0 a 23 en Europe/Zurich.',
+  },
+
+  'Last local hour, inclusive, on the same date. Omit for a single hour.': {
+    de: 'Bis einschliesslich dieser Ortsstunde am selben Tag. Für eine einzelne Stunde weglassen.',
+    fr: 'Dernière heure locale incluse, le même jour. À omettre pour une seule heure.',
+    it: 'Ultima ora locale inclusa, nello stesso giorno. Ometti per una sola ora.',
+    rm: 'Ultima ura locala inclusa, il medem di. Lascha davent per ina singula ura.',
+    es: 'Última hora local incluida, del mismo día. Omítela para consultar una sola hora.',
   },
 
   Places: {
@@ -1162,14 +1170,14 @@ export const actionGuidance: Record<
     },
   },
   swiss_weather_forecast: {
-    input: { locality: 'Zürich', hour: 18 },
+    input: { locality: 'Zürich', hour: 15, end_hour: 18 },
     note: {
-      en: 'If 18:00 has passed in Zurich, add tomorrow’s date in `date`. A missing forecast hour is not interpolated. The autumn clock change can give two UTC times. Missing precipitation does not mean zero. Extract from MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
-      de: 'Ist es in Zürich schon nach 18 Uhr, gib unter `date` das morgige Datum an. Fehlende Stunden werden nicht interpoliert. Bei der Zeitumstellung im Herbst sind zwei UTC-Zeiten möglich. Fehlende Niederschlagsdaten bedeuten nicht null. Auszug von MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
-      fr: 'Après 18 h à Zurich, indiquez la date de demain dans `date`. Les heures absentes ne sont pas interpolées. Le passage à l’heure d’hiver peut donner deux heures UTC. Une valeur de précipitations manquante ne signifie pas zéro. Extrait de MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
-      it: 'Se a Zurigo sono già passate le 18, specifica la data di domani in `date`. Le ore mancanti non vengono interpolate. Al ritorno all’ora solare sono possibili due orari UTC. Un valore mancante delle precipitazioni non equivale a zero. Estratto di MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
-      rm: 'Suenter las 18 a Turitg, inditgescha la data da damaun en `date`. Las uras che mancan na vegnan betg interpoladas. Tar il midament a l’ura d’enviern èn pussaivlas duas uras UTC. Ina valur da precipitaziuns che manca na signifitga betg nulla. Extract da MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
-      es: 'Si ya han pasado las 18:00 en Zúrich, indica la fecha de mañana en `date`. No se interpolan horas sin previsión. El cambio al horario de invierno puede devolver dos horas UTC. Si falta el dato de precipitación, no significa que sea cero. Extracto de MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      en: 'For 15:00 through 18:00 in Zürich, use the example below. Omit `end_hour` for 15:00 only. Set `date` to tomorrow if needed. `missing_hours` lists past or unavailable hours, including the spring clock change. In autumn a local hour can have two UTC times. Missing precipitation does not mean zero. Extract from MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      de: 'Das Beispiel zeigt 15 bis 18 Uhr in Zürich. Ohne `end_hour` gilt nur 15 Uhr. Bei Bedarf unter `date` das morgige Datum angeben. `missing_hours` nennt vergangene oder fehlende Stunden, auch beim Wechsel zur Sommerzeit. Im Herbst kann eine Ortsstunde zwei UTC-Zeiten haben. Fehlende Niederschlagsdaten bedeuten nicht null. Auszug von MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      fr: 'L’exemple couvre la période de 15 h à 18 h à Zurich. Omettez `end_hour` pour obtenir uniquement la prévision de 15 h. Si besoin, indiquez la date de demain dans `date`. `missing_hours` liste les heures passées ou indisponibles, y compris au passage à l’heure d’été. En automne, une heure locale peut correspondre à deux heures UTC. Une valeur de précipitations manquante ne signifie pas zéro. Extrait de MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      it: 'L’esempio copre la fascia dalle 15 alle 18 a Zurigo. Ometti `end_hour` per la sola previsione delle 15. Se necessario, indica la data di domani in `date`. `missing_hours` elenca le ore passate o non disponibili, anche al passaggio all’ora legale. In autunno un’ora locale può corrispondere a due orari UTC. Un valore mancante delle precipitazioni non equivale a zero. Estratto di MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      rm: 'L’exempel mussa las uras da las 15 fin las 18 a Turitg. Senza `end_hour` survegns ti mo la previsiun per las 15. Sche necessari, inditgescha la data da damaun en `date`. `missing_hours` inditgescha las uras passadas u mancantas, era tar il midament a l’ura da stad. L’atun po ina ura locala correspunder a duas uras UTC. Ina valur da precipitaziuns che manca na signifitga betg nulla. Extract da MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      es: 'El ejemplo cubre de 15:00 a 18:00 en Zúrich, ambas incluidas. Omite `end_hour` para consultar solo las 15:00. Si hace falta, indica la fecha de mañana en `date`. `missing_hours` recoge las horas pasadas o sin datos, incluida la que se salta en primavera. En otoño, una hora local puede aparecer con dos horas UTC distintas. Si falta el dato de precipitación, no significa que sea cero. Extracto de MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
     },
   },
 };
