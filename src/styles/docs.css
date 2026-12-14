@@ -178,7 +178,6 @@
   margin: 12px 0 0;
   font-size: 1.125rem;
   color: var(--muted);
-  text-wrap: pretty;
 }
 .doc-meta {
   display: flex;
@@ -193,7 +192,6 @@
   margin: 12px 0 0;
   color: var(--muted);
   font-size: 14px;
-  text-wrap: pretty;
 }
 .doc-meta a {
   color: var(--muted);
@@ -320,6 +318,11 @@
 .prose li {
   max-width: 68ch;
   color: var(--muted);
+}
+.doc-lead,
+.doc-translation,
+.prose p,
+.prose li {
   text-wrap: pretty;
   overflow-wrap: anywhere;
 }
