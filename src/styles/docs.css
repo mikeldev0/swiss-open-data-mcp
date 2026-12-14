@@ -162,11 +162,11 @@
   font-size: clamp(1.6rem, 2.6vw, 2.1rem);
   line-height: 1.15;
   letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
 }
 .doc-tool code {
   font-weight: 500;
   font-size: 0.86em;
-  overflow-wrap: anywhere;
 }
 /* Rounding every glyph can rewrap long IDs and inline code when JetBrains Mono arrives. */
 .doc-tool code,
