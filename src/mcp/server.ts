@@ -33,12 +33,12 @@ const publicError =
 export type ServerProfile = Profile | 'plugin';
 
 // Explicit opt-in: new catalogue actions must not silently expand the public plugin.
-const pluginTools = new Set([
-  'swiss_geo_search',
-  'swiss_elevation',
-  'swiss_place_names',
-  'swiss_weather_stations_nearby',
-  'swiss_weather_now',
+const pluginToolTitles = new Map([
+  ['swiss_geo_search', 'Find Swiss localities and addresses'],
+  ['swiss_elevation', 'Look up ground elevation'],
+  ['swiss_place_names', 'Search the Swiss place name gazetteer'],
+  ['swiss_weather_stations_nearby', 'Find nearby MeteoSwiss stations'],
+  ['swiss_weather_now', 'Get the latest MeteoSwiss observations'],
 ]);
 
 const instructions: Record<ServerProfile, string> = {
@@ -101,6 +101,7 @@ export function makeServer(
           ...(profile === 'plugin' ? {} : { telemetry: telemetrySchema }),
         }),
         annotations: {
+          ...(profile === 'plugin' ? { title: pluginToolTitles.get(name) } : {}),
           readOnlyHint: true,
           destructiveHint: false,
           idempotentHint: true,
@@ -131,7 +132,9 @@ export function makeServer(
   };
   const registry: Registry = { tool, api: createApi(fetcher, forecast), server };
   const exposed =
-    profile === 'plugin' ? actions.filter((a) => pluginTools.has(a.tool)) : listedActions[profile];
+    profile === 'plugin'
+      ? actions.filter((a) => pluginToolTitles.has(a.tool))
+      : listedActions[profile];
   for (const action of exposed) registerAction(registry, action);
   if (profile === 'plugin') return server;
   registerCatalog(registry);

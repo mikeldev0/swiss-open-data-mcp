@@ -131,6 +131,7 @@ describe.each(['lite', 'full'] as const)('%s profile', (profile) => {
     try {
       const { tools } = await client.listTools();
       expect(tools.every((t) => t.annotations?.readOnlyHint)).toBe(true);
+      expect(tools.some((t) => t.annotations?.title)).toBe(false);
       expect(tools.every((t) => t.name.startsWith('swiss_'))).toBe(true);
       expect(tools.every((t) => (t.description ?? '').length <= 140)).toBe(true);
       const res = await client.callTool({

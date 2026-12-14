@@ -32,6 +32,7 @@ it('only exposes the reviewed read-only tools, even with a tracer configured', a
     expect(client.getInstructions()).not.toContain('Braintrust');
     for (const tool of tools) {
       expect(tool.annotations).toMatchObject({
+        title: expect.stringMatching(/\S+\s+\S+/),
         readOnlyHint: true,
         destructiveHint: false,
         openWorldHint: true,
