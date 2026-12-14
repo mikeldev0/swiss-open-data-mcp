@@ -1,0 +1,59 @@
+---
+import { repositoryUrl } from '@root/site.config';
+import DocsSearch from '@/components/DocsSearch.astro';
+import { docsText } from '@/i18n/docs';
+import { localePath, type Locale } from '@/i18n/locales';
+import { messages } from '@/i18n/messages';
+import BrandIcon from '@/icons/BrandIcon.astro';
+import LucideIcon from '@/icons/LucideIcon.astro';
+import { docsPath } from '@/lib/docs';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = messages[locale];
+const docs = docsText[locale];
+const home = localePath(locale, '/');
+---
+
+<header class="top">
+  <div class="docs-bar">
+    <a class="brand" href={home} aria-label={`Swiss Open Data MCP · ${docs.home}`}>
+      <BrandIcon />
+      <span>Swiss Open Data MCP</span>
+    </a>
+    <span class="docs-sep" aria-hidden="true">
+      /
+    </span>
+    <a class="docs-home docs-link" href={docsPath('', locale)}>
+      {text.navDocs}
+    </a>
+    <DocsSearch locale={locale} />
+    <nav aria-label={text.navPrimary}>
+      <a href={home}>{docs.home}</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href={repositoryUrl}>GitHub</a>
+    </nav>
+    <button
+      class="theme js-only"
+      type="button"
+      aria-label={text.themeToggle}
+      title={text.themeToggle}
+    >
+      <LucideIcon name="sun" />
+      <LucideIcon name="moon" />
+    </button>
+    <button
+      class="docs-menu burger"
+      type="button"
+      aria-expanded="false"
+      aria-controls="docs-nav"
+      aria-label={text.navMenu}
+      inert
+    >
+      <span></span>
+    </button>
+  </div>
+</header>
