@@ -8,7 +8,13 @@ import { docsText } from '@/i18n/docs';
 import { messages } from '@/i18n/messages';
 import { actionFallback, referenceLabel } from '@/i18n/reference';
 import { paired } from '@/lib/docs';
-import { actionDocFor, localizedPages, pagePath, type DocEntry } from '@/lib/docs-pages';
+import {
+  actionDocFor,
+  indexDescription,
+  localizedPages,
+  pagePath,
+  type DocEntry,
+} from '@/lib/docs-pages';
 
 // /docs is the introduction; every other page sits at /docs/<id>.
 export const getStaticPaths = (async () => {
@@ -39,7 +45,7 @@ const fallback = action && actionFallback(action, locale);
   locale={locale}
   slug={slug}
   title={title}
-  description={description}
+  description={indexDescription(entry)}
   path={path}
   headings={headings}
 >
