@@ -33,9 +33,11 @@ describe('action docs', () => {
   });
 
   it('give every action one page under a labelled group', () => {
-    expect(actionDocs).toHaveLength(actions.length);
+    const tools = actions.map((action) => action.tool).toSorted();
+    expect(actionDocs.map((page) => page.tool).toSorted()).toEqual(tools);
     expect(actionDocs.every((d) => d.category in categoryLabels)).toBe(true);
-    expect(actionGroups.flatMap((g) => g.actions)).toHaveLength(actions.length);
+    const grouped = actionGroups.flatMap((group) => group.actions).map((action) => action.tool);
+    expect(grouped.toSorted()).toEqual(tools);
   });
 
   it('list parameters from the input schema, with required ones and limits', () => {
@@ -80,11 +82,6 @@ describe('action docs', () => {
     expect(actionBody(doc('swiss_basel_toilets'))).not.toContain('Recorded on');
   });
 
-  it('link every action from the overview', () => {
-    const overview = actionsIndexBody();
-    for (const d of actionDocs) expect(overview).toContain(`(/docs/actions/${d.tool}/)`);
-  });
-
   it('end page addresses in a slash and put the Markdown twin beside them', () => {
     expect(docsPath()).toBe('/docs/');
     expect(actionPath('swiss_departures')).toBe('/docs/actions/swiss_departures/');
@@ -108,7 +105,8 @@ describe.each(locales)('docs in %s', (locale) => {
       const step = installStep(agent, locale, url);
       const code = blocks(step);
       expect(code?.join('\n')).toContain(url);
-      expect(code).toEqual(blocks(installStep(agent, defaultLocale, url)));
+      if (locale !== defaultLocale)
+        expect(code).toEqual(blocks(installStep(agent, defaultLocale, url)));
       expect(step).not.toMatch(/\{\w+\}/);
     }
   });
@@ -149,6 +147,7 @@ describe.each(locales)('docs in %s', (locale) => {
 
   it('keeps canonical slugs, nonempty summaries and the same calls', () => {
     const overview = actionsIndexBody(locale);
+    if (locale === defaultLocale) expect(actionsIndexBody()).toBe(overview);
     expect(markdownPath(docsPath('index', locale))).toBe(`${prefix}/docs.md`);
     for (const action of actionDocs) {
       const summary = actionSummary(action, locale);

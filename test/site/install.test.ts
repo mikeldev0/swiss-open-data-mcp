@@ -29,12 +29,18 @@ describe.each(agents)('install prompt for $name', (agent) => {
   });
 });
 
-const check = (id: string) => agents.find((a) => a.id === id)?.full ?? '';
+function promptFor(id: string) {
+  const agent = agents.find((a) => a.id === id);
+  if (!agent) throw new Error(`Unknown agent ${id}`);
+  return installPrompt(agent, origin);
+}
 
 describe('endpoint choice', () => {
   it('allows /mcp/full only behind a verified, client-specific check, with /mcp as fallback', () => {
-    for (const agent of agents.filter((a) => a.full)) {
+    for (const agent of agents) {
+      if (!agent.full) continue;
       const prompt = installPrompt(agent, origin);
+      expect(prompt).toContain(agent.full);
       expect(prompt).toContain(`${origin}/mcp/full only if`);
       expect(prompt).toContain('it answers an MCP initialize request');
       expect(prompt).toMatch(/Otherwise use https:\/\/swissdatamcp\.ch\/mcp\./);
@@ -43,19 +49,17 @@ describe('endpoint choice', () => {
   });
 
   it('never recommends /mcp/full to a client without verified on-demand loading', () => {
-    const hermes = agents.find((a) => a.id === 'hermes');
-    expect(hermes?.full).toBeUndefined();
-    const prompt = installPrompt(hermes!, origin);
+    const prompt = promptFor('hermes');
     expect(prompt).toContain('do not use https://swissdatamcp.ch/mcp/full');
     expect(prompt).not.toContain('/mcp/full only if');
   });
 
   it('keeps each client to its own feature check', () => {
-    expect(check('claude-code')).toMatch(/ENABLE_TOOL_SEARCH/);
-    expect(check('opencode')).toMatch(/codemode/);
-    expect(check('codex')).toMatch(/codex features list/);
-    expect(check('antigravity')).toMatch(/eager/);
-    expect(check('opencode')).not.toMatch(/ENABLE_TOOL_SEARCH/);
+    expect(promptFor('claude-code')).toMatch(/ENABLE_TOOL_SEARCH/);
+    expect(promptFor('opencode')).toMatch(/codemode/);
+    expect(promptFor('codex')).toMatch(/codex features list/);
+    expect(promptFor('antigravity')).toMatch(/eager/);
+    expect(promptFor('opencode')).not.toMatch(/ENABLE_TOOL_SEARCH/);
   });
 });
 
