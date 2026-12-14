@@ -1,14 +1,11 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { sources } from '@/mcp/catalog';
 import { call, connect, noUpstream } from '@test/helpers';
 
 describe('source discovery through the registered MCP tool', () => {
   let client: Awaited<ReturnType<typeof connect>>;
-  beforeAll(async () => {
+  beforeEach(async () => {
     client = await connect(noUpstream);
-  });
-  afterAll(async () => {
-    await client.close();
   });
   async function find(args: Record<string, unknown> = {}) {
     const res = await call(client, 'swiss_find_sources', args);
@@ -61,6 +58,8 @@ describe('source discovery through the registered MCP tool', () => {
 
   it('returns five by default; browse lists all; filters stay active', async () => {
     expect(await find()).toHaveLength(5);
+    const live = await find({ live_only: true });
+    expect(live.map((source) => source.status)).toEqual(Array(5).fill('live'));
     expect(await find({ query: 'data' })).toHaveLength(5);
     expect((await find({ query: 'data', browse: true })).length).toBeGreaterThan(5);
     expect(await find({ browse: true })).toHaveLength(sources.length);

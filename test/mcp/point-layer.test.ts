@@ -1,4 +1,4 @@
-import { expect, it, onTestFinished, vi } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { call, connect } from '@test/helpers';
 import fixtures from '@test/fixtures/federal-point-layers.json';
 
@@ -31,9 +31,7 @@ it.each(cases)(
     const fixture = fixtures[layer];
     const fetcher = vi.fn<typeof fetch>(async () => Response.json(fixture.body));
     const lite = await connect(fetcher);
-    onTestFinished(() => lite.close());
     const full = await connect(fetcher, 'full');
-    onTestFinished(() => full.close());
     const params = { layer, ...point };
     const gateway = await call(lite, 'swiss_query_source', {
       source: 'geo-layers',
@@ -61,7 +59,6 @@ it('distinguishes invalid input, no matches and missing attributes', async () =>
     .mockResolvedValueOnce(Response.json({ results: [] }))
     .mockResolvedValueOnce(Response.json({ results: [{ attributes: {} }] }));
   const client = await connect(fetcher, 'full');
-  onTestFinished(() => client.close());
   const invoke = (layer: string) => call(client, 'swiss_map_layer_at_point', { ...point, layer });
   expect((await invoke('not_in_the_allowlist')).isError).toBe(true);
   expect(fetcher).not.toHaveBeenCalled();

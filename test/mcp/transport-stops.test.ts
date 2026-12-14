@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createApi } from '@/mcp/http';
+import { ZodError } from 'zod';
+import { createApi, InputError } from '@/mcp/http';
 import type { Operation } from '@/mcp/sources/operation';
 import { stopOperations } from '@/mcp/sources/transport-stops';
 
@@ -111,20 +112,23 @@ describe('transport stop operations', () => {
   });
 
   it.each([
-    ['departures', { station: 'Bern', datetime: '2027-02-29 08:00' }],
-    ['departures', { station: 'Bern', datetime: '2026-12-11 24:00' }],
-    ['departures', { station: 'Bern', datetime: '2026-12-11T08:00Z' }],
-    ['departures', { station: 'Bern', transportations: ['teleport'] }],
-    ['station_events', { station: 'Bern', id: '8507000', type: 'arrival' }],
-    ['station_events', { type: 'departure' }],
-    ['locations', { query: 'Bern', latitude: 46.9, longitude: 7.4 }],
-    ['locations', { latitude: 47.1 }],
-    ['locations', { latitude: 47.1, longitude: 8.5, type: 'poi' }],
-    ['locations', { query: 'Bern', type: 'anything' }],
-    ['locations', { query: 'Bern', where: 'arbitrary upstream filter' }],
-  ] as const)('rejects invalid %s input without making an upstream request', async (name, args) => {
-    const tool = use(name, {});
-    await expect(tool.call(args)).rejects.toBeDefined();
-    expect(tool.fetcher).not.toHaveBeenCalled();
-  });
+    ['departures', { station: 'Bern', datetime: '2027-02-29 08:00' }, ZodError],
+    ['departures', { station: 'Bern', datetime: '2026-12-11 24:00' }, ZodError],
+    ['departures', { station: 'Bern', datetime: '2026-12-11T08:00Z' }, ZodError],
+    ['departures', { station: 'Bern', transportations: ['teleport'] }, ZodError],
+    ['station_events', { station: 'Bern', id: '8507000', type: 'arrival' }, InputError],
+    ['station_events', { type: 'departure' }, InputError],
+    ['locations', { query: 'Bern', latitude: 46.9, longitude: 7.4 }, InputError],
+    ['locations', { latitude: 47.1 }, InputError],
+    ['locations', { latitude: 47.1, longitude: 8.5, type: 'poi' }, InputError],
+    ['locations', { query: 'Bern', type: 'anything' }, ZodError],
+    ['locations', { query: 'Bern', where: 'arbitrary upstream filter' }, ZodError],
+  ] as const)(
+    'rejects invalid %s input %o before contacting the provider',
+    async (name, args, error) => {
+      const tool = use(name, {});
+      await expect(tool.call(args)).rejects.toThrow(error);
+      expect(tool.fetcher).not.toHaveBeenCalled();
+    },
+  );
 });

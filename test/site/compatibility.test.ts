@@ -32,8 +32,10 @@ describe.each(locales)('installer compatibility (%s)', (locale) => {
     }
     for (const agent of agents) {
       const prompt = html
-        .split(`data-agent="${agent.id}"`)
-        .find((part) => part.includes(`id="prompt-${agent.id}"`));
+        .split('data-agent="')
+        .find(
+          (part) => part.startsWith(`${agent.id}"`) && part.includes(`id="prompt-${agent.id}"`),
+        );
       expect(prompt).toContain(agent.tested ? text.supportTested : text.supportDocumented);
       if (agent.docs) expect(prompt).toContain(`href="${agent.docs}"`);
     }

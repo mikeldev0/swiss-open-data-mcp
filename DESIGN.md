@@ -81,12 +81,6 @@ components:
     textColor: '{colors.ground-dark}'
     rounded: '{rounded.control}'
     padding: '10px 14px'
-  agent-chip:
-    textColor: '{colors.muted-dark}'
-    rounded: '{rounded.pill}'
-  agent-chip-selected:
-    backgroundColor: '{colors.ink-dark}'
-    textColor: '{colors.ground-dark}'
   card:
     backgroundColor: '{colors.panel-dark}'
     rounded: '{rounded.card}'
@@ -114,10 +108,10 @@ Rules:
   Don't:
 - Don't add eyebrow labels, gradient text or a hero metric band; counts read inline in a sentence.
 - Don't use red for anything except the mark, delays and selection.
-- Don't use brand logos for agents; use their names.
   Do:
-- Do show only data recorded from real calls, with its source and date.
+- Do pair each agent’s official logo with its name.
+- Do distinguish recorded examples from live results and show their source and date.
 - Do keep motion to entrances and icon micro-motions, and switch it all off under reduced motion.
 - Do derive every counter from the tested catalogue.
-  Components (8): Installer panel, Recorded chat card, Action row, Footer, Copy Install Prompt, Agent Chip, Freshness Tag, Recorded Chat Card
+  Components (8): Installer panel, Recorded Chat Card, Action row, Footer, Copy Install Prompt, Agent Picker, Freshness Tag, Reasoning and Tool State
   Full: .impeccable/design-full.md (read a section when you need its detail)

@@ -1,3 +1,6 @@
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import { handleMcp, type McpContext } from '@/mcp/handler';
+import { onTestFinished } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { z } from 'zod';
@@ -5,12 +8,24 @@ import type { Fetcher } from '@/mcp/http';
 import type { Profile } from '@/mcp/names';
 import { makeServer } from '@/mcp/server';
 
-/** An MCP client wired in memory to a server whose providers are mocked by `fetcher`. */
+/** Open an in-memory client for the current test and close it even on failure. */
 export async function connect(fetcher: Fetcher, profile: Profile = 'lite'): Promise<Client> {
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'test', version: '1' });
   await makeServer(fetcher, profile).connect(serverSide);
+  onTestFinished(() => client.close());
   await client.connect(clientSide);
+  return client;
+}
+
+export async function connectHttp(url: URL, context: McpContext & { fetcher: Fetcher }) {
+  const client = new Client({ name: 'private-client', version: '1' });
+  onTestFinished(() => client.close());
+  await client.connect(
+    new StreamableHTTPClientTransport(url, {
+      fetch: (input, init) => handleMcp(new Request(input, init), context),
+    }),
+  );
   return client;
 }
 

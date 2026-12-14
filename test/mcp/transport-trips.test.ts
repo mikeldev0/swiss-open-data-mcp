@@ -217,34 +217,28 @@ it.each(['lite', 'full'] as const)(
       .mockResolvedValueOnce(responseWith(connection))
       .mockResolvedValueOnce(Response.json(quote));
     const client = await connect(fetcher, profile);
-    try {
-      const direct = (await client.listTools()).tools.some(
-        ({ name }) => name === 'swiss_transport_fare',
-      );
-      expect(direct).toBe(profile === 'full');
-      const params = {
-        ...query,
-        date: '2026-12-14',
-        time: '12:00',
-        arrive_by: false,
-        transportations: ['train'],
-      };
-      const res = direct
-        ? await call(client, 'swiss_transport_fare', params)
-        : await call(client, 'swiss_query_source', {
-            source: 'transport',
-            operation: 'fare_for_itinerary',
-            params,
-          });
-      expect(res.structuredContent).toMatchObject({
-        data: { itinerary: summary, fare: { second_class: { full: 42, half_fare: 21 } } },
-        source: 'https://transport.opendata.ch/docs.html#fare',
-      });
-      expect(new URL(String(fetcher.mock.calls[0]?.[0])).searchParams.get('isArrivalTime')).toBe(
-        '0',
-      );
-    } finally {
-      await client.close();
-    }
+    const direct = (await client.listTools()).tools.some(
+      ({ name }) => name === 'swiss_transport_fare',
+    );
+    expect(direct).toBe(profile === 'full');
+    const params = {
+      ...query,
+      date: '2026-12-14',
+      time: '12:00',
+      arrive_by: false,
+      transportations: ['train'],
+    };
+    const res = direct
+      ? await call(client, 'swiss_transport_fare', params)
+      : await call(client, 'swiss_query_source', {
+          source: 'transport',
+          operation: 'fare_for_itinerary',
+          params,
+        });
+    expect(res.structuredContent).toMatchObject({
+      data: { itinerary: summary, fare: { second_class: { full: 42, half_fare: 21 } } },
+      source: 'https://transport.opendata.ch/docs.html#fare',
+    });
+    expect(new URL(String(fetcher.mock.calls[0]?.[0])).searchParams.get('isArrivalTime')).toBe('0');
   },
 );

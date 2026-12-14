@@ -1,12 +1,9 @@
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { counts } from '@/lib/facts';
-import { handleMcp } from '@/mcp/handler';
 import type { Fetcher } from '@/mcp/http';
 import { endpointPath, feedbackTool, type Profile } from '@/mcp/names';
 import { createTracer } from '@/mcp/telemetry';
-import { call, noUpstream } from '@test/helpers';
+import { call, noUpstream, connectHttp } from '@test/helpers';
 
 const config = {
   MCP_TELEMETRY: 'braintrust',
@@ -24,13 +21,11 @@ async function open(profile: Profile, exporter: Fetcher, env: unknown = config) 
     urls.push(String(input));
     return Response.json({ station: { name: 'private-result' }, stationboard: [] });
   };
-  const client = new Client({ name: 'private-client', version: '1' });
-  onTestFinished(() => client.close());
-  await client.connect(
-    new StreamableHTTPClientTransport(new URL(endpointPath[profile], 'https://test.example'), {
-      fetch: (input, init) => handleMcp(new Request(input, init), { profile, fetcher, tracer }),
-    }),
-  );
+  const client = await connectHttp(new URL(endpointPath[profile], 'https://test.example'), {
+    profile,
+    fetcher,
+    tracer,
+  });
   return { client, pending, urls };
 }
 

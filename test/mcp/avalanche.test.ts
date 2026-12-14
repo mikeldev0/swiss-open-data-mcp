@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { findActions } from '@/mcp/discovery';
 import { call, connect } from '@test/helpers';
 import fixture from '@test/fixtures/slf.json';
@@ -18,16 +18,13 @@ afterEach(() => {
 
 async function full(body: unknown, params = point) {
   const client = await connect(async () => Response.json(body), 'full');
-  onTestFinished(() => client.close());
   return call(client, tool, params);
 }
 
 it('extracts the same Davos warning on both profiles without sending coordinates to SLF', async () => {
   const provider = vi.fn(async (_url: RequestInfo | URL) => Response.json(fixture.body));
   const lite = await connect(provider);
-  onTestFinished(() => lite.close());
   const direct = await connect(provider, 'full');
-  onTestFinished(() => direct.close());
   const gateway = await call(lite, 'swiss_query_source', {
     source: 'slf',
     operation: 'bulletin',
@@ -176,7 +173,6 @@ it.each(['2026-12-13T15:59:59Z', properties.nextUpdate, properties.validTime.end
 
 it('does not turn a provider failure into a danger rating', async () => {
   const client = await connect(async () => new Response(null, { status: 503 }), 'full');
-  onTestFinished(() => client.close());
   expect((await call(client, tool, point)).isError).toBe(true);
 });
 

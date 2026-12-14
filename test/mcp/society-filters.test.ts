@@ -20,7 +20,7 @@ describe('bounded provider filters', () => {
     expect(api.mock.calls[0]?.[1]).toEqual({ fromDate: '2025-01', toDate: '2025-02' });
     await expect(
       run(op, { currency: 'CHF', from_month: '2026-04', to_month: '2025-01' }, api),
-    ).rejects.toThrow();
+    ).rejects.toThrow('ordered range of up to 24 months');
     expect(api).toHaveBeenCalledTimes(1);
   });
   it('keeps negative day-ahead prices in statistics without claiming future intervals as current', async () => {
@@ -39,7 +39,10 @@ describe('bounded provider filters', () => {
     expect(
       summarizePrices({ unix_seconds: [Date.now() / 1000 + 86400], price: [0], unit: 'EUR/MWh' }),
     ).toMatchObject({ latest: null, min: 0 });
-    await expect(run(op, { start: '2025-04-04' }, api)).rejects.toThrow();
+    await expect(run(op, { start: '2025-04-04' }, api)).rejects.toThrow(
+      'Specify both start and end',
+    );
+    expect(api).toHaveBeenCalledTimes(1);
   });
   it('counts both endpoints of the 31-day electricity window', async () => {
     const api = vi.fn().mockResolvedValue({ unix_seconds: [], price: [], unit: 'EUR/MWh' });
