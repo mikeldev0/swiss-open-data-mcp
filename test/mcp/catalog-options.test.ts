@@ -40,24 +40,20 @@ describe('catalogue parameters', () => {
         result: { results: [{ name: 'example', title: 'Example' }] },
       });
     }, 'full');
-    try {
-      const result = await call(client, 'swiss_catalog_search', {
-        portal: 'swiss',
-        query: 'test:*',
-        organization: 'sbb',
-        tag: 'open data',
-        offset: 5,
-      });
-      expect(upstream?.searchParams.get('start')).toBe('5');
-      expect(upstream?.searchParams.get('fq')).toBe('organization:"sbb" AND tags:"open data"');
-      expect(upstream?.searchParams.get('q')).toBe('"test:*"');
-      expect(result.structuredContent?.data).toEqual([
-        expect.objectContaining({
-          metadata_link: 'https://opendata.swiss/api/3/action/package_show?id=example',
-        }),
-      ]);
-    } finally {
-      await client.close();
-    }
+    const result = await call(client, 'swiss_catalog_search', {
+      portal: 'swiss',
+      query: 'test:*',
+      organization: 'sbb',
+      tag: 'open data',
+      offset: 5,
+    });
+    expect(upstream?.searchParams.get('start')).toBe('5');
+    expect(upstream?.searchParams.get('fq')).toBe('organization:"sbb" AND tags:"open data"');
+    expect(upstream?.searchParams.get('q')).toBe('"test:*"');
+    expect(result.structuredContent?.data).toEqual([
+      expect.objectContaining({
+        metadata_link: 'https://opendata.swiss/api/3/action/package_show?id=example',
+      }),
+    ]);
   });
 });

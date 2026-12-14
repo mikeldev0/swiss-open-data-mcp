@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { call, connect } from '@test/helpers';
 
 const snapshot = [
@@ -21,24 +21,22 @@ describe('official public registers', () => {
       urls.push(url);
       return url.searchParams.has('zip') ? Response.json({ result: [] }) : new Response(snapshot);
     });
-    vi.useFakeTimers({ toFake: ['Date'] }).setSystemTime(new Date(instant));
-    try {
-      const search = { source: 'municipalities', operation: 'search' };
-      const query = 'Zurich';
-      await call(client, 'swiss_query_source', { ...search, params: { query } });
-      await call(client, 'swiss_query_source', { ...search, params: { query, date: today } });
-      await call(client, 'swiss_query_source', {
-        source: 'openerz',
-        operation: 'waste_calendar',
-        params: { zip: '8001' },
-      });
-      expect(urls[0]?.searchParams.get('date')).toBe(fsoDate);
-      expect(urls[1]?.searchParams.get('date')).toBe(fsoDate);
-      expect(urls[2]?.searchParams.get('start')).toBe(today);
-    } finally {
+    onTestFinished(() => {
       vi.useRealTimers();
-      await client.close();
-    }
+    });
+    vi.useFakeTimers({ toFake: ['Date'] }).setSystemTime(new Date(instant));
+    const search = { source: 'municipalities', operation: 'search' };
+    const query = 'Zurich';
+    await call(client, 'swiss_query_source', { ...search, params: { query } });
+    await call(client, 'swiss_query_source', { ...search, params: { query, date: today } });
+    await call(client, 'swiss_query_source', {
+      source: 'openerz',
+      operation: 'waste_calendar',
+      params: { zip: '8001' },
+    });
+    expect(urls[0]?.searchParams.get('date')).toBe(fsoDate);
+    expect(urls[1]?.searchParams.get('date')).toBe(fsoDate);
+    expect(urls[2]?.searchParams.get('start')).toBe(today);
   });
 
   it('resolves a municipality at the chosen date, not the canton or district with the same name', async () => {
@@ -47,20 +45,16 @@ describe('official public registers', () => {
       urls.push(new URL(String(input)));
       return new Response(snapshot);
     });
-    try {
-      const result = await call(client, 'swiss_query_source', {
-        source: 'municipalities',
-        operation: 'search',
-        params: { query: 'Zurich', canton: 'ZH', bfs_code: '261', date: '2025-01-02' },
-      });
-      expect(urls[0]?.searchParams.get('date')).toBe('02-01-2025');
-      expect(result.structuredContent?.data).toEqual({
-        as_of: '2025-01-02',
-        municipalities: [{ name: 'Zürich', bfs_code: '261', canton: 'ZH', canton_name: 'Zürich' }],
-      });
-    } finally {
-      await client.close();
-    }
+    const result = await call(client, 'swiss_query_source', {
+      source: 'municipalities',
+      operation: 'search',
+      params: { query: 'Zurich', canton: 'ZH', bfs_code: '261', date: '2025-01-02' },
+    });
+    expect(urls[0]?.searchParams.get('date')).toBe('02-01-2025');
+    expect(result.structuredContent?.data).toEqual({
+      as_of: '2025-01-02',
+      municipalities: [{ name: 'Zürich', bfs_code: '261', canton: 'ZH', canton_name: 'Zürich' }],
+    });
   });
 
   it('filters the seismic catalogue, keeps unknown measurements unknown, and handles no events', async () => {
@@ -73,39 +67,33 @@ describe('official public registers', () => {
           )
         : new Response(null, { status: 404 });
     });
-    try {
-      const params = {
-        from_date: '2026-01-01',
-        to_date: '2026-01-10',
-        min_magnitude: 2.5,
-        bounds: [6, 46, 8, 47],
-        limit: 1,
-      };
-      const request = { source: 'earthquakes', operation: 'events', params };
-      const result = await call(client, 'swiss_query_source', request);
-      expect(urls[0]?.searchParams.get('minmagnitude')).toBe('2.5');
-      expect(urls[0]?.searchParams.get('minlongitude')).toBe('6');
-      expect(urls[0]?.searchParams.get('maxlatitude')).toBe('47');
-      expect(urls[0]?.searchParams.get('endtime')).toBe('2026-01-10T23:59:59.999Z');
-      expect(result.structuredContent?.data).toMatchObject([
-        {
-          time_utc: '2026-01-10T03:51:53.4Z',
-          magnitude: 2.8,
-          depth_km: null,
-          event_type: 'earthquake',
-        },
-      ]);
-      expect((await call(client, 'swiss_query_source', request)).structuredContent?.data).toEqual(
-        [],
-      );
-      const invalid = await call(client, 'swiss_query_source', {
-        ...request,
-        params: { ...params, from_date: '2020-01-01' },
-      });
-      expect(invalid.isError).toBe(true);
-      expect(urls).toHaveLength(2);
-    } finally {
-      await client.close();
-    }
+    const params = {
+      from_date: '2026-01-01',
+      to_date: '2026-01-10',
+      min_magnitude: 2.5,
+      bounds: [6, 46, 8, 47],
+      limit: 1,
+    };
+    const request = { source: 'earthquakes', operation: 'events', params };
+    const result = await call(client, 'swiss_query_source', request);
+    expect(urls[0]?.searchParams.get('minmagnitude')).toBe('2.5');
+    expect(urls[0]?.searchParams.get('minlongitude')).toBe('6');
+    expect(urls[0]?.searchParams.get('maxlatitude')).toBe('47');
+    expect(urls[0]?.searchParams.get('endtime')).toBe('2026-01-10T23:59:59.999Z');
+    expect(result.structuredContent?.data).toMatchObject([
+      {
+        time_utc: '2026-01-10T03:51:53.4Z',
+        magnitude: 2.8,
+        depth_km: null,
+        event_type: 'earthquake',
+      },
+    ]);
+    expect((await call(client, 'swiss_query_source', request)).structuredContent?.data).toEqual([]);
+    const invalid = await call(client, 'swiss_query_source', {
+      ...request,
+      params: { ...params, from_date: '2020-01-01' },
+    });
+    expect(invalid.isError).toBe(true);
+    expect(urls).toHaveLength(2);
   });
 });

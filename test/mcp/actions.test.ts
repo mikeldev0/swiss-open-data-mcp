@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { messages } from '@/i18n/messages';
 import { monthsAgo } from '@/mcp/sources/economy';
 import { call, connect, noUpstream } from '@test/helpers';
@@ -14,11 +14,8 @@ interface Card {
 
 describe('action finder', () => {
   let client: Awaited<ReturnType<typeof connect>>;
-  beforeAll(async () => {
+  beforeEach(async () => {
     client = await connect(noUpstream);
-  });
-  afterAll(async () => {
-    await client.close();
   });
   const find = async (query: string, limit?: number) =>
     (await call(client, 'swiss_find_actions', { query, ...(limit && { limit }) })).structuredContent
@@ -119,13 +116,9 @@ describe('action finder', () => {
 
   it('calls actions directly on the full profile', async () => {
     const full = await connect(noUpstream, 'full');
-    try {
-      const res = await call(full, 'swiss_find_actions', { query: 'accessible toilet Basel' });
-      const card = (res.structuredContent?.data as Card[] | undefined)?.[0];
-      expect(card?.call).toEqual({ tool: 'swiss_basel_toilets' });
-    } finally {
-      await full.close();
-    }
+    const res = await call(full, 'swiss_find_actions', { query: 'accessible toilet Basel' });
+    const card = (res.structuredContent?.data as Card[] | undefined)?.[0];
+    expect(card?.call).toEqual({ tool: 'swiss_basel_toilets' });
   });
 });
 
@@ -136,32 +129,28 @@ describe('Basel nearby actions', () => {
       urls.push(new URL(String(input)));
       return Response.json({ results: [] });
     }, 'full');
-    try {
-      const res = await call(client, 'swiss_basel_toilets', {
-        latitude: 47.5476,
-        longitude: 7.5896,
-      });
-      expect(res.isError).not.toBe(true);
-      expect(res.structuredContent).toMatchObject({
-        data: [],
-        source: 'https://data.bs.ch/explore/dataset/100031/',
-        coverage: expect.stringMatching(/Basel-Stadt/),
-        freshness: 'published',
-      });
-      expect(urls[0]?.hostname).toBe('data.bs.ch');
-      expect(urls[0]?.searchParams.get('where')).toBe(
-        "within_distance(geo_point_2d, geom'POINT(7.5896 47.5476)', 1000m) and typ = 'rollstuhlgängig'",
-      );
-      const injected = await call(client, 'swiss_basel_dog_areas', {
-        latitude: 47.55,
-        longitude: 7.59,
-        rule: "off_leash' or '1'='1",
-      });
-      expect(injected.isError).toBe(true);
-      expect(urls).toHaveLength(1);
-    } finally {
-      await client.close();
-    }
+    const res = await call(client, 'swiss_basel_toilets', {
+      latitude: 47.5476,
+      longitude: 7.5896,
+    });
+    expect(res.isError).not.toBe(true);
+    expect(res.structuredContent).toMatchObject({
+      data: [],
+      source: 'https://data.bs.ch/explore/dataset/100031/',
+      coverage: expect.stringMatching(/Basel-Stadt/),
+      freshness: 'published',
+    });
+    expect(urls[0]?.hostname).toBe('data.bs.ch');
+    expect(urls[0]?.searchParams.get('where')).toBe(
+      "within_distance(geo_point_2d, geom'POINT(7.5896 47.5476)', 1000m) and typ = 'rollstuhlgängig'",
+    );
+    const injected = await call(client, 'swiss_basel_dog_areas', {
+      latitude: 47.55,
+      longitude: 7.59,
+      rule: "off_leash' or '1'='1",
+    });
+    expect(injected.isError).toBe(true);
+    expect(urls).toHaveLength(1);
   });
 
   it('map records to plain fields with rounded distances', async () => {
@@ -180,21 +169,17 @@ describe('Basel nearby actions', () => {
         }),
       'full',
     );
-    try {
-      const res = await call(client, 'swiss_basel_dog_areas', { latitude: 47.55, longitude: 7.59 });
-      expect(res.structuredContent?.data).toEqual([
-        {
-          rule: 'eingezäuntes Freilauf-Hundeareal',
-          period: 'ganzjährig',
-          note: null,
-          latitude: 47.5556,
-          longitude: 7.5845,
-          distance_m: 987,
-        },
-      ]);
-    } finally {
-      await client.close();
-    }
+    const res = await call(client, 'swiss_basel_dog_areas', { latitude: 47.55, longitude: 7.59 });
+    expect(res.structuredContent?.data).toEqual([
+      {
+        rule: 'eingezäuntes Freilauf-Hundeareal',
+        period: 'ganzjährig',
+        note: null,
+        latitude: 47.5556,
+        longitude: 7.5845,
+        distance_m: 987,
+      },
+    ]);
   });
 });
 
@@ -216,30 +201,22 @@ describe('Zürich toilets', () => {
         ],
       });
     }, 'full');
-    try {
-      const res = await call(client, 'swiss_zurich_toilets', {
-        latitude: 47.3664,
-        longitude: 8.54,
-      });
-      const data = res.structuredContent?.data as { name: string; distance_m: number }[];
-      expect(data.map((t) => t.name)).toEqual(['Nearer', 'Near']);
-      expect(data[0]?.distance_m).toBeLessThan(data[1]?.distance_m ?? 0);
-      expect(urls[0]?.hostname).toBe('www.ogd.stadt-zuerich.ch');
-      expect(urls[0]?.searchParams.get('TYPENAME')).not.toContain('poi_zueriwc_view,');
-      expect(res.structuredContent?.coverage).toBe('City of Zürich only');
-    } finally {
-      await client.close();
-    }
+    const res = await call(client, 'swiss_zurich_toilets', {
+      latitude: 47.3664,
+      longitude: 8.54,
+    });
+    const data = res.structuredContent?.data as { name: string; distance_m: number }[];
+    expect(data.map((t) => t.name)).toEqual(['Nearer', 'Near']);
+    expect(data[0]?.distance_m).toBeLessThan(data[1]?.distance_m ?? 0);
+    expect(urls[0]?.hostname).toBe('www.ogd.stadt-zuerich.ch');
+    expect(urls[0]?.searchParams.get('TYPENAME')).not.toContain('poi_zueriwc_view,');
+    expect(res.structuredContent?.coverage).toBe('City of Zürich only');
   });
 
   it('reports an empty list when nothing is within the radius', async () => {
     const client = await connect(async () => Response.json({ features: [] }), 'full');
-    try {
-      const res = await call(client, 'swiss_zurich_toilets', { latitude: 47.37, longitude: 8.54 });
-      expect(res.structuredContent?.data).toEqual([]);
-    } finally {
-      await client.close();
-    }
+    const res = await call(client, 'swiss_zurich_toilets', { latitude: 47.37, longitude: 8.54 });
+    expect(res.structuredContent?.data).toEqual([]);
   });
 });
 
@@ -267,21 +244,17 @@ describe('SNB actions', () => {
         operation: 'exchange_rates',
         params: { currency, months: 1 },
       });
-    try {
-      expect((await rate('eur')).structuredContent?.data).toEqual([
-        { month: '2026-11', chf: 0.91978, per: 1 },
-      ]);
-      expect((await rate('JPY')).structuredContent?.data).toEqual([
-        { month: '2026-11', chf: 0.53, per: 100 },
-      ]);
-      const unknown = await rate('XYZ');
-      expect(unknown.isError).toBe(true);
-      expect(unknown.content[0]?.text).toMatch(/does not publish/);
-      failing = true;
-      expect((await rate('EUR')).content[0]?.text).toBe('Provider HTTP 503');
-    } finally {
-      await client.close();
-    }
+    expect((await rate('eur')).structuredContent?.data).toEqual([
+      { month: '2026-11', chf: 0.91978, per: 1 },
+    ]);
+    expect((await rate('JPY')).structuredContent?.data).toEqual([
+      { month: '2026-11', chf: 0.53, per: 100 },
+    ]);
+    const unknown = await rate('XYZ');
+    expect(unknown.isError).toBe(true);
+    expect(unknown.content[0]?.text).toMatch(/does not publish/);
+    failing = true;
+    expect((await rate('EUR')).content[0]?.text).toBe('Provider HTTP 503');
   });
 
   it('joins the price index with annual inflation by month', async () => {
@@ -293,18 +266,14 @@ describe('SNB actions', () => {
         ],
       }),
     );
-    try {
-      const res = await call(client, 'swiss_query_source', {
-        source: 'snb',
-        operation: 'consumer_prices',
-        params: {},
-      });
-      expect(res.structuredContent?.data).toEqual([
-        { month: '2026-10', index: 101.68, inflation_percent: 1.456 },
-      ]);
-    } finally {
-      await client.close();
-    }
+    const res = await call(client, 'swiss_query_source', {
+      source: 'snb',
+      operation: 'consumer_prices',
+      params: {},
+    });
+    expect(res.structuredContent?.data).toEqual([
+      { month: '2026-10', index: 101.68, inflation_percent: 1.456 },
+    ]);
   });
 
   it('computes the first month of the window', () => {

@@ -1,14 +1,11 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { sources } from '@/mcp/catalog';
 import { call, connect, noUpstream } from '@test/helpers';
 
 describe('source discovery through the registered MCP tool', () => {
   let client: Awaited<ReturnType<typeof connect>>;
-  beforeAll(async () => {
+  beforeEach(async () => {
     client = await connect(noUpstream);
-  });
-  afterAll(async () => {
-    await client.close();
   });
   async function find(args: Record<string, unknown> = {}) {
     const res = await call(client, 'swiss_find_sources', args);

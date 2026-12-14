@@ -48,19 +48,15 @@ describe('Energy Charts price summary', () => {
       async () => Response.json({ unix_seconds: [null, 100], price: [100, null, 1], unit }),
       'full',
     );
-    try {
-      const result = await call(client, 'swiss_electricity_spot_price', {});
-      expect(result.isError).toBeFalsy();
-      expect(result.structuredContent?.data).toEqual({
-        unit,
-        latest: null,
-        min: null,
-        max: null,
-        mean: null,
-      });
-    } finally {
-      await client.close();
-    }
+    const result = await call(client, 'swiss_electricity_spot_price', {});
+    expect(result.isError).toBeFalsy();
+    expect(result.structuredContent?.data).toEqual({
+      unit,
+      latest: null,
+      min: null,
+      max: null,
+      mean: null,
+    });
   });
 
   it('summarizes large arrays without spreading arguments to min and max', () => {
@@ -84,23 +80,19 @@ describe('shared-mobility availability', () => {
       attributes: { ...sample.attributes, provider_name: `provider-${index}`, available },
     }));
     const client = await connect(async () => Response.json(vehicles), 'full');
-    try {
-      const result = await call(client, 'swiss_shared_mobility_nearby', {
-        ...fixture.args,
-        limit: 1,
-      });
-      expect(result.isError).toBeFalsy();
-      expect(result.structuredContent?.data).toEqual([
-        {
-          provider: 'provider-4',
-          vehicle: sample.attributes.vehicle_type,
-          available: true,
-          latitude: sample.geometry.y,
-          longitude: sample.geometry.x,
-        },
-      ]);
-    } finally {
-      await client.close();
-    }
+    const result = await call(client, 'swiss_shared_mobility_nearby', {
+      ...fixture.args,
+      limit: 1,
+    });
+    expect(result.isError).toBeFalsy();
+    expect(result.structuredContent?.data).toEqual([
+      {
+        provider: 'provider-4',
+        vehicle: sample.attributes.vehicle_type,
+        available: true,
+        latitude: sample.geometry.y,
+        longitude: sample.geometry.x,
+      },
+    ]);
   });
 });

@@ -24,27 +24,19 @@ describe.each(fixtures)('%s', (tool, { args, url, body }) => {
       requested.push(String(input));
       return new Response(body, { status: 200 });
     }, 'full');
-    try {
-      const res = await call(client, tool, args);
-      expect(res.isError, res.content[0]?.text).toBeFalsy();
-      expect(requested).toEqual([url]);
-      expect(res.structuredContent?.source).toMatch(/^https:\/\//);
-      expect(res.structuredContent?.coverage).toBeTruthy();
-      expect(res.structuredContent?.freshness).toBeTruthy();
-      expect(res.structuredContent?.data).toMatchSnapshot();
-    } finally {
-      await client.close();
-    }
+    const res = await call(client, tool, args);
+    expect(res.isError, res.content[0]?.text).toBeFalsy();
+    expect(requested).toEqual([url]);
+    expect(res.structuredContent?.source).toMatch(/^https:\/\//);
+    expect(res.structuredContent?.coverage).toBeTruthy();
+    expect(res.structuredContent?.freshness).toBeTruthy();
+    expect(res.structuredContent?.data).toMatchSnapshot();
   });
 
   it('reports a provider failure as an error', async () => {
     const client = await connect(async () => new Response('down', { status: 503 }), 'full');
-    try {
-      const res = await call(client, tool, args);
-      expect(res.isError).toBe(true);
-      expect(res.content[0]?.text).toContain('503');
-    } finally {
-      await client.close();
-    }
+    const res = await call(client, tool, args);
+    expect(res.isError).toBe(true);
+    expect(res.content[0]?.text).toContain('503');
   });
 });
