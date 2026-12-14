@@ -1173,6 +1173,9 @@ h1 span::selection {
   .burger:not([inert]) {
     display: block;
   }
+  .top:has(.burger[aria-expanded='true']) {
+    background: var(--bg);
+  }
   .burger[inert] {
     visibility: hidden;
   }
