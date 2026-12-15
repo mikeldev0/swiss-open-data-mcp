@@ -65,7 +65,7 @@ export const pointLayerOperation = operation(
         geometryType: 'esriGeometryPoint',
         layers: `all:${selected.id}`,
         sr: 4326,
-        tolerance: 5,
+        tolerance: 0,
         mapExtent: [
           longitude - halfExtent,
           latitude - halfExtent,

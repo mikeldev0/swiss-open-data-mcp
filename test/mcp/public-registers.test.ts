@@ -39,23 +39,26 @@ describe('official public registers', () => {
     expect(urls[2]?.searchParams.get('start')).toBe(today);
   });
 
-  it('resolves a municipality at the chosen date, not the canton or district with the same name', async () => {
-    const urls: URL[] = [];
-    const client = await connect(async (input) => {
-      urls.push(new URL(String(input)));
-      return new Response(snapshot);
-    });
-    const result = await call(client, 'swiss_query_source', {
-      source: 'municipalities',
-      operation: 'search',
-      params: { query: 'Zurich', canton: 'ZH', bfs_code: '261', date: '2025-01-02' },
-    });
-    expect(urls[0]?.searchParams.get('date')).toBe('02-01-2025');
-    expect(result.structuredContent?.data).toEqual({
-      as_of: '2025-01-02',
-      municipalities: [{ name: 'Zürich', bfs_code: '261', canton: 'ZH', canton_name: 'Zürich' }],
-    });
-  });
+  it.each(['261', '0261'])(
+    'resolves municipality code %s at the chosen date, not a similarly named district',
+    async (bfs_code) => {
+      const urls: URL[] = [];
+      const client = await connect(async (input) => {
+        urls.push(new URL(String(input)));
+        return new Response(snapshot);
+      });
+      const result = await call(client, 'swiss_query_source', {
+        source: 'municipalities',
+        operation: 'search',
+        params: { query: 'Zurich', canton: 'ZH', bfs_code, date: '2025-01-02' },
+      });
+      expect(urls[0]?.searchParams.get('date')).toBe('02-01-2025');
+      expect(result.structuredContent?.data).toEqual({
+        as_of: '2025-01-02',
+        municipalities: [{ name: 'Zürich', bfs_code: '261', canton: 'ZH', canton_name: 'Zürich' }],
+      });
+    },
+  );
 
   it('filters the seismic catalogue, keeps unknown measurements unknown, and handles no events', async () => {
     const urls: URL[] = [];

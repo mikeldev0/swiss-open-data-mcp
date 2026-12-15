@@ -539,11 +539,11 @@ const summaries: Translations = {
     es: 'Busca fechas de recogida de residuos por código postal o municipio de OpenERZ, incluido Zúrich.',
   },
   swiss_food_product: {
-    de: 'Name, Marke, Nutri-Score und Nährwerte je 100 g per Barcode abrufen. Allergene auf der Packung prüfen.',
-    fr: 'Retrouver par code-barres le nom, la marque, le Nutri-Score et les nutriments pour 100 g. Vérifier les allergènes sur l’étiquette.',
-    it: 'Cerca con il codice a barre nome, marca, Nutri-Score e nutrienti per 100 g. Verifica gli allergeni sull’etichetta.',
-    rm: 'Tschertga cun il code da stritgs num, marca, Nutri-Score e substanzas nutritivas per 100 g. Controllescha ils allergens sin l’etichetta.',
-    es: 'Consulta por código de barras el nombre, marca, Nutri-Score y nutrientes por 100 g. Comprueba los alérgenos en la etiqueta.',
+    de: 'Name, Marke, Nutri-Score und Nährwerte je 100 g oder 100 ml per Barcode abrufen. Allergene auf der Packung prüfen.',
+    fr: 'Retrouver par code-barres le nom, la marque, le Nutri-Score et les nutriments pour 100 g ou 100 ml. Vérifier les allergènes sur l’étiquette.',
+    it: 'Cerca con il codice a barre nome, marca, Nutri-Score e nutrienti per 100 g o 100 ml. Verifica gli allergeni sull’etichetta.',
+    rm: 'Tschertga cun il code da stritgs num, marca, Nutri-Score e substanzas nutritivas per 100 g u 100 ml. Controllescha ils allergens sin l’etichetta.',
+    es: 'Consulta por código de barras el nombre, marca, Nutri-Score y nutrientes por 100 g o 100 ml. Comprueba los alérgenos en la etiqueta.',
   },
   swiss_alemannic_wikipedia: {
     de: 'Artikel in der alemannischen Wikipedia suchen.',
@@ -1060,21 +1060,27 @@ const terms: Translations = {
     rm: '0 è l’emprima pagina; valurs negativas per uras precedentas',
     es: '0 es la primera página; los negativos buscan horarios anteriores',
   },
-  '1-based result position in this fresh search': {
-    de: 'Position in der neuen Suche, ab 1',
-    fr: 'Position dans cette nouvelle recherche à partir de 1',
-    it: 'Posizione nella nuova ricerca a partire da 1',
-    rm: 'Posiziun en la nova tschertga a partir dad 1',
-    es: 'Posición del resultado en la nueva búsqueda, empezando en 1',
+  '1-based result position. Without an ID, selects a fresh result on the first page.': {
+    de: 'Position des Ergebnisses ab 1. Ohne ID stammt der Treffer aus einer neuen Suche auf der ersten Seite.',
+    fr: 'Position du résultat à partir de 1. Sans identifiant, sélectionne un résultat de la première page d’une nouvelle recherche.',
+    it: 'Posizione del risultato a partire da 1. Senza ID, seleziona un risultato della prima pagina di una nuova ricerca.',
+    rm: 'Posiziun dal resultat a partir dad 1. Senza ID vegn selecziunà in resultat da l’emprima pagina d’ina nova tschertga.',
+    es: 'Posición del resultado, desde 1. Sin ID, selecciona un resultado de la primera página de una nueva búsqueda.',
   },
-  'When quoting a previously shown result, copy its exact itinerary_id to avoid pricing a different route':
-    {
-      de: 'Für einen früheren Treffer die exakte itinerary_id übernehmen, damit dieselbe Route bepreist wird',
-      fr: 'Pour un trajet déjà affiché, recopier son itinerary_id exact afin de conserver le même trajet',
-      it: 'Per un risultato già mostrato, copia l’itinerary_id esatto per evitare di quotare un altro percorso',
-      rm: 'Per in resultat gia mussà copiescha l’itinerary_id exact per evitar in auter traject',
-      es: 'Para cotizar un resultado anterior copia su itinerary_id exacto y evita obtener el precio de otra ruta',
-    },
+  'Limit from the connections search (3 if omitted there). Required on a nonzero page.': {
+    de: 'Limit aus der Verbindungssuche (3 ohne Angabe). Pflicht, wenn page ungleich 0 ist.',
+    fr: 'Limite de la recherche de trajets (3 par défaut). Obligatoire si page est différent de 0.',
+    it: 'Limite della ricerca dei collegamenti (3 se omesso). Obbligatorio se page è diverso da 0.',
+    rm: 'Limit da la tschertga da colliaziuns (3 senza indicaziun). Obligatori sche page n’è betg 0.',
+    es: 'Límite de la búsqueda de trayectos (3 si no lo indicaste). Obligatorio si page no es 0.',
+  },
+  'Itinerary ID from the connections result. Required on a nonzero page.': {
+    de: 'Itinerary-ID aus der Verbindungssuche. Pflicht, wenn page ungleich 0 ist.',
+    fr: 'Identifiant du trajet issu de la recherche. Obligatoire si page est différent de 0.',
+    it: 'ID dell’itinerario restituito dalla ricerca. Obbligatorio se page è diverso da 0.',
+    rm: 'ID dal traject or dal resultat da tschertga. Obligatori sche page n’è betg 0.',
+    es: 'ID de itinerario devuelto por la búsqueda. Obligatorio si page no es 0.',
+  },
   'ID published by sharedmobility.ch, e.g. dott_zurich.': {
     de: 'Bei sharedmobility.ch veröffentlichte ID, z. B. dott_zurich.',
     fr: 'ID publié par sharedmobility.ch, p. ex. dott_zurich.',
