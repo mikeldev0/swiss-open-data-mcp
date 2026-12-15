@@ -39,6 +39,7 @@ const toolOutput = z.object({
     .object({
       source: z.string(),
       data: z.unknown(),
+      attribution: z.string().optional(),
       coverage: z.string().optional(),
       freshness: z.enum(['live', 'published', 'estimated']).optional(),
     })

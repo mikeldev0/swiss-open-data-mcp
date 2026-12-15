@@ -43,7 +43,7 @@ const pluginToolTitles = new Map([
 
 const instructions: Record<ServerProfile, string> = {
   plugin:
-    'Cite each source, coverage and freshness. Include observation times. Measurements are not forecasts.',
+    'Cite each source, coverage and freshness. Preserve the attribution as written. Include observation times. Measurements are not forecasts.',
   lite: [
     'Swiss data queries are read-only.',
     'Core tools cover places, public transport and open-data catalogues.',

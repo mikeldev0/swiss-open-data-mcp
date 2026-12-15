@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { sources } from '@/mcp/catalog';
 import { adapters } from '@/mcp/sources';
 import { call, connect, noUpstream } from '@test/helpers';
+import recorded from '@test/fixtures/providers.json';
 
 describe('catalogue', () => {
   it('has unique ids and HTTPS citation links', () => {
@@ -59,6 +60,22 @@ describe('gateway tools', () => {
       /swiss_describe_source/,
     );
     expect(urls).toHaveLength(1);
+  });
+
+  it('keeps the ortsnamen ID but credits both federal gazetteer layers', async () => {
+    const { args, body } = recorded.swiss_place_names;
+    const client = await connect(async () => new Response(body));
+    const result = await call(client, 'swiss_query_source', {
+      source: 'ortsnamen',
+      operation: 'search',
+      params: args,
+    });
+    expect(result.structuredContent).toMatchObject({
+      source: 'https://docs.geo.admin.ch/access-data/search.html',
+      attribution: expect.stringMatching(
+        /swissNAMES3D.*swisstopo.*Federal Office of Transport.*haltestellen-des-offentlichen-verkehrs/,
+      ),
+    });
   });
 
   it('parse the MeteoSwiss CSV for one station', async () => {

@@ -30,7 +30,7 @@
             },
             {
               "description": "Find gazetteer entries",
-              "prompt": "List up to three Swiss place names containing Rigi from the swisstopo gazetteer.",
+              "prompt": "List up to three Swiss place names containing Rigi from the Swiss federal gazetteer.",
               "tools_triggered": "swiss_place_names",
               "expected_behavior": "Return at most three matching named features with coordinates and the gazetteer source."
             },

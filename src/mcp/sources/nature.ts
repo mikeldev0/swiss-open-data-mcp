@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { avalancheBulletin } from '@/mcp/sources/avalanche';
-import { nearestStations } from '@/mcp/sources/weather-stations';
+import { meteoSwissCredit, nearestStations } from '@/mcp/sources/weather-stations';
 import { InputError } from '@/mcp/http';
 import { coords, isoDate, resultLimit, term } from '@/mcp/schema';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
@@ -76,6 +76,7 @@ export const nature: Record<string, SourceOperations> = {
     current: operation(
       {
         tool: 'swiss_weather_now',
+        attribution: `${meteoSwissCredit} Latest available observations (VQHA80.csv), not forecasts. Fields selected and renamed by this server. Check time_utc.`,
         description: 'Latest 10-minute weather measurements at a MeteoSwiss station.',
         coverage: 'Switzerland, MeteoSwiss automatic stations',
         freshness: 'live',

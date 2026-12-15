@@ -103,10 +103,11 @@ export function createApi(fetcher: Fetcher, forecast?: Api['forecast']): Api {
   );
 }
 
-/** Where the data applies and how current it is, sent with each action's result. */
+/** Coverage, freshness and any required source credit sent with an action result. */
 export interface Provenance {
   coverage: string;
   freshness: string;
+  attribution?: string;
 }
 
 /** Wraps provider data with its citation link (and provenance), as text and structured content. */

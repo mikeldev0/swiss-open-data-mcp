@@ -36,9 +36,11 @@ it('only exposes the reviewed read-only tools, even with a tracer configured', a
     variables: ['temperature_c'],
   });
   expect(result.structuredContent).toMatchObject({
-    source: expect.stringMatching(/^https:/),
+    source: 'https://opendatadocs.meteoswiss.ch/a-data-groundbased/a1-automatic-weather-stations',
+    attribution: expect.stringMatching(/^Source: MeteoSwiss .*CC BY 4\.0.*VQHA80\.csv/),
     data: { station: 'SMA', temperature_c: 5.1, time_utc: '202612102310' },
   });
+  expect(JSON.parse(result.content[0]!.text)).toEqual(result.structuredContent);
   const extra = await call(client, 'swiss_weather_now', {
     station: 'SMA',
     telemetry: { intent: 'lookup' },
@@ -53,4 +55,19 @@ it('only exposes the reviewed read-only tools, even with a tracer configured', a
   expect(fetcher).toHaveBeenCalledTimes(1);
   expect(tracer.observe).not.toHaveBeenCalled();
   expect(tracer.send).not.toHaveBeenCalled();
+});
+
+it('credits the requested geoportal layer without assigning a publisher to ambiguous hits', async () => {
+  const client = await connectHttp(new URL(remote.url), {
+    profile: 'plugin',
+    fetcher: async () => Response.json({ results: [] }),
+  });
+  const localities = await call(client, 'swiss_geo_search', { query: 'Bern' });
+  expect(localities.structuredContent?.attribution).toBe(
+    'swissBOUNDARIES3D (municipalities): Federal Office of Topography swisstopo (https://www.swisstopo.admin.ch/en/landscape-model-swissboundaries3d)',
+  );
+  const names = await call(client, 'swiss_geo_search', { query: 'Bern', kind: 'place_names' });
+  expect(names.structuredContent?.attribution).toMatch(
+    /Possible sources: swissNAMES3D.*Federal Office of Transport/,
+  );
 });

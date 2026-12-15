@@ -9,6 +9,8 @@ interface Station {
   canton: string;
   distance_m: number;
 }
+export const meteoSwissCredit =
+  'Source: MeteoSwiss (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).';
 const stationUrl = 'https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/ogd-smn_meta_stations.csv';
 
 function readStations(csv: string, location: Point): Station[] {
@@ -46,7 +48,7 @@ export const nearestStations = operation(
       'Find the nearest MeteoSwiss automatic weather stations and codes to use for observations.',
     coverage: 'Switzerland, MeteoSwiss automatic station catalogue',
     freshness: 'published',
-    citation: 'https://opendatadocs.meteoswiss.ch/a-data-groundbased/a1-automatic-weather-stations',
+    attribution: `${meteoSwissCredit} Station metadata (ogd-smn_meta_stations.csv). Distances calculated by this server. Not all stations report current observations.`,
   },
   {
     ...coords,
