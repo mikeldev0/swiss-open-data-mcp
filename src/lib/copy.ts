@@ -18,21 +18,33 @@ function report(button: HTMLButtonElement, feedback: HTMLElement | null, copied:
     feedback.textContent = (copied ? dataset['copiedMsg'] : dataset['selectedMsg']) ?? '';
 }
 
+type CopyField = HTMLInputElement | HTMLTextAreaElement;
+const isField = (target: HTMLElement): target is CopyField =>
+  target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
+
+function selectSource(target: HTMLElement): void {
+  if (!isField(target)) {
+    getSelection()?.selectAllChildren(target);
+    return;
+  }
+  // The page Markdown is a field in a dialog; reveal it before selecting.
+  const dialog = target.closest('dialog');
+  if (dialog && !dialog.open) dialog.showModal();
+  target.focus();
+  target.select();
+}
+
 async function copy(button: HTMLButtonElement, feedback: HTMLElement | null): Promise<void> {
   const target = document.getElementById(button.dataset['copy'] ?? '');
   if (!target) return;
-  const field = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
   try {
-    await navigator.clipboard.writeText(field ? target.value : (target.textContent ?? ''));
+    await navigator.clipboard.writeText(
+      isField(target) ? target.value : (target.textContent ?? ''),
+    );
     report(button, feedback, true);
   } catch {
     // Clipboard access can be refused; select the text so the user can copy it.
-    if (field) {
-      target.focus();
-      target.select();
-    } else {
-      getSelection()?.selectAllChildren(target);
-    }
+    selectSource(target);
     report(button, feedback, false);
   }
 }

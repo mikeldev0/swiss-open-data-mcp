@@ -24,3 +24,5 @@ Les données communales concernent uniquement leur territoire, par exemple Bâle
 ## Citation
 
 Citez `source` et précisez l’actualité des données. Chaque fournisseur conserve sa licence et ses conditions. Vérifiez les départs auprès de la source avant de voyager.
+
+Si `attribution` est présent, reproduisez sa valeur sans la modifier.

@@ -20,7 +20,7 @@ const aliases: Readonly<Record<string, string>> = {
     'altitude|height|höhe|adresse|indirizzo|altitudine|dirección|altitud|adressas|autezza',
   'geo-layers': 'radon|solar roof|solardach|toit solaire|tetto solare|tejado solar',
   'energy-charts':
-    'spot price|electricity price|strompreis|prix électricité|prezzo elettricità|precio electricidad',
+    'spot price|electricity price|strompreis|prix électricité|prezzo elettricità|precio electricidad|precio de la electricidad',
   zefix:
     'zefix|company|companies|commercial register|legal name|uid|handelsregister|firmenname|firma|unternehmen|registre du commerce|raison sociale|entreprise|registro di commercio|ragione sociale|azienda|register da commerzi|interpresa|registro mercantil|razón social|empresa',
   parliament: 'parliamentary motion|parlament|parlement|parlamento|moción',
@@ -30,7 +30,8 @@ const aliases: Readonly<Record<string, string>> = {
   openfoodfacts:
     'barcode|nutrition label|strichcode|code barres|codice barre|código barras|products alimentars',
   gbif: 'species observations|arten|espèces|specie|especies|observaziuns da spezias',
-  openerz: 'waste collection|abfallkalender|collecte déchets|raccolta rifiuti|recogida basura',
+  openerz:
+    'waste collection|abfallkalender|collecte déchets|raccolta rifiuti|recogida basura|recogida de basura',
   'opendata-swiss':
     'national datasets|datenkatalog|catalogue national|catalogo nazionale|catálogo nacional|catalogs da datas avertas',
 };
@@ -64,7 +65,7 @@ const actionAliases: Readonly<Record<string, string>> = {
   swiss_transport_locations:
     'station id|stop id|nearby stops|nearest station|nearest stop|gare la plus proche|nächste haltestelle|parada más cercana|stazione più vicina',
   swiss_departures:
-    'train|trains|timetable|departure|departures|bus schedule|zugabfahrten|fahrplan|abfahrten|nächster zug|wann fährt|abfahrtstafel|horaire train|départs|orario treni|partenze treno|prossime partenze|salidas de tren|horario autobús|próximas salidas|próximo tren|tren',
+    'train|trains|timetable|departure|departures|bus schedule|zugabfahrten|fahrplan|abfahrten|nächster zug|wann fährt|abfahrtstafel|horaire train|départs|orario treni|partenze treno|prossime partenze|salidas de tren|horario autobús|próximas salidas|próximo tren|trenes salen|tren',
   swiss_transport_connections:
     'connection|connections|train journey|route from|train from|train to|how do i get from|comment aller de|comment se rendre de|come arrivo da|wie komme ich von|verbindung|itinéraire|correspondance|collegamento|itinerario|conexión|cómo llego de|cómo voy de|come vado da|co vegn jau da|traffic public',
   swiss_basel_toilets: toiletTerms,
@@ -83,7 +84,7 @@ const actionAliases: Readonly<Record<string, string>> = {
     'weather|temperature now|how warm|wie warm|il fait combien|quanto fa caldo|qué temperatura',
   swiss_river_stations: 'gauging station|gauging stations|river station|river stations',
   swiss_river_latest:
-    'how warm is the aare|aare temperature|wie warm ist die aare|temperatura del río|water temperature|river flow|river level|abfluss|pegel|wassertemperatur|débit rivière|niveau rivière|portata fiume|livello fiume|caudal río|nivel río',
+    'how warm is the aare|aare temperature|wie warm ist die aare|temperatura del río|water temperature|river flow|river level|abfluss|pegel|wassertemperatur|débit rivière|niveau rivière|portata fiume|livello fiume|caudal río|caudal del río|nivel río|nivel del río',
   swiss_postal_codes: 'postcode|postcodes|postal code|zip code|plz|npa|cap',
   swiss_geo_search: 'geocode|geocoding|address lookup|find address|find an address|street address',
   swiss_elevation: 'elevation|altitude|height above sea level|höhe über meer',
@@ -116,9 +117,13 @@ const aliasSourceByAction: Readonly<Record<string, string>> = {
   swiss_species_count: 'gbif',
   swiss_sun_times: 'sun',
 };
+// Recognize common out-of-scope cities for local-only amenities, not a general gazetteer.
 const localPlaces: Readonly<Record<string, string>> = {
-  basel: 'basel|basle|bâle|basilea',
+  basel: 'basel|basle|bâle|basilea|riehen|bettingen',
   zurich: 'zürich|züri|zuerich|zurigo|turitg',
+  bern: 'bern|berne|berna',
+  geneva: 'geneva|genève|genf|ginebra|ginevra',
+  lausanne: 'lausanne|lausana|losanna',
 };
 const localScopeBySource: Readonly<Record<string, string>> = {
   basel: 'basel',

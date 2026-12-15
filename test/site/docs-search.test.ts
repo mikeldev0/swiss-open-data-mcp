@@ -38,6 +38,15 @@ describe('docs search', () => {
     ]);
   });
 
+  it('accepts punctuation and partial words without matching inside unrelated words', () => {
+    const train = page('Horarios de trenes suizos');
+    const river = page('swiss_river_stations', { description: 'Busca por nombre, río o lago.' });
+    const localized = [train, river];
+    expect(searchDocs(localized, '¿Río?')).toEqual([river]);
+    expect(searchDocs(localized, 'río,')).toEqual([river]);
+    expect(searchDocs(localized, 'swiss_river_sta')).toEqual([river]);
+  });
+
   it('finds pages by heading or parameter and needs every word', () => {
     expect(searchDocs(pages, 'limit').map((p) => p.title)).toEqual([
       'Limits and errors',

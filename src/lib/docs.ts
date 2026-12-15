@@ -153,12 +153,12 @@ export const actionGroups = Object.entries(categoryLabels)
   .filter((group) => group.actions.length > 0);
 
 /** Prefer recorded arguments, then a worked example, then typed placeholders. */
-function exampleArguments(doc: ActionDoc): Record<string, unknown> {
+function callArguments(doc: ActionDoc) {
   const example = doc.recording?.input ?? actionGuidance[doc.tool]?.input;
-  if (example) return example;
-  return Object.fromEntries(
-    doc.params.filter((p) => p.required).map((p) => [p.name, `<${p.type}>`]),
-  );
+  if (example) return { args: example, template: false };
+  const required = doc.params.filter((p) => p.required);
+  const args = Object.fromEntries(required.map((p) => [p.name, `<${p.type}>`]));
+  return { args, template: required.length > 0 };
 }
 
 export const jsonBlock = (value: unknown) =>
@@ -184,7 +184,7 @@ function paramsSection(doc: ActionDoc, locale: Locale): string {
 }
 
 function callSection(doc: ActionDoc, text: DocsText): string {
-  const args = exampleArguments(doc);
+  const { args, template } = callArguments(doc);
   const direct = jsonBlock({ name: doc.tool, arguments: args });
   const gateway = jsonBlock({
     name: queryTool,
@@ -194,9 +194,14 @@ function callSection(doc: ActionDoc, text: DocsText): string {
   const lite = (doc.core ? text.core : text.gateway)
     .replace('{lite}', endpointPath.lite)
     .replace('{describe}', describeTool);
-  return [`## ${text.call}`, directLabel, direct, lite, ...(doc.core ? [] : [gateway])].join(
-    '\n\n',
-  );
+  return [
+    `## ${text.call}`,
+    ...(template ? [text.callTemplate] : []),
+    directLabel,
+    direct,
+    lite,
+    ...(doc.core ? [] : [gateway]),
+  ].join('\n\n');
 }
 
 export function recordingSection({ recording }: ActionDoc, locale: Locale): string {

@@ -11,23 +11,37 @@ export interface SearchEntry {
 }
 
 // Let "Zürich" and "Zurich" match, including keyboards without accents.
-const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+const normalize = (value: string) =>
+  value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replaceAll('ß', 'ss')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+
+const tokens = (value: string) => value.split(' ').filter(Boolean);
 
 /** A page's searchable text, lowercased once, with the weight of each field. */
-function haystack(entry: SearchEntry): { bareTitle: string; fields: [string, number][] } {
+function haystack(entry: SearchEntry): { bareTitle: string; fields: [string[], number][] } {
   const title = normalize(entry.title);
   return {
-    bareTitle: title.replace(/^swiss_/, ''),
+    bareTitle: title.replace(/^swiss /, ''),
     fields: [
-      [title, 10],
-      [normalize(entry.terms.join(' ')), 4],
-      [normalize(entry.description), 2],
-      [normalize(entry.section), 1],
+      [tokens(title), 10],
+      [tokens(normalize(entry.terms.join(' '))), 4],
+      [tokens(normalize(entry.description)), 2],
+      [tokens(normalize(entry.section)), 1],
     ],
   };
 }
 
 const haystacks = new WeakMap<SearchEntry, ReturnType<typeof haystack>>();
+
+function matchWord(field: string[], word: string, weight: number): number {
+  if (field.includes(word)) return 2 * weight;
+  return field.some((token) => token.startsWith(word)) ? weight : 0;
+}
 
 /** The sum of field weights for every word, or 0 when one word is missing from the page. */
 function pageScore(entry: SearchEntry, words: string[]): number {
@@ -36,7 +50,7 @@ function pageScore(entry: SearchEntry, words: string[]): number {
   let total = 0;
   for (const word of words) {
     const score = text.fields.reduce(
-      (sum, [field, weight]) => (field.includes(word) ? sum + weight : sum),
+      (sum, [field, weight]) => sum + matchWord(field, word, weight),
       0,
     );
     if (score === 0) return 0;
@@ -48,7 +62,7 @@ function pageScore(entry: SearchEntry, words: string[]): number {
 
 /** Pages containing every word of the query, best first; reading order breaks ties. */
 export function searchDocs(entries: SearchEntry[], query: string, limit = 8): SearchEntry[] {
-  const words = normalize(query).split(/\s+/).filter(Boolean);
+  const words = tokens(normalize(query));
   if (words.length === 0) return entries.slice(0, limit);
   return entries
     .map((entry, order) => ({ entry, order, score: pageScore(entry, words) }))

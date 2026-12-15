@@ -1,5 +1,10 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import {
+  ListToolsRequestSchema,
+  ToolSchema,
+  type CallToolResult,
+  type Tool,
+} from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { version } from '@root/package.json';
 import { directoryTools, isDirectoryProfile, type DirectoryProfile } from '@/mcp/directory';
@@ -70,6 +75,19 @@ function tracerNotice(tracer?: Tracer) {
   return notice;
 }
 
+function registerOpenAiDiscovery(
+  server: McpServer,
+  profile: ServerProfile,
+  definitions: (() => Tool)[],
+): void {
+  if (profile !== 'plugin') return;
+  // The SDK advertises draft-07 tuples by default; the directory needs prefixItems.
+  // Replace discovery only. The SDK still validates calls with the registered schema.
+  server.server.setRequestHandler(ListToolsRequestSchema, () => ({
+    tools: definitions.map((definition) => definition()),
+  }));
+}
+
 /** One stateless server per request. */
 export function makeServer(
   fetcher: Fetcher = fetch,
@@ -85,25 +103,33 @@ export function makeServer(
     { instructions: instructions[profile] + tracerNotice(tracer) },
   );
   const names: string[] = [];
+  const openAiTools: (() => Tool)[] = [];
   const tool: Registry['tool'] = (name, description, inputSchema, handler) => {
     names.push(name);
+    // Widened so the SDK's conditional callback type resolves; handler keeps the precise type.
+    const schema = z.strictObject({
+      ...(inputSchema as z.ZodRawShape),
+      ...(directory ? {} : { telemetry: telemetrySchema }),
+    });
+    const annotations = {
+      ...(reviewed ? { title: reviewed.get(name)?.title } : {}),
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: !closedWorldTools.has(name),
+    };
+    if (profile === 'plugin')
+      openAiTools.push(() => ({
+        name,
+        description,
+        annotations,
+        inputSchema: ToolSchema.shape.inputSchema.parse(
+          z.toJSONSchema(schema, { target: 'draft-2020-12', io: 'input' }),
+        ),
+      }));
     server.registerTool(
       name,
-      {
-        description,
-        // Widened so the SDK's conditional callback type resolves; handler keeps the precise type.
-        inputSchema: z.strictObject({
-          ...(inputSchema as z.ZodRawShape),
-          ...(directory ? {} : { telemetry: telemetrySchema }),
-        }),
-        annotations: {
-          ...(reviewed ? { title: reviewed.get(name)?.title } : {}),
-          readOnlyHint: true,
-          destructiveHint: false,
-          idempotentHint: true,
-          openWorldHint: !closedWorldTools.has(name),
-        },
-      },
+      { description, inputSchema: schema, annotations },
       async ({ telemetry, ...args }) => {
         const start = Date.now();
         let result: CallToolResult;
@@ -129,6 +155,7 @@ export function makeServer(
   const registry: Registry = { tool, api: createApi(fetcher, forecast), server };
   if (directory) {
     for (const { action } of directoryTools[profile].values()) registerAction(registry, action);
+    registerOpenAiDiscovery(server, profile, openAiTools);
     return server;
   }
   for (const action of listedActions[profile]) registerAction(registry, action);

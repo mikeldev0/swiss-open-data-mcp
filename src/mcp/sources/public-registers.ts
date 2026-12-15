@@ -54,8 +54,11 @@ function searchCommunes(
 ) {
   const index = new Map(rows.map((row) => [row.id, row]));
   const name = normalize(filter.query ?? '');
+  const bfsCode = filter.bfs_code?.padStart(4, '0');
   return rows
-    .filter((row) => row.level === '3' && (!filter.bfs_code || row.bfs === filter.bfs_code))
+    .filter(
+      (row) => row.level === '3' && (bfsCode === undefined || row.bfs.padStart(4, '0') === bfsCode),
+    )
     .map((row) => ({ row, canton: cantonOf(row, index) }))
     .filter(
       ({ row, canton }) =>
