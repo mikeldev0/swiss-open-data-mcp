@@ -46,7 +46,6 @@ const links = [
       ))}
     </div>
   </details>
-  <pre id="page-markdown" hidden>{markdown}</pre>
 </div>
 
 <dialog class="docs-sheet copy-sheet" aria-label={text.more}>
@@ -60,6 +59,24 @@ const links = [
       <small>{hint}</small>
     </a>
   ))}
+  <form method="dialog">
+    <button>{text.cancel}</button>
+  </form>
+</dialog>
+
+<dialog
+  class="copy-fallback"
+  aria-labelledby="copy-fallback-title"
+  aria-describedby="copy-fallback-help"
+>
+  <h2 id="copy-fallback-title">{text.copyMarkdown}</h2>
+  <p id="copy-fallback-help">{text.selectedMsg}</p>
+  <textarea
+    id="page-markdown"
+    readonly
+    rows="8"
+    aria-labelledby="copy-fallback-title"
+  >{markdown}</textarea>
   <form method="dialog">
     <button>{text.cancel}</button>
   </form>

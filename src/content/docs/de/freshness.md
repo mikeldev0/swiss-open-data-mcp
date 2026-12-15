@@ -24,3 +24,5 @@ Lokale Quellen gelten nur für ihr Gebiet, etwa Basel-Stadt oder die Stadt Züri
 ## Quellen zitieren
 
 Nenne bei jeder Antwort `source` und die Aktualität der Daten. Es gelten Lizenz und Bedingungen des Anbieters. Prüfe Abfahrten vor der Reise direkt an der Quelle.
+
+Falls vorhanden, gib `attribution` unverändert wieder.

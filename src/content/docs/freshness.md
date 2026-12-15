@@ -24,3 +24,5 @@ Coverage says where the data applies. Municipal sources cover only their city, s
 ## Citing
 
 Cite `source` with each answer and say how fresh it is. Data keeps each provider's licence and terms; check the original source before relying on live departures.
+
+If present, preserve `attribution` as written.

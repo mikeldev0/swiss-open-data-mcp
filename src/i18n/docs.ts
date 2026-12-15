@@ -35,7 +35,7 @@ const en = {
   newAction: 'New action',
   allActions: 'All actions',
   overviewDescription:
-    'Browse Swiss public data by topic. Each action lists its source, parameters and an example request.',
+    'Browse Swiss public data by topic. Each action lists its source, parameters and a request example or template.',
   overview:
     "{count} actions, each tested against its public provider. Every page is generated from the server's own catalogue.",
   coreTool: 'Core tool on /mcp and /mcp/full',
@@ -49,6 +49,8 @@ const en = {
   required: 'Required',
   details: 'Details',
   call: 'Call it',
+  callTemplate:
+    'Request template: replace the placeholders with valid values of the types listed above before running it.',
   direct: 'On `{full}` it is its own tool (`tools/call`):',
   core: 'On `{lite}` it is a core tool too, called the same way.',
   gateway: 'On `{lite}` call it through the gateway. `{describe}` returns the same schema.',
@@ -61,7 +63,7 @@ const en = {
   gatewayName: 'Gateway name',
   result: 'Result',
   resultText:
-    'Every result is `{ "source", "data", "coverage", "freshness" }`. Cite `source` and say how fresh the data is.',
+    'Every result includes `{ "source", "data", "coverage", "freshness" }`. Cite `source` and say how fresh the data is. If present, preserve `attribution` as written.',
   action: 'Action',
   tool: 'Tool',
   answers: 'What it answers',
@@ -127,6 +129,8 @@ export const docsText: Record<Locale, DocsText> = {
     required: 'Pflichtfeld',
     details: 'Details',
     call: 'Aufruf',
+    callTemplate:
+      'Anfragevorlage: Ersetze die Platzhalter vor dem Aufruf durch gültige Werte der oben aufgeführten Typen.',
     direct: 'Auf `{full}` gibt es ein eigenes Werkzeug (`tools/call`):',
     core: 'Auf `{lite}` lässt sich dieses Basiswerkzeug gleich aufrufen.',
     gateway:
@@ -140,7 +144,7 @@ export const docsText: Record<Locale, DocsText> = {
     gatewayName: 'Name im Gateway',
     result: 'Ergebnis',
     resultText:
-      'Jedes Ergebnis enthält `{ "source", "data", "coverage", "freshness" }`. Nenne `source` und gib an, wie aktuell die Daten sind.',
+      'Jedes Ergebnis enthält `{ "source", "data", "coverage", "freshness" }`. Nenne `source` und gib an, wie aktuell die Daten sind. Falls vorhanden, gib `attribution` unverändert wieder.',
     action: 'Aktion',
     tool: 'Werkzeug',
     answers: 'Was sie liefert',
@@ -202,6 +206,8 @@ export const docsText: Record<Locale, DocsText> = {
     required: 'Obligatoire',
     details: 'Détails',
     call: 'Appel',
+    callTemplate:
+      'Modèle de requête : avant l’appel, remplacez les valeurs fictives par des valeurs valides des types indiqués ci-dessus.',
     direct: 'Sur `{full}`, utilisez l’outil dédié (`tools/call`) :',
     core: 'Sur `{lite}`, cet outil de base s’appelle de la même façon.',
     gateway: 'Sur `{lite}`, passez par la passerelle. `{describe}` renvoie le même schéma.',
@@ -214,7 +220,7 @@ export const docsText: Record<Locale, DocsText> = {
     gatewayName: 'Nom dans la passerelle',
     result: 'Résultat',
     resultText:
-      'Chaque résultat contient `{ "source", "data", "coverage", "freshness" }`. Citez `source` et précisez l’actualité des données.',
+      'Chaque résultat contient `{ "source", "data", "coverage", "freshness" }`. Citez `source` et précisez l’actualité des données. Si `attribution` est présent, reproduisez sa valeur sans la modifier.',
     action: 'Action',
     tool: 'Outil',
     answers: 'Ce qu’elle fournit',
@@ -275,6 +281,8 @@ export const docsText: Record<Locale, DocsText> = {
     required: 'Obbligatorio',
     details: 'Dettagli',
     call: 'Chiamata',
+    callTemplate:
+      'Modello di richiesta: prima della chiamata, sostituisci i segnaposto con valori validi dei tipi indicati sopra.',
     direct: 'Su `{full}` usa lo strumento dedicato (`tools/call`):',
     core: 'Su `{lite}` è uno strumento di base e si usa allo stesso modo.',
     gateway: 'Su `{lite}` usa il gateway. `{describe}` restituisce lo stesso schema.',
@@ -287,7 +295,7 @@ export const docsText: Record<Locale, DocsText> = {
     gatewayName: 'Nome nel gateway',
     result: 'Risultato',
     resultText:
-      'Ogni risultato contiene `{ "source", "data", "coverage", "freshness" }`. Cita `source` e indica quanto sono aggiornati i dati.',
+      'Ogni risultato contiene `{ "source", "data", "coverage", "freshness" }`. Cita `source` e indica quanto sono aggiornati i dati. Se presente, riporta `attribution` senza modifiche.',
     action: 'Azione',
     tool: 'Strumento',
     answers: 'Cosa restituisce',
@@ -348,6 +356,8 @@ export const docsText: Record<Locale, DocsText> = {
     required: 'Obligatoric',
     details: 'Detagls',
     call: 'Clom',
+    callTemplate:
+      'Model da dumonda: remplazza ils substituts cun valurs validas dals tips inditgads survart avant la clamada.',
     direct: 'Sin `{full}` dovra l’agen utensil (`tools/call`):',
     core: 'Sin `{lite}` clomas ti quest utensil da basa en la medema moda.',
     gateway: 'Sin `{lite}` dovra il gateway. `{describe}` returna il medem schema.',
@@ -360,7 +370,7 @@ export const docsText: Record<Locale, DocsText> = {
     gatewayName: 'Num en il gateway',
     result: 'Resultat',
     resultText:
-      'Mintga resultat cuntegna `{ "source", "data", "coverage", "freshness" }`. Inditgescha `source` e quant actualas che las datas èn.',
+      'Mintga resultat cuntegna `{ "source", "data", "coverage", "freshness" }`. Inditgescha `source` e quant actualas che las datas èn. Sche `attribution` è avant maun, inditgescha la valur senza midar ella.',
     action: 'Acziun',
     tool: 'Utensil',
     answers: 'Tge ch’ella furnescha',
@@ -421,6 +431,8 @@ export const docsText: Record<Locale, DocsText> = {
     required: 'Obligatorio',
     details: 'Detalles',
     call: 'Cómo ejecutarla',
+    callTemplate:
+      'Plantilla de solicitud: antes de ejecutarla, sustituye los marcadores por valores válidos de los tipos indicados arriba.',
     direct: 'En `{full}` usa la herramienta directamente (`tools/call`):',
     core: 'En `{lite}` es una herramienta básica y se invoca igual.',
     gateway: 'En `{lite}` usa la pasarela. `{describe}` devuelve el mismo esquema.',
@@ -433,7 +445,7 @@ export const docsText: Record<Locale, DocsText> = {
     gatewayName: 'Nombre en la pasarela',
     result: 'Resultado',
     resultText:
-      'Cada resultado contiene `{ "source", "data", "coverage", "freshness" }`. Cita `source` e indica si los datos están actualizados.',
+      'Cada resultado contiene `{ "source", "data", "coverage", "freshness" }`. Cita `source` e indica si los datos están actualizados. Si se incluye `attribution`, conserva su contenido tal cual.',
     action: 'Acción',
     tool: 'Herramienta',
     answers: 'Qué devuelve',

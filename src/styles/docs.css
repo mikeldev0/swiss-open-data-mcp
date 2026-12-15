@@ -579,6 +579,24 @@ body:has(dialog[open]) .to-top {
   height: 18px;
   color: var(--muted);
 }
+.copy-fallback {
+  width: min(36rem, calc(100vw - 32px));
+  max-width: none;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.copy-fallback textarea {
+  width: 100%;
+  max-height: 45dvh;
+  font: 16px var(--mono);
+  margin-block: 12px;
+}
+.copy-fallback::backdrop {
+  background: rgb(0 0 0 / 38%);
+}
 .copy-sheet small {
   color: var(--muted);
   font-size: 13px;

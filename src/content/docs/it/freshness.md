@@ -24,3 +24,5 @@ Le fonti locali riguardano solo il loro territorio, come Basilea Città o la cit
 ## Come citare
 
 Indica `source` e il grado di aggiornamento in ogni risposta. Restano valide le licenze e le condizioni dei fornitori. Prima di partire verifica le partenze alla fonte.
+
+Se presente, riporta `attribution` senza modifiche.

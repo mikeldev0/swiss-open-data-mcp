@@ -24,3 +24,5 @@ Los datos municipales solo cubren su ámbito local, como Basilea-Ciudad o la ciu
 ## Cómo citar
 
 Incluye `source` y la actualidad en cada respuesta. Cada proveedor conserva su licencia y sus condiciones. Comprueba las salidas en la fuente original antes de viajar.
+
+Si se incluye `attribution`, conserva su contenido tal cual.
