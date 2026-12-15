@@ -1,4 +1,5 @@
 import { ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { McpError } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { sources } from '@/mcp/catalog';
 import { result, toolError } from '@/mcp/http';
@@ -6,6 +7,7 @@ import type { Registry } from '@/mcp/server';
 import { term } from '@/mcp/schema';
 import { findActions, findSources } from '@/mcp/discovery';
 import { adapters, listedActions, type Action } from '@/mcp/sources';
+import type { Operation } from '@/mcp/sources/operation';
 import {
   describeTool,
   findActionsTool,
@@ -16,8 +18,12 @@ import {
 } from '@/mcp/names';
 
 const catalogue = 'Swiss Open Data MCP catalogue';
+const resourceNotFound = -32002; // MCP resources/read error code, not exposed by the SDK.
 const sourceIds = sources.map((s) => s.id) as [string, ...string[]];
 const categories = [...new Set(sources.map((s) => s.category))] as [string, ...string[]];
+
+const citation = (operation: Operation, source: string) =>
+  operation.citation ?? sources.find((s) => s.id === source)?.url ?? catalogue;
 
 /** Each source with its operation schemas, sent only when a client asks for that source. */
 const described = new Map<string, ReturnType<typeof withOperations>>();
@@ -30,6 +36,7 @@ function withOperations(source: (typeof sources)[number]) {
       description: op.description,
       coverage: op.coverage,
       freshness: op.freshness,
+      source_url: citation(op, source.id),
       params: z.toJSONSchema(op.input, { io: 'input' }),
     })),
   };
@@ -54,15 +61,13 @@ function registerResources({ server }: Registry): void {
       }),
     }),
     { description: 'One Swiss data source and its operations', mimeType: 'application/json' },
-    (uri, { id }) => ({
-      contents: [
-        {
-          uri: uri.href,
-          mimeType: 'application/json',
-          text: JSON.stringify(describeSource(String(id))),
-        },
-      ],
-    }),
+    (uri, { id }) => {
+      const source = describeSource(String(id));
+      if (!source) throw new McpError(resourceNotFound, 'Resource not found', { uri: uri.href });
+      return {
+        contents: [{ uri: uri.href, mimeType: 'application/json', text: JSON.stringify(source) }],
+      };
+    },
   );
   server.registerPrompt(
     'explore_swiss_data',
@@ -81,13 +86,11 @@ function registerResources({ server }: Registry): void {
   );
 }
 
-const sourceUrl = (id: string) => sources.find((s) => s.id === id)?.url ?? catalogue;
-const citation = (action: Action) => action.citation ?? sourceUrl(action.source);
 async function runAction(action: Action, api: Registry['api'], params: Record<string, unknown>) {
   const data = await action.run(api, params);
   const { coverage, freshness, attribution: credit } = action;
   const attribution = typeof credit === 'function' ? credit(params) : credit;
-  return result(citation(action), data, {
+  return result(citation(action, action.source), data, {
     coverage,
     freshness,
     ...(attribution && { attribution }),
@@ -127,7 +130,7 @@ export function registerActionFinder({ tool }: Registry, profile: Profile): void
           coverage: action.coverage,
           freshness: action.freshness,
           source: sources.find((s) => s.id === action.source)?.name,
-          source_url: citation(action),
+          source_url: citation(action, action.source),
           call: howToCall(action, profile),
         })),
       ),
