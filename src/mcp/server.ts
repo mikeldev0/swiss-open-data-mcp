@@ -1,5 +1,10 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import {
+  ListToolsRequestSchema,
+  ToolSchema,
+  type CallToolResult,
+  type Tool,
+} from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { version } from '@root/package.json';
 import { createApi, InputError, toolError, type Api, type Fetcher } from '@/mcp/http';
@@ -89,25 +94,33 @@ export function makeServer(
     { instructions: instructions[profile] + tracerNotice(tracer) },
   );
   const names: string[] = [];
+  const directoryTools: (() => Tool)[] = [];
   const tool: Registry['tool'] = (name, description, inputSchema, handler) => {
     names.push(name);
+    // Widened so the SDK's conditional callback type resolves; the handler keeps the precise type.
+    const schema = z.strictObject({
+      ...(inputSchema as z.ZodRawShape),
+      ...(profile === 'plugin' ? {} : { telemetry: telemetrySchema }),
+    });
+    const annotations = {
+      ...(profile === 'plugin' ? { title: pluginToolTitles.get(name) } : {}),
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: !closedWorldTools.has(name),
+    };
+    if (profile === 'plugin')
+      directoryTools.push(() => ({
+        name,
+        description,
+        annotations,
+        inputSchema: ToolSchema.shape.inputSchema.parse(
+          z.toJSONSchema(schema, { target: 'draft-2020-12', io: 'input' }),
+        ),
+      }));
     server.registerTool(
       name,
-      {
-        description,
-        // Widened so the SDK's conditional callback type resolves; handler keeps the precise type.
-        inputSchema: z.strictObject({
-          ...(inputSchema as z.ZodRawShape),
-          ...(profile === 'plugin' ? {} : { telemetry: telemetrySchema }),
-        }),
-        annotations: {
-          ...(profile === 'plugin' ? { title: pluginToolTitles.get(name) } : {}),
-          readOnlyHint: true,
-          destructiveHint: false,
-          idempotentHint: true,
-          openWorldHint: !closedWorldTools.has(name),
-        },
-      },
+      { description, inputSchema: schema, annotations },
       async ({ telemetry, ...args }) => {
         const start = Date.now();
         let result: CallToolResult;
@@ -136,7 +149,14 @@ export function makeServer(
       ? actions.filter((a) => pluginToolTitles.has(a.tool))
       : listedActions[profile];
   for (const action of exposed) registerAction(registry, action);
-  if (profile === 'plugin') return server;
+  if (profile === 'plugin') {
+    // The SDK advertises draft-07 tuples by default; the directory needs prefixItems.
+    // Replace discovery only. The SDK still validates tool calls with the registered schema.
+    server.server.setRequestHandler(ListToolsRequestSchema, () => ({
+      tools: directoryTools.map((definition) => definition()),
+    }));
+    return server;
+  }
   registerCatalog(registry);
   registerActionFinder(registry, profile);
   if (profile === 'lite') registerGateway(registry);
