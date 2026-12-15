@@ -44,9 +44,10 @@ const makeModel = (timeseries: ReturnType<typeof sample>[]) => ({
     timeseries,
   },
 });
-function open(profile: Profile, fetcher: typeof fetch) {
+function open(profile: Profile | 'claude', fetcher: typeof fetch) {
   const cache = new ForecastCache(memoryCache(), fetcher);
-  return connectHttp(new URL(endpointPath[profile], 'https://swiss-mcp.test'), {
+  const path = profile === 'claude' ? '/mcp/claude' : endpointPath[profile];
+  return connectHttp(new URL(path, 'https://swiss-mcp.test'), {
     profile,
     fetcher,
     forecast: cache.read.bind(cache),
@@ -58,7 +59,7 @@ it('finds forecast rather than an observation for a future Swiss weather questio
   );
   expect(findActions('current weather at station BER', 1)[0]?.tool).toBe('swiss_weather_now');
 });
-it.each(['lite', 'full'] as const)(
+it.each(['lite', 'full', 'claude'] as const)(
   'reports exact local hours and units through %s Streamable HTTP',
   async (profile) => {
     vi.setSystemTime(new Date('2026-10-24T21:00:00Z'));
@@ -72,7 +73,7 @@ it.each(['lite', 'full'] as const)(
     const client = await open(profile, upstream);
     const ask = (hour: number, end_hour?: number) => {
       const params = { locality: 'Zürich', date: '2026-10-25', hour, end_hour };
-      return profile === 'full'
+      return profile !== 'lite'
         ? call(client, 'swiss_weather_forecast', params)
         : call(client, 'swiss_query_source', {
             source: 'met-norway',

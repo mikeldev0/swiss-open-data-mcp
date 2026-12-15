@@ -1,0 +1,47 @@
+Swiss Open Data | Claude connector privacy policy
+Operator: Mikel Echeverria
+Scope: https://swissdatamcp.ch/mcp/claude only
+
+This read-only endpoint does not require an account. It processes tool
+names, structured arguments and connection metadata to answer requests
+and limit abuse. Do not include private addresses, personal data or
+secrets; use public places and organisations for lookups.
+
+Cloudflare hosts the endpoint. The connecting IP address, which may be
+the caller service's address, is used for abuse limits in a 60-second
+window. Only the arguments needed to query each source are sent onward:
+
+- The Swiss federal geoportal receives geographical search terms,
+  filters or coordinates for geographic and elevation lookups. For
+  forecasts it resolves the supplied public municipality name. Trail
+  notices use the requested map bounds and language.
+- MET Norway receives rounded municipality coordinates. The service
+  caches provider forecasts by coordinates to respect usage limits;
+  the cache contains public model data, not account or chat information.
+- MeteoSwiss observations, station metadata and the City of Zürich
+  toilet locations and WSL SLF regional bulletins are fetched as public
+  datasets. Station selections
+  and coordinates for toilet and SLF queries are processed locally.
+  The SLF feed receives only the bulletin language.
+- OpenPLZ receives the postcode or locality filter and pagination.
+- The federal LINDAS service receives the business name or UID and
+  result limit to query the public Zefix extract.
+- Swiss Federal Office of Energy shared mobility receives coordinates,
+  radius and optional provider or vehicle filters.
+- Basel-Stadt receives coordinates, radius and accessibility filters
+  to locate public toilet facilities.
+- Sunrise-Sunset.org receives coordinates, date and timezone.
+- Fedlex receives the federal act number or ELI, and version or language
+  filters. ElCom through LINDAS receives the official municipality ID,
+  year and tariff category.
+
+The connector does not save a query history, read chat history or files,
+maintain accounts, send activity to Braintrust or accept feedback.
+Cloudflare, the respective data providers and Claude may separately
+process or retain information under their own policies. The rate-limit
+window is not a statement about their log retention periods.
+
+Disconnect the connector in Claude to stop future requests. Use
+Claude's controls to manage conversations. Contact the maintainer
+through https://github.com/mikeldev0/swiss-open-data-mcp/issues for
+privacy questions. Issues are public; do not include private details.

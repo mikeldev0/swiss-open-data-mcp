@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { version } from '@root/package.json';
+import { directoryTools, isDirectoryProfile, type DirectoryProfile } from '@/mcp/directory';
 import { createApi, InputError, toolError, type Api, type Fetcher } from '@/mcp/http';
 import {
   closedWorldTools,
@@ -10,7 +11,7 @@ import {
   gatewayTools,
   type Profile,
 } from '@/mcp/names';
-import { actions, listedActions } from '@/mcp/sources';
+import { listedActions } from '@/mcp/sources';
 import { registerFeedback, telemetrySchema, type Tracer } from '@/mcp/telemetry';
 import { registerCatalog } from '@/mcp/tools/catalog';
 import { registerAction, registerActionFinder, registerGateway } from '@/mcp/tools/gateway';
@@ -30,20 +31,13 @@ export interface Registry {
 /** Provider errors safe to show verbatim; anything else gets a generic message. */
 const publicError =
   /^Provider HTTP \d{3}$|^Provider response exceeds size limit$|^Result too large; lower the limit$/;
-export type ServerProfile = Profile | 'plugin';
-
-// Explicit opt-in: new catalogue actions must not silently expand the public plugin.
-const pluginToolTitles = new Map([
-  ['swiss_geo_search', 'Find Swiss localities and addresses'],
-  ['swiss_elevation', 'Look up ground elevation'],
-  ['swiss_place_names', 'Search the Swiss place name gazetteer'],
-  ['swiss_weather_stations_nearby', 'Find nearby MeteoSwiss stations'],
-  ['swiss_weather_now', 'Get the latest MeteoSwiss observations'],
-]);
+export type ServerProfile = Profile | DirectoryProfile;
 
 const instructions: Record<ServerProfile, string> = {
   plugin:
     'Cite each source, coverage and freshness. Preserve the attribution as written. Include observation times. Measurements are not forecasts.',
+  claude:
+    'Read-only queries of public datasets. Cite each source, coverage and freshness. Forecasts are estimates; local services apply only in the stated area.',
   lite: [
     'Swiss data queries are read-only.',
     'Core tools cover places, public transport and open-data catalogues.',
@@ -83,7 +77,9 @@ export function makeServer(
   configuredTracer?: Tracer,
   forecast?: Api['forecast'],
 ): McpServer {
-  const tracer = profile === 'plugin' ? undefined : configuredTracer;
+  const directory = isDirectoryProfile(profile);
+  const reviewed = directory ? directoryTools[profile] : undefined;
+  const tracer = directory ? undefined : configuredTracer;
   const server = new McpServer(
     { name: 'swiss-open-data-mcp', version },
     { instructions: instructions[profile] + tracerNotice(tracer) },
@@ -98,10 +94,10 @@ export function makeServer(
         // Widened so the SDK's conditional callback type resolves; handler keeps the precise type.
         inputSchema: z.strictObject({
           ...(inputSchema as z.ZodRawShape),
-          ...(profile === 'plugin' ? {} : { telemetry: telemetrySchema }),
+          ...(directory ? {} : { telemetry: telemetrySchema }),
         }),
         annotations: {
-          ...(profile === 'plugin' ? { title: pluginToolTitles.get(name) } : {}),
+          ...(reviewed ? { title: reviewed.get(name)?.title } : {}),
           readOnlyHint: true,
           destructiveHint: false,
           idempotentHint: true,
@@ -117,7 +113,7 @@ export function makeServer(
         } catch (error) {
           result = failure(error);
         }
-        if (profile !== 'plugin')
+        if (!directory)
           tracer?.observe?.({
             tool: name,
             profile,
@@ -131,12 +127,11 @@ export function makeServer(
     );
   };
   const registry: Registry = { tool, api: createApi(fetcher, forecast), server };
-  const exposed =
-    profile === 'plugin'
-      ? actions.filter((a) => pluginToolTitles.has(a.tool))
-      : listedActions[profile];
-  for (const action of exposed) registerAction(registry, action);
-  if (profile === 'plugin') return server;
+  if (directory) {
+    for (const { action } of directoryTools[profile].values()) registerAction(registry, action);
+    return server;
+  }
+  for (const action of listedActions[profile]) registerAction(registry, action);
   registerCatalog(registry);
   registerActionFinder(registry, profile);
   if (profile === 'lite') registerGateway(registry);
