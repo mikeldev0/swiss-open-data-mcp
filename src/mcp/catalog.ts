@@ -1,3 +1,4 @@
+import { geoSearchDocs } from '@/mcp/geo';
 import { adapters } from '@/mcp/sources';
 
 /** [id, name, citation URL, core tools (comma separated), note] */
@@ -35,7 +36,7 @@ const groups: Record<string, Row[]> = {
       '',
       'Public instance restrictions; not proxied.',
     ],
-    ['ortsnamen', 'Swiss place names', 'https://ortsnamen.ch/'],
+    ['ortsnamen', 'Swiss place names', geoSearchDocs],
     ['municipalities', 'Official municipality directory', 'https://www.agvchapp.bfs.admin.ch/'],
     [
       'geo-layers',
@@ -67,7 +68,11 @@ const groups: Record<string, Row[]> = {
       'MET Norway Locationforecast',
       'https://api.met.no/weatherapi/locationforecast/2.0/documentation',
     ],
-    ['meteoswiss', 'MeteoSwiss station measurements', 'https://data.geo.admin.ch/'],
+    [
+      'meteoswiss',
+      'MeteoSwiss station measurements',
+      'https://opendatadocs.meteoswiss.ch/a-data-groundbased/a1-automatic-weather-stations',
+    ],
     [
       'open-meteo',
       'Forecast with MeteoSwiss models',

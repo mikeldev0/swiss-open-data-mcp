@@ -1,11 +1,28 @@
 import { z } from 'zod';
 import { stripTags } from '@/lib/text';
 import { origins, searchLocations } from '@/mcp/sources/location-search';
-import { geoAdmin } from '@/mcp/geo';
+import { geoAdmin, geoSearchDocs } from '@/mcp/geo';
 import { InputError } from '@/mcp/http';
 import { coords, resultLimit, term } from '@/mcp/schema';
 import { pointLayerOperation } from '@/mcp/sources/point-layer';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
+
+const swisstopo = 'Federal Office of Topography swisstopo';
+const gazetteerCredit = [
+  `Possible sources: swissNAMES3D (${swisstopo}, https://www.swisstopo.admin.ch/en/landscape-model-swissnames3d)`,
+  'or Public transport stops (Federal Office of Transport FOT, https://opendata.swiss/en/dataset/haltestellen-des-offentlichen-verkehrs).',
+  'The layer is not identified per result.',
+].join(' ');
+
+function searchCredit({ kind }: Record<string, unknown>): string {
+  if (kind === 'place_names') return gazetteerCredit;
+  if (kind === 'addresses')
+    return `Official directory of building addresses: ${swisstopo} (https://www.swisstopo.admin.ch/en/official-directory-of-building-addresses)`;
+  if (kind === 'postal_codes')
+    return `Official directory of towns and cities: ${swisstopo} (https://www.swisstopo.admin.ch/en/official-directory-of-towns-and-cities)`;
+  const layer = kind === 'districts' || kind === 'cantons' ? kind : 'municipalities';
+  return `swissBOUNDARIES3D (${layer}): ${swisstopo} (https://www.swisstopo.admin.ch/en/landscape-model-swissboundaries3d)`;
+}
 
 const lv95East = z.number().min(2_385_000).max(2_935_000);
 const lv95North = z.number().min(974_000).max(1_404_000);
@@ -61,8 +78,10 @@ export const places: Record<string, SourceOperations> = {
     search: operation(
       {
         tool: 'swiss_geo_search',
+        citation: geoSearchDocs,
+        attribution: searchCredit,
         description:
-          'Search Swiss localities and addresses on the federal geoportal, without personal lookups.',
+          'Search Swiss municipalities (localities), postal localities (postal_codes) or building addresses, without personal lookups.',
         coverage: 'Switzerland',
         freshness: 'published',
       },
@@ -85,6 +104,7 @@ export const places: Record<string, SourceOperations> = {
     elevation: operation(
       {
         tool: 'swiss_elevation',
+        attribution: `Height service: ${swisstopo}. Outside Switzerland, the service uses a combined model from neighbouring mapping agencies.`,
         description:
           'Get ground elevation in metres at Swiss LV95 (EPSG:2056) coordinates from the federal geoportal.',
         coverage: 'Switzerland',
@@ -103,8 +123,9 @@ export const places: Record<string, SourceOperations> = {
     search: operation(
       {
         tool: 'swiss_place_names',
+        attribution: gazetteerCredit,
         description:
-          'Find Swiss place names, including hamlets, fields and landmarks (swisstopo gazetteer).',
+          'Find Swiss place names, including hamlets, fields and landmarks (federal gazetteer).',
         coverage: 'Switzerland',
         freshness: 'published',
       },

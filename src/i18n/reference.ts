@@ -350,11 +350,11 @@ const summaries: Translations = {
     es: 'Busca localidades suizas por código postal o nombre.',
   },
   swiss_geo_search: {
-    de: 'Orte und Adressen auf dem Geoportal des Bundes suchen, ohne Personensuche.',
-    fr: 'Rechercher des localités et adresses sur le géoportail fédéral, sans recherche de personnes.',
-    it: 'Cerca località e indirizzi sul geoportale federale, senza ricerche di persone.',
-    rm: 'Tschertga lieus ed adressas sin il geoportal federal, senza tschertgar persunas.',
-    es: 'Busca localidades y direcciones en el geoportal federal, sin buscar personas.',
+    de: 'Schweizer Gemeinden (localities), postalische Ortschaften (postal_codes) oder Gebäudeadressen suchen, ohne Personensuche.',
+    fr: 'Rechercher des communes suisses (localities), des localités postales (postal_codes) ou des adresses de bâtiments, sans recherche de personnes.',
+    it: 'Cerca comuni svizzeri (localities), località postali (postal_codes) o indirizzi degli edifici, senza ricerche di persone.',
+    rm: 'Tschertga vischnancas svizras (localities), localitads postalas (postal_codes) u adressas dad edifizis, senza tschertgar persunas.',
+    es: 'Busca municipios suizos (localities), localidades postales (postal_codes) o direcciones de edificios, sin buscar personas.',
   },
   swiss_elevation: {
     de: 'Geländehöhe in Metern für LV95-Koordinaten (EPSG:2056) vom Geoportal des Bundes abrufen.',
@@ -364,11 +364,11 @@ const summaries: Translations = {
     es: 'Consulta la altitud del terreno en metros para coordenadas LV95 (EPSG:2056) en el geoportal federal.',
   },
   swiss_place_names: {
-    de: 'Schweizer Orts- und Flurnamen sowie markante Punkte im Verzeichnis von swisstopo finden.',
-    fr: 'Rechercher des toponymes suisses, hameaux, lieux-dits et points de repère dans le répertoire de swisstopo.',
-    it: 'Cerca toponimi svizzeri, frazioni, campi e punti di riferimento nell’indice di swisstopo.',
-    rm: 'Tschertga nums locals, aclauns, prads e puncts d’orientaziun en il register da swisstopo.',
-    es: 'Busca topónimos suizos, aldeas, parajes y puntos de referencia en el nomenclátor de swisstopo.',
+    de: 'Schweizer Orts- und Flurnamen sowie markante Punkte im Verzeichnis des Bundes finden.',
+    fr: 'Rechercher des toponymes suisses, hameaux, lieux-dits et points de repère dans le répertoire fédéral.',
+    it: 'Cerca toponimi svizzeri, frazioni, campi e punti di riferimento nell’indice federale.',
+    rm: 'Tschertga nums locals, aclauns, prads e puncts d’orientaziun en il register federal.',
+    es: 'Busca topónimos suizos, aldeas, parajes y puntos de referencia en el nomenclátor federal.',
   },
   swiss_trail_closures: {
     de: 'Gemeldete Sperrungen und Umleitungen von Wanderwegen in einem Kartenausschnitt finden.',

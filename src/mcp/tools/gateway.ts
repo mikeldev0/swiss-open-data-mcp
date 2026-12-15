@@ -83,9 +83,15 @@ function registerResources({ server }: Registry): void {
 
 const sourceUrl = (id: string) => sources.find((s) => s.id === id)?.url ?? catalogue;
 const citation = (action: Action) => action.citation ?? sourceUrl(action.source);
-function actionResult(action: Action, data: unknown) {
-  const { coverage, freshness } = action;
-  return result(citation(action), data, { coverage, freshness });
+async function runAction(action: Action, api: Registry['api'], params: Record<string, unknown>) {
+  const data = await action.run(api, params);
+  const { coverage, freshness, attribution: credit } = action;
+  const attribution = typeof credit === 'function' ? credit(params) : credit;
+  return result(citation(action), data, {
+    coverage,
+    freshness,
+    ...(attribution && { attribution }),
+  });
 }
 
 /** How to call an action on this profile: its own tool, or the gateway with source and operation. */
@@ -101,8 +107,8 @@ function howToCall(action: Action, profile: Profile) {
 
 /** Registers one action as its own MCP tool, with the same validation and limits as the gateway. */
 export function registerAction({ tool, api }: Registry, action: Action): void {
-  tool(action.tool, action.description, action.input.shape, async (params) =>
-    actionResult(action, await action.run(api, params)),
+  tool(action.tool, action.description, action.input.shape, (params) =>
+    runAction(action, api, params),
   );
 }
 
@@ -185,7 +191,7 @@ export function registerGateway(registry: Registry): void {
       const parsed = op.input.safeParse(params);
       if (!parsed.success) return toolError(z.prettifyError(parsed.error));
       const action = { ...op, source, operation };
-      return actionResult(action, await op.run(api, parsed.data));
+      return runAction(action, api, parsed.data);
     },
   );
   registerResources(registry);
