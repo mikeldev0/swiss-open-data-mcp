@@ -8,7 +8,7 @@ export function isDirectoryProfile(profile: string): profile is DirectoryProfile
 
 type Entry = Pick<Action, 'attribution' | 'citation'> & { title: string };
 
-const openAiEntries = new Map<string, Entry>([
+const geographyAndObservations = new Map<string, Entry>([
   ['swiss_geo_search', { title: 'Find Swiss localities and addresses' }],
   ['swiss_elevation', { title: 'Look up ground elevation' }],
   ['swiss_place_names', { title: 'Search the Swiss place name gazetteer' }],
@@ -24,7 +24,7 @@ const fedlexCredit = {
 
 // An operation enters this list only after review of its actual API, rights, credit and behavior.
 const auditedEntries = new Map<string, Entry>([
-  ...openAiEntries,
+  ...geographyAndObservations,
   [
     'swiss_weather_forecast',
     {
@@ -125,7 +125,5 @@ function reviewedActions(entries: ReadonlyMap<string, Entry>) {
 }
 
 /** Directory clients only see explicitly reviewed Full actions; never the gateway or feedback. */
-export const directoryTools = {
-  plugin: reviewedActions(openAiEntries),
-  claude: reviewedActions(auditedEntries),
-};
+const auditedTools = reviewedActions(auditedEntries);
+export const directoryTools = { plugin: auditedTools, claude: auditedTools };

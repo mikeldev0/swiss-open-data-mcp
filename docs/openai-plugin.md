@@ -1,9 +1,14 @@
 # Swiss Open Data directory package
 
-The anonymous Streamable HTTP endpoint `/mcp/openai` exposes five individual
-geography and weather tools. It does not expose a generic executor, discovery,
-feedback or telemetry. New catalogue actions do not become plugin tools by
-default. The Lite and Full profiles keep their existing behavior.
+The anonymous Streamable HTTP endpoint `/mcp/openai` shares the reviewed,
+read-only [directory catalogue and source terms](claude-connector.md) with
+Claude. It advertises JSON Schema 2020-12 for OpenAI. It does not expose
+feedback, telemetry, or a generic catalogue executor. New Full actions do
+not enter directory listings automatically.
+
+Only release the expanded OpenAI package after the Claude listing points to
+`/mcp/claude`, the shared catalogue has passed live review, and the owner has
+reviewed the updated OpenAI privacy and terms.
 
 Build the Codex-format ZIP from a reviewed commit, not the repository root:
 
@@ -18,8 +23,8 @@ The development `.mcp.json` at the repository root is unrelated. The package doe
 Before [submission](https://developers.openai.com/plugins/deploy/submission):
 
 1. Review the privacy policy, terms, support URL and provider reuse terms. Deploy the reviewed endpoint and check every listing URL.
-2. Connect the remote endpoint in a test client. Confirm exactly the five tools named in the manifest, with no login, write tools or generic gateway.
-3. Run all five positive and three negative prompts from `review.test_cases` in ChatGPT. Check coordinates, distances, source links, observation times and missing-data behavior. Negative prompts should not invoke this plugin.
+2. Connect the remote endpoint in a test client. Verify all reviewed tools have a descriptive title and a read-only annotation. The manifest’s five positives are representative tests, not the complete tool list.
+3. Run all five positive and three negative prompts from `review.test_cases` in ChatGPT. Check coordinates, source links, observation and forecast times, Zefix coverage, ElCom units and missing-data behavior. Negative prompts should not invoke this plugin.
 4. Record the actual experience, provide a reviewer-accessible video URL in the portal, verify identity and domain, and review the final disclosures. The ZIP alone does not publish the plugin.
 
 ## Domain verification
