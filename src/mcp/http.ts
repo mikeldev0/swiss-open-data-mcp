@@ -17,6 +17,21 @@ export class ProviderHttpError extends Error {
     super(`Provider HTTP ${status}`);
   }
 }
+export class ProviderBodyError extends Error {
+  constructor(readonly kind: 'empty' | 'too_large') {
+    super(
+      kind === 'empty' ? 'Provider returned an empty body' : 'Provider response exceeds size limit',
+    );
+  }
+}
+
+/** Safe to display: the caller must use a fixed source and a public, prewritten message. */
+export class SourceUnavailableError extends Error {
+  constructor(message: string, source: string) {
+    super(`${message} Official dataset: ${source}`);
+  }
+}
+
 /** Calls one fixed provider URL. Pass the expected JSON shape, or 'text' for CSV feeds. */
 export interface Api {
   forecast: (lat: number, lon: number) => Promise<Forecast>;
@@ -72,13 +87,13 @@ export function createApi(fetcher: Fetcher, forecast?: Api['forecast']): Api {
     if (!response.ok)
       throw new ProviderHttpError(response.status, response.headers.has('Retry-After'));
     const reader = response.body?.getReader();
-    if (!reader) throw new Error('Provider returned an empty body');
+    if (!reader) throw new ProviderBodyError('empty');
     const text = await readBoundedBody(
       reader,
       maxProviderBytes,
       format === 'text-latin1' ? 'windows-1252' : undefined,
     );
-    if (text === null) throw new Error('Provider response exceeds size limit');
+    if (text === null) throw new ProviderBodyError('too_large');
     return format === 'json' ? JSON.parse(text) : text;
   }
 

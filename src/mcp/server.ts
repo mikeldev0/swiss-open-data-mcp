@@ -8,7 +8,14 @@ import {
 import { z } from 'zod';
 import { version } from '@root/package.json';
 import { directoryTools, isDirectoryProfile, type DirectoryProfile } from '@/mcp/directory';
-import { createApi, InputError, toolError, type Api, type Fetcher } from '@/mcp/http';
+import {
+  createApi,
+  InputError,
+  SourceUnavailableError,
+  toolError,
+  type Api,
+  type Fetcher,
+} from '@/mcp/http';
 import {
   closedWorldTools,
   feedbackTool,
@@ -57,7 +64,8 @@ const instructions: Record<ServerProfile, string> = {
 };
 
 function failure(error: unknown): CallToolResult {
-  if (error instanceof InputError) return toolError(error.message);
+  if (error instanceof InputError || error instanceof SourceUnavailableError)
+    return toolError(error.message);
   const message = error instanceof Error ? error.message : '';
   const text = publicError.test(message)
     ? message
