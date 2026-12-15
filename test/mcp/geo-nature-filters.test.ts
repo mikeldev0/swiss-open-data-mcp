@@ -107,6 +107,7 @@ it('intersects only the federal hiking notices layer and never equates no report
           sperrungen_type: 'closed_way',
           reason_fr: 'Chemin impraticable',
           duration_fr: '09.11.2026 – 31.05.2027',
+          abstract_fr: 'Fermeture annoncée jusqu’au 31.10.2027.',
         },
       },
     ],
@@ -119,7 +120,16 @@ it('intersects only the federal hiking notices layer and never equates no report
     tolerance: '0',
   });
   expect(data).toMatchObject({
-    notices: [{ id: 2101705, title: 'Stockalperweg', reason: 'Chemin impraticable' }],
+    notice: expect.stringMatching(/can disagree; neither confirms reopening/),
+    notices: [
+      {
+        id: 2101705,
+        title: 'Stockalperweg',
+        reason: 'Chemin impraticable',
+        period: '09.11.2026 – 31.05.2027',
+        details: 'Fermeture annoncée jusqu’au 31.10.2027.',
+      },
+    ],
   });
   expect((await run(op, input, { results: [] })).data).toMatchObject({
     notices: [],

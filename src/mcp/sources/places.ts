@@ -178,7 +178,8 @@ export const places: Record<string, SourceOperations> = {
           limit,
         });
         return {
-          notice: 'Coverage is incomplete. An absent notice does not mean a trail is open or safe.',
+          notice:
+            'Coverage is incomplete. Dates in a reported period and its description can disagree; neither confirms reopening. Check the official local notice and signage. An absent notice does not mean a trail is open or safe.',
           notices: results.slice(0, limit).map(({ featureId, attributes: a }) => ({
             id: featureId,
             type: a.sperrungen_type,
