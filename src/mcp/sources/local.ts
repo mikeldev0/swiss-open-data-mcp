@@ -1,8 +1,9 @@
-import { metresBetween, type Point } from '@/mcp/sources/distance';
+import type { Point } from '@/mcp/sources/distance';
 import { z } from 'zod';
 import type { Api } from '@/mcp/http';
 import { coords, resultLimit } from '@/mcp/schema';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
+import { zurichToiletSource, zurichToilets } from '@/mcp/sources/zurich-toilets';
 
 const basel = 'https://data.bs.ch/api/explore/v2.1/catalog/datasets';
 const coverage = 'Basel-Stadt only (Basel, Riehen, Bettingen)';
@@ -70,23 +71,6 @@ const dogRules = {
 };
 type DogRule = keyof typeof dogRules;
 
-const zurichWc = 'https://www.ogd.stadt-zuerich.ch/wfs/geoportal/Zueri_WC';
-// Layers split toilets by kind and wheelchair access (from the service's GetCapabilities).
-const zurichLayers = {
-  accessible: 'poi_zueriwc_rs_view,poi_zueriwc_mobil_rs_view',
-  all: 'poi_zueriwc_view,poi_zueriwc_rs_view,poi_zueriwc_mobil_view,poi_zueriwc_mobil_rs_view',
-};
-interface ZurichToilet {
-  geometry: { coordinates: [number, number] };
-  properties: {
-    name: string;
-    adresse: string | null;
-    kategorie: string;
-    gebuehren: string | null;
-    oeffnungsz: string | null;
-  };
-}
-
 export const local: Record<string, SourceOperations> = {
   zurich: {
     toilets_nearby: operation(
@@ -96,39 +80,10 @@ export const local: Record<string, SourceOperations> = {
           'Find public toilets near a point in Zürich city, wheelchair-accessible by default.',
         coverage: 'City of Zürich only',
         freshness: 'published',
-        citation: 'https://data.stadt-zuerich.ch/dataset/geo_zueri_wc',
+        citation: zurichToiletSource,
       },
       toiletInput,
-      async (api, { latitude, longitude, radius_m, accessible_only, limit }) => {
-        // The city publishes about 140 toilets, so distance is computed here.
-        const { features } = await api<{ features: ZurichToilet[] }>(zurichWc, {
-          SERVICE: 'WFS',
-          VERSION: '1.1.0',
-          REQUEST: 'GetFeature',
-          TYPENAME: zurichLayers[accessible_only ? 'accessible' : 'all'],
-          OUTPUTFORMAT: 'GeoJSON',
-          SRSNAME: 'EPSG:4326',
-        });
-        const here = { lat: latitude, lon: longitude };
-        return features
-          .map((toilet) => {
-            const [lon, lat] = toilet.geometry.coordinates;
-            const geo_point_2d = { lat, lon };
-            return { toilet, geo_point_2d, distance_m: metresBetween(here, geo_point_2d) };
-          })
-          .filter((near) => near.distance_m <= radius_m)
-          .toSorted((a, b) => a.distance_m - b.distance_m)
-          .slice(0, limit)
-          .map(({ toilet: { properties: p }, ...near }) => ({
-            name: p.name,
-            address: p.adresse,
-            wheelchair_accessible: !p.kategorie.includes('nicht rollstuhlgängig'),
-            type: p.kategorie,
-            fee: p.gebuehren,
-            opening_hours: p.oeffnungsz,
-            ...place(near),
-          }));
-      },
+      zurichToilets,
     ),
   },
   basel: {
