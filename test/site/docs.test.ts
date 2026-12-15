@@ -15,6 +15,7 @@ import {
 } from '@/lib/docs';
 import { agents } from '@/lib/agents';
 import { installStep } from '@/i18n/install';
+import { docsText } from '@/i18n/docs';
 import { defaultLocale, locales } from '@/i18n/locales';
 import { actionFallback, actionGuidance, actionSummary, actionTitle } from '@/i18n/reference';
 import { recordings } from '@/lib/recordings';
@@ -142,6 +143,22 @@ describe.each(locales)('docs in %s', (locale) => {
       expect(title.split(' · ')).toEqual([expect.stringMatching(/^\S.*\S$/), tool]);
       expect(`${title} · Swiss Open Data MCP`.length).toBeLessThanOrEqual(80);
       if (locale !== defaultLocale) expect(title).not.toBe(actionTitle(tool, defaultLocale));
+    }
+  });
+
+  it('labels placeholder requests and validates unmarked examples against the tool schema', () => {
+    for (const action of actionDocs) {
+      const body = actionBody(action, locale);
+      const request = blocks(body)?.[0];
+      expect(request).toBeDefined();
+      const { arguments: args } = JSON.parse(request!.slice(8, -4)) as {
+        arguments: Record<string, unknown>;
+      };
+      const template = Object.values(args).some(
+        (value) => typeof value === 'string' && /^<[^>]+>$/.test(value),
+      );
+      expect(body.includes(docsText[locale].callTemplate)).toBe(template);
+      if (!template) expect(action.input.safeParse(args).success).toBe(true);
     }
   });
 

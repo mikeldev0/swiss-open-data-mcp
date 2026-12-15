@@ -24,3 +24,5 @@ Las funtaunas localas valan mo per lur territori, per exempel Basilea-Citad u la
 ## Citar las funtaunas
 
 Inditgescha `source` e l’actualitad da las datas en mintga resposta. Las licenzas e las cundiziuns dals purschiders restan valaivlas. Controlla las partenzas directamain a la funtauna avant il viadi.
+
+Sche `attribution` è avant maun, inditgescha la valur senza midar ella.
