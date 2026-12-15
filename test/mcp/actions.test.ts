@@ -23,6 +23,8 @@ describe('action finder', () => {
   it.each([
     ['How much is the train from Bern to Basel?', 'swiss_transport_fare'],
     ['llegadas en Bern', 'swiss_station_events'],
+    ['¿Qué trenes salen de Berna?', 'swiss_departures'],
+    ['¿Cuándo sale el próximo tren a Zúrich?', 'swiss_departures'],
     ['nearest stop in Genève', 'swiss_transport_locations'],
     ['next trains from Zürich HB', 'swiss_departures'],
     ['Wann fährt der nächste Zug ab Bern?', 'swiss_departures'],
@@ -34,6 +36,8 @@ describe('action finder', () => {
     ['baño accesible en Basilea', 'swiss_basel_toilets'],
     ['Züri WC', 'swiss_zurich_toilets'],
     ['Abfallkalender Zürich', 'swiss_zurich_waste_calendar'],
+    ['¿Cuándo es la recogida de basura en Zúrich?', 'swiss_zurich_waste_calendar'],
+    ['¿Cuál es el precio de la electricidad?', 'swiss_electricity_spot_price'],
     ['swiss_exchange_rates', 'swiss_exchange_rates'],
     ['where can my dog run off leash in Basel', 'swiss_basel_dog_areas'],
     ['Hundezone Freilauf', 'swiss_basel_dog_areas'],
@@ -43,6 +47,7 @@ describe('action finder', () => {
     ['Teuerung Landesindex', 'swiss_consumer_prices'],
     ['SNB Leitzins', 'swiss_policy_rate'],
     ['how warm is the Aare', 'swiss_river_latest'],
+    ['¿Cuál es el caudal del río Rin?', 'swiss_river_latest'],
     ['radon at my house', 'swiss_map_layer_at_point'],
     ['código postal de Bellinzona', 'swiss_postal_codes'],
   ])('routes %s to %s', async (query, expected) => {
@@ -78,6 +83,9 @@ describe('action finder', () => {
     'Züri',
     'Basel SBB',
     'what is it in Switzerland?',
+    '¿Cuál es el precio de la vivienda en Berna?',
+    'toilets in Geneva',
+    'baños públicos en Berna',
   ])('does not suggest unrelated actions for %s', async (query) => {
     expect(await find(query)).toEqual([]);
   });

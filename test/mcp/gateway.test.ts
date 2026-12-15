@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { sources } from '@/mcp/catalog';
 import { adapters } from '@/mcp/sources';
-import { call, connect, noUpstream } from '@test/helpers';
+import { call, connect, connectHttp, noUpstream } from '@test/helpers';
 import recorded from '@test/fixtures/providers.json';
 
 describe('catalogue', () => {
@@ -13,6 +13,22 @@ describe('catalogue', () => {
   it('marks every adapter source as live', () => {
     for (const id of Object.keys(adapters))
       expect(sources.find((s) => s.id === id)?.status, id).toBe('live');
+  });
+});
+
+describe('gateway resources', () => {
+  it('reads a known catalogue resource and rejects a missing one over Streamable HTTP', async () => {
+    const client = await connectHttp(new URL('https://swissdatamcp.ch/mcp'), {
+      fetcher: noUpstream,
+    });
+    const uri = 'swiss://sources/geo-admin';
+    const resource = await client.readResource({ uri });
+    expect(resource.contents).toMatchObject([
+      { uri, mimeType: 'application/json', text: expect.stringContaining('"id":"geo-admin"') },
+    ]);
+    await expect(client.readResource({ uri: 'swiss://sources/retired' })).rejects.toMatchObject({
+      code: -32002,
+    });
   });
 });
 
@@ -60,6 +76,26 @@ describe('gateway tools', () => {
       /swiss_describe_source/,
     );
     expect(urls).toHaveLength(1);
+  });
+
+  it('keeps the catalogue link and exposes the same specific citation throughout', async () => {
+    const client = await connect(async () => Response.json({ height: '540' }));
+    const selection = { source: 'geo-admin', operation: 'elevation' };
+    const searched = await call(client, 'swiss_find_actions', { query: 'elevation' });
+    const described = await call(client, 'swiss_describe_source', selection);
+    const result = await call(client, 'swiss_query_source', {
+      ...selection,
+      params: { easting: 2_600_000, northing: 1_200_000 },
+    });
+    const citation = 'https://docs.geo.admin.ch/access-data/get-point-height.html';
+    expect(searched.structuredContent?.data).toMatchObject([
+      { action: 'swiss_elevation', source_url: citation },
+    ]);
+    expect(described.structuredContent?.data).toMatchObject({
+      url: 'https://api3.geo.admin.ch/',
+      source_url: citation,
+    });
+    expect(result.structuredContent?.source).toBe(citation);
   });
 
   it('keeps the ortsnamen ID but credits both federal gazetteer layers', async () => {
