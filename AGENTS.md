@@ -1,11 +1,11 @@
 # Working on Swiss Open Data MCP
 
-One Astro 7 project on Cloudflare Workers: three MCP endpoints, a static multilingual landing page and generated documentation. TypeScript everywhere, `strictest` config.
+One Astro 7 project on Cloudflare Workers: four MCP endpoints, a static multilingual landing page and generated documentation. TypeScript everywhere, `strictest` config.
 
 ## Principles
 
 - Implement the smallest complete change. Prefer clear algorithms and names over abstractions. Keep helpers beside their domain. Extract a named module with a small interface when it makes the main flow clearer or replaces repeated logic, not to hit a line count. Preserve existing contracts.
-- Keep the MCP server framework-free in `src/mcp/`. The `/mcp` and `/mcp/full` routes pass the request, rate limiter and tracer to `handleMcp`. The full route selects the full profile. The directory route `/mcp/openai` only exposes reviewed actions without a tracer, feedback or generic gateway.
+- Keep the MCP server framework-free in `src/mcp/`. The `/mcp` and `/mcp/full` routes pass the request, rate limiter and tracer to `handleMcp`. The full route selects the full profile. The directory routes `/mcp/openai` and `/mcp/claude` only expose reviewed actions without a tracer, feedback or generic gateway.
 - When registration changes, check `tools/list` for all profiles. Describe when to use a tool and how it differs from nearby choices. Test discovery with a realistic user question.
 - Transport safeguards live in `src/mcp/handler.ts`, the provider client in `src/mcp/http.ts`, tool registration and error policy in `src/mcp/server.ts`.
 - Keep the tool list short; it is loaded into every agent's context. Add a long-tail source as an operation in `src/mcp/sources/`, not as a new tool. Its catalogue status becomes `live` automatically. Tool names use the `swiss_` prefix.
@@ -22,7 +22,7 @@ One Astro 7 project on Cloudflare Workers: three MCP endpoints, a static multili
 - Translate homepage copy in `src/i18n/messages.ts`. Every locale must match the English keys. Derive counts from `src/lib/facts.ts` and action references from the catalogue. English guides live in `src/content/docs/`; keep the same filenames and placeholders under `<locale>/`. Translate docs UI in `src/i18n/docs.ts` and action summaries and labels in `src/i18n/reference.ts`. Keep tool names and example payloads unchanged.
 - When docs generation changes, check the same action in HTML, its Markdown twin, the search index and `llms-full.txt`.
 - To highlight a newly published tool, append its ID in `src/lib/new-actions.ts`. After seven days, replace the list and use the first new tool’s UTC publication time. Never reset the clock for later additions or fixes.
-- Only `/mcp`, `/mcp/full`, `/mcp/openai`, `/health` and the OpenAI domain-verification route run on demand (`export const prerender = false`). Prerender the rest.
+- Only `/mcp`, `/mcp/full`, `/mcp/openai`, `/mcp/claude`, `/health` and the OpenAI domain-verification route run on demand (`export const prerender = false`). Prerender the rest.
 - `siteUrl` in `site.config.ts` is the single source for canonical URLs, hreflang, the sitemap and `llms.txt`.
 - JavaScript is progressive enhancement only. Respect `prefers-reduced-motion`. For lazy-loaded UI, test a failed request followed by a successful retry without reloading.
 
