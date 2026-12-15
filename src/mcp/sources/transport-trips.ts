@@ -5,6 +5,7 @@ import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
 import { transportBase, transportModes } from '@/mcp/sources/transport-options';
 const itineraryNumber = z.number().int().min(1).max(6);
+const defaultSearchLimit = 3;
 const tripParams = {
   from: term.describe('Origin: stop name or ID, address, or WGS84 latitude,longitude'),
   to: term.describe('Destination: stop name or ID, address, or WGS84 latitude,longitude'),
@@ -199,7 +200,7 @@ export const tripOperations: SourceOperations = {
       coverage: 'Switzerland',
       freshness: 'live',
     },
-    { ...tripParams, limit: itineraryNumber.default(3) },
+    { ...tripParams, limit: itineraryNumber.default(defaultSearchLimit) },
     async (api, { limit, ...params }) =>
       Promise.all((await findTrips(api, params, limit)).slice(0, limit).map(summarize)),
   ),
@@ -216,17 +217,32 @@ export const tripOperations: SourceOperations = {
       ...tripParams,
       itinerary_number: itineraryNumber
         .default(1)
-        .describe('1-based result position in this fresh search'),
+        .describe(
+          '1-based result position. Without an ID, selects a fresh result on the first page.',
+        ),
+      search_limit: itineraryNumber
+        .optional()
+        .describe(
+          'Limit from the connections search (3 if omitted there). Required on a nonzero page.',
+        ),
       expected_itinerary_id: z
         .string()
         .regex(/^[a-f0-9]{64}$/)
         .optional()
-        .describe(
-          'When quoting a previously shown result, copy its exact itinerary_id to avoid pricing a different route',
-        ),
+        .describe('Itinerary ID from the connections result. Required on a nonzero page.'),
     },
-    async (api, { itinerary_number, expected_itinerary_id, ...params }) => {
-      const connection = (await findTrips(api, params, itinerary_number))[itinerary_number - 1];
+    async (api, { itinerary_number, search_limit, expected_itinerary_id, ...params }) => {
+      // The provider defines each page relative to its page size.
+      if (params.page && (search_limit === undefined || expected_itinerary_id === undefined)) {
+        throw new InputError(
+          'For a nonzero page, list connections again and pass its limit as search_limit (default 3) and the selected itinerary_id as expected_itinerary_id.',
+        );
+      }
+      const limit = search_limit ?? itinerary_number;
+      if (itinerary_number > limit) {
+        throw new InputError('itinerary_number must be within search_limit.');
+      }
+      const connection = (await findTrips(api, params, limit))[itinerary_number - 1];
       if (!connection) return { itinerary: null, ...unavailableFare('itinerary_not_found') };
       const itinerary = await summarize(connection);
       if (expected_itinerary_id !== undefined && itinerary.itinerary_id !== expected_itinerary_id) {

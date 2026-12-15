@@ -40,6 +40,7 @@ exports[`swiss_food_product > maps the recorded provider response 1`] = `
   "brands": "Nestlé, Hépar, Nestlé Waters",
   "name": "hepar",
   "nutri_score": "a",
+  "nutrition_note": "Open Food Facts reports per 100 g or 100 ml under the same key. Check the package label for the unit.",
   "per_100g": {
     "carbohydrates": 0.0001,
     "energy-kcal": 0.0001,

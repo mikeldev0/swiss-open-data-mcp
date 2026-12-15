@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { call, connect } from '@test/helpers';
+import { call, connect, connectHttp } from '@test/helpers';
+import { endpointPath } from '@/mcp/names';
 import { createApi } from '@/mcp/http';
 import { tripOperations } from '@/mcp/sources/transport-trips';
 
@@ -234,6 +235,22 @@ describe('non-binding fare for one itinerary', () => {
     expect(await run(fare, fetcher, args)).toMatchObject({ fare: { currency: 'CHF' } });
   });
 
+  it.each([
+    {
+      params: { page: 1, expected_itinerary_id: '0'.repeat(64) },
+      guidance: 'list connections again',
+    },
+    { params: { page: -1, search_limit: 3 }, guidance: 'list connections again' },
+    { params: { search_limit: 2, itinerary_number: 3 }, guidance: 'must be within search_limit' },
+  ])(
+    'does not look up a fare with an ambiguous or out-of-range position %j',
+    async ({ params, guidance }) => {
+      const fetcher = vi.fn<typeof fetch>();
+      await expect(run(fare, fetcher, { ...query, ...params })).rejects.toThrow(guidance);
+      expect(fetcher).not.toHaveBeenCalled();
+    },
+  );
+
   it('does not accept an arbitrary fare URL or user-provided raw itinerary', () => {
     expect(
       fare.input.safeParse({ ...query, url: 'https://example.org', itinerary: connection }).success,
@@ -241,14 +258,25 @@ describe('non-binding fare for one itinerary', () => {
   });
 });
 
-it.each(['lite', 'full'] as const)(
-  'quotes only the selected route from the %s user entry point',
-  async (profile) => {
-    const fetcher = vi
-      .fn<typeof fetch>()
-      .mockResolvedValueOnce(responseWith(connection))
-      .mockResolvedValueOnce(Response.json(quote));
-    const client = await connect(fetcher, profile);
+it.each([
+  { profile: 'lite', page: -1 },
+  { profile: 'full', page: 1 },
+] as const)(
+  'quotes the previously shown journey on page $page from the $profile user entry point',
+  async ({ profile, page }) => {
+    const otherTrain = { ...connection, products: ['IR 26'] };
+    const fetcher = vi.fn<typeof fetch>(async (input, init) => {
+      const url = new URL(String(input));
+      if (url.pathname === '/v1/fare' && JSON.stringify(connection) === init?.body) {
+        return Response.json(quote);
+      }
+      // Upstream pages shift with their size. The first result at limit=1 is a different train.
+      return responseWith(url.searchParams.get('limit') === '3' ? connection : otherTrain);
+    });
+    const client = await connectHttp(new URL(endpointPath[profile], 'https://swiss-mcp.test'), {
+      profile,
+      fetcher,
+    });
     const direct = (await client.listTools()).tools.some(
       ({ name }) => name === 'swiss_transport_fare',
     );
@@ -259,18 +287,27 @@ it.each(['lite', 'full'] as const)(
       time: '12:00',
       arrive_by: false,
       transportations: ['train'],
+      page,
     };
+    const search = await call(client, 'swiss_transport_connections', params);
+    const [listed] = (search.structuredContent?.data ?? []) as { itinerary_id: string }[];
+    const fareParams = { ...params, search_limit: 3, expected_itinerary_id: listed!.itinerary_id };
     const res = direct
-      ? await call(client, 'swiss_transport_fare', params)
+      ? await call(client, 'swiss_transport_fare', fareParams)
       : await call(client, 'swiss_query_source', {
           source: 'transport',
           operation: 'fare_for_itinerary',
-          params,
+          params: fareParams,
         });
     expect(res.structuredContent).toMatchObject({
       data: { itinerary: summary, fare: { second_class: { full: 42, half_fare: 21 } } },
       source: 'https://transport.opendata.ch/docs.html#fare',
     });
-    expect(new URL(String(fetcher.mock.calls[0]?.[0])).searchParams.get('isArrivalTime')).toBe('0');
+    const [searchUrl, fareSearchUrl, fareUrl] = fetcher.mock.calls.map(([url]) => String(url));
+    expect(fareSearchUrl).toBe(searchUrl);
+    const searchQuery = new URL(fareSearchUrl!).searchParams;
+    expect(searchQuery.get('isArrivalTime')).toBe('0');
+    expect(searchQuery.get('page')).toBe(String(page));
+    expect(fareUrl).toBe('https://transport.opendata.ch/v1/fare');
   },
 );

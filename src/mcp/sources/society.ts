@@ -23,7 +23,7 @@ interface FoodProduct {
   };
 }
 
-const per100g = [
+const nutrientNames = [
   'energy-kcal',
   'fat',
   'saturated-fat',
@@ -134,7 +134,7 @@ export const society = {
       {
         tool: 'swiss_food_product',
         description:
-          'Get a food product’s name, brand, Nutri-Score and nutrients per 100 g by barcode; check labels for allergens.',
+          'Get a food product’s name, brand, Nutri-Score and nutrients per 100 g or 100 ml by barcode; check the label for units and allergens.',
         coverage: 'Products listed in Open Food Facts',
         freshness: 'published',
       },
@@ -161,7 +161,9 @@ export const society = {
           name: p.product_name,
           brands: p.brands,
           nutri_score: p.nutrition_grades,
-          per_100g: Object.fromEntries(per100g.map((k) => [k, p.nutriments?.[`${k}_100g`]])),
+          per_100g: Object.fromEntries(nutrientNames.map((k) => [k, p.nutriments?.[`${k}_100g`]])),
+          nutrition_note:
+            'Open Food Facts reports per 100 g or 100 ml under the same key. Check the package label for the unit.',
         };
       },
     ),

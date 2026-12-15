@@ -26,7 +26,7 @@ const cases = [
 ] as const;
 
 it.each(cases)(
-  'replays the recorded $layer response on both profiles',
+  'maps recorded $layer attributes at the exact point on both profiles',
   async ({ layer, expected }) => {
     const fixture = fixtures[layer];
     const fetcher = vi.fn<typeof fetch>(async () => Response.json(fixture.body));
@@ -46,9 +46,12 @@ it.each(cases)(
       freshness: 'estimated',
       data: [expected],
     });
+    // The sample attributes came from a buffered query, not an exact-point recording.
+    const expectedUrl = new URL(fixture.request);
+    expectedUrl.searchParams.set('tolerance', '0');
     expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([
-      fixture.request,
-      fixture.request,
+      expectedUrl.href,
+      expectedUrl.href,
     ]);
   },
 );
@@ -56,7 +59,10 @@ it.each(cases)(
 it('distinguishes invalid input, no matches and missing attributes', async () => {
   const fetcher = vi
     .fn<typeof fetch>()
-    .mockResolvedValueOnce(Response.json({ results: [] }))
+    .mockImplementationOnce(async (input) => {
+      const exactPoint = new URL(String(input)).searchParams.get('tolerance') === '0';
+      return Response.json(exactPoint ? { results: [] } : fixtures.solar_roof.body);
+    })
     .mockResolvedValueOnce(Response.json({ results: [{ attributes: {} }] }));
   const client = await connect(fetcher, 'full');
   const invoke = (layer: string) => call(client, 'swiss_map_layer_at_point', { ...point, layer });
