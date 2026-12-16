@@ -1372,8 +1372,9 @@ h1 span::selection {
   }
 }
 
-/* Icon-only copy button on a code block, with its label as a tooltip. */
-[data-copy].copy-icon {
+/* Code block actions share a hit area size and label style. */
+[data-copy].copy-icon,
+.example-run {
   position: absolute;
   top: 8px;
   right: 8px;
@@ -1387,12 +1388,14 @@ h1 span::selection {
   border: 1px solid var(--line);
 }
 /* Enlarge the hit area without enlarging the icon button. */
-.copy-icon::after {
+.copy-icon::after,
+.example-run::after {
   content: '';
   position: absolute;
   inset: -7px;
 }
-[data-copy].copy-icon:hover {
+[data-copy].copy-icon:hover,
+.example-run:hover {
   background: var(--raised);
   color: var(--ink);
 }
@@ -1411,12 +1414,17 @@ h1 span::selection {
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transform: translateY(4px);
-  transition:
-    opacity 0.15s,
-    transform 0.15s var(--ease-out);
 }
-.copy-icon:is(:hover, :focus-visible, [data-copy-success]) .tip {
+@media (prefers-reduced-motion: no-preference) {
+  .tip {
+    transform: translateY(4px);
+    transition:
+      opacity 0.15s,
+      transform 0.15s var(--ease-out);
+  }
+}
+.copy-icon:is(:hover, :focus-visible, [data-copy-success]) .tip,
+.example-run:is(:hover, :focus-visible) .tip {
   opacity: 1;
   transform: none;
 }

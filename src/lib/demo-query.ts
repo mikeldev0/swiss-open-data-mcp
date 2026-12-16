@@ -1,5 +1,5 @@
-import { readBoundedBody } from '@/mcp/http';
-import { endpointPath } from '@/mcp/names';
+import { invalid, object, readExample } from '@/lib/mcp-example';
+export { DemoRateLimitError } from '@/lib/mcp-example';
 import { commute, money, waste } from '@/lib/demo';
 
 const demos = { commute, waste, money };
@@ -18,22 +18,6 @@ export type DemoResult =
   | { kind: 'commute'; rows: CommuteRow[] }
   | { kind: 'waste'; rows: WasteRow[] }
   | { kind: 'money'; rows: MoneyRow[] };
-
-export class DemoRateLimitError extends Error {
-  constructor() {
-    super('Demo request rate limited');
-    this.name = 'DemoRateLimitError';
-  }
-}
-
-function invalid(): never {
-  throw new Error('Invalid demo response');
-}
-
-function object(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) invalid();
-  return value as Record<string, unknown>;
-}
 
 function label(value: unknown): string {
   if (typeof value !== 'string' || value.length > 100 || !value.trim()) {
@@ -111,45 +95,13 @@ function project(key: DemoKey, data: unknown[]): DemoResult {
   }
 }
 
-function unpack(message: unknown): unknown[] {
-  const rpc = object(message);
-  if (rpc.jsonrpc !== '2.0' || rpc.id !== 1 || 'error' in rpc) invalid();
-  const result = object(rpc.result);
-  if ('isError' in result && result.isError !== false) invalid();
-  const { data } = object(result.structuredContent);
-  if (!Array.isArray(data)) invalid();
-  return data;
-}
-
 /** One read-only tool call, with the recorded scenarios as fixed inputs. Never called on import. */
 export async function queryDemo(key: DemoKey, fetcher: typeof fetch = fetch): Promise<DemoResult> {
   const { tool, input } = demos[key];
-  const response = await fetcher(endpointPath.full, {
-    method: 'POST',
-    mode: 'same-origin',
-    credentials: 'same-origin',
-    redirect: 'error',
-    cache: 'no-store',
-    // Trains can take three 6 s provider attempts plus 600 ms of backoff.
-    signal: AbortSignal.timeout(key === 'commute' ? 20_000 : 8000),
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json, text/event-stream',
-      'MCP-Protocol-Version': '2025-11-25',
-    },
-    body: JSON.stringify({
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'tools/call',
-      params: { name: tool, arguments: input },
-    }),
-  });
-  if (response.status === 429) throw new DemoRateLimitError();
-  if (!response.ok) throw new Error('Demo request failed');
-  const reader = response.body?.getReader();
-  if (!reader) invalid();
-  const body = await readBoundedBody(reader, 100_000);
-  if (body === null) invalid();
-  const data = unpack(JSON.parse(body) as unknown);
+  const { data } = await readExample(
+    { profile: 'full', params: { name: tool, arguments: input } },
+    fetcher,
+  );
+  if (!Array.isArray(data)) invalid();
   return project(key, data);
 }

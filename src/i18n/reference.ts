@@ -1,3 +1,4 @@
+import { bulletin, forecast } from '@/lib/docs-examples';
 import type { ActionDoc } from '@/lib/docs';
 import type { Locale } from '@/i18n/locales';
 import type { Action } from '@/mcp/sources';
@@ -1179,7 +1180,7 @@ export const actionGuidance: Record<
   { input: Record<string, unknown>; note: Record<Locale, string> }
 > = {
   swiss_avalanche_bulletin: {
-    input: { latitude: 46.802, longitude: 9.835, language: 'en' },
+    input: bulletin,
     note: {
       en: 'Davos (WGS84). The regional extract may be in German if the requested language is unavailable. Check publication and validity. Keep each rating and subdivision with its time period, elevation and aspects. Inconsistent ratings or incomplete time periods are rejected. Missing data, errors or expired bulletins never mean low danger. Read the [full bulletin](https://whiterisk.ch/en/conditions) from [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
       de: 'Davos (WGS84). Falls die gewünschte Sprache fehlt, kann der regionale Auszug auf Deutsch erscheinen. Veröffentlichung und Gültigkeit prüfen. Jede Gefahrenstufe samt Unterstufe mit Zeitraum, Höhenlage und Exposition lesen. Widersprüchliche Angaben oder unvollständige Zeiträume werden abgelehnt. Fehlende Daten, Fehler oder abgelaufene Bulletins bedeuten keine geringe Gefahr. [Vollständiges Bulletin](https://whiterisk.ch/de/conditions) des [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
@@ -1190,7 +1191,7 @@ export const actionGuidance: Record<
     },
   },
   swiss_weather_forecast: {
-    input: { locality: 'Zürich', hour: 15, end_hour: 18 },
+    input: forecast,
     note: {
       en: 'For 15:00 through 18:00 in Zürich, use the example below. Omit `end_hour` for 15:00 only. Set `date` to tomorrow if needed. `missing_hours` lists past or unavailable hours, including the spring clock change. In autumn a local hour can have two UTC times. Missing precipitation does not mean zero. Extract from MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
       de: 'Das Beispiel zeigt 15 bis 18 Uhr in Zürich. Ohne `end_hour` gilt nur 15 Uhr. Bei Bedarf unter `date` das morgige Datum angeben. `missing_hours` nennt vergangene oder fehlende Stunden, auch beim Wechsel zur Sommerzeit. Im Herbst kann eine Ortsstunde zwei UTC-Zeiten haben. Fehlende Niederschlagsdaten bedeuten nicht null. Auszug von MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',

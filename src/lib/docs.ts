@@ -6,6 +6,7 @@ import { actionGuidance, actionSummary, referenceLabel } from '@/i18n/reference'
 import { sources } from '@/mcp/catalog';
 import { coreTools, describeTool, endpointPath, queryTool } from '@/mcp/names';
 import { actions, type Action } from '@/mcp/sources';
+import { exampleById } from '@/lib/docs-examples';
 import { recordings, type Recording } from '@/lib/recordings';
 
 /**
@@ -173,18 +174,12 @@ export const actionGroups = Object.entries(categoryLabels)
   }))
   .filter((group) => group.actions.length > 0);
 
-/** These filters are individually optional, but the operation needs at least one. */
-const filterExamples: Record<string, Record<string, unknown> | undefined> = {
-  swiss_postal_codes: { postcode: '8001' },
-  swiss_transport_locations: { query: 'Zürich HB', type: 'station' },
-  swiss_municipality_lookup: { bfs_code: '261' },
-  swiss_parliament_search: { query: 'Energie' },
-};
-
 /** Prefer recorded arguments, then a worked example, then typed placeholders. */
 function callArguments(doc: ActionDoc) {
   const example =
-    doc.recording?.input ?? actionGuidance[doc.tool]?.input ?? filterExamples[doc.tool];
+    doc.recording?.input ??
+    actionGuidance[doc.tool]?.input ??
+    exampleById(doc.tool)?.params.arguments;
   if (example) return { args: example, template: false };
   const required = doc.params.filter((p) => p.required);
   const args = Object.fromEntries(required.map((p) => [p.name, `<${p.type}>`]));

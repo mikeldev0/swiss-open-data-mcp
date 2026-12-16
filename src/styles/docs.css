@@ -426,10 +426,46 @@ body:has(dialog[open]) .to-top {
   border: 1px solid var(--line);
   border-radius: 12px;
 }
-.code-block pre {
+.code-block > pre {
   margin: 0 48px 0 0;
   padding-right: 4px;
   border: 0;
+}
+
+.example-run {
+  top: 54px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.example-run .tip {
+  right: calc(100% + 8px);
+  bottom: auto;
+}
+.example-run .lucide-icon {
+  width: 16px;
+  height: 16px;
+}
+.example-run[aria-disabled] {
+  cursor: progress;
+  opacity: 0.65;
+}
+.example-output [role='status']:not(:empty) {
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.example-output pre {
+  margin: 0;
+  max-height: min(42vh, 26rem);
+  padding-top: 0;
+  border: 0;
+  color: var(--ink) !important;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /* Previous and next */
