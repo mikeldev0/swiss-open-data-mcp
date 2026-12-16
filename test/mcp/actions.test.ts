@@ -178,6 +178,11 @@ describe('Basel nearby actions', () => {
       'full',
     );
     const res = await call(client, 'swiss_basel_dog_areas', { latitude: 47.55, longitude: 7.59 });
+    expect(res.structuredContent).toMatchObject({
+      source: 'https://data.bs.ch/explore/dataset/100023/',
+      freshness: 'published',
+      attribution: expect.stringContaining('Geodaten Kanton Basel-Stadt, Kantonales Veterinäramt'),
+    });
     expect(res.structuredContent?.data).toEqual([
       {
         rule: 'eingezäuntes Freilauf-Hundeareal',

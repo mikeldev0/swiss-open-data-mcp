@@ -15,6 +15,8 @@ export interface ActionInfo {
   freshness: Freshness;
   /** Citation link when it differs from the source's catalogue link. */
   citation?: string;
+  /** Dataset citation when validated parameters select a particular dataset. */
+  citationFor?: (params: Record<string, unknown>) => string | undefined;
   /** Credit may depend on the requested dataset, e.g. the geoportal's search origin. */
   attribution?: string | ((params: Record<string, unknown>) => string);
 }
