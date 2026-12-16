@@ -139,7 +139,7 @@ const auditedEntries = new Map<string, Entry>([
   ],
 ]);
 
-// Do not expand use of MET Norway before the operator accepts the provider terms.
+// A separate preview must not run a second, independent MET Norway request budget.
 const candidateEntries = new Map<string, Entry>([
   ...[...auditedEntries].filter(([tool]) => tool !== 'swiss_weather_forecast'),
   ['swiss_basel_dog_areas', { title: 'Find signed dog areas in Basel-Stadt' }],

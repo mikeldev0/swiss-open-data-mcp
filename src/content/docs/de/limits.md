@@ -15,6 +15,8 @@ order: 6
 | Antwort des Anbieters      | {providerMB} MB                                            |
 | Ergebnisgrösse             | {resultChars} Zeichen                                      |
 
+Die Wartezeit gilt pro Anfrage an den Anbieter, nicht für den gesamten Tool-Aufruf. Bei vorübergehenden Fehlern kann die Verbindungssuche wiederholt werden, die Preisanfrage selbst jedoch nicht.
+
 Der Parameter `limit` einer Aktion bestimmt, wie viele Einträge sie liefern kann.
 
 ## HTTP-Fehler
@@ -28,7 +30,7 @@ Der Parameter `limit` einer Aktion bestimmt, wie viele Einträge sie liefern kan
 
 ## Tool-Fehler
 
-Ein fehlgeschlagener Aufruf liefert `isError: true` und eine Meldung:
+Prüfe auch bei HTTP 200 zuerst, ob ein JSON-RPC-Fehler (`error`) vorliegt. Enthält die Antwort ein `result`, prüfe `result.isError`. Beispiele für Tool-Fehler:
 
 - Passen die Argumente nicht zum Schema, korrigiere sie gemäss der Meldung und versuche es erneut.
 - `Provider HTTP <status>`: Der Anbieter hat einen Fehler gemeldet.

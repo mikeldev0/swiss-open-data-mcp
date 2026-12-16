@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { meteoRow } from '@/mcp/sources/nature';
 import { summarizePrices } from '@/mcp/sources/electricity-prices';
 import recorded from '@test/fixtures/providers.json';
-import { call, connect } from '@test/helpers';
+import { call, connect, connectHttp } from '@test/helpers';
 
 describe('MeteoSwiss CSV', () => {
   it('omits empty and invalid measurements while retaining zero and the last CRLF column', () => {
@@ -21,6 +21,34 @@ describe('MeteoSwiss CSV', () => {
       time_utc: '202612102310',
       temperature_c: 0,
     });
+  });
+});
+
+describe('incomplete provider responses', () => {
+  it.each([
+    ['swiss_species_count', { taxon_key: 212 }, { count: null }],
+    ['swiss_sun_times', { latitude: 47, longitude: 8 }, { status: 'OK' }],
+    ['swiss_sun_times', { latitude: 47, longitude: 8 }, { status: 'OK', results: {} }],
+    ['swiss_elevation', { easting: 2_600_000, northing: 1_200_000 }, { height: '' }],
+  ] as const)('rejects missing measurements from %s for %o: %o', async (tool, args, body) => {
+    const client = await connectHttp(new URL('https://test.example/mcp/full'), {
+      profile: 'full',
+      fetcher: async () => Response.json(body),
+    });
+    const result = await client.callTool({ name: tool, arguments: args });
+    expect(result.isError).toBe(true);
+    expect(result.structuredContent).toBeUndefined();
+    expect(result.content).toMatchObject([{ text: expect.stringMatching(/upstream/i) }]);
+  });
+
+  it('distinguishes a genuine zero count from an absent count', async () => {
+    const client = await connect(async () => Response.json({ count: 0 }));
+    const result = await call(client, 'swiss_query_source', {
+      source: 'gbif',
+      operation: 'species_count',
+      params: { taxon_key: 212 },
+    });
+    expect(result.structuredContent?.data).toEqual({ taxon_key: 212, country: 'CH', count: 0 });
   });
 });
 

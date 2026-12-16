@@ -15,6 +15,8 @@ order: 6
 | Réponse du fournisseur          | {providerMB} Mo                                           |
 | Taille du résultat              | {resultChars} caractères                                  |
 
+Le délai s’applique à chaque requête au fournisseur, pas à l’appel complet. En cas d’échec temporaire, la recherche d’itinéraires peut être relancée, mais jamais la demande de tarif.
+
 Le paramètre `limit` de chaque action indique le nombre d’éléments autorisé.
 
 ## Erreurs HTTP
@@ -28,7 +30,7 @@ Le paramètre `limit` de chaque action indique le nombre d’éléments autoris�
 
 ## Erreurs des outils
 
-Un appel échoué renvoie `isError: true` et un message :
+Même avec HTTP 200, vérifiez d’abord si la réponse contient une erreur JSON-RPC (`error`). Si elle contient un champ `result`, vérifiez `result.isError`. Exemples d’erreurs des outils :
 
 - Si les arguments ne respectent pas le schéma, corrigez-les selon le message de validation puis réessayez.
 - `Provider HTTP <status>` : le fournisseur a renvoyé une erreur.

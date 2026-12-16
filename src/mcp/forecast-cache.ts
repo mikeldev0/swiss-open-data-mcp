@@ -1,5 +1,6 @@
 import { repositoryUrl } from '@root/site.config';
 import {
+  discardBody,
   maxProviderBytes,
   providerAgent,
   providerTimeoutMs,
@@ -48,7 +49,7 @@ function forecastRedirect(response: Response, from: URL): URL {
 async function parseForecast(response: Response, previous?: Entry): Promise<Forecast> {
   if (response.status === 304 && previous?.model && previous.modified) return previous.model;
   if (!response.ok) {
-    await response.body?.cancel();
+    discardBody(response.body);
     throw new ProviderHttpError(response.status);
   }
   const reader = response.body?.getReader();
@@ -105,7 +106,7 @@ export class ForecastCache {
     const until = this.recordLimits(key, response);
     if (response.status === 203) {
       // Only a warning crosses the Durable Object boundary, not the deprecated data.
-      await response.body?.cancel();
+      discardBody(response.body);
       this.storage.put(key, { until, warning: 'non-authoritative' });
       return 'non-authoritative';
     }

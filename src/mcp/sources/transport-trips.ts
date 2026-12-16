@@ -2,8 +2,8 @@ import { z } from 'zod';
 import { InputError, ProviderHttpError, type Api, type Params } from '@/mcp/http';
 import { isoDate, term } from '@/mcp/schema';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
-
 import { transportBase, transportModes } from '@/mcp/sources/transport-options';
+
 const itineraryNumber = z.number().int().min(1).max(6);
 const defaultSearchLimit = 3;
 const tripParams = {
@@ -192,7 +192,7 @@ async function fetchFare(api: Api, connection: Connection) {
   }
 }
 
-export const tripOperations: SourceOperations = {
+export const tripOperations = {
   connections: operation(
     {
       tool: 'swiss_transport_connections',
@@ -251,4 +251,4 @@ export const tripOperations: SourceOperations = {
       return { itinerary, ...(await fetchFare(api, connection)) };
     },
   ),
-};
+} satisfies SourceOperations;

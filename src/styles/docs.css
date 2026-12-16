@@ -53,11 +53,6 @@
   position: absolute;
   inset: -5px;
 }
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
 body:has(dialog[open]) .to-top {
   display: none;
 }

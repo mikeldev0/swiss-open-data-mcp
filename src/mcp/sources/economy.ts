@@ -34,11 +34,7 @@ const monthly = {
   from_month: month.optional(),
   to_month: month.optional(),
 };
-type Window = {
-  months?: number | undefined;
-  from_month?: string | undefined;
-  to_month?: string | undefined;
-};
+type Window = z.output<z.ZodObject<typeof monthly>>;
 
 const ordinal = (m: string) => Number(m.slice(0, 4)) * 12 + Number(m.slice(5));
 function monthWindow({ months, from_month: from, to_month: to }: Window) {

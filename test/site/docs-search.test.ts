@@ -106,6 +106,27 @@ it('retries failed index loads and shares the successful request', async () => {
   }
 });
 
+it('does not cache malformed entries or return a previous locale’s index', async () => {
+  const pageFr = page('Introduction', { path: '/fr/docs/' });
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json([null]))
+    .mockResolvedValueOnce(Response.json([{ ...pageFr, terms: [null] }]))
+    .mockResolvedValueOnce(Response.json([{ ...pageFr, path: 'not-a-doc' }]))
+    .mockResolvedValueOnce(Response.json([pageFr]))
+    .mockResolvedValueOnce(Response.json(pages));
+  vi.stubGlobal('fetch', request);
+  try {
+    await expect(loadIndex('/fr/docs/search.json')).resolves.toBeUndefined();
+    await expect(loadIndex('/fr/docs/search.json')).resolves.toBeUndefined();
+    await expect(loadIndex('/fr/docs/search.json')).resolves.toBeUndefined();
+    await expect(loadIndex('/fr/docs/search.json')).resolves.toEqual([pageFr]);
+    await expect(loadIndex()).resolves.toEqual(pages);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
 it('indexes a third-level installer heading without changing its localized path', async () => {
   const response = await searchIndex({ props: { locale: 'es' } } as Parameters<
     typeof searchIndex

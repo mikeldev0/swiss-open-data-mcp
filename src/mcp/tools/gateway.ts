@@ -6,8 +6,7 @@ import { result, toolError } from '@/mcp/http';
 import type { Registry } from '@/mcp/server';
 import { term } from '@/mcp/schema';
 import { findActions, findSources } from '@/mcp/discovery';
-import { adapters, listedActions, type Action } from '@/mcp/sources';
-import type { Operation } from '@/mcp/sources/operation';
+import { actions, listedActions, type Action } from '@/mcp/sources';
 import {
   describeTool,
   findActionsTool,
@@ -19,24 +18,33 @@ import {
 
 const catalogue = 'Swiss Open Data MCP catalogue';
 const resourceNotFound = -32002; // MCP resources/read error code, not exposed by the SDK.
-const sourceIds = sources.map((s) => s.id) as [string, ...string[]];
-const categories = [...new Set(sources.map((s) => s.category))] as [string, ...string[]];
+const sourcesById = new Map(sources.map((source) => [source.id, source]));
+const actionsBySource = Map.groupBy(actions, (action) => action.source);
+const sourceId = z.enum([...sourcesById.keys()]);
+const sourceCategory = z.enum([...new Set(sources.map((s) => s.category))]);
+const operationName = z.string().regex(/^[a-z_]{1,40}$/);
 
-const citation = (operation: Operation, source: string) =>
-  operation.citation ?? sources.find((s) => s.id === source)?.url ?? catalogue;
+function citation(action: Action, params?: Record<string, unknown>) {
+  return (
+    (params && action.citationFor?.(params)) ??
+    action.citation ??
+    sourcesById.get(action.source)?.url ??
+    catalogue
+  );
+}
 
 /** Each source with its operation schemas, sent only when a client asks for that source. */
 const described = new Map<string, ReturnType<typeof withOperations>>();
 function withOperations(source: (typeof sources)[number]) {
   return {
     ...source,
-    operations: Object.entries(adapters[source.id] ?? {}).map(([name, op]) => ({
-      name,
+    operations: (actionsBySource.get(source.id) ?? []).map((op) => ({
+      name: op.operation,
       tool: op.tool,
       description: op.description,
       coverage: op.coverage,
       freshness: op.freshness,
-      source_url: citation(op, source.id),
+      source_url: citation(op),
       params: z.toJSONSchema(op.input, { io: 'input' }),
     })),
   };
@@ -45,7 +53,7 @@ function withOperations(source: (typeof sources)[number]) {
 function describeSource(id: string) {
   const cached = described.get(id);
   if (cached) return cached;
-  const source = sources.find((s) => s.id === id);
+  const source = sourcesById.get(id);
   if (!source) return null;
   const entry = withOperations(source);
   described.set(id, entry);
@@ -90,7 +98,7 @@ async function runAction(action: Action, api: Registry['api'], params: Record<st
   const data = await action.run(api, params);
   const { coverage, freshness, attribution: credit } = action;
   const attribution = typeof credit === 'function' ? credit(params) : credit;
-  const source = action.citationFor?.(params) ?? citation(action, action.source);
+  const source = citation(action, params);
   return result(source, data, {
     coverage,
     freshness,
@@ -118,9 +126,7 @@ export function registerAction(
   tool(action.tool, action.description, action.input.shape, (params) => {
     const response = runAction(action, api, params);
     return onFailure
-      ? response.catch((error: unknown) =>
-          onFailure(error, action.citationFor?.(params) ?? citation(action, action.source)),
-        )
+      ? response.catch((error: unknown) => onFailure(error, citation(action, params)))
       : response;
   });
 }
@@ -139,8 +145,8 @@ export function registerActionFinder({ tool }: Registry, profile: Profile): void
           purpose: action.description,
           coverage: action.coverage,
           freshness: action.freshness,
-          source: sources.find((s) => s.id === action.source)?.name,
-          source_url: citation(action, action.source),
+          source: sourcesById.get(action.source)?.name,
+          source_url: citation(action),
           call: howToCall(action, profile),
         })),
       ),
@@ -154,7 +160,7 @@ export function registerGateway(registry: Registry): void {
     `Find up to five ranked Swiss data sources. Use browse:true to list all matching sources; then call ${describeTool} for live ones.`,
     {
       query: term.optional(),
-      category: z.enum(categories).optional(),
+      category: sourceCategory.optional(),
       live_only: z.boolean().default(false),
       browse: z.boolean().default(false),
     },
@@ -175,11 +181,8 @@ export function registerGateway(registry: Registry): void {
     describeTool,
     `Show a source: link, terms and its operations with parameter schemas for ${queryTool}. Pass operation to get only that one.`,
     {
-      source: z.enum(sourceIds),
-      operation: z
-        .string()
-        .regex(/^[a-z_]{1,40}$/)
-        .optional(),
+      source: sourceId,
+      operation: operationName.optional(),
     },
     async ({ source, operation }) => {
       const card = describeSource(source);
@@ -194,16 +197,15 @@ export function registerGateway(registry: Registry): void {
     queryTool,
     `Run one operation of a live source with parameters from ${describeTool}.`,
     {
-      source: z.enum(sourceIds),
-      operation: z.string().regex(/^[a-z_]{1,40}$/),
+      source: sourceId,
+      operation: operationName,
       params: z.record(z.string(), z.unknown()).default({}),
     },
     async ({ source, operation, params }) => {
-      const op = adapters[source]?.[operation];
-      if (!op) return toolError(`Unknown operation. Call ${describeTool} for "${source}".`);
-      const parsed = op.input.safeParse(params);
+      const action = actionsBySource.get(source)?.find((item) => item.operation === operation);
+      if (!action) return toolError(`Unknown operation. Call ${describeTool} for "${source}".`);
+      const parsed = action.input.safeParse(params);
       if (!parsed.success) return toolError(z.prettifyError(parsed.error));
-      const action = { ...op, source, operation };
       return runAction(action, api, parsed.data);
     },
   );

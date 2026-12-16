@@ -85,7 +85,6 @@
 }
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
   scroll-padding-top: 80px;
 }
 body {
@@ -1575,9 +1574,16 @@ h1 span::selection {
   color: var(--ink);
   box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
   cursor: pointer;
-  transition:
-    opacity 0.2s var(--ease-out),
-    translate 0.2s var(--ease-out);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .to-top {
+    transition:
+      opacity 0.2s var(--ease-out),
+      translate 0.2s var(--ease-out);
+  }
 }
 .to-top:hover {
   background: var(--raised);

@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { InputError, result } from '@/mcp/http';
 import type { Registry } from '@/mcp/server';
 import { datasetId, resultLimit, term } from '@/mcp/schema';
-
 import { recordOptions, recordParams, type Field } from '@/mcp/tools/catalog-query';
 
 const offsetParam = z.number().int().min(0).max(9990).optional();
@@ -85,17 +84,17 @@ export function registerCatalog({ tool, api }: Registry): void {
         if (!x.success) throw new Error('Catalogue error');
         return result(
           base,
-          x.result.results.map((d) => ({
-            id: d.name,
-            title: d.title,
-            organization: d.organization?.title,
-            link: datasetId.safeParse(d.name).success
-              ? `${base}/dataset/${encodeURIComponent(d.name)}`
-              : undefined,
-            metadata_link: datasetId.safeParse(d.name).success
-              ? `${base}/api/3/action/package_show?id=${encodeURIComponent(d.name)}`
-              : undefined,
-          })),
+          x.result.results.map((dataset) => {
+            const id = datasetId.safeParse(dataset.name);
+            const key = id.success ? encodeURIComponent(id.data) : undefined;
+            return {
+              id: dataset.name,
+              title: dataset.title,
+              organization: dataset.organization?.title,
+              link: key && `${base}/dataset/${key}`,
+              metadata_link: key && `${base}/api/3/action/package_show?id=${key}`,
+            };
+          }),
         );
       }
       if (tag || organization) throw new InputError('Organization and tag are CKAN filters');

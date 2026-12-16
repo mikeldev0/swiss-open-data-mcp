@@ -1,22 +1,28 @@
 // Progressive enhancement only: the page is complete without JavaScript.
-import { endpointPath } from '@/mcp/names';
-import { agents, installPrompt, manualConfig } from '@/lib/agents';
+import { siteUrl } from '@root/site.config';
 import { copyButtons } from '@/lib/copy';
 import { closeOnEscape } from '@/lib/details';
 import { enableDemo } from '@/lib/demo-view';
 import { foldingMenu } from '@/lib/menu';
 import { themeToggle } from '@/lib/theme';
 
-/** Points the endpoint and every install prompt at the origin serving the page (also local dev). */
+const siteOrigin = new URL(siteUrl).origin;
+
+/** Reuse the prerendered prompts without shipping the client catalogue a second time. */
+export function installTextForOrigin(text: string, origin: string): string {
+  return text.replaceAll(`${siteOrigin}/`, `${origin}/`);
+}
+
 function useCurrentOrigin(): void {
+  const { origin } = location;
+  if (origin === siteOrigin) return;
+
   const field = document.querySelector<HTMLInputElement>('#endpoint');
   const manual = document.querySelector('#manual-json');
-  const endpoint = new URL(endpointPath.lite, location.origin).href;
-  if (field) field.value = endpoint;
-  if (manual) manual.textContent = manualConfig(location.origin);
-  for (const agent of agents) {
-    const prompt = document.querySelector<HTMLTextAreaElement>(`[data-agent-prompt="${agent.id}"]`);
-    if (prompt) prompt.value = installPrompt(agent, location.origin);
+  if (field) field.value = installTextForOrigin(field.defaultValue, origin);
+  if (manual) manual.textContent = installTextForOrigin(manual.textContent ?? '', origin);
+  for (const prompt of document.querySelectorAll<HTMLTextAreaElement>('[data-agent-prompt]')) {
+    prompt.value = installTextForOrigin(prompt.defaultValue, origin);
   }
 }
 
@@ -27,13 +33,18 @@ function toTop(): void {
   button.hidden = false;
   let away: boolean | undefined;
   const update = () => {
-    if (away === (away = scrollY < 400)) return;
+    const nearTop = scrollY < 400;
+    if (away === nearTop) return;
+    away = nearTop;
     button.inert = away;
     button.classList.toggle('away', away);
   };
   addEventListener('scroll', update, { passive: true });
   update();
-  button.addEventListener('click', () => scrollTo({ top: 0 }));
+  button.addEventListener('click', () => {
+    document.querySelector<HTMLElement>('.top .brand')?.focus({ preventScroll: true });
+    scrollTo({ top: 0 });
+  });
 }
 
 /** Keep native arrow-key navigation open; pointer picks and Enter close the picker. */

@@ -123,9 +123,16 @@ export function createApi(fetcher: Fetcher, forecast?: Api['forecast']): Api {
   );
 }
 
+/** Discard unread bytes without allowing cleanup to mask the HTTP status or trigger a retry. */
+export function discardBody(body: Pick<ReadableStream<Uint8Array>, 'cancel'> | null) {
+  void body?.cancel().catch(() => undefined);
+}
+
 async function readProvider(response: Response, format: Format) {
-  if (!response.ok || (format === 'publication' && response.status !== 200))
+  if (!response.ok || (format === 'publication' && response.status !== 200)) {
+    discardBody(response.body);
     throw new ProviderHttpError(response.status, response.headers.has('Retry-After'));
+  }
   const reader = response.body?.getReader();
   if (!reader) throw new ProviderBodyError('empty');
   const text = await readBoundedBody(
@@ -188,10 +195,13 @@ export async function readBoundedBody(
       const { done, value } = await reader.read();
       if (done) return buffer + decoder.decode();
       total += value.byteLength;
-      if (total > maxBytes) return null;
+      if (total > maxBytes) {
+        discardBody(reader);
+        return null;
+      }
       buffer += decoder.decode(value, { stream: true });
     }
   } finally {
-    void reader.cancel().catch(() => {});
+    reader.releaseLock();
   }
 }

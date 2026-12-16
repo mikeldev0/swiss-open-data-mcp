@@ -1,6 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { toolError, type Fetcher } from '@/mcp/http';
+import { discardBody, toolError, type Fetcher } from '@/mcp/http';
 import { feedbackTool, type Profile } from '@/mcp/names';
 
 // Public MCP calls may contain addresses, coordinates and private prompts. Only fixed labels may leave.
@@ -117,7 +117,7 @@ export function createTracer(
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ events: [event] }),
       });
-      void response.body?.cancel().catch(() => {});
+      discardBody(response.body);
     } catch {
       return false;
     }

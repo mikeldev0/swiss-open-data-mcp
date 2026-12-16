@@ -8,19 +8,37 @@ interface Parts {
   empty: HTMLElement;
 }
 
-let index: Promise<SearchEntry[] | undefined> | undefined;
+let index: { url: string; pending: Promise<SearchEntry[] | undefined> } | undefined;
+
+function isSearchEntry(value: unknown): value is SearchEntry {
+  if (!value || typeof value !== 'object') return false;
+  const { title, section, description, path, terms } = value as Partial<SearchEntry>;
+  return (
+    typeof title === 'string' &&
+    typeof section === 'string' &&
+    typeof description === 'string' &&
+    typeof path === 'string' &&
+    /^\/(?:[a-z]{2}\/)?docs\//.test(path) &&
+    Array.isArray(terms) &&
+    terms.every((term: unknown) => typeof term === 'string')
+  );
+}
 
 async function fetchIndex(url: string): Promise<SearchEntry[] | undefined> {
   const response = await fetch(url);
   if (!response.ok) return undefined;
   const entries: unknown = await response.json();
-  return Array.isArray(entries) ? entries : undefined;
+  return Array.isArray(entries) && entries.length > 0 && entries.every(isSearchEntry)
+    ? entries
+    : undefined;
 }
 
-/** Share pending requests, but retry on the next input or open after a failure. */
+/** Share one index per page, never replacing a newer language’s request on failure. */
 export async function loadIndex(url = '/docs/search.json'): Promise<SearchEntry[] | undefined> {
-  const entries = await (index ??= fetchIndex(url).catch(() => undefined));
-  if (!entries) index = undefined;
+  if (index?.url !== url) index = { url, pending: fetchIndex(url).catch(() => undefined) };
+  const request = index;
+  const entries = await request.pending;
+  if (!entries && index === request) index = undefined;
   return entries;
 }
 

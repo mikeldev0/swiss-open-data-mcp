@@ -37,7 +37,12 @@ describe('catalogue parameters', () => {
       upstream = new URL(String(url));
       return Response.json({
         success: true,
-        result: { results: [{ name: 'example', title: 'Example' }] },
+        result: {
+          results: [
+            { name: 'example', title: 'Example' },
+            { name: 'invalid id', title: 'No links' },
+          ],
+        },
       });
     }, 'full');
     const result = await call(client, 'swiss_catalog_search', {
@@ -51,9 +56,13 @@ describe('catalogue parameters', () => {
     expect(upstream?.searchParams.get('fq')).toBe('organization:"sbb" AND tags:"open data"');
     expect(upstream?.searchParams.get('q')).toBe('"test:*"');
     expect(result.structuredContent?.data).toEqual([
-      expect.objectContaining({
+      {
+        id: 'example',
+        title: 'Example',
+        link: 'https://opendata.swiss/dataset/example',
         metadata_link: 'https://opendata.swiss/api/3/action/package_show?id=example',
-      }),
+      },
+      { id: 'invalid id', title: 'No links' },
     ]);
   });
 });

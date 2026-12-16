@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { agents, installPrompt, isChatApp } from '@/lib/agents';
+import { siteUrl } from '@root/site.config';
+import { agents, installPrompt, isChatApp, manualConfig } from '@/lib/agents';
+import { installTextForOrigin } from '@/lib/enhance';
 
-const origin = 'https://swissdatamcp.ch';
+const origin = new URL(siteUrl).origin;
+
+it('keeps every prerendered install instruction intact when served from a different origin', () => {
+  const local = 'http://localhost:4321';
+  for (const agent of agents) {
+    expect(installTextForOrigin(installPrompt(agent, origin), local)).toBe(
+      installPrompt(agent, local),
+    );
+  }
+  expect(installTextForOrigin(manualConfig(origin), local)).toBe(manualConfig(local));
+});
 
 describe.each(agents)('install prompt for $name', (agent) => {
   const prompt = installPrompt(agent, origin);

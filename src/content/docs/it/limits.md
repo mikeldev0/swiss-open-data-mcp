@@ -15,6 +15,8 @@ order: 6
 | Risposta del fornitore          | {providerMB} MB                                        |
 | Dimensione del risultato        | {resultChars} caratteri                                |
 
+Il tempo massimo vale per ogni richiesta al fornitore, non per l’intera chiamata. In caso di errori temporanei la ricerca di collegamenti può essere ripetuta, ma la richiesta della tariffa non viene mai ripetuta.
+
 Il parametro `limit` di ogni azione indica quanti elementi può restituire.
 
 ## Errori HTTP
@@ -28,7 +30,7 @@ Il parametro `limit` di ogni azione indica quanti elementi può restituire.
 
 ## Errori degli strumenti
 
-Una chiamata non riuscita restituisce `isError: true` e un messaggio:
+Anche con HTTP 200, controlla prima se c’è un errore JSON-RPC (`error`). Se la risposta contiene `result`, controlla `result.isError`. Esempi di errori degli strumenti:
 
 - Se gli argomenti non rispettano lo schema, correggili seguendo il messaggio di convalida e riprova.
 - `Provider HTTP <status>`: il fornitore ha restituito un errore.

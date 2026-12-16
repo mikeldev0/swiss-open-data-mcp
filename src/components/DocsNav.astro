@@ -78,14 +78,19 @@ const here = (path: string) => (path === current ? 'page' : undefined);
     if (!nav) return;
     try {
       nav.scrollTop = Number(sessionStorage.getItem('docs-nav-scroll') ?? 0);
-      // The current page stays in view; only the sidebar scrolls, never the page.
-      const link = nav.querySelector('.docs-nav-group [aria-current]');
-      const top = link ? link.offsetTop : 0;
-      if (top < nav.scrollTop || top > nav.scrollTop + nav.clientHeight - 48)
-        nav.scrollTop = top - nav.clientHeight / 2;
-      addEventListener('pagehide', () =>
-        sessionStorage.setItem('docs-nav-scroll', String(nav.scrollTop)),
-      );
-    } catch {}
+    } catch {
+      // Without storage start at the current page instead of the previous position.
+    }
+    const link = nav.querySelector('.docs-nav-group [aria-current]');
+    const top = link ? link.offsetTop : 0;
+    if (top < nav.scrollTop || top > nav.scrollTop + nav.clientHeight - 48)
+      nav.scrollTop = top - nav.clientHeight / 2;
+    addEventListener('pagehide', () => {
+      try {
+        sessionStorage.setItem('docs-nav-scroll', String(nav.scrollTop));
+      } catch {
+        // Storage can be read-only or full even after a successful read.
+      }
+    });
   })();
 </script>
