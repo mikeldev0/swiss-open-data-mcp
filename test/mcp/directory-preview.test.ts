@@ -3,6 +3,7 @@ import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { directoryProfileForRequest } from '@/mcp/directory';
 import { call, connectHttp, noUpstream } from '@test/helpers';
 import fixtures from '@test/fixtures/federal-point-layers.json';
+import recorded from '@test/fixtures/providers.json';
 
 const host = 'https://swiss-open-data-preview.example.workers.dev';
 const publicHost = 'https://swissdatamcp.ch';
@@ -104,6 +105,50 @@ it.each(['plugin', 'claude'] as const)(
     expect(fetcher).not.toHaveBeenCalled();
     expect(tracer.send).not.toHaveBeenCalled();
     expect(tracer.observe).not.toHaveBeenCalled();
+  },
+);
+
+it.each(['plugin', 'claude'] as const)(
+  'keeps separate transport, waste and water actions out of the %s directories',
+  async (platform) => {
+    const path = platform === 'plugin' ? '/mcp/openai' : '/mcp/claude';
+    const withheld = [
+      'swiss_departures',
+      'swiss_transport_connections',
+      'swiss_zurich_waste_calendar',
+      'swiss_river_stations',
+    ];
+    const fetcher = vi.fn(noUpstream);
+    const enabled = { MCP_DIRECTORY_PREVIEW: 'both' };
+    for (const [origin, count] of [
+      [publicHost, platform === 'plugin' ? 5 : 17],
+      [host, 23],
+    ] as const) {
+      const url = new URL(path, origin);
+      const profile = directoryProfileForRequest(platform, url.href, enabled);
+      const client = await connectHttp(url, { profile, fetcher });
+      expect((await client.listTools()).tools).toHaveLength(count);
+      for (const name of withheld) {
+        const unavailable = await call(client, name, {});
+        expect(unavailable.isError).toBe(true);
+        expect(unavailable.content[0]?.text).toContain('not found');
+      }
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+
+    const { body, args } = recorded.swiss_river_stations;
+    const full = await connectHttp(new URL('/mcp/full', publicHost), {
+      profile: 'full',
+      fetcher: async () => new Response(body),
+    });
+    const fullTools = (await full.listTools()).tools.map(({ name }) => name);
+    expect(fullTools).toEqual(expect.arrayContaining(withheld));
+    const river = await call(full, 'swiss_river_stations', args);
+    expect(river.isError).toBeFalsy();
+    expect(river.structuredContent).toMatchObject({
+      coverage: 'Switzerland, FOEN gauging stations',
+      freshness: 'published',
+    });
   },
 );
 

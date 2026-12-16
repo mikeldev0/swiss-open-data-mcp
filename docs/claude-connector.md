@@ -37,7 +37,7 @@ The project owns the MCP adapter, not the datasets. Runtime results include prov
 - **MET Norway forecasts:** [API terms](https://api.met.no/doc/TermsOfService) and [Locationforecast](https://api.met.no/weatherapi/locationforecast/2.0/documentation); requests use the shared cache and provider limits.
 - **Postal codes:** [OpenPLZ API and ODbL](https://www.openplzapi.org/en/faq/) and [Swiss input sources](https://www.openplzapi.org/en/sources/).
 - **Active legal entities:** [Zefix catalogue](https://opendata.swiss/en/dataset/zefix-zentraler-firmenindex), public Zefix Linked Data Query resource only, not the credentialed API.
-- **Local toilets:** [ZüriWC](https://data.stadt-zuerich.ch/dataset/geo_zueri_wc), City of Zürich CC0; [Sanitäre Anlagen](https://data.bs.ch/explore/dataset/100031/), Geodaten Kanton Basel-Stadt, Tiefbauamt, CC BY 4.0.
+- **Local toilets:** [ZüriWC](https://data.stadt-zuerich.ch/dataset/geo_zueri_wc), City of Zürich CC0 (published layers cached for up to five minutes, coordinates filtered locally; not live opening status); [Sanitäre Anlagen](https://data.bs.ch/explore/dataset/100031/), Geodaten Kanton Basel-Stadt, Tiefbauamt, CC BY 4.0.
 - **Vehicle availability:** [SFOE shared mobility dataset](https://opendata.swiss/en/dataset/standorte-und-verfugbarkeit-von-shared-mobility-angeboten).
 - **Sun times:** Sun data by [Sunrise-Sunset.org](https://sunrise-sunset.org/); [v1 terms](https://sunrise-sunset.org/api/v1).
 - **Federal acts and dated versions:** [Swiss Federal Chancellery, Fedlex open linked data](https://fedlex.data.admin.ch/assets/home/en-CH/01.html) and its third-party reuse terms.

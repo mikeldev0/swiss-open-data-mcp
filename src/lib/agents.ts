@@ -8,7 +8,7 @@ import { endpointPath } from '@/mcp/names';
 export interface Agent {
   id: string;
   name: string;
-  /** Official mark in public/agents/, when its reuse is permitted. */
+  /** Publisher’s mark, served locally as a client identifier. */
   logo?: string;
   /** The client's official MCP documentation. */
   docs: string;
@@ -153,6 +153,7 @@ export const agents: Agent[] = [
     id: 'meta-muse',
     tested: true,
     name: 'Meta Muse',
+    logo: '/agents/meta-muse.png',
     docs: 'https://www.meta.com/en-gb/help/superintelligence/1687253048996149/',
     inspect: [],
     check:

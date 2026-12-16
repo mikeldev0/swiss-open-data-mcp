@@ -16,7 +16,7 @@ export const GET: APIRoute<{ locale: Locale }> = async ({ props }) => {
         description: indexDescription(entry),
         path: pagePath(entry),
         terms: [
-          ...headings.filter((h) => h.depth === 2).map((h) => h.text),
+          ...headings.filter((h) => h.depth === 2 || h.depth === 3).map((h) => h.text),
           ...(actionDocFor(entry)?.params ?? []).map((p) => p.name),
         ],
       };
