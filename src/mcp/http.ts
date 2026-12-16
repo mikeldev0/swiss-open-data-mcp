@@ -98,7 +98,7 @@ function providerUserAgent(url: string) {
   return `${providerAgent} (${needsContact ? `${repositoryUrl}/issues` : 'public open-data integration'})`;
 }
 
-export function createApi(fetcher: Fetcher, forecast?: Api['forecast']): Api {
+export function createApi(fetcher: Fetcher, forecast?: Api['forecast'], client?: AbortSignal): Api {
   async function request(url: string, format: Format, body?: string) {
     const response = await fetcher(url, {
       redirect: 'manual',
@@ -106,10 +106,13 @@ export function createApi(fetcher: Fetcher, forecast?: Api['forecast']): Api {
       ...(url.startsWith('https://aws.slf.ch/api/bulletin/caaml/')
         ? { cf: { cacheEverything: true, cacheTtlByStatus: { '200': 60, '400-599': -1 } } }
         : {}),
-      signal: AbortSignal.timeout(providerTimeoutMs),
+      signal: client
+        ? AbortSignal.any([AbortSignal.timeout(providerTimeoutMs), client])
+        : AbortSignal.timeout(providerTimeoutMs),
       ...(body === undefined ? {} : { method: 'POST', body }),
       headers: {
         Accept: providerAccept(url, format),
+        'Accept-Language': 'en',
         'User-Agent': providerUserAgent(url),
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },

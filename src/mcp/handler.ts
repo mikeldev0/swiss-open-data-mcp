@@ -13,8 +13,12 @@ export interface McpContext {
   tracer?: Tracer | undefined;
 }
 
+const securityHeaders = {
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'X-Content-Type-Options': 'nosniff',
+};
 const plain = (body: string, status: number, headers?: HeadersInit) =>
-  new Response(body, { status, ...(headers && { headers }) });
+  new Response(body, { status, headers: { ...securityHeaders, ...headers } });
 
 async function rateLimited(request: Request, limiter?: RateLimit): Promise<boolean> {
   if (!limiter) return false;
@@ -22,26 +26,68 @@ async function rateLimited(request: Request, limiter?: RateLimit): Promise<boole
   return !(await limiter.limit({ key })).success;
 }
 
-/** Stateless Streamable HTTP endpoint: one server per request, JSON responses, bounded body. */
-export async function handleMcp(request: Request, context: McpContext = {}): Promise<Response> {
+async function rateLimitResponse(request: Request, limiter?: RateLimit) {
+  try {
+    return (await rateLimited(request, limiter))
+      ? plain('Rate limit exceeded', 429, { 'Retry-After': '60' })
+      : undefined;
+  } catch {
+    return plain('Rate limiter unavailable', 503, { 'Retry-After': '60' });
+  }
+}
+
+/** Batching left MCP in 2025-06-18; one HTTP request must not amplify provider calls. */
+function batchResponse(body: string) {
+  if (!body.trimStart().startsWith('[')) return undefined;
+  return new Response(
+    JSON.stringify({
+      jsonrpc: '2.0',
+      id: null,
+      error: { code: -32600, message: 'Batch requests are not supported' },
+    }),
+    { status: 400, headers: { 'Content-Type': 'application/json', ...securityHeaders } },
+  );
+}
+
+function guardResponse(request: Request) {
   const origin = request.headers.get('Origin');
   if (origin && origin !== new URL(request.url).origin) return plain('Origin not allowed', 403);
   if (request.method !== 'POST')
-    return new Response(null, { status: 405, headers: { Allow: 'POST' } });
-  if (await rateLimited(request, context.rateLimiter))
-    return plain('Rate limit exceeded', 429, { 'Retry-After': '60' });
+    return new Response(null, { status: 405, headers: { Allow: 'POST', ...securityHeaders } });
+  return undefined;
+}
+
+/** Stateless Streamable HTTP endpoint: one server per request, JSON responses, bounded body. */
+export async function handleMcp(request: Request, context: McpContext = {}): Promise<Response> {
+  const guard = guardResponse(request);
+  if (guard) return guard;
+  const limited = await rateLimitResponse(request, context.rateLimiter);
+  if (limited) return limited;
   const reader = request.body?.getReader();
   if (!reader) return plain('Missing body', 400);
   const body = await readBoundedBody(reader, maxRequestBytes);
   if (body === null) return plain('Body too large', 413);
+  const batch = batchResponse(body);
+  if (batch) return batch;
 
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
-  const server = makeServer(context.fetcher, context.profile, context.tracer, context.forecast);
+  const server = makeServer(context.fetcher, context.profile, context.tracer, {
+    forecast: context.forecast,
+    signal: request.signal,
+  });
   await server.connect(transport);
   try {
-    return await transport.handleRequest(
-      new Request(request.url, { method: 'POST', headers: request.headers, body }),
+    const response = await transport.handleRequest(
+      new Request(request.url, {
+        method: 'POST',
+        headers: request.headers,
+        body,
+        signal: request.signal,
+      }),
     );
+    const headers = new Headers(response.headers);
+    for (const [name, value] of Object.entries(securityHeaders)) headers.set(name, value);
+    return new Response(response.body, { status: response.status, headers });
   } finally {
     await server.close();
   }

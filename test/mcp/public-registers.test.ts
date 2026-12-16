@@ -8,6 +8,9 @@ const snapshot = [
   '303,261,01.01.1934,,3,101,Zürich,Zürich,,,,',
   '102,2,12.09.1848,,1,,Bern,BE,,,,',
   '304,351,01.01.1934,,3,102,Bern,Bern,,,,',
+  // HistoricalCode repeats across eras: expired rows must not shadow the valid parents.
+  '101,3701,12.09.1848,31.12.2000,3,999,Andeer,Andeer,,,,',
+  '999,18,12.09.1848,31.12.2000,1,,Hinterrhein,Hinterrhein,,,,',
 ].join('\n');
 
 describe('official public registers', () => {
@@ -68,6 +71,19 @@ describe('official public registers', () => {
       });
     },
   );
+
+  it('resolves the canton in 2000 despite HistoricalCode duplicates across levels', async () => {
+    const client = await connect(async () => new Response(snapshot));
+    const result = await call(client, 'swiss_query_source', {
+      source: 'municipalities',
+      operation: 'search',
+      params: { bfs_code: '261', date: '2000-01-01' },
+    });
+    expect(result.structuredContent?.data).toEqual({
+      as_of: '2000-01-01',
+      municipalities: [{ name: 'Zürich', bfs_code: '261', canton: 'ZH', canton_name: 'Zürich' }],
+    });
+  });
 
   it('filters the seismic catalogue, keeps unknown measurements unknown, and handles no events', async () => {
     const urls: URL[] = [];

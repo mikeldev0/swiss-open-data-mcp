@@ -25,22 +25,37 @@ interface CommuneRow {
   shortName: string;
 }
 
-function communeRows(csv: string): CommuneRow[] {
+const registerDay = (value?: string) => {
+  const [dd, month, year] = value?.split('.') ?? [];
+  return dd && month && year ? `${year}-${month}-${dd}` : undefined;
+};
+
+const validOn = (validFrom: string | undefined, validTo: string | undefined, date: string) => {
+  const from = registerDay(validFrom);
+  const to = registerDay(validTo);
+  return (!from || from <= date) && (!to || to >= date);
+};
+
+function communeRows(csv: string, date: string): CommuneRow[] {
   return csv
     .trim()
     .split(/\r?\n/)
     .slice(1)
     .flatMap((line) => {
-      const [id, bfs, , , level, parent, name, shortName] = line.split(',');
-      return id && bfs && level && name
+      const [id, bfs, validFrom, validTo, level, parent, name, shortName] = line.split(',');
+      // HistoricalCode repeats across eras; only rows valid on the date may resolve parents.
+      const valid = validOn(validFrom, validTo, date);
+      return valid && id && bfs && level && name
         ? [{ id, bfs, level, parent: parent ?? '', name, shortName: shortName ?? '' }]
         : [];
     });
 }
 
-function cantonOf(row: CommuneRow, index: Map<string, CommuneRow>) {
-  const parent = index.get(row.parent);
-  return parent?.level === '1' ? parent : index.get(parent?.parent ?? '');
+function cantonOf(row: CommuneRow, index: Map<string, CommuneRow[]>) {
+  // HistoricalCode repeats across levels; a commune's parent is a district or canton.
+  const parent = index.get(row.parent)?.find((candidate) => candidate.level !== '3');
+  if (parent?.level === '1') return parent;
+  return index.get(parent?.parent ?? '')?.find((candidate) => candidate.level === '1');
 }
 
 function searchCommunes(
@@ -52,7 +67,8 @@ function searchCommunes(
     limit: number;
   },
 ) {
-  const index = new Map(rows.map((row) => [row.id, row]));
+  const index = new Map<string, CommuneRow[]>();
+  for (const row of rows) index.set(row.id, [...(index.get(row.id) ?? []), row]);
   const name = normalize(filter.query ?? '');
   const bfsCode = filter.bfs_code?.padStart(4, '0');
   return rows
@@ -189,7 +205,7 @@ export const publicRegisters: Record<string, SourceOperations> = {
         if (!csv.trimStart().startsWith('HistoricalCode,BfsCode,')) {
           throw new Error('Unrecognized municipality register response');
         }
-        return { as_of: date, municipalities: searchCommunes(communeRows(csv), filter) };
+        return { as_of: date, municipalities: searchCommunes(communeRows(csv, date), filter) };
       },
     ),
   },

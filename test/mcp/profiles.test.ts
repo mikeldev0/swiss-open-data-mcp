@@ -28,12 +28,24 @@ async function initialize(profile: Profile, protocolVersion: string) {
     }),
     { profile },
   );
-  return (await response.json()) as { result: { protocolVersion: string } };
+  return (await response.json()) as {
+    result: {
+      protocolVersion: string;
+      capabilities: Record<string, { listChanged?: boolean }>;
+    };
+  };
 }
 
 describe.each(['lite', 'full'] as const)('%s profile', (profile) => {
   it.each(['2025-03-26', '2025-06-18'])('negotiates protocol %s', async (version) => {
     expect((await initialize(profile, version)).result.protocolVersion).toBe(version);
+  });
+
+  it('does not advertise list-changed notifications it cannot emit', async () => {
+    const { capabilities } = (await initialize(profile, '2025-06-18')).result;
+    expect(capabilities.tools?.listChanged).toBe(false);
+    expect(capabilities.resources?.listChanged).toBe(false);
+    expect(capabilities.prompts?.listChanged).toBe(false);
   });
 
   it('verifies the connection locally even when the live train check fails', async () => {

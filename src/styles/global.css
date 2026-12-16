@@ -65,7 +65,7 @@
   --accent: light-dark(#c8281c, #e5484d);
   --accent-ink: light-dark(#a51f15, #ff6369);
   /* Swiss red, softened so the headline's second line never outweighs the ink first line. */
-  --accent-soft: light-dark(#e04a3f, #ef5f55);
+  --accent-soft: light-dark(#c93a30, #ef5f55);
   --ok: light-dark(#15803d, #4cc38a);
   --info: light-dark(#3346c7, #8b97f7);
   --warn: light-dark(#9a5300, #f5a524);
