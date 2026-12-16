@@ -129,7 +129,7 @@ body:has(dialog[open]) .to-top {
   display: none;
 }
 .docs-nav summary span {
-  color: var(--faint);
+  color: var(--muted);
   font: 12px var(--mono);
 }
 .docs-nav details[open] > summary {
@@ -307,7 +307,7 @@ body:has(dialog[open]) .to-top {
 }
 .copy-menu-panel small {
   font: 12px var(--mono);
-  color: var(--faint);
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 
@@ -408,7 +408,11 @@ body:has(dialog[open]) .to-top {
 }
 .prose pre,
 .prose pre span {
-  color: light-dark(var(--shiki-light), var(--shiki-dark)) !important;
+  /* The light code panel is darker than Shiki's default white background. */
+  color: light-dark(
+    color-mix(in srgb, var(--shiki-light) 95%, var(--ink)),
+    var(--shiki-dark)
+  ) !important;
 }
 /* Wrap the install examples visually without changing what Copy sends to the clipboard. */
 .prose[data-install] pre {
