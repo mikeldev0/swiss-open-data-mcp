@@ -81,6 +81,20 @@ describe('endpoint choice', () => {
     expect(prompt).toContain('If it is listed in Settings → Connectors');
   });
 
+  it('limits configuration disclosure without suppressing the Muse verification report', () => {
+    const prompt = promptFor('meta-muse');
+    expect(prompt).toContain(
+      'When reporting configuration, disclose only the Swiss Open Data connection status and its public endpoint.',
+    );
+    expect(prompt).toContain(
+      'Still report the public verification results, redacted errors, and follow-up steps requested above.',
+    );
+    expect(prompt).toContain(
+      'Report departures, source link and freshness, or the live check failure.',
+    );
+    expect(prompt).toContain('tell me how to disconnect it there; do not remove it during setup.');
+  });
+
   it('keeps each client to its own feature check', () => {
     expect(promptFor('claude-code')).toMatch(/ENABLE_TOOL_SEARCH/);
     expect(promptFor('opencode')).toMatch(/codemode/);

@@ -238,6 +238,6 @@ export function installPrompt(agent: Agent, origin: string): string {
 6. Discover swiss_find_actions on that connection and call it with {"query":"swiss_departures"}. Confirm the connection only if the built-in catalogue returns the swiss_departures action. Do not use web search.
 7. Separately, call swiss_departures with station "Zürich HB" and limit 3. Report departures, source link and freshness, or the live check failure. A provider outage does not invalidate the connection. Do not reconfigure or retry on failure.
 
-Privacy: filter any configuration or CLI output locally before displaying it. Report only Swiss Open Data connection status, its public endpoint${publicStatus}. Never print full settings, unrelated URLs, headers, tokens, or environment variables.
+Privacy: filter configuration and CLI diagnostics locally. When reporting configuration, disclose only the Swiss Open Data connection status and its public endpoint${publicStatus}. Never print full settings, unrelated URLs, request headers, tokens, or environment variables. Still report the public verification results, redacted errors, and follow-up steps requested above.
 Rules: ${rules}${clientRules}${optionalTip}`;
 }
