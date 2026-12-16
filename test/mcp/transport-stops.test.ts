@@ -3,6 +3,7 @@ import { ZodError } from 'zod';
 import { createApi, InputError } from '@/mcp/http';
 import type { Operation } from '@/mcp/sources/operation';
 import { stopOperations } from '@/mcp/sources/transport-stops';
+import { call, connectHttp } from '@test/helpers';
 
 function use(name: string, upstream: unknown) {
   const operation = stopOperations[name] as Operation;
@@ -75,6 +76,51 @@ describe('transport stop operations', () => {
     expect(query.get('type')).toBe('arrival');
     expect(query.get('showCancelled')).toBe('1');
     expect(query.has('station')).toBe(false);
+  });
+
+  it('suppresses a request-time arrival placeholder but keeps an actual arrival prediction', async () => {
+    const scheduled = '2026-12-16T04:55:00+0100';
+    const arrival = '2026-12-16T05:12:00+0100';
+    const prediction = '2026-12-16T05:13:00+0100';
+    const fetcher = async () =>
+      Response.json({
+        station,
+        stationboard: [
+          {
+            stop: {
+              station,
+              arrival: null,
+              departure: scheduled,
+              delay: 0,
+              prognosis: { arrival: '2026-12-16T03:20:10+0100', departure: scheduled },
+            },
+          },
+          {
+            stop: {
+              station,
+              arrival,
+              departure: '2026-12-16T05:14:00+0100',
+              delay: 1,
+              prognosis: { arrival: prediction, departure: '2026-12-16T05:15:00+0100' },
+            },
+          },
+        ],
+      });
+    const full = await connectHttp(new URL('https://swiss-mcp.test/mcp/full'), {
+      profile: 'full',
+      fetcher,
+    });
+    const result = await call(full, 'swiss_station_events', { id: station.id, type: 'arrival' });
+    expect(result.structuredContent).toMatchObject({
+      source: 'https://transport.opendata.ch/',
+      freshness: 'live',
+      data: {
+        events: [
+          { time: scheduled, predicted_time: null, delay: 0 },
+          { time: arrival, predicted_time: prediction, delay: 1 },
+        ],
+      },
+    });
   });
 
   it('looks up nearby stops with x=latitude, y=longitude and preserves the exact stop ID', async () => {
