@@ -1,6 +1,6 @@
 # Reviewed directory preview
 
-Engineering proposal. No deployment, scan, submission or release is implied. The public Claude and OpenAI profiles and their current approved statements remain unchanged.
+> This proposal predates [the directory expansion](directory-expansion.md). Its baselines and candidate lists are historical; see [the profile registry](../src/mcp/directory.ts) for the current tool sets. It is not a record of deployment or publication.
 
 ## Candidate
 

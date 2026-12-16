@@ -1,4 +1,4 @@
-# Public-stop transport for the directories (candidate)
+# Public-stop transport for the directories
 
 Only departures and connections. Both accept exact, published seven-digit Swiss passenger-stop
 IDs; for example, Zürich HB is `8503000` and Winterthur is `8506000`. Resolve IDs from the
@@ -26,16 +26,16 @@ nor a fare or booking. Lite and Full keep their existing transport inputs.
   list or a refresh job. If the official lookup is down, the directory tools fail closed;
   independently checking both dependencies from Cloudflare is a rollout requirement.
 
-## Privacy notice before activation
+## Privacy
 
-> To verify public passenger stops, Swiss Open Data MCP sends only stop IDs to geo.admin.ch.
-> To answer a transport query, it sends the verified public stop IDs and selected timetable
-> parameters (such as date and time) to Opendata.ch Transport API. It does not forward account
-> identifiers, names, street addresses or coordinates from the request. Opendata.ch retains
-> request URLs for 30 days and publishes station-board and connection query statistics without
-> a caller link for 35 days. Public stop IDs and times may still describe a planned journey.
-> See the [provider's privacy notice](https://transport.opendata.ch/privacy.html).
+The [Claude](../public/claude-privacy.txt) and [OpenAI](../public/plugin-privacy.txt) notices
+cover the two directory tools. Only stop IDs go to geo.admin.ch for verification. Only
+verified public stop IDs and timetable parameters go to the Opendata.ch Transport API.
 
-This candidate is not on either directory allowlist. Update the published notices and both
-review submissions before enabling it, then test each tool with an actual client and verify
-that the provider results preserve their source, limits and failure behavior.
+The [provider's privacy notice](https://transport.opendata.ch/privacy.html) distinguishes
+two uses of the request:
+
+- Operational logs include the full request URL and parameters and are kept for 30 days.
+- Public statistics list station board and connection queries as submitted, without linking
+  them to callers. The lists are deleted after 35 days. Stop IDs and times can still reveal
+  a planned journey.
