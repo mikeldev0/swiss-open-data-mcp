@@ -26,6 +26,10 @@ export class ProviderHttpError extends Error {
       this.retryAfterSeconds = Number(retryAfter);
   }
 }
+export function isProviderTimeout(error: unknown) {
+  return error instanceof Error && error.name === 'TimeoutError';
+}
+
 export class ProviderBodyError extends Error {
   constructor(readonly kind: 'empty' | 'too_large') {
     super(
@@ -170,6 +174,7 @@ export class CachedData {
   constructor(
     readonly data: unknown,
     fetchedAt: number,
+    readonly stale_reason?: string,
   ) {
     this.fetched_at = new Date(fetchedAt).toISOString();
     this.cache_age_seconds = Math.floor((Date.now() - fetchedAt) / 1000);
