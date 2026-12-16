@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="plugins/swiss-open-data/assets/logo.svg" alt="" width="72" height="72" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="plugins/swiss-open-data/assets/logo-dark.svg" />
+  <img src="plugins/swiss-open-data/assets/logo.svg" alt="" width="72" height="72" />
+</picture>
 
 # Swiss Open Data MCP
 
