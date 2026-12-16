@@ -108,9 +108,8 @@ function registerDirectory(
   openAiTools: (() => Tool)[],
 ) {
   const baseProfile = instructionsProfile(profile);
-  const onFailure = baseProfile !== profile ? failure : undefined;
   for (const { action } of directoryTools[profile].values())
-    registerAction(registry, action, onFailure);
+    registerAction(registry, action, failure);
   registerOpenAiDiscovery(registry.server, baseProfile, openAiTools);
 }
 

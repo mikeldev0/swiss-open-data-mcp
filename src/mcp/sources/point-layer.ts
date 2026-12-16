@@ -113,7 +113,7 @@ export const pointLayerOperation = operation(
   },
 );
 
-// Not registered by either directory profile until the two modes are approved.
+// Both directories expose only the two reviewed layers; Full retains radon.
 export const directoryPointLayerOperation = {
   ...pointLayerOperation,
   description:

@@ -2,20 +2,6 @@ import { expect, it, vi } from 'vitest';
 import type { DirectoryProfile } from '@/mcp/directory';
 import { call, connectHttp } from '@test/helpers';
 
-// Activate the candidate only in the test process and use the real MCP HTTP handlers.
-vi.mock(import('@/mcp/directory'), async (original) => {
-  const { directoryTools, ...rest } = await original();
-  const { directoryTransport } = await import('@/mcp/directory-transport');
-  return {
-    ...rest,
-    directoryTools: {
-      ...directoryTools,
-      plugin: new Map([...directoryTools.plugin, ...directoryTransport]),
-      claude: new Map([...directoryTools.claude, ...directoryTransport]),
-    },
-  };
-});
-
 const zurich = { id: '8503000', name: 'Zürich HB' };
 const winterthur = { id: '8506000', name: 'Winterthur' };
 const from = { station: zurich, departure: '2026-12-17T14:01:00+0100' };
