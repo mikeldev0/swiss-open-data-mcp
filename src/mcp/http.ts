@@ -98,20 +98,27 @@ function providerUserAgent(url: string) {
   return `${providerAgent} (${needsContact ? `${repositoryUrl}/issues` : 'public open-data integration'})`;
 }
 
-/** The City of Zürich CKAN portal redirects dataset downloads to its Datopian host. */
+/**
+ * The City of Zürich CKAN portal redirects dataset downloads to its Datopian
+ * host, which redirects again to a signed Cloudflare R2 object. Follow only
+ * that chain; every other redirect still fails closed.
+ */
 function zurichDownloadRedirect(url: string, response: Response): string | null {
   if (![301, 302, 307, 308].includes(response.status)) return null;
-  if (new URL(url).hostname !== 'data.stadt-zuerich.ch') return null;
+  const from = new URL(url).hostname;
   const location = response.headers.get('Location');
   if (!location) return null;
   const target = new URL(location, url);
-  return target.protocol === 'https:' && target.hostname === 'ckan-prod.zurich.datopian.com'
-    ? target.href
-    : null;
+  if (target.protocol !== 'https:') return null;
+  const allowed =
+    (from === 'data.stadt-zuerich.ch' && target.hostname === 'ckan-prod.zurich.datopian.com') ||
+    (from === 'ckan-prod.zurich.datopian.com' &&
+      target.hostname.endsWith('.r2.cloudflarestorage.com'));
+  return allowed ? target.href : null;
 }
 
 export function createApi(fetcher: Fetcher, forecast?: Api['forecast'], client?: AbortSignal): Api {
-  async function request(url: string, format: Format, body?: string, followed = false) {
+  async function request(url: string, format: Format, body?: string, followed = 0) {
     const response = await fetcher(url, {
       redirect: 'manual',
       // Share the public SLF feed at the edge, never cache a location or an error.
@@ -129,10 +136,10 @@ export function createApi(fetcher: Fetcher, forecast?: Api['forecast'], client?:
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
     });
-    const redirect = followed ? null : zurichDownloadRedirect(url, response);
+    const redirect = followed < 2 ? zurichDownloadRedirect(url, response) : null;
     if (redirect) {
       discardBody(response.body);
-      return request(redirect, format, body, true);
+      return request(redirect, format, body, followed + 1);
     }
     return readProvider(response, format);
   }
