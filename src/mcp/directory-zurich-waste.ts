@@ -18,7 +18,10 @@ const slug = (kind: Calendar) => `entsorgungskalender_${calendars[kind]}`;
 const dataset = (kind: Calendar) => `https://data.stadt-zuerich.ch/dataset/${slug(kind)}`;
 
 function collectionDays(csv: string, zip: string, year: string) {
-  const [header, ...lines] = csv.trim().split(/\r?\n/);
+  const [header, ...lines] = csv
+    .replace(/^\uFEFF/, '')
+    .trim()
+    .split(/\r?\n/);
   if (header !== '"PLZ","Abholdatum"' || lines.length === 0)
     throw new Error('Unrecognised City of Zürich calendar');
   const days = new Set<string>();

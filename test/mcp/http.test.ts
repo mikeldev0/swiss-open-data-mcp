@@ -84,22 +84,27 @@ describe('provider requests', () => {
     await expect(api('https://example.test/')).rejects.toThrow('Provider HTTP 302');
   });
 
-  it('follow only the City of Zürich CKAN download redirect, once', async () => {
+  it('follow only the City of Zürich CKAN download redirect chain', async () => {
     const seen: string[] = [];
     const api = createApi(async (url) => {
       seen.push(String(url));
-      return seen.length === 1
-        ? new Response(null, {
-            status: 302,
-            headers: {
-              Location: 'https://ckan-prod.zurich.datopian.com/dataset/x/resource/y/download/z.csv',
-            },
-          })
-        : new Response('"PLZ","Abholdatum"\n8001,"2026-12-18"');
+      if (seen.length === 1)
+        return new Response(null, {
+          status: 302,
+          headers: {
+            Location: 'https://ckan-prod.zurich.datopian.com/dataset/x/resource/y/download/z.csv',
+          },
+        });
+      if (seen.length === 2)
+        return new Response(null, {
+          status: 302,
+          headers: { Location: 'https://bucket.eu.r2.cloudflarestorage.com/z.csv?sig=1' },
+        });
+      return new Response('\uFEFF"PLZ","Abholdatum"\n8001,"2026-12-18"');
     });
     const csv = await api('https://data.stadt-zuerich.ch/dataset/x/download/z.csv', {}, 'text');
     expect(csv).toContain('8001');
-    expect(seen).toHaveLength(2);
+    expect(seen).toHaveLength(3);
   });
 
   it('use manual redirects, a timeout and query parameters', async () => {
