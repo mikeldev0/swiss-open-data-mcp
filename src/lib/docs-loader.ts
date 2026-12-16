@@ -8,7 +8,7 @@ import { docsText } from '@/i18n/docs';
 import { defaultLocale, locales, localePath, type Locale } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import { installStep } from '@/i18n/install';
-import { actionSummary, referenceLabel } from '@/i18n/reference';
+import { actionSummary, observationGuide, referenceLabel } from '@/i18n/reference';
 import { agents, setup } from '@/lib/agents';
 import {
   actionBody,
@@ -66,6 +66,7 @@ async function facts(
     trainRecording: recordingSection(train, locale),
     findExample: jsonBlock(findCompany),
     queryExample: jsonBlock(queryCompany),
+    observationGuide: observationGuide[locale],
     envelope: jsonBlock({
       source: 'https://transport.opendata.ch/',
       data: {},

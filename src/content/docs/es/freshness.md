@@ -13,9 +13,11 @@ Todas las acciones devuelven la misma estructura:
 
 | Etiqueta    | Significado                                                                     |
 | ----------- | ------------------------------------------------------------------------------- |
-| `live`      | Consulta en tiempo real al proveedor, como las salidas o el tiempo actual.      |
+| `live`      | Consulta en tiempo real al proveedor, como las salidas.                         |
 | `published` | Publicación oficial, como el cambio medio mensual o una entrada de un registro. |
 | `estimated` | Cálculo o estimación, como el amanecer o una tarifa orientativa.                |
+
+{observationGuide}
 
 ## Cobertura
 

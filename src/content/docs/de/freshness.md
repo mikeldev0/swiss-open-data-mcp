@@ -13,9 +13,11 @@ Jede Aktion liefert dieselbe Struktur:
 
 | Kennzeichnung | Bedeutung                                                                           |
 | ------------- | ----------------------------------------------------------------------------------- |
-| `live`        | Echtzeitabfrage beim Anbieter, etwa für Abfahrten oder aktuelles Wetter.            |
+| `live`        | Echtzeitabfrage beim Anbieter, etwa für Abfahrten.                                  |
 | `published`   | Offizielle Veröffentlichung, etwa monatliche Wechselkurse oder ein Registereintrag. |
 | `estimated`   | Berechnung oder Schätzung, etwa Sonnenaufgang oder Fahrpreis.                       |
+
+{observationGuide}
 
 ## Abdeckung
 

@@ -94,7 +94,8 @@ export const nature = {
       {
         tool: 'swiss_weather_now',
         attribution: `${meteoSwissCredit} Latest available observations (VQHA80.csv), not forecasts. Fields selected and renamed by this server. Check time_utc.`,
-        description: 'Latest 10-minute weather measurements at a MeteoSwiss station.',
+        description:
+          'Fetch the latest available 10-minute MeteoSwiss observation; time_utc is when it was measured, not fetched.',
         coverage: 'Switzerland, MeteoSwiss automatic stations',
         freshness: 'live',
       },

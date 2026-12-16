@@ -11,11 +11,13 @@ Every action returns the same envelope:
 
 ## Freshness
 
-| Label       | Meaning                                                                            |
-| ----------- | ---------------------------------------------------------------------------------- |
-| `live`      | Queried from the provider in real time, such as departures or the current weather. |
-| `published` | An official publication, such as monthly exchange rates or a register entry.       |
-| `estimated` | Computed or modelled, such as sunrise times or a fare estimate.                    |
+| Label       | Meaning                                                                      |
+| ----------- | ---------------------------------------------------------------------------- |
+| `live`      | Queried from the provider in real time, such as departures.                  |
+| `published` | An official publication, such as monthly exchange rates or a register entry. |
+| `estimated` | Computed or modelled, such as sunrise times or a fare estimate.              |
+
+{observationGuide}
 
 ## Coverage
 

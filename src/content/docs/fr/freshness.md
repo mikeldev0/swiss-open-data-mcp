@@ -13,9 +13,11 @@ Toutes les actions renvoient la même structure :
 
 | Mention     | Signification                                                                                 |
 | ----------- | --------------------------------------------------------------------------------------------- |
-| `live`      | Consultation en temps réel, par exemple les départs ou la météo actuelle.                     |
+| `live`      | Consultation en temps réel, par exemple les départs.                                          |
 | `published` | Publication officielle, comme un taux de change mensuel moyen ou une inscription au registre. |
 | `estimated` | Calcul ou modélisation, comme l’heure du lever du soleil ou une estimation tarifaire.         |
+
+{observationGuide}
 
 ## Couverture
 

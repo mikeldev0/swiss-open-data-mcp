@@ -1,3 +1,5 @@
+import { docsText } from '@/i18n/docs';
+import { messages } from '@/i18n/messages';
 import { bulletin, forecast } from '@/lib/docs-examples';
 import type { ActionDoc } from '@/lib/docs';
 import type { Locale } from '@/i18n/locales';
@@ -162,7 +164,7 @@ export const actionPurposes: Record<string, Record<Locale, string>> = {
   },
   swiss_weather_now: {
     en: 'Latest weather observations',
-    de: 'Aktuelle Wettermesswerte',
+    de: 'Letzte verfügbare Wettermessung',
     fr: 'Dernières mesures météo',
     it: 'Ultime misure meteo',
     rm: 'Ultimas mesiraziuns meteo',
@@ -470,11 +472,11 @@ const summaries: Translations = {
     rm: 'Consultescha la previsiun per ina vischnanca svizra per ina u pliras uras dal medem di.',
   },
   swiss_weather_now: {
-    de: 'Neueste 10-Minuten-Messwerte einer MeteoSchweiz-Station abrufen.',
-    fr: 'Consulter les dernières mesures sur dix minutes d’une station de MétéoSuisse.',
-    it: 'Consulta le ultime misure su dieci minuti di una stazione di MeteoSvizzera.',
-    rm: 'Consultescha las ultimas mesiraziuns da diesch minutas d’ina staziun da MeteoSvizra.',
-    es: 'Consulta las últimas mediciones de diez minutos de una estación de MeteoSwiss.',
+    de: 'Die letzte verfügbare 10-Minuten-Messung einer MeteoSchweiz-Station abrufen.',
+    fr: 'Consulter la dernière observation sur dix minutes disponible pour une station de MétéoSuisse.',
+    it: 'Consulta l’ultima osservazione su dieci minuti disponibile per una stazione di MeteoSvizzera.',
+    rm: 'Consultescha l’ultima observaziun da diesch minutas disponibla per ina staziun da MeteoSvizra.',
+    es: 'Consulta la última observación disponible de diez minutos de una estación de MeteoSwiss.',
   },
   swiss_river_stations: {
     de: 'Messstationen des BAFU an Flüssen und Seen nach Name oder Gewässer suchen.',
@@ -512,11 +514,11 @@ const summaries: Translations = {
     es: 'Precios diarios de la electricidad en Suiza: último intervalo de entrega transcurrido y estadísticas del periodo publicado.',
   },
   swiss_parliament_search: {
-    de: 'Geschäfte des Bundesparlaments nach Titel suchen, etwa Motionen, Anfragen und Vorlagen.',
-    fr: 'Rechercher par titre les objets du Parlement fédéral : motions, questions et projets de loi.',
-    it: 'Cerca per titolo gli oggetti del Parlamento federale: mozioni, interrogazioni e disegni di legge.',
-    rm: 'Tschertga tenor titel fatschentas dal parlament federal: moziuns, dumondas e projects da lescha.',
-    es: 'Busca por título asuntos del Parlamento federal: mociones, preguntas y proyectos de ley.',
+    de: 'Geschäfte des Bundesparlaments nach Titel oder Geschäftsnummer (z. B. 19.050) suchen.',
+    fr: 'Rechercher des objets du Parlement fédéral par titre ou numéro d’objet, par exemple 19.050.',
+    it: 'Cerca gli oggetti del Parlamento federale per titolo o numero, ad esempio 19.050.',
+    rm: 'Tschertga fatschentas dal parlament federal tenor titel u numer, per exempel 19.050.',
+    es: 'Busca asuntos del Parlamento federal por título o por número de expediente, por ejemplo 19.050.',
   },
   swiss_crypto_quote: {
     de: 'Neuesten Kryptokurs nach CoinPaprika-ID und Währung abrufen.',
@@ -1156,6 +1158,34 @@ function translation(table: Translations, key: string, locale: Locale) {
 export const referenceLabel = (label: string, locale: Locale) =>
   translation(terms, label, locale) ?? label;
 
+const specializedSourceLabels: Partial<Record<string, Record<Locale, string>>> = {
+  swiss_trail_closures: {
+    en: 'Hiking trail and SwitzerlandMobility route closures and detours',
+    de: 'Sperrungen / Umleitungen Wanderwege und Wanderland',
+    fr: 'Fermetures et déviations des chemins de randonnée et des itinéraires SuisseMobile',
+    it: 'Chiusure e deviazioni di sentieri escursionistici e percorsi SvizzeraMobile',
+    rm: 'Serradas e sviaments da sendas e da rutas SvizraMobila',
+    es: 'Cierres y desvíos de senderos y rutas de SwitzerlandMobility',
+  },
+  swiss_shared_mobility_nearby: {
+    en: 'Shared mobility services',
+    de: 'Sharing-Mobilitätsangebote',
+    fr: 'Services de mobilité partagée',
+    it: 'Servizi di mobilità condivisa',
+    rm: 'Servetschs da mobilitad cuminaivla',
+    es: 'Servicios de movilidad compartida',
+  },
+};
+
+/** A source can carry a more specific citation for one operation. */
+export const actionSourceLabel = (action: ActionDoc, locale: Locale) =>
+  specializedSourceLabels[action.tool]?.[locale] ?? action.sourceName;
+
+export const actionFreshnessLabel = (action: Action, locale: Locale) =>
+  action.tool === 'swiss_weather_now'
+    ? docsText[locale].latestObservation
+    : messages[locale][action.freshness];
+
 export const actionSummary = (action: Action, locale: Locale) =>
   translation(summaries, action.tool, locale) ?? action.description;
 
@@ -1174,11 +1204,51 @@ export function actionFallback(doc: ActionDoc, locale: Locale) {
     : undefined;
 }
 
+export const observationGuide: Record<Locale, string> = {
+  en: 'Calling `swiss_weather_now` fetches the latest available observation online. `time_utc` is when it was measured, not when it was requested. If the timestamp is too old or too far ahead, the result is marked `published` with `stale_reason`; do not present it as current weather.',
+  de: '`swiss_weather_now` fragt die letzte verfügbare Messung online ab. `time_utc` ist die Messzeit, nicht der Zeitpunkt der Abfrage. Ist die Messzeit zu alt oder liegt sie zu weit in der Zukunft, erscheint `published` mit `stale_reason`; gib das Ergebnis nicht als aktuelles Wetter aus.',
+  fr: '`swiss_weather_now` récupère en ligne la dernière observation disponible. `time_utc` indique l’heure de la mesure, pas celle de la consultation. Si la date est trop ancienne ou trop éloignée dans le futur, le résultat est marqué `published` avec `stale_reason` ; ne le présentez pas comme la météo actuelle.',
+  it: '`swiss_weather_now` recupera online l’ultima osservazione disponibile. `time_utc` indica quando è stata rilevata, non quando è stata consultata. Se la misurazione è troppo vecchia o troppo avanti nel futuro, il risultato è indicato come `published` con `stale_reason`: non presentarlo come meteo attuale.',
+  rm: '`swiss_weather_now` dumonda online l’ultima observaziun disponibla. `time_utc` inditgescha il mument da la mesiraziun, betg quel da la dumonda. Sche la mesiraziun è memia veglia u memia lunsch en il futur, vegn il resultat marcà cun `published` e `stale_reason`; na preschenta betg quel sco aura actuala.',
+  es: '`swiss_weather_now` consulta en línea la última observación disponible. `time_utc` indica cuándo se midió, no cuándo se consultó. Si la fecha es demasiado antigua o está demasiado adelantada, el resultado se marca como `published` con `stale_reason`; no lo presentes como el tiempo actual.',
+};
+
 // Use undated examples where a historical result would be misleading.
 export const actionGuidance: Record<
   string,
-  { input: Record<string, unknown>; note: Record<Locale, string> }
+  { input?: Record<string, unknown>; note: Record<Locale, string> }
 > = {
+  swiss_weather_now: { note: observationGuide },
+  swiss_place_names: {
+    note: {
+      en: 'This is a name search, not a summit lookup. “Matterhorn” can match other named features, such as cableways. Check the returned label, kind and coordinates before choosing a result.',
+      de: 'Dies ist eine Namenssuche, keine Gipfelsuche. «Matterhorn» kann auch andere benannte Objekte wie Seilbahnen finden. Prüfe Bezeichnung, Objekttyp und Koordinaten, bevor du ein Ergebnis auswählst.',
+      fr: 'Il s’agit d’une recherche de noms, pas de sommets. « Matterhorn » peut aussi correspondre à des objets nommés, comme des remontées mécaniques. Vérifiez le nom, le type et les coordonnées avant de retenir un résultat.',
+      it: 'È una ricerca per nome, non una ricerca di vette. «Matterhorn» può trovare anche altri elementi omonimi, come funivie. Controlla il nome, il tipo e le coordinate prima di scegliere un risultato.',
+      rm: 'Quai è ina tschertga da nums, betg da pizs. «Matterhorn» po era chattar auters objects cun quest num, sco telefericas. Controllescha il num, il tip e las coordinatas avant che tscherner in resultat.',
+      es: 'Es una búsqueda por nombre, no de cumbres. «Matterhorn» también puede devolver otros elementos con ese nombre, como remontes. Comprueba el nombre, el tipo y las coordenadas antes de elegir un resultado.',
+    },
+  },
+  swiss_geo_search: {
+    note: {
+      en: 'The federal index may list more than one name for the same place. For example, “Bern” and “Berne” can share coordinates. These labels do not imply separate places.',
+      de: 'Der Bundesindex kann mehrere Namen für denselben Ort führen. «Bern» und «Berne» können zum Beispiel dieselben Koordinaten haben. Die Namen stehen nicht zwingend für unterschiedliche Orte.',
+      fr: 'L’index fédéral peut répertorier plusieurs noms pour un même lieu. Par exemple, « Bern » et « Berne » peuvent avoir les mêmes coordonnées. Ces noms ne désignent pas nécessairement des lieux distincts.',
+      it: 'L’indice federale può riportare più nomi per lo stesso luogo. Ad esempio, «Bern» e «Berne» possono avere le stesse coordinate. I nomi non indicano necessariamente luoghi distinti.',
+      rm: 'L’index federal po mussar differents nums per il medem lieu. «Bern» e «Berne» pon per exempel avair las medemas coordinatas. Ils nums na signifitgan betg necessariamain lieus differents.',
+      es: 'El índice federal puede listar varios nombres de un mismo lugar. Por ejemplo, «Bern» y «Berne» pueden compartir coordenadas. Las etiquetas no implican que sean dos lugares distintos.',
+    },
+  },
+  swiss_food_product: {
+    note: {
+      en: 'The example uses the Open Food Facts entry for Hépar. Its `*_100g` keys may report per 100 ml, as in the recorded entry for this example. The example preserves the source values. Do not treat tiny numbers as zero or as verified measurements; check the package for quantities, units and allergens. See [how Open Food Facts stores nutrition data](https://openfoodfacts.github.io/documentation/docs/Product-Opener/dev/explain-nutrition-data/).',
+      de: 'Das Beispiel verwendet den Open-Food-Facts-Eintrag für Hépar. Die Schlüssel `*_100g` können Werte pro 100 ml enthalten, wie im aufgezeichneten Eintrag zu diesem Beispiel. Das Beispiel übernimmt die Quellwerte unverändert. Kleine Zahlen sind weder null noch bestätigte Messwerte. Prüfe Mengen, Einheiten und Allergene auf der Verpackung. Siehe [Nährwertdaten bei Open Food Facts](https://openfoodfacts.github.io/documentation/docs/Product-Opener/dev/explain-nutrition-data/).',
+      fr: 'L’exemple utilise la fiche Hépar d’Open Food Facts. Les clés `*_100g` peuvent indiquer des valeurs pour 100 ml, comme dans la fiche relevée pour cet exemple. L’exemple conserve les valeurs de la source. Une valeur minuscule ne signifie ni zéro ni une mesure vérifiée ; vérifiez les quantités, les unités et les allergènes sur l’emballage. Voir [le format nutritionnel d’Open Food Facts](https://openfoodfacts.github.io/documentation/docs/Product-Opener/dev/explain-nutrition-data/).',
+      it: 'L’esempio usa la scheda Hépar di Open Food Facts. Le chiavi `*_100g` possono indicare valori per 100 ml, come nella scheda salvata per questo esempio. L’esempio conserva i valori della fonte. Un valore molto piccolo non equivale a zero né a una misura verificata; controlla quantità, unità e allergeni sulla confezione. Vedi [come Open Food Facts registra i dati nutrizionali](https://openfoodfacts.github.io/documentation/docs/Product-Opener/dev/explain-nutrition-data/).',
+      rm: 'L’exempel dovra l’entrada da Hépar dad Open Food Facts. Las clavs `*_100g` pon inditgar valurs per 100 ml, sco en l’entrada registrada per quest exempel. L’exempel mantegna las valurs da la funtauna. Valurs fitg pitschnas na signifitgan ni nulla ni mesiraziuns confermadas; controllescha quantitads, unitads ed allergens sin la pachetaziun. Vesair [il format da las datas nutritivas dad Open Food Facts](https://openfoodfacts.github.io/documentation/docs/Product-Opener/dev/explain-nutrition-data/).',
+      es: 'El ejemplo usa la ficha de Hépar de Open Food Facts. Las claves `*_100g` pueden indicar valores por 100 ml, como en la ficha registrada para este ejemplo. El ejemplo conserva los valores de la fuente. Una cifra diminuta no equivale a cero ni es una medición verificada; comprueba cantidades, unidades y alérgenos en el envase. Consulta [cómo guarda Open Food Facts los datos nutricionales](https://openfoodfacts.github.io/documentation/docs/Product-Opener/dev/explain-nutrition-data/).',
+    },
+  },
   swiss_avalanche_bulletin: {
     input: bulletin,
     note: {

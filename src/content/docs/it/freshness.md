@@ -11,11 +11,13 @@ Tutte le azioni restituiscono la stessa struttura:
 
 ## Aggiornamento
 
-| Etichetta   | Significato                                                                      |
-| ----------- | -------------------------------------------------------------------------------- |
-| `live`      | Dati richiesti in tempo reale al fornitore, ad esempio partenze o meteo attuale. |
-| `published` | Pubblicazione ufficiale, come i cambi medi mensili o una voce di registro.       |
-| `estimated` | Calcolo o stima, ad esempio l’ora dell’alba o una tariffa indicativa.            |
+| Etichetta   | Significato                                                                |
+| ----------- | -------------------------------------------------------------------------- |
+| `live`      | Dati richiesti in tempo reale al fornitore, ad esempio partenze.           |
+| `published` | Pubblicazione ufficiale, come i cambi medi mensili o una voce di registro. |
+| `estimated` | Calcolo o stima, ad esempio l’ora dell’alba o una tariffa indicativa.      |
+
+{observationGuide}
 
 ## Copertura
 
