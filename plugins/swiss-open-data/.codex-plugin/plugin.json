@@ -62,6 +62,9 @@
             }
           ]
         }
+      },
+      "publication": {
+        "release_notes": "Version 2.0.0 expands Swiss Open Data to 26 read-only tools. Look up departures and trips by public stop ID, weather forecasts, local services and official registers with source links. No account is required."
       }
     }
   },
@@ -70,7 +73,7 @@
     "shortDescription": "Swiss public data, cited",
     "longDescription": "Look up public Swiss data with linked sources: places, postcodes and elevation, MeteoSwiss observations and MET Norway forecasts, departures and trips between published public stop IDs, toilets and dog areas, Zürich waste collections, companies, municipalities, Parliament business, federal acts, household electricity tariffs, avalanche bulletins, trail closures, food products and Alemannic Wikipedia. Results identify their coverage, source and freshness; measurements can be delayed and forecasts are estimates. Read-only, no account. This independent project is not a Swiss government service.",
     "developerName": "Mikel Echeverria",
-    "category": "Productivity",
+    "category": "Data & Analytics",
     "websiteURL": "https://swissdatamcp.ch/",
     "supportURL": "https://github.com/mikeldev0/swiss-open-data-mcp/issues",
     "privacyPolicyURL": "https://swissdatamcp.ch/plugin-privacy.txt",

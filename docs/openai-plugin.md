@@ -12,7 +12,10 @@ tools deliberately left out.
 Build the Codex-format ZIP from a reviewed commit, not the repository root:
 
 ```sh
-git archive --format=zip -o swiss-open-data.zip HEAD:plugins/swiss-open-data
+revision=$(git rev-parse HEAD)
+TZ=UTC git archive --format=zip --mtime="@$(git show -s --format=%ct "$revision")" \
+  -o swiss-open-data.zip "$revision:plugins/swiss-open-data" \
+  .codex-plugin/plugin.json .mcp.json assets/logo.svg
 unzip -t swiss-open-data.zip
 ```
 
