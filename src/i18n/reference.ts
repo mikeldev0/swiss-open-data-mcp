@@ -1123,6 +1123,20 @@ const terms: Translations = {
     rm: 'Code ISO, p.ex. EUR, USD, GBP, JPY',
     es: 'Código ISO, p. ej. EUR, USD, GBP, JPY',
   },
+  'West, south, east, north in Swiss LV95 metres.': {
+    de: 'West, Süd, Ost, Nord in Schweizer LV95-Koordinaten (Meter).',
+    fr: 'Ouest, sud, est, nord en coordonnées suisses LV95 (mètres).',
+    it: 'Ovest, sud, est, nord in coordinate svizzere LV95 (metri).',
+    rm: 'Vest, sid, ost, nord en coordinatas svizras LV95 (meters).',
+    es: 'Oeste, sur, este, norte en coordenadas suizas LV95 (metros).',
+  },
+  'West, south, east, north in WGS84; at most 0.5° per side.': {
+    de: 'West, Süd, Ost, Nord in WGS84; höchstens 0,5° pro Seite.',
+    fr: 'Ouest, sud, est, nord en WGS84 ; 0,5° au maximum par côté.',
+    it: 'Ovest, sud, est, nord in WGS84; al massimo 0,5° per lato.',
+    rm: 'Vest, sid, ost, nord en WGS84; maximalmain 0,5° per vart.',
+    es: 'Oeste, sur, este, norte en WGS84; máximo 0,5° por lado.',
+  },
   'West, south, east, north in WGS84; Switzerland and neighbouring regions.': {
     de: 'West, Süd, Ost, Nord in WGS84; Schweiz und Nachbarregionen.',
     fr: 'Ouest, sud, est, nord en WGS84 ; Suisse et régions voisines.',

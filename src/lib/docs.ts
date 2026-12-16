@@ -32,7 +32,8 @@ interface JsonSchema {
   description?: string;
   default?: unknown;
   enum?: unknown[];
-  items?: JsonSchema;
+  items?: JsonSchema | false;
+  prefixItems?: JsonSchema[];
   minimum?: number;
   maximum?: number;
   minLength?: number;
@@ -93,38 +94,56 @@ const labeled = (label: string, text: string) => (text ? `${label} ${text}` : ''
 
 function typeLabel(s: JsonSchema): string {
   if (s.enum) return 'enum';
+  if (s.prefixItems) return `[${s.prefixItems.map(typeLabel).join(', ')}]`;
   if (s.type === 'array') return `${s.items ? typeLabel(s.items) : 'value'}[]`;
   return s.type ?? 'value';
 }
 
+function arrayLimits(s: JsonSchema, text: DocsText) {
+  if (!s.prefixItems) return labeled(text.items, span(text, s.minItems, s.maxItems));
+  const ranges = s.prefixItems.map(
+    (item) => span(text, item.minimum, item.maximum) || typeLabel(item),
+  );
+  return `[${ranges.join(', ')}]`;
+}
+
 /** Allowed values and limits in one short phrase, e.g. "1–10, default 5". */
 function limits(s: JsonSchema, text: DocsText): string[] {
-  const values = s.enum ?? s.items?.enum;
+  const values = s.enum ?? (s.items && s.items.enum);
   return [
     values ? `${text.oneOf} ${values.map((v) => `\`${String(v)}\``).join(', ')}` : '',
     span(text, s.minimum, s.maximum),
     labeled(text.length, span(text, s.minLength, s.maxLength)),
-    labeled(text.items, span(text, s.minItems, s.maxItems)),
+    arrayLimits(s, text),
     s.format ? `${text.format} ${s.format}` : '',
     s.default === undefined ? '' : `${text.defaultValue} \`${JSON.stringify(s.default)}\``,
   ].filter(Boolean);
 }
 
+// Axis order and cross-coordinate limits are enforced by refinements, not JSON Schema.
+const boxDetails: Record<string, string | undefined> = {
+  bbox_lv95: 'West, south, east, north in Swiss LV95 metres.',
+  bbox: 'West, south, east, north in WGS84; at most 0.5° per side.',
+};
+
 export function params(action: Action, locale: Locale = defaultLocale): Param[] {
   const schema = z.toJSONSchema(action.input, { io: 'input' }) as JsonSchema;
   const required = new Set(schema.required);
-  return Object.entries(schema.properties ?? {}).map(([name, s]) => ({
-    name,
-    type: typeLabel(s),
-    required: required.has(name),
-    description: s.description,
-    details: [
-      s.description && referenceLabel(s.description, locale).replace(/\.$/, ''),
-      ...limits(s, docsText[locale]),
-    ]
-      .filter(Boolean)
-      .join('. '),
-  }));
+  return Object.entries(schema.properties ?? {}).map(([name, s]) => {
+    const description = s.description ?? boxDetails[name];
+    return {
+      name,
+      type: typeLabel(s),
+      required: required.has(name),
+      description,
+      details: [
+        description && referenceLabel(description, locale).replace(/\.$/, ''),
+        ...limits(s, docsText[locale]),
+      ]
+        .filter(Boolean)
+        .join('. '),
+    };
+  });
 }
 
 const sourceOf = (action: Action) => sources.find((s) => s.id === action.source);

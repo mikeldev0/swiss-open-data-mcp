@@ -58,6 +58,23 @@ describe('action docs', () => {
     expect(departures.find((p) => p.name === 'transportations')?.type).toBe('enum[]');
   });
 
+  it.each([
+    [
+      'swiss_geo_search',
+      'bbox_lv95',
+      'LV95',
+      '[2385000–2935000, 974000–1404000, 2385000–2935000, 974000–1404000]',
+    ],
+    ['swiss_trail_closures', 'bbox', 'WGS84', '[5.85–10.55, 45.7–47.95, 5.85–10.55, 45.7–47.95]'],
+    ['swiss_seismic_events', 'bounds', 'WGS84', '[4–12, 44–50, 4–12, 44–50]'],
+  ])('documents the ordered numeric bounds of %s', (tool, name, grid, ranges) => {
+    const box = params(doc(tool), 'es').find((param) => param.name === name);
+    expect(box?.type).toBe('[number, number, number, number]');
+    expect(box?.details).toContain('Oeste, sur, este, norte');
+    expect(box?.details).toContain(grid);
+    expect(box?.details).toContain(ranges);
+  });
+
   it('show the direct call, and the gateway call for actions outside the core', () => {
     for (const d of actionDocs) {
       const body = actionBody(d);
