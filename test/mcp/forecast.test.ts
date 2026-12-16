@@ -1,6 +1,7 @@
 import observed from '@test/fixtures/zurich-forecast.json';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ForecastCache, forecastUrl } from '@/mcp/forecast-cache';
+import { providerTimeoutMs } from '@/mcp/http';
 import { hourlyForecast, selectHours } from '@/mcp/sources/forecast';
 import { findActions } from '@/mcp/discovery';
 import { call, connectHttp } from '@test/helpers';
@@ -322,4 +323,105 @@ it('never starts 20 provider calls within a rolling second', async () => {
   expect(upstream).toHaveBeenCalledTimes(19);
   vi.setSystemTime(start + 1000);
   await expect(cache.read(46, 7)).resolves.toHaveProperty('properties');
+});
+
+it('surfaces HTTP 203 as a product-version warning, never forecast data or another upstream call', async () => {
+  vi.setSystemTime(new Date('2026-10-24T21:00:00Z'));
+  const upstream = vi.fn<typeof fetch>(async (url) =>
+    String(url).includes('SearchServer')
+      ? Response.json({ results: [place] })
+      : Response.json(observed.forecast_response, { status: 203 }),
+  );
+  const client = await open('full', upstream);
+  const args = { locality: 'Zürich', date: '2026-10-25', hour: 2 };
+  for (let i = 0; i < 2; i++) {
+    const result = await call(client, 'swiss_weather_forecast', args);
+    expect(result.isError).toBe(true);
+    expect(result.structuredContent?.data).toBeUndefined();
+    expect(result.content[0]?.text).toContain(
+      'deprecated or beta (HTTP 203). No forecast returned.',
+    );
+  }
+  expect(upstream.mock.calls.filter(([url]) => String(url).startsWith(forecastUrl))).toHaveLength(
+    1,
+  );
+});
+
+const officialRedirect = (headers: HeadersInit = {}): Response =>
+  new Response(null, {
+    status: 307,
+    headers: { Location: forecastUrl + '/?lon=8&lat=47', ...headers },
+  });
+
+it('follows one official forecast redirect with the same deadline and the longest expiry', async () => {
+  const start = Date.UTC(2026, 0, 1);
+  vi.setSystemTime(start);
+  const timeout = vi.spyOn(AbortSignal, 'timeout');
+  const upstream = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(
+      officialRedirect({ Expires: new Date(start + 5 * 3600000).toUTCString() }),
+    )
+    .mockResolvedValueOnce(Response.json(observed.forecast_response));
+  const cache = new ForecastCache(memoryCache(), upstream);
+  try {
+    await expect(cache.read(47, 8)).resolves.toHaveProperty('properties');
+    const [initial, redirected] = upstream.mock.calls;
+    expect(String(redirected?.[0])).toBe(forecastUrl + '/?lon=8&lat=47');
+    expect(redirected?.[1]?.signal).toBe(initial?.[1]?.signal);
+    expect(timeout).toHaveBeenCalledExactlyOnceWith(providerTimeoutMs);
+    vi.setSystemTime(start + 4 * 3600000);
+    await expect(cache.read(47, 8)).resolves.toHaveProperty('properties');
+    expect(upstream).toHaveBeenCalledTimes(2);
+  } finally {
+    timeout.mockRestore();
+  }
+});
+
+it.each([
+  ['another host', 'https://example.test/forecast?lat=47&lon=8'],
+  ['another product version', forecastUrl.replace('/2.0/', '/3.0/') + '?lat=47&lon=8'],
+  ['different coordinates', forecastUrl + '/?lat=46&lon=8'],
+])('does not follow a forecast redirect to %s', async (_label, target) => {
+  const upstream = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(officialRedirect({ Location: target }));
+  await expect(new ForecastCache(memoryCache(), upstream).read(47, 8)).rejects.toThrow('307');
+  expect(upstream).toHaveBeenCalledTimes(1);
+});
+
+it('stops at a second redirect instead of repeating the provider request', async () => {
+  const upstream = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(officialRedirect())
+    .mockResolvedValueOnce(officialRedirect({ Location: forecastUrl + '?lat=47&lon=8' }));
+  await expect(new ForecastCache(memoryCache(), upstream).read(47, 8)).rejects.toThrow('307');
+  expect(upstream).toHaveBeenCalledTimes(2);
+});
+
+it('does not start a redirect hop when the original deadline has elapsed', async () => {
+  const controller = new AbortController();
+  const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(controller.signal);
+  const upstream = vi.fn<typeof fetch>(async () => {
+    controller.abort();
+    return officialRedirect();
+  });
+  try {
+    await expect(new ForecastCache(memoryCache(), upstream).read(47, 8)).rejects.toThrow();
+    expect(upstream).toHaveBeenCalledTimes(1);
+  } finally {
+    timeout.mockRestore();
+  }
+});
+
+it('counts a redirect hop against the same rolling allowance as other locations', async () => {
+  vi.setSystemTime(Date.UTC(2026, 0, 1));
+  const upstream = vi.fn<typeof fetch>(async () => Response.json(observed.forecast_response));
+  upstream.mockResolvedValueOnce(officialRedirect());
+  const cache = new ForecastCache(memoryCache(), upstream);
+  const redirected = cache.read(47, 8);
+  const peers = Array.from({ length: 18 }, (_, i) => cache.read(47, 9 + i / 100));
+  await expect(redirected).rejects.toThrow('429');
+  await Promise.all(peers);
+  expect(upstream).toHaveBeenCalledTimes(19);
 });

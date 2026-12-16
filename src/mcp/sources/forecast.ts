@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { coords, isoDate } from '@/mcp/schema';
-import { InputError } from '@/mcp/http';
+import { InputError, SourceUnavailableError } from '@/mcp/http';
 import { searchLocations } from '@/mcp/sources/location-search';
 import { operation } from '@/mcp/sources/operation';
 import { todayInZurich } from '@/mcp/sources/swiss-date';
@@ -44,6 +44,7 @@ export const forecastModel = z.object({
   }),
 });
 export type Forecast = z.infer<typeof forecastModel>;
+export type ForecastRead = Forecast | 'non-authoritative';
 const roundCoord = (coordinate: number) => Math.trunc(coordinate * 10000) / 10000;
 
 function projectSlot(slot: z.infer<typeof forecastSlot>) {
@@ -134,10 +135,13 @@ export const hourlyForecast = operation(
     const place = matches[0]!;
     if (!z.object(coords).safeParse(place).success)
       throw new InputError('Location is outside Swiss coverage.');
-    const { properties } = await api.forecast(
-      roundCoord(place.latitude),
-      roundCoord(place.longitude),
-    );
+    const forecast = await api.forecast(roundCoord(place.latitude), roundCoord(place.longitude));
+    if (forecast === 'non-authoritative')
+      throw new SourceUnavailableError(
+        'MET Norway marked this forecast product version as deprecated or beta (HTTP 203). No forecast returned.',
+        'https://docs.api.met.no/doc/StatusCodes',
+      );
+    const { properties } = forecast;
     return {
       ...selectHours(properties.timeseries, when, hour, end_hour),
       locality: place.label,
