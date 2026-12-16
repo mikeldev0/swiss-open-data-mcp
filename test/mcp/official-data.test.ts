@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createApi } from '@/mcp/http';
+import { call, connect } from '@test/helpers';
 import { officialData } from '@/mcp/sources/official-data';
 
 function provider(data: unknown) {
@@ -75,18 +76,36 @@ describe('bounded official data queries', () => {
   });
   it('shows supported table dimensions first, then preserves the units and missing values of the requested FSO observations', async () => {
     const op = officialData.bfs.health_financing;
-    const { api, calls } = provider(
-      'DATAFLOW,Q,F,UNIT,FREQ,TIME_PERIOD,OBS_VALUE,MULT,OBS_STATUS,DECIMALS\nseries,Q_2,F_1,CHF,A,2022,15551.972,6,A,3',
+    const fetcher = vi.fn<typeof fetch>(
+      async () =>
+        new Response(
+          'DATAFLOW,Q,F,UNIT,FREQ,TIME_PERIOD,OBS_VALUE,MULT,OBS_STATUS,DECIMALS\nseries,Q_2,F_1,CHF,A,2022,15551.972,6,A,3',
+        ),
     );
-    expect(await op.run(api, op.input.parse({}))).toMatchObject({
+    const client = await connect(fetcher, 'full');
+    const tool = 'swiss_health_financing';
+    const metadata = await call(client, tool, {});
+    expect(metadata.structuredContent?.data).toMatchObject({
       funding_sources: ['total', 'confederation', 'cantons', 'communes'],
     });
-    expect(calls).not.toHaveBeenCalled();
-    const params = op.input.parse({ year: 2022, funding_source: 'cantons' });
-    expect(await op.run(api, params)).toMatchObject({
-      observations: [{ value: 15551.972, unit: 'CHF', power_of_ten: 6, status: 'A' }],
+    expect(fetcher).not.toHaveBeenCalled();
+    const args = { year: 2022, funding_source: 'cantons' };
+    const result = await call(client, tool, args);
+    expect(result.structuredContent).toMatchObject({
+      source: 'https://opendata.swiss/en/dataset/finanzierung-des-gesundheitswesens1',
+      attribution:
+        'Federal Statistical Office (FSO), Financing of health care (DF_COU_HEALTH_FINANCING).',
+      freshness: 'published',
+      data: {
+        ...args,
+        scheme: 'State',
+        observations: [{ value: 15551.972, unit: 'CHF', power_of_ten: 6, status: 'A' }],
+      },
     });
-    expect(String(calls.mock.calls[0])).toContain('Q_2.F_1.CHF.A?startPeriod=2022&endPeriod=2022');
+    expect(String(fetcher.mock.calls[0]?.[0])).toContain(
+      'Q_2.F_1.CHF.A?startPeriod=2022&endPeriod=2022',
+    );
+    const params = op.input.parse(args);
     await expect(
       op.run(
         provider('Q,F,UNIT,FREQ,TIME_PERIOD,OBS_VALUE,MULT,OBS_STATUS\nQ_2,F_1,CHF,A,2022,,6,M')
