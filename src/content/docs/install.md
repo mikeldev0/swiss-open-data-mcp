@@ -7,7 +7,7 @@ order: 2
 
 ## The quick way
 
-Open the [home page](/), pick your agent and copy the prompt. Your agent checks its version, adds the server with its own command and tells you how to reload it. You never edit JSON yourself.
+Open the [home page](/), pick your agent and copy the prompt. The prompt asks your agent to try its documented setup and report what it could verify. You never edit JSON yourself.
 
 ## By hand
 

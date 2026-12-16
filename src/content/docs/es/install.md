@@ -7,7 +7,7 @@ order: 2
 
 ## La vía rápida
 
-En la [portada]({home}), elige tu agente y copia el prompt. El agente comprueba su versión, añade el servidor y te explica cómo recargarlo. No tienes que editar JSON.
+En la [portada]({home}), elige tu agente y copia el prompt. El prompt pide a tu agente que intente la configuración documentada y te diga qué ha podido verificar. No tienes que editar JSON.
 
 ## Configuración manual
 

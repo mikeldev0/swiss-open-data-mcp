@@ -46,7 +46,7 @@ Switzerland publishes a lot of useful public data, but every provider has its ow
 ## Quick start
 
 > [!TIP]
-> **Fastest:** open [swissdatamcp.ch](https://swissdatamcp.ch), pick your agent, press **Copy install prompt** and paste it into the agent. It configures the connection, makes one real test call and tells you the result. It never installs software or asks for credentials.
+> **Fastest:** open [swissdatamcp.ch](https://swissdatamcp.ch), pick your agent, press **Copy install prompt** and paste it into the agent. The prompt asks the agent to try the documented setup and report what it can verify. It never installs software or asks for credentials.
 
 **Or add it by hand** (1 minute):
 
@@ -99,15 +99,17 @@ Both share the same validators, adapters and limits. The six-second timeout appl
 | Grok Build (formerly Cursor) | not installed                           | Documented only (`~/.cursor/mcp.json`)                                                                                                                                   | Not used: no documented on-demand loading                                                                  |
 | OpenClaw                     | 2026.3.8 installed has no `mcp` command | Documented only (`openclaw mcp add … --transport streamable-http`, newer versions)                                                                                       | Not used: no documented setting                                                                            |
 | Grok Bot                     | Not tested here                         | [Official remote HTTPS setup](https://docs.grok.com/grok-bot/computer-and-apps): add by URL or on desktop via Connect apps → Add a custom connector; team policies apply | Not used                                                                                                   |
+| Meta Muse                    | Tested 2026-12-16                       | Tested via [Custom Connectors](https://www.meta.com/en-gb/help/superintelligence/1687253048996149/): no credentials, live Zürich HB departures, available in a new chat  | Not used                                                                                                   |
 
 </details>
+
+**Meta Muse:** Tested on 16 December 2026. The home-page prompt created a public, read-only Custom Connector without credentials, returned live Zürich HB departures with their source and freshness, and the connector remained available in a new chat. Availability may vary by account or surface. Muse may require a Meta account, but Swiss Open Data does not need an account or credentials. Repeating the prompt for deduplication, removing the connector and the [one-session HTTP prompt](https://swissdatamcp.ch/#http-access) were not tested in Muse.
 
 **Other chat apps:** a prompt cannot give a client new tools. These surfaces do not have a verified direct installation of this server, so they have no installer button:
 
 - **Instinct** ([Spear Street](https://instinct.com/)): its [Connected Services policy](https://instinct.com/privacy-policy) describes a browser and connectors, not a public setup for arbitrary remote MCP servers. If your version cannot add a server, use the separate HTTP option below only if outbound POST is permitted.
 - **OpenAI Dots:** inheritance of a user-added MCP is not verified. [ChatGPT web](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) documents a separate route on eligible accounts/workspaces: Plugins → + → Add custom MCP server; creation permissions apply.
 - **Claude Duet:** [Duet uses configured Claude connectors](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet). Use the [Claude custom connector instructions](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) for your plan; verify an actual call in Duet before assuming it works there.
-- **Meta Muse:** [custom API connectors](https://www.meta.com/en-gb/help/superintelligence/1687253048996149/) are documented. That does not establish support for arbitrary Streamable HTTP MCP servers in consumer Muse.
 
 ### Use it by HTTP without installing a connector
 

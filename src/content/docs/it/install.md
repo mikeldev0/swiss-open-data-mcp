@@ -7,7 +7,7 @@ order: 2
 
 ## Il modo più rapido
 
-Nella [pagina iniziale]({home}) scegli l’agente e copia il prompt. L’agente verifica la sua versione, aggiunge il server e spiega come ricaricarlo. Non devi modificare file JSON.
+Nella [pagina iniziale]({home}) scegli l’agente e copia il prompt. Il prompt chiede all’agente di provare la configurazione documentata e di dirti cosa ha potuto verificare. Non devi modificare file JSON.
 
 ## Configurazione manuale
 

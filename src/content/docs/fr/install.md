@@ -7,7 +7,7 @@ order: 2
 
 ## Méthode rapide
 
-Sur la [page d’accueil]({home}), choisissez votre agent et copiez le prompt. Il vérifie sa version, ajoute le serveur et vous indique comment le recharger. Vous n’avez pas à modifier le JSON.
+Sur la [page d’accueil]({home}), choisissez votre agent et copiez le prompt. Le prompt demande à votre agent d’essayer la configuration documentée et d’indiquer ce qu’il a pu vérifier. Vous n’avez pas à modifier le JSON.
 
 ## Configuration manuelle
 
