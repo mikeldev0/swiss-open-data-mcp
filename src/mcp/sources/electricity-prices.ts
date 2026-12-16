@@ -1,4 +1,4 @@
-import { InputError } from '@/mcp/http';
+import { InputError, ProviderHttpError, SourceUnavailableError } from '@/mcp/http';
 import { operation } from '@/mcp/sources/operation';
 import { checkRange, dateRange } from '@/mcp/sources/society-filters';
 
@@ -63,8 +63,20 @@ export const spotPrice = operation(
   async (api, { start, end }) => {
     if (!!start !== !!end) throw new InputError('Specify both start and end, or neither.');
     checkRange(start, end, 31);
-    return summarizePrices(
-      await api<Prices>('https://api.energy-charts.info/price', { bzn: 'CH', start, end }),
-    );
+    try {
+      return summarizePrices(
+        await api<Prices>('https://api.energy-charts.info/price', { bzn: 'CH', start, end }),
+      );
+    } catch (error) {
+      if (!(error instanceof ProviderHttpError) || error.status !== 429) throw error;
+      const wait = error.retryAfterSeconds
+        ? `Wait at least ${error.retryAfterSeconds} seconds before retrying.`
+        : 'Retry later.';
+      throw new SourceUnavailableError(
+        `Energy-Charts HTTP 429: the provider rate limit was reached. ${wait}`,
+        'https://api.energy-charts.info/',
+        'Provider',
+      );
+    }
   },
 );
