@@ -1,0 +1,160 @@
+import { describe, expect, it, vi } from 'vitest';
+import { locales } from '@/i18n/locales';
+import { actionBody, actionDocs, jsonBlock } from '@/lib/docs';
+import { exampleById, exampleId, findCompany, queryCompany } from '@/lib/docs-examples';
+import { runExample } from '@/lib/docs-run';
+import { DemoRateLimitError, ExampleToolError } from '@/lib/mcp-example';
+import { handleMcp } from '@/mcp/handler';
+import { feedbackTool, findActionsTool, queryTool } from '@/mcp/names';
+import { connect, noUpstream } from '@test/helpers';
+
+// Review new actions explicitly, including provider terms and a working public input.
+const copyOnly = new Set([
+  'swiss_bitcoin_chf',
+  'swiss_crypto_quote',
+  'swiss_electricity_spot_price',
+  'swiss_exchange_rates',
+  'swiss_consumer_prices',
+  'swiss_policy_rate',
+  'swiss_river_latest',
+  'swiss_river_stations',
+  'swiss_species_count',
+  'swiss_seismic_events',
+  'swiss_transport_fare',
+  'swiss_zurich_toilets',
+]);
+const ids = (markdown: string) =>
+  Array.from(markdown.matchAll(/```json\n([\s\S]*?)\n```/g), ([, code]) => exampleId(code ?? ''));
+
+const response = (result: unknown) => Response.json({ jsonrpc: '2.0', id: 1, result });
+
+describe('docs examples', () => {
+  it.each(locales)('matches only reviewed calls in the generated %s reference', (locale) => {
+    for (const action of actionDocs) {
+      const requests = ids(actionBody(action, locale));
+      const expected = action.core ? [action.tool] : [action.tool, 'lite:' + action.tool];
+      expect(requests, action.tool).toEqual(
+        copyOnly.has(action.tool) ? expected.map(() => undefined) : expected,
+      );
+    }
+    expect(ids(jsonBlock(findCompany))).toEqual([findActionsTool]);
+    expect(ids(jsonBlock(queryCompany))).toEqual(['lite:swiss_company_lookup']);
+  });
+
+  it('uses registered read-only tools with the exact reviewed arguments in both profiles', async () => {
+    const lite = await connect(noUpstream);
+    const full = await connect(noUpstream, 'full');
+    const readOnly = (await full.listTools()).tools
+      .filter((t) => t.annotations?.readOnlyHint)
+      .map((t) => t.name);
+    const gateway = (await lite.listTools()).tools
+      .filter((t) => t.annotations?.readOnlyHint)
+      .map((t) => t.name);
+    expect(gateway).toEqual(expect.arrayContaining([queryTool, findActionsTool]));
+    for (const action of actionDocs) {
+      if (copyOnly.has(action.tool)) continue;
+      const direct = exampleById(action.tool);
+      expect(direct?.profile).toBe('full');
+      expect(readOnly).toContain(direct?.params.name);
+      const args = direct?.params.arguments;
+      expect(action.input.safeParse(args).success, action.tool).toBe(true);
+      if (!action.core)
+        expect(exampleById('lite:' + action.tool)).toEqual({
+          profile: 'lite',
+          params: {
+            name: queryTool,
+            arguments: { source: action.source, operation: action.operation, params: args },
+          },
+        });
+    }
+  });
+
+  it('executes the two Zefix forms with a real MCP handler and deterministic provider', async () => {
+    const provider = vi.fn<typeof fetch>(async () =>
+      Response.json({
+        results: {
+          bindings: [
+            {
+              company: { value: 'https://register.ld.admin.ch/zefix/company/434694' },
+              name: { value: 'Swisscom AG' },
+              uid: { value: 'CHE102753938' },
+            },
+          ],
+        },
+      }),
+    );
+    const handler = vi.fn<typeof fetch>((path, init) =>
+      handleMcp(new Request(new URL(String(path), 'https://swiss-mcp.test'), init), {
+        profile: path === '/mcp/full' ? 'full' : 'lite',
+        fetcher: provider,
+      }),
+    );
+    const full = await runExample('swiss_company_lookup', handler);
+    const lite = await runExample('lite:swiss_company_lookup', handler);
+    expect(lite).toEqual(full);
+    expect(lite.status).toBe('published');
+    expect(lite.json).toContain('CHE102753938');
+    expect(handler.mock.calls.map(([path]) => path)).toEqual(['/mcp/full', '/mcp']);
+    for (const [, opts] of handler.mock.calls)
+      expect(opts).toMatchObject({
+        method: 'POST',
+        credentials: 'omit',
+        mode: 'same-origin',
+        redirect: 'error',
+        cache: 'no-store',
+      });
+    expect(provider).toHaveBeenCalledTimes(2);
+    const catalogue = await runExample(findActionsTool, handler);
+    expect(catalogue.json).toContain('swiss_company_lookup');
+    expect(provider).toHaveBeenCalledTimes(2);
+  });
+
+  it('never evaluates text, changed inputs, templates, or writes', async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const snippet = JSON.stringify(queryCompany, null, 2);
+    expect(exampleId(snippet)).toBe('lite:swiss_company_lookup');
+    for (const code of [
+      'npm install',
+      feedbackTool,
+      'swiss_query_source',
+      'swiss_crypto_quote',
+      snippet.replace('Swisscom AG', 'another name'),
+    ]) {
+      expect(exampleId(code)).toBeUndefined();
+      await expect(runExample(code, fetcher)).rejects.toThrow('Unknown example');
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('separates rate limits, provider errors, empty, stale and successful responses without retries', async () => {
+    const data = { source: 'https://example.org/', freshness: 'live', data: [{}] };
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(null, { status: 429 }))
+      .mockResolvedValueOnce(response({ isError: true }))
+      .mockResolvedValueOnce(response({ structuredContent: { ...data, data: [] } }))
+      .mockResolvedValueOnce(
+        response({ structuredContent: { ...data, stale_reason: 'older snapshot' } }),
+      )
+      .mockResolvedValueOnce(
+        response({
+          structuredContent: {
+            ...data,
+            freshness: 'estimated',
+            data: { status: 'no_exact_forecast' },
+          },
+        }),
+      )
+      .mockResolvedValueOnce(response({ structuredContent: data }));
+    const query = () => runExample('swiss_weather_now', fetcher);
+    await expect(query()).rejects.toBeInstanceOf(DemoRateLimitError);
+    await expect(query()).rejects.toBeInstanceOf(ExampleToolError);
+    await expect(query()).resolves.toMatchObject({ status: 'empty' });
+    await expect(query()).resolves.toMatchObject({ status: 'stale' });
+    await expect(runExample('swiss_weather_forecast', fetcher)).resolves.toMatchObject({
+      status: 'empty',
+    });
+    await expect(query()).resolves.toMatchObject({ status: 'live' });
+    expect(fetcher).toHaveBeenCalledTimes(6);
+  });
+});

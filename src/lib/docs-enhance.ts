@@ -2,6 +2,7 @@
 import { copyButtons } from '@/lib/copy';
 import { closeOnEscape } from '@/lib/details';
 import { searchDialog } from '@/lib/docs-search-dialog';
+import { attachExample } from '@/lib/docs-run';
 import { foldingMenu } from '@/lib/menu';
 import { themeToggle } from '@/lib/theme';
 
@@ -23,6 +24,7 @@ function codeCopy(): void {
     pre.replaceWith(block);
     block.appendChild(pre);
     block.appendChild(button);
+    attachExample(block, code);
   }
 }
 

@@ -6,6 +6,7 @@ import { docsPath, markdownPath } from '@/lib/docs';
 import type { MarkdownHeading } from 'astro';
 import CopyButton from '@/components/CopyButton.astro';
 import DocsContents from '@/components/DocsContents.astro';
+import ExampleRunner from '@/components/ExampleRunner.astro';
 import DocsHeader from '@/components/DocsHeader.astro';
 import DocsNav from '@/components/DocsNav.astro';
 import HeadBase from '@/components/HeadBase.astro';
@@ -134,6 +135,7 @@ const structuredData = {
     <button class="to-top" type="button" aria-label={text.toTop} hidden>
       <LucideIcon name="arrow-up" />
     </button>
+    <ExampleRunner locale={locale} />
     <template id="code-copy">
       <CopyButton
         target=""

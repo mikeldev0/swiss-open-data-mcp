@@ -2,7 +2,8 @@ import { readdir, readFile } from 'node:fs/promises';
 import type { Loader, LoaderContext } from 'astro/loaders';
 import { maxRequestBytes } from '@/mcp/handler';
 import { maxProviderBytes, maxResultChars, providerTimeoutMs } from '@/mcp/http';
-import { endpointPath, findActionsTool, queryTool } from '@/mcp/names';
+import { endpointPath } from '@/mcp/names';
+import { findCompany, queryCompany } from '@/lib/docs-examples';
 import { docsText } from '@/i18n/docs';
 import { defaultLocale, locales, localePath, type Locale } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
@@ -63,14 +64,8 @@ async function facts(
     quickStart: command(setup.claude),
     codexStart: command(setup.codex),
     trainRecording: recordingSection(train, locale),
-    findExample: jsonBlock({
-      name: findActionsTool,
-      arguments: { query: 'river temperature', limit: 3 },
-    }),
-    queryExample: jsonBlock({
-      name: queryTool,
-      arguments: { source: 'rivers', operation: 'latest', params: { station: '2091' } },
-    }),
+    findExample: jsonBlock(findCompany),
+    queryExample: jsonBlock(queryCompany),
     envelope: jsonBlock({
       source: 'https://transport.opendata.ch/',
       data: {},

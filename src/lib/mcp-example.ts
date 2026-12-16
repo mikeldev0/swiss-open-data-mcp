@@ -1,0 +1,60 @@
+import { readBoundedBody } from '@/mcp/http';
+import { endpointPath, type Profile } from '@/mcp/names';
+
+export type RequestExample = {
+  profile: Profile;
+  params: { name: string; arguments: Readonly<Record<string, unknown>> };
+};
+
+export class DemoRateLimitError extends Error {
+  constructor() {
+    super('Demo request rate limited');
+    this.name = 'DemoRateLimitError';
+  }
+}
+export class ExampleToolError extends Error {}
+
+export function invalid(): never {
+  throw new Error('Invalid demo response');
+}
+
+export function object(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) invalid();
+  return value as Record<string, unknown>;
+}
+
+function unpack(message: unknown) {
+  const rpc = object(message);
+  if (rpc.jsonrpc !== '2.0' || rpc.id !== 1 || 'error' in rpc) invalid();
+  const result = object(rpc.result);
+  if (result.isError === true) throw new ExampleToolError('Invalid demo response');
+  if ('isError' in result && result.isError !== false) invalid();
+  return object(result.structuredContent);
+}
+
+/** Only for the site's fixed examples. One request against the same rate-limited MCP as clients. */
+export async function readExample({ profile, params }: RequestExample, fetcher: typeof fetch) {
+  const response = await fetcher(endpointPath[profile], {
+    method: 'POST',
+    mode: 'same-origin',
+    credentials: 'omit',
+    referrerPolicy: 'origin',
+    redirect: 'error',
+    cache: 'no-store',
+    // Trains can take three 6 s provider attempts plus 600 ms of backoff.
+    signal: AbortSignal.timeout(params.name === 'swiss_transport_connections' ? 20_000 : 8000),
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json, text/event-stream',
+      'MCP-Protocol-Version': '2025-11-25',
+    },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params }),
+  });
+  if (response.status === 429) throw new DemoRateLimitError();
+  if (response.status !== 200) throw new Error('Demo request failed');
+  const reader = response.body?.getReader();
+  if (!reader) invalid();
+  const body = await readBoundedBody(reader, 100_000);
+  if (body === null) invalid();
+  return unpack(JSON.parse(body) as unknown);
+}
