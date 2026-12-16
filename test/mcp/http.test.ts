@@ -84,6 +84,24 @@ describe('provider requests', () => {
     await expect(api('https://example.test/')).rejects.toThrow('Provider HTTP 302');
   });
 
+  it('follow only the City of Zürich CKAN download redirect, once', async () => {
+    const seen: string[] = [];
+    const api = createApi(async (url) => {
+      seen.push(String(url));
+      return seen.length === 1
+        ? new Response(null, {
+            status: 302,
+            headers: {
+              Location: 'https://ckan-prod.zurich.datopian.com/dataset/x/resource/y/download/z.csv',
+            },
+          })
+        : new Response('"PLZ","Abholdatum"\n8001,"2026-12-18"');
+    });
+    const csv = await api('https://data.stadt-zuerich.ch/dataset/x/download/z.csv', {}, 'text');
+    expect(csv).toContain('8001');
+    expect(seen).toHaveLength(2);
+  });
+
   it('use manual redirects, a timeout and query parameters', async () => {
     let seen: { url: URL; init: RequestInit | undefined } | undefined;
     const api = createApi(async (url, init) => {
