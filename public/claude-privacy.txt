@@ -35,6 +35,23 @@ window. Only the arguments needed to query each source are sent onward:
   filters. ElCom through LINDAS receives the official municipality ID,
   year and tariff category.
 
+- Basel-Stadt also receives coordinates, radius and rule filters for
+  signed dog areas. The City of Zürich waste calendars are fetched as
+  public annual files; the postcode and dates are applied locally and
+  are not sent to the city.
+- To verify public passenger stops, only stop IDs are sent to
+  geo.admin.ch. Verified stop IDs and timetable parameters (date, time,
+  limit) go to the Opendata.ch Transport API, which retains request
+  URLs for 30 days and publishes anonymised query statistics for 35
+  days. No names, street addresses or coordinates are forwarded.
+- The Federal Statistical Office receives municipality identifiers or
+  names, dates and health-financing filters. The Swiss Parliament
+  service receives business search terms and filters. Open Food Facts
+  receives the barcode. Wikimedia receives the Alemannic Wikipedia
+  search term and pagination, with the project's public contact header.
+- Federal map layers (solar roof, building zone) receive the exact
+  point coordinates requested; use public places, not a home address.
+
 The connector does not save a query history, read chat history or files,
 maintain accounts, send activity to Braintrust or accept feedback.
 Cloudflare, the respective data providers and Claude may separately

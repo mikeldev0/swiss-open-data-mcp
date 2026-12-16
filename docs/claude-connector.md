@@ -1,6 +1,6 @@
 # Swiss Open Data for Claude
 
-This independent, read-only connector looks up published Swiss places, postcodes and elevation. It also finds nearby MeteoSwiss stations, checks available station observations, fetches MET Norway forecasts for Swiss municipalities, looks up active entities in the Zefix public extract, and finds published toilets in Zürich and Basel-Stadt and reported shared vehicles or stations. It also looks up sunrise and sunset, Fedlex legislative metadata, published ElCom household tariffs and official WSL SLF regional bulletins and reported trail closures. No account or API key is required. It is not a Swiss government service.
+This independent, read-only connector looks up published Swiss places, postcodes and elevation. It also finds nearby MeteoSwiss stations, checks available station observations, fetches MET Norway forecasts for Swiss municipalities, looks up active entities in the Zefix public extract, and finds published toilets in Zürich and Basel-Stadt and reported shared vehicles or stations. It also looks up sunrise and sunset, Fedlex legislative metadata, published ElCom household tariffs, official WSL SLF regional bulletins, reported trail closures, departures and trips between published public stop IDs, City of Zürich waste collections, Basel dog areas, the municipality register, Parliament business, health financing totals, food products, Alemannic Wikipedia and solar-roof or building-zone map layers. No account or API key is required. It is not a Swiss government service.
 
 - **Endpoint:** `https://swissdatamcp.ch/mcp/claude`
 - **Privacy:** [Claude connector privacy policy](https://swissdatamcp.ch/claude-privacy.txt)
@@ -25,6 +25,9 @@ This independent, read-only connector looks up published Swiss places, postcodes
 - Look up the published ElCom standard H4 tariff for BFS municipality 261 for 2025.
 - Show the current official SLF bulletin for the region around Davos (46.802 N, 9.835 E).
 - Find published trail closures or detours within longitude 9.80–9.88 and latitude 46.77–46.84 near Davos.
+- Show the next departures from Swiss public stop ID 8503000 (Zürich HB).
+- When is household waste collected for Zürich postcode 8004 this month?
+- Find Swiss Parliament business 19.050 in German.
 
 Show the linked sources. Nearby results are limited to published facilities or participating data providers. Measurements can be delayed or missing; forecasts are estimates. Zefix results are not official certificates, and no match is not proof of nonexistence. Fedlex links are not legal advice or a determination of current law. An SLF bulletin is regional, not a route recommendation or an all-clear; follow the current official bulletin. Verify times, conditions and authoritative decisions at the original source.
 
@@ -43,14 +46,17 @@ The project owns the MCP adapter, not the datasets. Runtime results include prov
 - **Federal acts and dated versions:** [Swiss Federal Chancellery, Fedlex open linked data](https://fedlex.data.admin.ch/assets/home/en-CH/01.html) and its third-party reuse terms.
 - **Household electricity tariffs:** [Federal Electricity Commission ElCom, Electricity tariff per provider](https://energy.ld.admin.ch/elcom/electricityprice), provide-the-source terms.
 - **Regional bulletins:** [WSL Institute for Snow and Avalanche Research SLF, Data Service](https://www.slf.ch/en/services-and-products/slf-data-service/), CC BY 4.0. Reports a regional extract, not route safety.
+- **Transport by stop ID:** [opentransportdata.swiss](https://opentransportdata.swiss/en/terms-of-use/) via the [Opendata.ch Transport API](https://transport.opendata.ch/docs.html#source); stop identification from the Federal Office of Transport public stop dataset; walking transfers may use OpenStreetMap (ODbL).
+- **Zürich waste:** City of Zürich, Entsorgung + Recycling Zürich (ERZ) collection calendars, CC0; postcode filtered locally.
+- **Dog areas:** Kanton Basel-Stadt, Kantonales Veterinäramt (CC BY 4.0). **Municipality register and health financing:** Swiss Federal Statistical Office. **Parliament business:** Swiss Parliament open data web service, independent extract. **Food products:** Open Food Facts and contributors (ODbL/DbCL); check packaging for allergens. **Alemannic Wikipedia:** contributors, titles and links only. **Map layers:** SFOE solar-roof suitability and ARE harmonised building zones; modelled/published data, not parcel-law advice.
 - **Trail notices:** [Federal Roads Office and cantons, Hiking trail closures and diversions](https://opendata.swiss/de/dataset/sperrungen-umleitungen-wanderwege-und-wanderland), provide-the-source terms. No notice does not prove a trail is open or safe.
 
 ## What this connector does not do
 
 - Feedback, telemetry, catalogue browsing and generic gateway calls are not part of this profile. It only runs reviewed, bounded data lookups.
-- Transport boards, location search, journeys and fares remain on the main MCP while timetable citations, provider responses and fare service terms are verified.
+- Departures and connections accept verified public stop IDs only. Location search, station events and fares remain on the main MCP while their privacy and fare service terms are verified.
 - Financial series and cryptocurrency quotes are not included without confirmed rights to proxy the specific data. Electricity spot prices are separate from the included ElCom household tariffs and need per-response provider credit.
-- River observations currently use a noncommercial intermediary. Earthquakes, species counts, map layers, municipality history, parliamentary searches and official health financing still need source-specific credit, rights or provider checks.
-- Basel dog signage needs verification that the adapter's filters match the published coverage. The OpenERZ waste tool is not limited to Zürich and needs municipality-specific sourcing. Alemannic Wikipedia and Open Food Facts require provider-specific request identification and validation.
+- River observations currently use a noncommercial intermediary. Earthquakes and species counts still need source-specific rights checks.
+- The Zürich waste calendar uses only the City of Zürich CC0 calendars; the wider OpenERZ operation stays on the main MCP. Map layers are limited to solar roofs and building zones; radon is excluded.
 
 The [Anthropic checklist](https://claude.com/docs/connectors/building/review-criteria) requires testing every exposed tool in MCP Inspector and as a Claude custom connector before submission. Check that visible attribution is preserved, including the sunrise provider link. New Full tools do not enter this profile automatically.

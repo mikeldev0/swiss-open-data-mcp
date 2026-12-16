@@ -12,10 +12,30 @@ rather than a home address. Do not send secrets or information about people.
 Cloudflare hosts the service. The connecting IP address (which may be the
 client service's address) is used for rate limiting in a 60-second window.
 The Swiss federal geoportal receives the search terms and filters needed
-to look up places, or coordinates for elevation. For station and weather
-queries the service fetches public MeteoSwiss datasets and filters them
-in memory, without passing the user's station selection or location on to
-the data provider. Results are returned to the calling client.
+to look up places, elevation, trail notices and federal map layers
+(solar roof, building zone; exact requested point). For station and
+weather queries the service fetches public MeteoSwiss datasets and
+filters them in memory. MET Norway receives rounded municipality
+coordinates for forecasts, cached by coordinates. OpenPLZ receives the
+postcode or locality filter. The federal LINDAS service receives the
+business name or UID for Zefix and the municipality ID, year and tariff
+category for ElCom. Shared mobility receives coordinates and radius.
+Basel-Stadt receives coordinates, radius and filters for toilets and
+dog areas; City of Zürich toilet locations and waste calendars and WSL
+SLF bulletins are fetched as public datasets and filtered locally, so
+postcodes and coordinates are not sent to the city. Sunrise-Sunset.org
+receives coordinates, date and timezone. Fedlex receives the act number
+or ELI and filters. The Federal Statistical Office receives municipality
+identifiers or names, dates and health-financing filters. The Swiss
+Parliament service receives business search terms and filters. Open
+Food Facts receives the barcode. Wikimedia receives the Alemannic
+Wikipedia search term and pagination with the project's public contact
+header. For transport, only verified public stop IDs are sent to
+geo.admin.ch, and verified stop IDs plus timetable parameters go to the
+Opendata.ch Transport API, which retains request URLs for 30 days and
+publishes anonymised query statistics for 35 days; no names, street
+addresses or coordinates are forwarded. Results are returned to the
+calling client.
 
 The plugin server processes queries and results for the duration of a request
 and does not save a query history, maintain accounts or send plugin activity
