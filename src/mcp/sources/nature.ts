@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { avalancheBulletin } from '@/mcp/sources/avalanche';
 import { meteoSwissCredit, nearestStations } from '@/mcp/sources/weather-stations';
-import { InputError } from '@/mcp/http';
+import { DataNotice, InputError } from '@/mcp/http';
 import { coords, isoDate, resultLimit, term } from '@/mcp/schema';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
@@ -23,11 +23,7 @@ const meteoVariable = z.enum({
 const meteoColumns: Readonly<Record<string, string>> = meteoVariable.enum;
 
 /** Picks one station row from the MeteoSwiss semicolon CSV and names its columns. */
-export function meteoRow(
-  csv: string,
-  code: string,
-  fields?: readonly string[],
-): Record<string, string | number> {
+export function meteoRow(csv: string, code: string, fields?: readonly string[]) {
   const [header = '', ...rows] = csv.trim().split(/\r?\n/);
   const columns = header.split(';');
   if (
@@ -56,6 +52,25 @@ export function meteoRow(
   if (!Object.keys(measurements).length)
     throw new InputError('No current measurements for the selected variables at this station.');
   return { station: code, time_utc: time, ...measurements };
+}
+
+function observationWarning(time: string) {
+  const iso = time.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/, '$1-$2-$3T$4:$5:00Z');
+  if (!z.iso.datetime().safeParse(iso).success)
+    throw new Error('Invalid MeteoSwiss observation time');
+  const ageMs = Date.now() - Date.parse(iso);
+  if (ageMs < -10 * 60_000)
+    return {
+      ageMs,
+      reason:
+        'The observation timestamp is in the future. Do not describe this as current conditions.',
+    };
+  if (ageMs > 30 * 60_000)
+    return {
+      ageMs,
+      reason: `This observation is ${Math.floor(ageMs / 60_000)} minutes old. Do not describe it as current conditions.`,
+    };
+  return undefined;
 }
 
 interface HydroStation {
@@ -87,16 +102,16 @@ export const nature = {
         station: stationCode,
         variables: z.array(meteoVariable).min(1).max(meteoVariable.options.length).optional(),
       },
-      async (api, { station, variables }) =>
-        meteoRow(
-          await api(
-            'https://data.geo.admin.ch/ch.meteoschweiz.messwerte-aktuell/VQHA80.csv',
-            {},
-            'text',
-          ),
-          station,
-          variables,
-        ),
+      async (api, { station, variables }) => {
+        const csv = await api(
+          'https://data.geo.admin.ch/ch.meteoschweiz.messwerte-aktuell/VQHA80.csv',
+          {},
+          'text',
+        );
+        const observation = meteoRow(csv, station, variables);
+        const notice = observationWarning(observation.time_utc);
+        return notice ? new DataNotice(observation, notice.reason, notice.ageMs) : observation;
+      },
     ),
   },
   slf: { bulletin: avalancheBulletin },

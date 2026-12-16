@@ -160,6 +160,29 @@ it('intersects only the federal hiking notices layer and never equates no report
   expect(op.input.safeParse({ bbox: [6, 46, 9, 47] }).success).toBe(false);
 });
 
+it('credits the same official hiking-notice source in Full and Claude', async () => {
+  const fixture = { results: [] };
+  const fetcher = vi.fn(async () => Response.json(fixture));
+  const point = { bbox: [8.1, 46, 8.3, 46.2] };
+  const full = await connectHttp(new URL('https://test.example/mcp/full'), {
+    profile: 'full',
+    fetcher,
+  });
+  const claude = await connectHttp(new URL('https://test.example/mcp/claude'), {
+    profile: 'claude',
+    fetcher,
+  });
+  const result = await call(full, 'swiss_trail_closures', point);
+  expect(result.structuredContent).toMatchObject({
+    source: 'https://opendata.swiss/de/dataset/sperrungen-umleitungen-wanderwege-und-wanderland',
+    attribution: expect.stringMatching(
+      /Federal Roads Office FEDRO and cantons.*hiking trail closures/,
+    ),
+  });
+  expect(await call(claude, 'swiss_trail_closures', point)).toEqual(result);
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});
+
 it('ranks stations by distance after canton filtering, excluding missing positions', async () => {
   const op = nature.meteoswiss.nearest_stations;
   const data = [

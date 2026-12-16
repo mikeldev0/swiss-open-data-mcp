@@ -1,10 +1,82 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { meteoRow } from '@/mcp/sources/nature';
 import { summarizePrices } from '@/mcp/sources/electricity-prices';
 import recorded from '@test/fixtures/providers.json';
 import { call, connect, connectHttp } from '@test/helpers';
 
 describe('MeteoSwiss CSV', () => {
+  it.each([
+    { name: 'exactly 30 minutes old', time: '202612161800', elapsed: 0 },
+    {
+      name: '30 minutes plus 1 ms old',
+      time: '202612161800',
+      elapsed: 1,
+      warning: /30 minutes old.*not.*current conditions/i,
+      age: 1_800_001,
+    },
+    { name: 'exactly 10 minutes ahead', time: '202612161840', elapsed: 0 },
+    {
+      name: '10 minutes plus 1 ms ahead',
+      time: '202612161840',
+      elapsed: -1,
+      warning: /in the future.*not.*current conditions/i,
+      age: -600_001,
+    },
+    {
+      name: 'more than two hours old',
+      time: '202612161640',
+      elapsed: 1_107_000,
+      warning: /128 minutes old.*not.*current conditions/i,
+      age: 7_707_000,
+    },
+    { name: 'impossible calendar date', time: '202613161640', elapsed: 0, invalid: true },
+  ])(
+    'reports honest observation freshness when the timestamp is $name',
+    async ({ time, elapsed, warning, age, invalid }) => {
+      const now = Date.UTC(2026, 11, 16, 18, 30) + elapsed;
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
+      onTestFinished(() => {
+        clock.mockRestore();
+      });
+      const csv = `Station/Location;Date;tre200s0;ure200s0\nSMA;${time};5.20;81.60\n`;
+      const fetcher = vi.fn(async () => new Response(csv));
+      const client = await connectHttp(new URL('https://test.example/mcp/full'), {
+        profile: 'full',
+        fetcher,
+      });
+      const reply = await client.callTool({
+        name: 'swiss_weather_now',
+        arguments: { station: 'SMA' },
+      });
+      expect(fetcher).toHaveBeenCalledTimes(1);
+      if (invalid) {
+        expect(reply.isError).toBe(true);
+        expect(reply.structuredContent).toBeUndefined();
+        return;
+      }
+      expect(reply.isError).toBeFalsy();
+      expect(reply.structuredContent).toMatchObject({
+        source:
+          'https://opendatadocs.meteoswiss.ch/a-data-groundbased/a1-automatic-weather-stations',
+        data: { station: 'SMA', time_utc: time, temperature_c: 5.2, humidity_percent: 81.6 },
+      });
+      if (warning) {
+        expect(reply.structuredContent).toMatchObject({
+          freshness: 'published',
+          observation_age_ms: age,
+          stale_reason: expect.stringMatching(warning),
+        });
+      } else {
+        expect(reply.structuredContent).toHaveProperty('freshness', 'live');
+        expect(reply.structuredContent).not.toHaveProperty('stale_reason');
+        expect(reply.structuredContent).not.toHaveProperty('observation_age_ms');
+      }
+      expect(reply.content).toEqual([
+        { type: 'text', text: JSON.stringify(reply.structuredContent) },
+      ]);
+    },
+  );
+
   it('omits empty and invalid measurements while retaining zero and the last CRLF column', () => {
     const csv = [
       'Station/Location;Date;tre200s0;rre150z0;sre000z0;ure200s0;fu3010z0;fu3010z1',

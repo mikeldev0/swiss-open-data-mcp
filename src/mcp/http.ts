@@ -170,15 +170,20 @@ export interface Provenance {
   attribution?: string;
 }
 
-/** Retrieval time is not the publication date and does not imply real-time availability. */
-export class CachedData {
-  readonly fetched_at: string;
-  readonly cache_age_seconds: number;
+export class DataNotice {
   constructor(
     readonly data: unknown,
-    fetchedAt: number,
     readonly stale_reason?: string,
-  ) {
+    readonly observation_age_ms?: number,
+  ) {}
+}
+
+/** Retrieval time is not the publication date and does not imply real-time availability. */
+export class CachedData extends DataNotice {
+  readonly fetched_at: string;
+  readonly cache_age_seconds: number;
+  constructor(data: unknown, fetchedAt: number, staleReason?: string) {
+    super(data, staleReason);
     this.fetched_at = new Date(fetchedAt).toISOString();
     this.cache_age_seconds = Math.floor((Date.now() - fetchedAt) / 1000);
   }
@@ -186,10 +191,12 @@ export class CachedData {
 
 /** Wraps provider data with its citation link (and provenance), as text and structured content. */
 export function result(source: string, data: unknown, provenance?: Provenance): CallToolResult {
+  const notice = data instanceof DataNotice ? data : undefined;
   const structuredContent = {
     source,
-    ...(data instanceof CachedData ? data : { data }),
+    ...(notice ?? { data }),
     ...provenance,
+    ...(notice?.stale_reason && provenance?.freshness === 'live' && { freshness: 'published' }),
   };
   const text = JSON.stringify(structuredContent);
   if (text.length > maxResultChars) throw new Error('Result too large; lower the limit');
