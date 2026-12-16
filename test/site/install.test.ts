@@ -21,7 +21,15 @@ describe.each(agents)('install prompt for $name', (agent) => {
     expect(prompt).toContain('{"query":"swiss_departures"}');
     expect(prompt).toContain('A provider outage does not invalidate the connection');
     expect(prompt).toContain('Never send feedback during setup');
-    expect(prompt).toMatch(/do not install software, change permissions or ask me for credentials/);
+    if (agent.httpFallback) {
+      expect(prompt).toContain(
+        'Do not change permissions beyond approving this read-only connector',
+      );
+    } else {
+      expect(prompt).toMatch(
+        /do not install software, change permissions or ask me for credentials/,
+      );
+    }
   });
 
   it('never asks the person to choose between endpoints', () => {
@@ -68,8 +76,9 @@ describe('endpoint choice', () => {
     expect(prompt).toContain('If rate-limited, stop and tell me.');
     expect(prompt).toContain('Zürich HB" and limit 3');
     expect(prompt).toContain('source link and freshness');
+    expect(prompt).toContain('After steps 6 and 7');
     expect(prompt).toContain('verified the connector is available in a new chat');
-    expect(prompt).toContain('Settings → Connectors');
+    expect(prompt).toContain('If it is listed in Settings → Connectors');
   });
 
   it('keeps each client to its own feature check', () => {
@@ -92,7 +101,7 @@ describe('evidence for installer choices', () => {
         .filter((a) => a.tested)
         .map((a) => a.id)
         .toSorted(),
-    ).toEqual(['antigravity', 'claude-code', 'codex', 'hermes', 'opencode']);
+    ).toEqual(['antigravity', 'claude-code', 'codex', 'hermes', 'meta-muse', 'opencode']);
     expect(agents.find((a) => a.id === 'grok-bot')).toMatchObject({
       tested: false,
       docs: 'https://docs.grok.com/grok-bot/computer-and-apps',
@@ -100,7 +109,7 @@ describe('evidence for installer choices', () => {
     const muse = agents.find((a) => a.id === 'meta-muse');
     expect(muse).toMatchObject({
       name: 'Meta Muse',
-      tested: false,
+      tested: true,
       docs: 'https://www.meta.com/en-gb/help/superintelligence/1687253048996149/',
     });
     expect(muse && isChatApp(muse)).toBe(true);

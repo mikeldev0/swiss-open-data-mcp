@@ -112,10 +112,12 @@ describe.each(locales)('docs in %s', (locale) => {
     }
   });
 
-  it('guides Muse users to a clearly conditional one-session fallback in their language', () => {
+  it('guides Muse users through the tested setup and conditional fallback in their language', () => {
     const agent = agents.find((candidate) => candidate.id === 'meta-muse')!;
     const url = 'https://swissdatamcp.ch/mcp';
     const guide = installStep(agent, locale, url);
+    expect(agent.tested).toBe(true);
+    expect(guide).toContain('2026');
     expect(guide).toContain(`(${prefix}/#http-access)`);
     if (locale !== defaultLocale) expect(guide).not.toBe(installStep(agent, defaultLocale, url));
   });

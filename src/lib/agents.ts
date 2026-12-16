@@ -147,10 +147,11 @@ export const agents: Agent[] = [
     reload:
       'Use or attach the connector in the next message. If it is not available, stop and say so.',
   },
-  // Meta documents Custom Connectors, not native support for this server or persistence.
+  // Tested on 2026-12-16: setup without credentials returned live departures and
+  // the connector remained available in a new chat. Availability may vary by account.
   {
     id: 'meta-muse',
-    tested: false,
+    tested: true,
     name: 'Meta Muse',
     docs: 'https://www.meta.com/en-gb/help/superintelligence/1687253048996149/',
     inspect: [],
@@ -158,7 +159,7 @@ export const agents: Agent[] = [
       'In Muse, check whether Swiss Open Data is already connected. If you cannot check, stop without adding another connector.',
     add: 'create a Custom Connector for {url} without credentials and request only approval for this read-only connector',
     reload:
-      'After the checks below, say whether you verified the connector is available in a new chat. Tell me how to disconnect it in Settings → Connectors; do not remove it during setup.',
+      'After steps 6 and 7, say whether you verified the connector is available in a new chat. If it is listed in Settings → Connectors, tell me how to disconnect it there; do not remove it during setup.',
     httpFallback: true,
   },
 ];
@@ -224,6 +225,9 @@ export function installPrompt(agent: Agent, origin: string): string {
   const optionalTip = agent.httpFallback
     ? ''
     : '\n(Optional, Linux only: if I already use the mcpfs adapter, mention that it can mount this server too; do not install it.)';
+  const rules = agent.httpFallback
+    ? 'do not install software or ask me for credentials. Do not change permissions beyond approving this read-only connector. If you cannot create the connector or cannot verify the connection, stop and tell me the exact step to take.'
+    : 'do not install software, change permissions or ask me for credentials. If you cannot edit the configuration or cannot verify the connection, stop and tell me the exact step to take.';
   return `Install the Swiss Open Data MCP server in ${agent.name} and prove it works. Use Streamable HTTP and only read-only tools.${credentials} Never send feedback during setup.
 
 1. ${firstStep(agent)}
@@ -235,5 +239,5 @@ export function installPrompt(agent: Agent, origin: string): string {
 7. Separately, call swiss_departures with station "Zürich HB" and limit 3. Report departures, source link and freshness, or the live check failure. A provider outage does not invalidate the connection. Do not reconfigure or retry on failure.
 
 Privacy: filter any configuration or CLI output locally before displaying it. Report only Swiss Open Data connection status, its public endpoint${publicStatus}. Never print full settings, unrelated URLs, headers, tokens, or environment variables.
-Rules: do not install software, change permissions or ask me for credentials. If you cannot edit the configuration or cannot verify the connection, stop and tell me the exact step to take.${clientRules}${optionalTip}`;
+Rules: ${rules}${clientRules}${optionalTip}`;
 }
