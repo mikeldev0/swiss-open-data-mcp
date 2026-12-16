@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { maxProviderBytes, type Fetcher } from '@/mcp/http';
 import { call, connectHttp } from '@test/helpers';
 
@@ -106,5 +106,132 @@ describe('Zürich toilets in Claude', () => {
       isError: true,
       content: [{ type: 'text', text: `${message} Official dataset: ${dataset}` }],
     });
+  });
+});
+
+const accessible = {
+  geometry: { coordinates: [8.54, 47.378] },
+  properties: { name: 'North', kategorie: 'WC (rollstuhlgängig)' },
+};
+const publicFeed = {
+  features: [
+    accessible,
+    {
+      geometry: { coordinates: [8.54, 47.36] },
+      properties: { name: 'South', kategorie: 'Mobile Toiletten (rollstuhlgängig)' },
+    },
+  ],
+};
+
+function edgeCache() {
+  const entries = new Map<string, Response>();
+  const cache = {
+    match: async (key: string) => entries.get(key)?.clone(),
+    put: async (key: string, value: Response) => {
+      entries.set(key, value);
+    },
+  };
+  vi.stubGlobal('caches', { open: async () => cache });
+  return entries;
+}
+
+describe('ZüriWC public layer cache', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('filters a fresh public feed for each point and reports its age, even on an empty match', async () => {
+    const entries = edgeCache();
+    const now = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
+    const provider = vi.fn(async () => Response.json(publicFeed));
+    const first = await lookup(provider, { radius_m: 100 });
+    expect(first.structuredContent?.data).toMatchObject([{ name: 'North' }]);
+    expect(entries.size).toBe(1);
+    const [key, saved] = [...entries][0]!;
+    expect(key).not.toContain(String(here.latitude));
+    expect(key).not.toContain(String(here.longitude));
+    expect(saved.headers.get('cache-control')).toContain('max-age=300');
+    expect(await saved.clone().json()).toEqual(publicFeed);
+
+    clock.mockReturnValue(now + 29000);
+    const client = await connectHttp(new URL('https://swiss-mcp.test/mcp/full'), {
+      profile: 'full',
+      fetcher: provider,
+    });
+    const result = await client.callTool({
+      name: 'swiss_zurich_toilets',
+      arguments: { latitude: 47.36, longitude: 8.54, radius_m: 100 },
+    });
+    expect(result.structuredContent).toMatchObject({
+      source: dataset,
+      freshness: 'published',
+      fetched_at: new Date(now).toISOString(),
+      cache_age_seconds: 29,
+      data: [{ name: 'South' }],
+    });
+    expect(result.content).toEqual([
+      { type: 'text', text: JSON.stringify(result.structuredContent) },
+    ]);
+    const empty = await lookup(provider, { latitude: 47.31, radius_m: 100 });
+    expect(empty.structuredContent?.data).toEqual([]);
+    expect(provider).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps all-mode, cold and expired requests separate without an error fallback or retry', async () => {
+    const entries = edgeCache();
+    const now = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
+    const timedOut = vi.fn(async () => {
+      throw new DOMException('private', 'TimeoutError');
+    });
+    const error = {
+      isError: true,
+      content: [
+        {
+          type: 'text',
+          text: `Zürich toilet data unavailable (timeout). Official dataset: ${dataset}`,
+        },
+      ],
+    };
+    expect(await lookup(timedOut)).toMatchObject(error);
+    expect(entries.size).toBe(0);
+    await lookup(async () => Response.json(publicFeed));
+    expect(entries.size).toBe(1);
+    expect(await lookup(timedOut, { accessible_only: false })).toMatchObject(error);
+    clock.mockReturnValue(now + 300_000);
+    expect(await lookup(timedOut)).toMatchObject(error);
+    clock.mockReturnValue(now - 1);
+    expect(await lookup(timedOut)).toMatchObject(error);
+    expect(timedOut).toHaveBeenCalledTimes(4);
+  });
+
+  it('uses the provider if the edge cache is unavailable', async () => {
+    const fail = vi.fn().mockRejectedValue(new Error('edge unavailable'));
+    vi.stubGlobal('caches', { open: async () => ({ match: fail, put: fail }) });
+    const result = await lookup(async () => Response.json(publicFeed));
+    expect(result.structuredContent?.data).toMatchObject([{ name: 'North' }]);
+    expect(fail).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects partial or malformed publications and does not cache private data or errors', async () => {
+    const entries = edgeCache();
+    for (const response of [
+      Response.json(publicFeed, { status: 206 }),
+      Response.json({ ...publicFeed, totalFeatures: 3 }),
+      Response.json({ features: [accessible, { geometry: null }] }),
+      Response.json({ features: [ordinary] }),
+      Response.json(publicFeed, { status: 503 }),
+    ]) {
+      expect((await lookup(async () => response)).isError).toBe(true);
+    }
+    for (const control of ['no-store', 'private', 'max-age=120']) {
+      const uncached = await lookup(async () =>
+        Response.json(publicFeed, { headers: { 'Cache-Control': control } }),
+      );
+      expect(uncached.structuredContent?.data).toMatchObject([{ name: 'North' }]);
+    }
+    expect(entries.size).toBe(0);
   });
 });

@@ -196,6 +196,9 @@ export const nature: Record<string, SourceOperations> = {
     times: operation(
       {
         tool: 'swiss_sun_times',
+        citation: 'https://sunrise-sunset.org/',
+        attribution:
+          'Sun data by Sunrise-Sunset.org (https://sunrise-sunset.org/). Calculated times, not observations.',
         description:
           'Sunrise and sunset for Swiss coordinates, in UTC by default or Swiss local time.',
         coverage: 'Switzerland',
