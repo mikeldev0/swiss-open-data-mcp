@@ -7,7 +7,7 @@ order: 2
 
 ## La via svelta
 
-Tscherna tes agent sin la [pagina iniziala]({home}) e copiescha il prompt. L’agent controllescha sia versiun, agiunta il server e declera co al chargiar da nov. Ti na stos betg modifitgar JSON.
+Tscherna tes agent sin la [pagina iniziala]({home}) e copiescha il prompt. Il prompt dumonda tes agent d’empruvar la configuraziun documentada e da dir tge ch’el ha pudì verifitgar. Ti na stos betg modifitgar JSON.
 
 ## Configuraziun manuala
 

@@ -34,7 +34,11 @@ const groups: [string, Agent[]][] = [
       <summary>
         {agents.map((agent) => (
           <span class="current" data-agent={agent.id}>
-            <img src={agent.logo} alt="" width="20" height="20" />
+            {agent.logo ? (
+              <img src={agent.logo} alt="" width="20" height="20" />
+            ) : (
+              <LucideIcon name="brain" class="agent-mark" />
+            )}
             {agent.name}
           </span>
         ))}
@@ -59,7 +63,11 @@ const groups: [string, Agent[]][] = [
                       value={agent.id}
                       checked={agent === agents[0]}
                     />
-                    <img src={agent.logo} alt="" width="20" height="20" loading="lazy" />
+                    {agent.logo ? (
+                      <img src={agent.logo} alt="" width="20" height="20" loading="lazy" />
+                    ) : (
+                      <LucideIcon name="brain" class="agent-mark" />
+                    )}
                     <span>{agent.name}</span>
                   </label>
                 ))}

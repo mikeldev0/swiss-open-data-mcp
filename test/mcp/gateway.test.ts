@@ -61,7 +61,8 @@ describe('gateway tools', () => {
     const params = { layer: 'radon', latitude: 46.95, longitude: 7.44 };
     const ok = await query(params);
     expect(ok.structuredContent).toEqual({
-      source: 'https://docs.geo.admin.ch/',
+      source: 'https://data.geo.admin.ch/api/stac/v0.9/collections/ch.bag.radonkarte',
+      attribution: expect.stringMatching(/300 Bq\/m³.*Commercial use requires prior permission/),
       data: [{ radon_probability_percent: 12 }],
       coverage: 'Switzerland',
       freshness: 'estimated',

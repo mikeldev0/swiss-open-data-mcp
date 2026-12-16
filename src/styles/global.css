@@ -509,7 +509,7 @@ h1 span::selection {
   rotate: 180deg;
 }
 /* Logos sit on a white tile in both themes: vendor marks are drawn for light backgrounds. */
-.picker img {
+.picker :is(img, .agent-mark) {
   pointer-events: none;
   -webkit-user-drag: none;
   flex: none;
@@ -520,6 +520,13 @@ h1 span::selection {
   background: #fff;
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
   object-fit: contain;
+}
+/* Keep the Muse image at 20px inside the shared 28px tile. */
+.picker img[src='/agents/meta-muse.png'] {
+  padding: 4px;
+}
+.picker .agent-mark {
+  color: #111827;
 }
 .picker-panel {
   display: grid;

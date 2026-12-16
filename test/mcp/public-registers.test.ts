@@ -53,9 +53,18 @@ describe('official public registers', () => {
         params: { query: 'Zurich', canton: 'ZH', bfs_code, date: '2025-01-02' },
       });
       expect(urls[0]?.searchParams.get('date')).toBe('02-01-2025');
-      expect(result.structuredContent?.data).toEqual({
-        as_of: '2025-01-02',
-        municipalities: [{ name: 'Zürich', bfs_code: '261', canton: 'ZH', canton_name: 'Zürich' }],
+      expect(result.structuredContent).toEqual({
+        source: 'https://opendata.swiss/en/dataset/historisiertes-gemeindeverzeichnis-der-schweiz',
+        attribution:
+          'Federal Statistical Office (FSO), Swiss official commune’s historicized list.',
+        coverage: 'Swiss Federal Statistical Office municipality register',
+        freshness: 'published',
+        data: {
+          as_of: '2025-01-02',
+          municipalities: [
+            { name: 'Zürich', bfs_code: '261', canton: 'ZH', canton_name: 'Zürich' },
+          ],
+        },
       });
     },
   );

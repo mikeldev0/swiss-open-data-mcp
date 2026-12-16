@@ -1,3 +1,4 @@
+import { actionPurposes } from '@/i18n/reference';
 import { sources, type Source } from '@/mcp/catalog';
 import { actions, type Action } from '@/mcp/sources';
 
@@ -81,13 +82,14 @@ const actionAliases: Readonly<Record<string, string>> = {
   swiss_weather_forecast:
     'forecast|will it rain|weather tomorrow|previsión|va a llover|lloverá|temperatura hará|fera-t-il|wird es regnen|meteo domani',
   swiss_weather_now:
-    'weather|temperature now|how warm|wie warm|il fait combien|quanto fa caldo|qué temperatura',
+    'weather|temperature now|how warm|wie warm|il fait combien|quanto fa caldo|qué temperatura|qué tiempo hace',
   swiss_river_stations: 'gauging station|gauging stations|river station|river stations',
   swiss_river_latest:
-    'how warm is the aare|aare temperature|wie warm ist die aare|temperatura del río|water temperature|river flow|river level|abfluss|pegel|wassertemperatur|débit rivière|niveau rivière|portata fiume|livello fiume|caudal río|caudal del río|nivel río|nivel del río',
+    'how warm is the aare|aare temperature|wie warm ist die aare|temperatura del río|water temperature|river temperature|river flow|river level|abfluss|pegel|wassertemperatur|débit rivière|niveau rivière|portata fiume|livello fiume|caudal río|caudal del río|nivel río|nivel del río',
   swiss_postal_codes: 'postcode|postcodes|postal code|zip code|plz|npa|cap',
   swiss_geo_search: 'geocode|geocoding|address lookup|find address|find an address|street address',
-  swiss_elevation: 'elevation|altitude|height above sea level|höhe über meer',
+  swiss_elevation:
+    'elevation|altitude|height above sea level|höhe über meer|altitud|altitudine|autezza',
   swiss_place_names: 'place name|place names|gazetteer|ortsnamen',
   swiss_map_layer_at_point: 'map layer|building zone',
   swiss_shared_mobility_nearby: 'shared scooters|shared cars|shared mobility',
@@ -226,13 +228,16 @@ const actionIndex = actions.map((action) => {
   // Even without curated synonyms, new actions are discoverable by their human-readable name.
   const name = action.tool.replace(/^swiss_/, '').replaceAll('_', ' ');
   const hints = [name, actionAliases[action.tool], hint && aliases[hint]].filter(Boolean).join('|');
-  return entry({
+  const indexed = entry({
     item: action,
     id: action.tool,
     name: action.tool,
     fields: [action.tool, action.description],
     hintText: hints,
   });
+  // A copied docs heading selects its own action, even if its words also match another tool.
+  const labels = Object.values(actionPurposes[action.tool] ?? {}).map(normalize);
+  return { ...indexed, headings: labels.flatMap((label) => [label, label + ' ' + indexed.id]) };
 });
 
 const placeHints = Object.entries(localPlaces).map(
@@ -267,7 +272,8 @@ export function findActions(query: string, limit: number): Action[] {
 
   return actionIndex
     .map((candidate) => {
-      if (candidate.id === phrase) return { candidate, score: 10000 };
+      if (candidate.id === phrase || candidate.headings.includes(phrase))
+        return { candidate, score: 10000 };
       const scope = localScopeBySource[candidate.item.source];
       if (scope && places.length && !places.includes(scope)) return { candidate, score: 0 };
       if (!candidate.hints.some((hint) => hasPhrase(padded, hint))) return { candidate, score: 0 };

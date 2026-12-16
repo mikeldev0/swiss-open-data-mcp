@@ -1,4 +1,4 @@
-import type { Locale } from '@/i18n/locales';
+import { localePath, type Locale } from '@/i18n/locales';
 import { setup, type Agent } from '@/lib/agents';
 import { jsonBlock } from '@/lib/docs';
 
@@ -104,6 +104,17 @@ const steps: Record<string, (string | Record<Locale, string>)[]> = {
     },
     block('text', '{url}'),
   ],
+  'meta-muse': [
+    {
+      en: 'Copy the Meta Muse prompt from the home page and paste it into Muse. Tested on 16 December 2026: setup without credentials returned live Zürich HB departures and the connector remained available in a new chat. Availability may vary by account or surface. Swiss Open Data needs no account or API key. Approve only this read-only Custom Connector. If Muse requires credentials or cannot add the public server, stop and consider [one-session HTTP]({httpAccess}) only if it can send outbound POST requests. This alternative has not been tested in Muse.',
+      de: 'Kopiere den Prompt für Meta Muse von der Startseite und füge ihn in Muse ein. Am 16. Dezember 2026 getestet: Die Einrichtung ohne Zugangsdaten lieferte Live-Abfahrten von Zürich HB und der Connector blieb in einem neuen Chat verfügbar. Die Verfügbarkeit kann je nach Konto oder Oberfläche abweichen. Swiss Open Data benötigt kein Konto und keinen API-Schlüssel. Genehmige nur diesen benutzerdefinierten Connector mit Lesezugriff. Falls Muse Zugangsdaten verlangt oder den öffentlichen Server nicht hinzufügen kann, brich ab. [HTTP für eine Sitzung]({httpAccess}) kommt nur infrage, wenn ausgehende POST-Anfragen möglich sind; diese Alternative wurde in Muse nicht getestet.',
+      fr: 'Copiez le prompt pour Meta Muse depuis la page d’accueil et collez-le dans Muse. Testé le 16 décembre 2026 : la configuration sans identifiants a renvoyé des départs en direct de Zürich HB et le connecteur est resté disponible dans un nouveau chat. La disponibilité peut varier selon le compte ou la surface. Swiss Open Data ne demande ni compte ni clé API. Autorisez uniquement ce connecteur personnalisé en lecture seule. Si Muse demande des identifiants ou ne peut pas ajouter le serveur public, arrêtez-vous. L’[accès HTTP pour une session]({httpAccess}) n’est envisageable que si Muse peut envoyer des requêtes POST sortantes ; cette alternative n’a pas été testée dans Muse.',
+      it: 'Copia il prompt per Meta Muse dalla pagina iniziale e incollalo in Muse. Testato il 16 dicembre 2026: la configurazione senza credenziali ha restituito partenze live da Zürich HB e il connettore è rimasto disponibile in una nuova chat. La disponibilità può variare in base all’account o alla superficie. Swiss Open Data non richiede un account né una chiave API. Autorizza solo questo connettore personalizzato in sola lettura. Se Muse chiede credenziali o non può aggiungere il server pubblico, fermati. L’[accesso HTTP per una sessione]({httpAccess}) è un’alternativa solo se Muse può inviare richieste POST in uscita; questa alternativa non è stata testata in Muse.',
+      rm: 'Copia il prompt per Meta Muse da la pagina principala ed al encolla en Muse. Testà ils 16 da december 2026: la configuraziun senza datas d’access ha returnà partenzas live da Zürich HB ed il connector è restà disponibel en in nov chat. La disponibladad po variar tenor conto u surfatscha. Swiss Open Data na dovra nagin conto e nagina clav API. Autorisescha mo quest connector persunalisà cun access da lectura. Sche Muse pretenda datas d’access u na po betg agiuntar il server public, interrumpa. L’[access HTTP per ina sesida]({httpAccess}) è ina alternativa mo sche Muse po trametter dumondas POST; questa alternativa n’è betg vegnida testada en Muse.',
+      es: 'Copia el prompt de Meta Muse desde la página principal y pégalo en Muse. Probado el 16 de diciembre de 2026: la configuración sin credenciales devolvió salidas live de Zürich HB y el conector siguió disponible en un chat nuevo. La disponibilidad puede variar según la cuenta o la superficie. Swiss Open Data no requiere cuenta ni clave API. Aprueba solo este conector personalizado de solo lectura. Si Muse pide credenciales o no puede añadir el servidor público, detente. El [acceso HTTP para una sesión]({httpAccess}) es una alternativa solo si Muse puede enviar solicitudes POST; esta alternativa no se ha probado en Muse.',
+    },
+    block('text', '{url}'),
+  ],
 };
 
 export function installStep(agent: Agent, locale: Locale, url: string): string {
@@ -113,5 +124,6 @@ export function installStep(agent: Agent, locale: Locale, url: string): string {
     .map((part) => (typeof part === 'string' ? part : part[locale]))
     .join('\n\n')
     .replace('{connector}', setup.connector)
+    .replace('{httpAccess}', `${localePath(locale, '/')}#http-access`)
     .replaceAll('{url}', url);
 }

@@ -7,7 +7,7 @@ order: 2
 
 ## Der schnelle Weg
 
-Wähle auf der [Startseite]({home}) deinen Agenten und kopiere den Prompt. Der Agent prüft seine Version, fügt den Server hinzu und erklärt, wie du ihn neu lädst. Du musst kein JSON bearbeiten.
+Wähle auf der [Startseite]({home}) deinen Agenten und kopiere den Prompt. Der Prompt bittet deinen Agenten, die dokumentierte Einrichtung zu versuchen und zu melden, was er prüfen konnte. Du musst kein JSON bearbeiten.
 
 ## Manuelle Einrichtung
 
