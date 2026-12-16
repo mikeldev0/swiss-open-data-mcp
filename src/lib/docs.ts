@@ -152,9 +152,18 @@ export const actionGroups = Object.entries(categoryLabels)
   }))
   .filter((group) => group.actions.length > 0);
 
+/** These filters are individually optional, but the operation needs at least one. */
+const filterExamples: Record<string, Record<string, unknown> | undefined> = {
+  swiss_postal_codes: { postcode: '8001' },
+  swiss_transport_locations: { query: 'Zürich HB', type: 'station' },
+  swiss_municipality_lookup: { bfs_code: '261' },
+  swiss_parliament_search: { query: 'Energie' },
+};
+
 /** Prefer recorded arguments, then a worked example, then typed placeholders. */
 function callArguments(doc: ActionDoc) {
-  const example = doc.recording?.input ?? actionGuidance[doc.tool]?.input;
+  const example =
+    doc.recording?.input ?? actionGuidance[doc.tool]?.input ?? filterExamples[doc.tool];
   if (example) return { args: example, template: false };
   const required = doc.params.filter((p) => p.required);
   const args = Object.fromEntries(required.map((p) => [p.name, `<${p.type}>`]));
