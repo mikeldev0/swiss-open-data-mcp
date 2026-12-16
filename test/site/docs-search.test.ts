@@ -1,6 +1,29 @@
 import { describe, expect, it, vi } from 'vitest';
 import { loadIndex } from '@/lib/docs-search-dialog';
 import { searchDocs, type SearchEntry } from '@/lib/docs-search';
+import { GET as searchIndex } from '@/pages/[...locale]/docs/search.json';
+
+// The static content store is populated by Astro's build, not in Vitest.
+vi.mock('astro:content', () => ({
+  getCollection: async () => [
+    {
+      data: {
+        slug: 'install',
+        locale: 'es',
+        title: 'Instalación en tu agente',
+        section: 'Guías',
+        description: 'Configura tu agente.',
+        order: 0,
+      },
+    },
+  ],
+  render: async () => ({
+    headings: [
+      { depth: 2, text: 'Instalación' },
+      { depth: 3, text: 'Meta Muse' },
+    ],
+  }),
+}));
 
 const page = (title: string, extra: Partial<SearchEntry> = {}): SearchEntry => ({
   title,
@@ -81,4 +104,12 @@ it('retries failed index loads and shares the successful request', async () => {
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+it('indexes a third-level installer heading without changing its localized path', async () => {
+  const response = await searchIndex({ props: { locale: 'es' } } as Parameters<
+    typeof searchIndex
+  >[0]);
+  const entries = (await response.json()) as SearchEntry[];
+  expect(searchDocs(entries, 'Meta Muse')[0]?.path).toBe('/es/docs/install/');
 });

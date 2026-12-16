@@ -21,6 +21,7 @@ import { actionFallback, actionGuidance, actionSummary, actionTitle } from '@/i1
 import { recordings } from '@/lib/recordings';
 import { coreTools } from '@/mcp/names';
 import { actions } from '@/mcp/sources';
+import { call, connectHttp } from '@test/helpers';
 
 const doc = (tool: string) => {
   const found = actionDocs.find((d) => d.tool === tool);
@@ -96,6 +97,49 @@ describe('action docs', () => {
 });
 
 const blocks = (text: string) => text.match(/```\w+\n[\s\S]*?\n```/g);
+
+it.each([
+  ['swiss_postal_codes', 'https://openplzapi.org/ch/Localities', Response.json([])],
+  [
+    'swiss_transport_locations',
+    'https://transport.opendata.ch/v1/locations',
+    Response.json({ stations: [] }),
+  ],
+  [
+    'swiss_municipality_lookup',
+    'https://www.agvchapp.bfs.admin.ch/api/communes/snapshot',
+    new Response('HistoricalCode,BfsCode,ValidFrom,ValidTo,Level,Parent,Name,ShortName'),
+  ],
+  [
+    'swiss_parliament_search',
+    'https://ws.parlament.ch/odata.svc/Business',
+    Response.json({ d: [] }),
+  ],
+] as const)(
+  'runs the documented request for %s through its MCP endpoint',
+  async (tool, provider, upstream) => {
+    const page = doc(tool);
+    const isCore = coreTools.includes(tool);
+    const requests = blocks(actionBody(page, 'es'))!;
+    const request = requests[isCore ? 0 : 1]!;
+    const { name, arguments: args } = JSON.parse(request.slice(8, -4)) as {
+      name: string;
+      arguments: Record<string, unknown>;
+    };
+    const endpoints: string[] = [];
+    const client = await connectHttp(new URL('https://swissdatamcp.ch/mcp'), {
+      profile: 'lite',
+      fetcher: async (url) => {
+        const { origin, pathname } = new URL(String(url));
+        endpoints.push(origin + pathname);
+        return upstream;
+      },
+    });
+    const result = await call(client, name, args);
+    expect(result.isError).toBeUndefined();
+    expect(endpoints).toEqual([provider]);
+  },
+);
 
 describe.each(locales)('docs in %s', (locale) => {
   const prefix = locale === defaultLocale ? '' : `/${locale}`;

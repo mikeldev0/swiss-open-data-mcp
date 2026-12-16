@@ -4,6 +4,7 @@ import { local } from '@/mcp/sources/local';
 import { nature, meteoRow } from '@/mcp/sources/nature';
 import { places } from '@/mcp/sources/places';
 import type { Operation } from '@/mcp/sources/operation';
+import { call, connectHttp } from '@test/helpers';
 
 async function run(op: Operation, input: object, payload: unknown) {
   const fetcher = vi.fn(async (_url: RequestInfo | URL) => Response.json(payload));
@@ -84,15 +85,36 @@ describe('optional filters keep upstream requests narrow', () => {
       run(op, { taxon_key: 212, from: '2026-02-01', to: '2026-01-01' }, {}),
     ).rejects.toThrow('chronological');
   });
-  it('delegates Swiss local time and summer-time offsets to the solar provider', async () => {
-    const { query, data } = await run(
-      nature.sun!.times!,
-      { latitude: 47, longitude: 8, timezone: 'Europe/Zurich' },
-      { status: 'OK', results: { sunrise: '2026-06-01T05:33:00+02:00' } },
-    );
-    expect(query.get('tzid')).toBe('Europe/Zurich');
-    expect(data).toEqual({ sunrise: '2026-06-01T05:33:00+02:00' });
-  });
+  it.each(['lite', 'full', 'claude'] as const)(
+    'preserves Swiss daylight-saving offsets and credits the sun provider on %s',
+    async (profile) => {
+      const data = { sunrise: '2026-06-01T05:33:00+02:00' };
+      const fetcher = vi.fn<typeof fetch>(async () =>
+        Response.json({ status: 'OK', results: data }),
+      );
+      const path = profile === 'lite' ? '/mcp' : `/mcp/${profile}`;
+      const client = await connectHttp(new URL(path, 'https://swissdatamcp.ch'), {
+        profile,
+        fetcher,
+      });
+      const params = { latitude: 47, longitude: 8, timezone: 'Europe/Zurich' };
+      const result =
+        profile === 'lite'
+          ? await call(client, 'swiss_query_source', { source: 'sun', operation: 'times', params })
+          : await call(client, 'swiss_sun_times', params);
+      expect(new URL(String(fetcher.mock.calls[0]?.[0])).searchParams.get('tzid')).toBe(
+        'Europe/Zurich',
+      );
+      expect(result.structuredContent).toMatchObject({
+        source: 'https://sunrise-sunset.org/',
+        attribution: expect.stringContaining(
+          'Sun data by Sunrise-Sunset.org (https://sunrise-sunset.org/)',
+        ),
+        freshness: 'estimated',
+        data,
+      });
+    },
+  );
 });
 
 it('intersects only the federal hiking notices layer and never equates no report with a safe trail', async () => {
