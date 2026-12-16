@@ -7,11 +7,18 @@ import {
   readBoundedBody,
   type Fetcher,
 } from '@/mcp/http';
-import { forecastModel, type Forecast } from '@/mcp/sources/forecast';
+import { forecastModel, type Forecast, type ForecastRead } from '@/mcp/sources/forecast';
 
 export const forecastUrl = 'https://api.met.no/weatherapi/locationforecast/2.0/compact';
+const product = new URL(forecastUrl);
+const redirectStatuses = [301, 302, 303, 307, 308];
 const threeHours = 3 * 60 * 60 * 1000;
-type Entry = { until: number; model?: Forecast; modified?: string | null };
+type Entry = {
+  until: number;
+  model?: Forecast;
+  modified?: string | null;
+  warning?: 'non-authoritative';
+};
 type Storage = Pick<SyncKvStorage, 'get' | 'put'>;
 
 function retryAt(value: string | null, now: number) {
@@ -19,9 +26,31 @@ function retryAt(value: string | null, now: number) {
   return Math.max(now + 60_000, time || 0);
 }
 
-async function parseForecast(response: Response, previous?: Entry) {
+function forecastRedirect(response: Response, from: URL): URL {
+  const location = response.headers.get('Location');
+  if (!location || !URL.canParse(location, from)) throw new ProviderHttpError(response.status);
+  const next = new URL(location, from);
+  const previous = new URLSearchParams(from.search);
+  const redirected = new URLSearchParams(next.search);
+  previous.sort();
+  redirected.sort();
+  if (
+    next.origin !== product.origin ||
+    next.pathname.replace(/\/$/, '') !== product.pathname ||
+    [next.username, next.password, next.hash].some(Boolean) ||
+    String(redirected) !== String(previous) ||
+    next.href === from.href
+  )
+    throw new ProviderHttpError(response.status);
+  return next;
+}
+
+async function parseForecast(response: Response, previous?: Entry): Promise<Forecast> {
   if (response.status === 304 && previous?.model && previous.modified) return previous.model;
-  if (!response.ok) throw new ProviderHttpError(response.status);
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new ProviderHttpError(response.status);
+  }
   const reader = response.body?.getReader();
   if (!reader) throw new Error('Empty forecast body');
   const body = await readBoundedBody(reader, maxProviderBytes);
@@ -29,16 +58,16 @@ async function parseForecast(response: Response, previous?: Entry) {
   return forecastModel.parse(JSON.parse(body));
 }
 
-/** One instance in one named SQLite Durable Object for every region and both MCP profiles. */
+/** One named SQLite Durable Object serves every region and profile that exposes forecasts. */
 export class ForecastCache {
-  private readonly pending = new Map<string, Promise<Forecast>>();
+  private readonly pending = new Map<string, Promise<ForecastRead>>();
 
   constructor(
     private readonly storage: Storage,
     private readonly fetcher: Fetcher,
   ) {}
 
-  async read(lat: number, lon: number): Promise<Forecast> {
+  async read(lat: number, lon: number): Promise<ForecastRead> {
     const key = new URLSearchParams({ lat: String(lat), lon: String(lon) }).toString();
     const active = this.pending.get(key);
     if (active) return active;
@@ -47,6 +76,7 @@ export class ForecastCache {
     const now = Date.now();
     if (entry && now < entry.until) {
       if (entry.model) return entry.model;
+      if (entry.warning) return entry.warning;
       throw new Error('Forecast temporarily unavailable');
     }
 
@@ -65,18 +95,20 @@ export class ForecastCache {
     this.storage.put('requests', [...recent, now]);
   }
 
-  private async refresh(key: string, entry?: Entry) {
+  private async refresh(key: string, entry?: Entry): Promise<ForecastRead> {
     const headers = new Headers({
       Accept: 'application/json',
       'User-Agent': `${providerAgent} (${repositoryUrl})`,
     });
     if (entry?.modified) headers.set('If-Modified-Since', entry.modified);
-    const response = await this.fetcher(forecastUrl + '?' + key, {
-      headers,
-      redirect: 'manual',
-      signal: AbortSignal.timeout(providerTimeoutMs),
-    });
+    const response = await this.request(key, headers);
     const until = this.recordLimits(key, response);
+    if (response.status === 203) {
+      // Only a warning crosses the Durable Object boundary, not the deprecated data.
+      await response.body?.cancel();
+      this.storage.put(key, { until, warning: 'non-authoritative' });
+      return 'non-authoritative';
+    }
     const model = await parseForecast(response, entry);
     const prior = response.status === 304 ? entry?.modified : null;
     const modified = response.headers.get('Last-Modified') ?? prior ?? null;
@@ -84,15 +116,32 @@ export class ForecastCache {
     return model;
   }
 
+  private async request(key: string, headers: Headers) {
+    const url = new URL(forecastUrl + '?' + key);
+    const signal = AbortSignal.timeout(providerTimeoutMs);
+    const init = { headers, redirect: 'manual', signal } satisfies RequestInit;
+    const first = await this.fetcher(url, init);
+    if (!redirectStatuses.includes(first.status)) return first;
+
+    // Preserve expiry and the rolling application budget for the additional hop.
+    this.recordLimits(key, first);
+    await first.body?.cancel();
+    signal.throwIfAborted();
+    const next = forecastRedirect(first, url);
+    this.reserve(Date.now());
+    return this.fetcher(next, init);
+  }
+
   private recordLimits(key: string, response: Response) {
     const now = Date.now();
+    const recorded = this.storage.get<Entry>(key)?.until ?? 0;
     const expires = Date.parse(response.headers.get('Expires') ?? '');
-    const until = Math.max(now + threeHours, expires || 0);
+    const until = Math.max(now + threeHours, expires || 0, recorded);
     if (response.status === 429) {
       const pause = retryAt(response.headers.get('Retry-After'), now);
       this.storage.put('paused', Math.max(pause, this.storage.get<number>('paused') ?? 0));
     }
-    if (until > now + threeHours) this.storage.put(key, { until });
+    if (until > recorded) this.storage.put(key, { until });
     return until;
   }
 }

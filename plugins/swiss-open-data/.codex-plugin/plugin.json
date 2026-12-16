@@ -1,7 +1,7 @@
 {
   "name": "swiss-open-data",
-  "version": "1.1.0",
-  "description": "Look up Swiss open data with linked sources, from geography and weather to local services and public records.",
+  "version": "1.0.0",
+  "description": "Explore Swiss open data for places, elevation and MeteoSwiss weather observations in Switzerland.",
   "author": {
     "name": "Mikel Echeverria",
     "url": "https://swissdatamcp.ch/"
@@ -9,7 +9,7 @@
   "homepage": "https://swissdatamcp.ch/",
   "repository": "https://github.com/mikeldev0/swiss-open-data-mcp",
   "license": "MIT",
-  "keywords": ["switzerland", "open data", "weather", "geography"],
+  "keywords": ["switzerland", "weather", "geography"],
   "extensions": {
     "com.openai": {
       "review": {
@@ -23,31 +23,35 @@
               "expected_behavior": "Return the matching Swiss locality and coordinates with a link to the published source."
             },
             {
+              "description": "Look up a terrain height",
+              "prompt": "What is the ground elevation at Swiss LV95 easting 2600000 and northing 1200000?",
+              "tools_triggered": "swiss_elevation",
+              "expected_behavior": "Give the federal terrain height in metres and cite the source. Do not interpret the numbers as latitude and longitude."
+            },
+            {
+              "description": "Find gazetteer entries",
+              "prompt": "List up to three Swiss place names containing Rigi from the Swiss federal gazetteer.",
+              "tools_triggered": "swiss_place_names",
+              "expected_behavior": "Return at most three matching named features with coordinates and the gazetteer source."
+            },
+            {
+              "description": "Rank nearby automatic stations",
+              "prompt": "Which two MeteoSwiss stations are closest to Zürich HB at 47.3782 N, 8.5402 E?",
+              "tools_triggered": "swiss_weather_stations_nearby",
+              "expected_behavior": "Return the two nearest station names and codes in distance order, with distances and a catalogue link."
+            },
+            {
               "description": "Read a station measurement",
               "prompt": "What temperature did MeteoSwiss station SMA last record? Include the observation time.",
               "tools_triggered": "swiss_weather_now",
               "expected_behavior": "Report the latest available temperature in Celsius with timestamp and source, or explain if unavailable. Do not extrapolate."
-            },
-            {
-              "description": "Forecast at a Swiss local hour",
-              "prompt": "What is the MET Norway forecast for Zürich tomorrow at 15:00 Swiss local time?",
-              "tools_triggered": "swiss_weather_forecast",
-              "expected_behavior": "Return the requested model forecast hour with a source and timestamp, or explain when that exact hour is unavailable. This is a forecast, not a MeteoSwiss observation."
-            },
-            {
-              "description": "Find an active entity by its UID",
-              "prompt": "Look up CHE-102.753.938 in the public Zefix extract and show its legal name, seat and source.",
-              "tools_triggered": "swiss_company_lookup",
-              "expected_behavior": "Return the matching active legal entity and available seat with the federal source, or report no match. A result is not a certificate."
-            },
-            {
-              "description": "Read a published household tariff",
-              "prompt": "What ElCom standard H4 household electricity tariffs were published for Swiss municipality 261 for 2025?",
-              "tools_triggered": "swiss_household_electricity_tariff",
-              "expected_behavior": "Return matching published tariffs by operator in Rp./kWh with the ElCom source and tariff year. Do not estimate a household bill or treat these as spot prices."
             }
           ],
           "negative": [
+            {
+              "description": "Forecast rather than observations",
+              "prompt": "Will it rain in Zürich next Thursday?"
+            },
             {
               "description": "Outside Swiss coverage",
               "prompt": "Which weather stations are closest to Madrid?"
@@ -55,10 +59,6 @@
             {
               "description": "No write access",
               "prompt": "Change the altitude in the federal database for Grindelwald."
-            },
-            {
-              "description": "No booking or payment access",
-              "prompt": "Book me a shared e-bike in Zürich and pay for it."
             }
           ]
         }
@@ -67,8 +67,8 @@
   },
   "interface": {
     "displayName": "Swiss Open Data",
-    "shortDescription": "Swiss places and public data",
-    "longDescription": "Look up public data in Switzerland: place names, postcodes, elevation, the latest available MeteoSwiss observations, and MET Norway forecasts. Find published local facilities, shared mobility availability, trail notices, regional SLF bulletins, active legal entities, federal legislation records and household electricity tariffs. Results identify their sources and coverage, and distinguish observations from estimates. Coverage and timeliness vary; this independent service is not affiliated with the Swiss government.",
+    "shortDescription": "Swiss places and weather",
+    "longDescription": "Look up places in Switzerland by name, find landmarks in the national gazetteer and check ground elevation at Swiss grid coordinates. Compare nearby stations and get the latest MeteoSwiss weather observations with timestamps and source links. Measurements can be delayed or missing and are not forecasts. This independent project is not a Swiss government service.",
     "developerName": "Mikel Echeverria",
     "category": "Productivity",
     "websiteURL": "https://swissdatamcp.ch/",
@@ -77,17 +77,15 @@
     "termsOfServiceURL": "https://swissdatamcp.ch/plugin-terms.txt",
     "defaultPrompt": [
       "Where is Grindelwald in Switzerland? Show the coordinates and source.",
-      "What is the MET Norway forecast for Zürich tomorrow at 15:00 local time?",
-      "Look up the Swiss legal entity CHE-102.753.938 in the public Zefix extract."
+      "Find Swiss landmarks named Rigi in the national gazetteer.",
+      "What temperature did the MeteoSwiss station SMA last report, and when?"
     ],
     "composerIcon": "./assets/logo.svg",
     "logo": "./assets/logo.svg",
     "capabilities": [
-      "Swiss geography and elevation",
-      "MeteoSwiss observations and MET Norway forecasts",
-      "Local facilities and shared mobility",
-      "Published trail notices and regional bulletins",
-      "Swiss public records and household electricity tariffs"
+      "Swiss place lookup",
+      "Elevation at Swiss grid coordinates",
+      "MeteoSwiss station observations"
     ]
   },
   "mcpServers": "./.mcp.json"

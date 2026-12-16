@@ -1,5 +1,6 @@
 import { version } from '@root/package.json';
-import type { Forecast } from '@/mcp/sources/forecast';
+import { repositoryUrl } from '@root/site.config';
+import type { ForecastRead } from '@/mcp/sources/forecast';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 export type Fetcher = typeof fetch;
@@ -9,6 +10,7 @@ export class InputError extends Error {}
 type Param = string | number | boolean;
 export type Params = Record<string, Param | readonly Param[] | undefined>;
 type TextFormat = 'text' | 'text-latin1';
+type Format = 'json' | 'publication' | TextFormat;
 export class ProviderHttpError extends Error {
   constructor(
     readonly status: number,
@@ -17,10 +19,31 @@ export class ProviderHttpError extends Error {
     super(`Provider HTTP ${status}`);
   }
 }
+export class ProviderBodyError extends Error {
+  constructor(readonly kind: 'empty' | 'too_large') {
+    super(
+      kind === 'empty' ? 'Provider returned an empty body' : 'Provider response exceeds size limit',
+    );
+  }
+}
+
+/** Safe to display: the caller must use a fixed source and a public, prewritten message. */
+export class SourceUnavailableError extends Error {
+  constructor(message: string, source: string) {
+    super(`${message} Official dataset: ${source}`);
+  }
+}
+
 /** Calls one fixed provider URL. Pass the expected JSON shape, or 'text' for CSV feeds. */
 export interface Api {
-  forecast: (lat: number, lon: number) => Promise<Forecast>;
+  forecast: (lat: number, lon: number) => Promise<ForecastRead>;
   <T>(base: string, params?: Params): Promise<T>;
+  /** Full JSON publication with provider headers for cache policy, never HTTP partial content. */
+  (
+    base: string,
+    params: Params,
+    format: 'publication',
+  ): Promise<{ data: unknown; headers: Headers }>;
   (base: string, params: Params, format: TextFormat): Promise<string>;
   /** Only fixed, read-only quote providers, never a caller-supplied URL or itinerary. */
   postJson<T>(url: string, data: unknown): Promise<T>;
@@ -45,16 +68,23 @@ function endpoint(base: string, params: Params = {}): URL {
   return url;
 }
 
-function providerAccept(url: string, format: 'json' | TextFormat) {
-  if (format !== 'json') return 'text/plain';
+function providerAccept(url: string, format: Format) {
+  if (format === 'text' || format === 'text-latin1') return 'text/plain';
   if (url.startsWith('https://fedlex.data.admin.ch/sparqlendpoint?')) {
     return 'application/sparql-results+json';
   }
   return 'application/json';
 }
 
+function providerUserAgent(url: string) {
+  const needsContact =
+    url.startsWith('https://als.wikipedia.org/') ||
+    url.startsWith('https://world.openfoodfacts.org/');
+  return `${providerAgent} (${needsContact ? `${repositoryUrl}/issues` : 'public open-data integration'})`;
+}
+
 export function createApi(fetcher: Fetcher, forecast?: Api['forecast']): Api {
-  async function request(url: string, format: 'json' | TextFormat, body?: string) {
+  async function request(url: string, format: Format, body?: string) {
     const response = await fetcher(url, {
       redirect: 'manual',
       // Share the public SLF feed at the edge, never cache a location or an error.
@@ -65,25 +95,15 @@ export function createApi(fetcher: Fetcher, forecast?: Api['forecast']): Api {
       ...(body === undefined ? {} : { method: 'POST', body }),
       headers: {
         Accept: providerAccept(url, format),
-        'User-Agent': `${providerAgent} (public open-data integration)`,
+        'User-Agent': providerUserAgent(url),
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
     });
-    if (!response.ok)
-      throw new ProviderHttpError(response.status, response.headers.has('Retry-After'));
-    const reader = response.body?.getReader();
-    if (!reader) throw new Error('Provider returned an empty body');
-    const text = await readBoundedBody(
-      reader,
-      maxProviderBytes,
-      format === 'text-latin1' ? 'windows-1252' : undefined,
-    );
-    if (text === null) throw new Error('Provider response exceeds size limit');
-    return format === 'json' ? JSON.parse(text) : text;
+    return readProvider(response, format);
   }
 
   return Object.assign(
-    (base: string, params?: Params, format: 'json' | TextFormat = 'json') =>
+    (base: string, params?: Params, format: Format = 'json') =>
       request(endpoint(base, params).href, format),
     {
       forecast:
@@ -103,6 +123,21 @@ export function createApi(fetcher: Fetcher, forecast?: Api['forecast']): Api {
   );
 }
 
+async function readProvider(response: Response, format: Format) {
+  if (!response.ok || (format === 'publication' && response.status !== 200))
+    throw new ProviderHttpError(response.status, response.headers.has('Retry-After'));
+  const reader = response.body?.getReader();
+  if (!reader) throw new ProviderBodyError('empty');
+  const text = await readBoundedBody(
+    reader,
+    maxProviderBytes,
+    format === 'text-latin1' ? 'windows-1252' : undefined,
+  );
+  if (text === null) throw new ProviderBodyError('too_large');
+  if (format === 'publication') return { data: JSON.parse(text), headers: response.headers };
+  return format === 'json' ? JSON.parse(text) : text;
+}
+
 /** Coverage, freshness and any required source credit sent with an action result. */
 export interface Provenance {
   coverage: string;
@@ -110,9 +145,26 @@ export interface Provenance {
   attribution?: string;
 }
 
+/** Retrieval time is not the publication date and does not imply real-time availability. */
+export class CachedData {
+  readonly fetched_at: string;
+  readonly cache_age_seconds: number;
+  constructor(
+    readonly data: unknown,
+    fetchedAt: number,
+  ) {
+    this.fetched_at = new Date(fetchedAt).toISOString();
+    this.cache_age_seconds = Math.floor((Date.now() - fetchedAt) / 1000);
+  }
+}
+
 /** Wraps provider data with its citation link (and provenance), as text and structured content. */
 export function result(source: string, data: unknown, provenance?: Provenance): CallToolResult {
-  const structuredContent = { source, data, ...provenance };
+  const structuredContent = {
+    source,
+    ...(data instanceof CachedData ? data : { data }),
+    ...provenance,
+  };
   const text = JSON.stringify(structuredContent);
   if (text.length > maxResultChars) throw new Error('Result too large; lower the limit');
   return { content: [{ type: 'text', text }], structuredContent };

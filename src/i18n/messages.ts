@@ -54,10 +54,9 @@ const en = {
   httpPromptLabel: 'HTTP prompt for agents without MCP',
   compatibilityH: 'Using a chat app or browser?',
   compatibilityP:
-    'Native MCP connections to this endpoint have not been verified for Instinct, OpenAI Dots, Meta Muse or Claude Duet. A prompt alone does not enable native MCP. If you only have a browser, open the original data source directly.',
+    'Native MCP connections to this endpoint have not been verified for Instinct, OpenAI Dots or Claude Duet. A prompt alone does not enable native MCP. If you only have a browser, open the original data source directly.',
   compatibilitySources: 'See source links in the demo',
-  promptHint:
-    'Paste it into your agent. It checks its own setup, adds one connection and makes a test call.',
+  promptHint: 'Paste it into your agent to try the setup and see what it can verify.',
   copyPrompt: 'Copy install prompt',
   copied: 'Copied',
   copiedMsg: 'Install prompt copied to clipboard.',
@@ -177,10 +176,10 @@ export const messages: Record<Locale, Messages> = {
     httpPromptLabel: 'HTTP-Prompt für Agenten ohne MCP',
     compatibilityH: 'Nutzt du eine Chat-App oder einen Browser?',
     compatibilityP:
-      'Eine native Verbindung zu diesem MCP-Endpunkt wurde für Instinct, OpenAI Dots, Meta Muse und Claude Duet nicht bestätigt. Ein Prompt allein aktiviert kein natives MCP. Wenn du nur einen Browser hast, öffne die ursprüngliche Datenquelle direkt.',
+      'Eine native Verbindung zu diesem MCP-Endpunkt wurde für Instinct, OpenAI Dots und Claude Duet nicht bestätigt. Ein Prompt allein aktiviert kein natives MCP. Wenn du nur einen Browser hast, öffne die ursprüngliche Datenquelle direkt.',
     compatibilitySources: 'Quellenlinks im Beispiel ansehen',
     promptHint:
-      'Füge ihn in deinen Agenten ein. Er prüft seine Einrichtung, fügt eine Verbindung hinzu und macht einen Testaufruf.',
+      'Füge den Prompt in deinen Agenten ein. Er versucht, die Verbindung einzurichten, und meldet, was er prüfen konnte.',
     copyPrompt: 'Installations-Prompt kopieren',
     copied: 'Kopiert',
     copiedMsg: 'Installations-Prompt in die Zwischenablage kopiert.',
@@ -294,10 +293,10 @@ export const messages: Record<Locale, Messages> = {
     httpPromptLabel: 'Prompt HTTP pour les agents sans MCP',
     compatibilityH: 'Vous utilisez une application de chat ou un navigateur ?',
     compatibilityP:
-      'La connexion native à ce point d’accès MCP n’a pas été vérifiée pour Instinct, OpenAI Dots, Meta Muse et Claude Duet. Un prompt ne suffit pas à activer la prise en charge native de MCP. Si vous n’avez qu’un navigateur, ouvrez directement la source de données d’origine.',
+      'La connexion native à ce point d’accès MCP n’a pas été vérifiée pour Instinct, OpenAI Dots et Claude Duet. Un prompt ne suffit pas à activer la prise en charge native de MCP. Si vous n’avez qu’un navigateur, ouvrez directement la source de données d’origine.',
     compatibilitySources: 'Voir les liens vers les sources dans la démo',
     promptHint:
-      'Collez-le dans votre agent. Il vérifie sa configuration, ajoute une connexion et fait un appel de test.',
+      'Collez-le dans votre agent pour essayer la configuration et voir ce qu’il peut vérifier.',
     copyPrompt: 'Copier le prompt d’installation',
     copied: 'Copié',
     copiedMsg: 'Prompt d’installation copié dans le presse-papiers.',
@@ -412,10 +411,10 @@ export const messages: Record<Locale, Messages> = {
     httpPromptLabel: 'Prompt HTTP per agenti senza MCP',
     compatibilityH: 'Usi un’app di chat o un browser?',
     compatibilityP:
-      'La connessione nativa a questo endpoint MCP non è stata verificata per Instinct, OpenAI Dots, Meta Muse e Claude Duet. Un prompt da solo non attiva il supporto nativo per MCP. Se hai solo un browser, apri direttamente la fonte originale dei dati.',
+      'La connessione nativa a questo endpoint MCP non è stata verificata per Instinct, OpenAI Dots e Claude Duet. Un prompt da solo non attiva il supporto nativo per MCP. Se hai solo un browser, apri direttamente la fonte originale dei dati.',
     compatibilitySources: 'Vedi i link alle fonti nella demo',
     promptHint:
-      'Incollalo nel tuo agente. Controlla la propria configurazione, aggiunge una connessione e fa una chiamata di prova.',
+      'Incollalo nel tuo agente per provare la configurazione e vedere cosa riesce a verificare.',
     copyPrompt: 'Copia il prompt di installazione',
     copied: 'Copiato',
     copiedMsg: 'Prompt di installazione copiato negli appunti.',
@@ -530,10 +529,10 @@ export const messages: Record<Locale, Messages> = {
     httpPromptLabel: 'Prompt HTTP per agents senza MCP',
     compatibilityH: 'Duvrais Vus ina app da chat u in navigatur?',
     compatibilityP:
-      'La colliaziun nativa cun quest punct d’access MCP n’è betg verifitgada per Instinct, OpenAI Dots, Meta Muse e Claude Duet. In prompt sulet na dat nagin access nativ a MCP. Sche Vus avais mo in navigatur, avri directamain la funtauna originala da las datas.',
+      'La colliaziun nativa cun quest punct d’access MCP n’è betg verifitgada per Instinct, OpenAI Dots e Claude Duet. In prompt sulet na dat nagin access nativ a MCP. Sche Vus avais mo in navigatur, avri directamain la funtauna originala da las datas.',
     compatibilitySources: 'Vesair ils links a las funtaunas en l’exempel',
     promptHint:
-      'Encollai el en Voss agent. El controllescha sia configuraziun, agiunta ina colliaziun e fa in clom da test.',
+      'Encollai il prompt en Voss agent per empruvar la configuraziun e vesair tge ch’el po verifitgar.',
     copyPrompt: 'Copiar il prompt d’installaziun',
     copied: 'Copià',
     copiedMsg: 'Prompt d’installaziun copià en la memoria provisorica.',
@@ -648,10 +647,9 @@ export const messages: Record<Locale, Messages> = {
     httpPromptLabel: 'Prompt HTTP para agentes sin MCP',
     compatibilityH: '¿Usas una app de chat o un navegador?',
     compatibilityP:
-      'No hemos verificado una conexión MCP nativa a este endpoint con Instinct, OpenAI Dots, Meta Muse ni Claude Duet. Un prompt por sí solo no activa el acceso nativo a MCP. Si solo tienes un navegador, abre directamente la fuente original de los datos.',
+      'No hemos verificado una conexión MCP nativa a este endpoint con Instinct, OpenAI Dots ni Claude Duet. Un prompt por sí solo no activa el acceso nativo a MCP. Si solo tienes un navegador, abre directamente la fuente original de los datos.',
     compatibilitySources: 'Ver los enlaces a las fuentes en la demo',
-    promptHint:
-      'Pégalo en tu agente. Comprueba su configuración, añade una conexión y hace una llamada de prueba.',
+    promptHint: 'Pégalo en tu agente para intentar la configuración y comprobar qué funciona.',
     copyPrompt: 'Copiar prompt de instalación',
     copied: 'Copiado',
     copiedMsg: 'Prompt de instalación copiado al portapapeles.',

@@ -12,15 +12,10 @@ const text = docsText[locale];
 // Cancel on a phone.
 ---
 
-<button
-  class="docs-search-open js-only"
-  type="button"
-  aria-haspopup="dialog"
-  aria-label={text.search}
->
+<button class="docs-search-open js-only" type="button" aria-haspopup="dialog">
   <LucideIcon name="search" />
-  <span>{text.search}…</span>
-  <span class="kbd-group">
+  <span class="docs-search-label">{text.search}…</span>
+  <span class="kbd-group" aria-hidden="true">
     <span class="mac-only">
       <kbd>⌘</kbd>
       <kbd>K</kbd>

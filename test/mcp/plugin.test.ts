@@ -17,13 +17,9 @@ it('only exposes the reviewed read-only tools, even with a tracer configured', a
   const { tools } = await client.listTools();
   expect(cases.positive).toHaveLength(5);
   expect(cases.negative).toHaveLength(3);
-  const names = tools.map((tool) => tool.name);
-  const claude = await connectHttp(new URL('/mcp/claude', remote.url), {
-    profile: 'claude',
-    fetcher: noUpstream,
-  });
-  expect(names).toEqual((await claude.listTools()).tools.map((tool) => tool.name));
-  expect(names).toEqual(expect.arrayContaining(cases.positive.map((c) => c.tools_triggered)));
+  expect(tools.map((tool) => tool.name).toSorted()).toEqual(
+    cases.positive.map((c) => c.tools_triggered).toSorted(),
+  );
   expect(client.getInstructions()).not.toContain('Braintrust');
   for (const tool of tools) {
     expect(tool.annotations).toMatchObject({
@@ -51,7 +47,7 @@ it('only exposes the reviewed read-only tools, even with a tracer configured', a
   });
   expect(extra.isError).toBe(true);
   // A caller can invoke a known name without first running tools/list.
-  for (const name of ['swiss_query_source', 'swiss_send_feedback', 'swiss_transport_fare']) {
+  for (const name of ['swiss_query_source', 'swiss_send_feedback', 'swiss_weather_forecast']) {
     const blocked = await call(client, name, {});
     expect(blocked.isError).toBe(true);
     expect(blocked.content[0]?.text).toContain('not found');

@@ -8,7 +8,14 @@ import {
 import { z } from 'zod';
 import { version } from '@root/package.json';
 import { directoryTools, isDirectoryProfile, type DirectoryProfile } from '@/mcp/directory';
-import { createApi, InputError, toolError, type Api, type Fetcher } from '@/mcp/http';
+import {
+  createApi,
+  InputError,
+  SourceUnavailableError,
+  toolError,
+  type Api,
+  type Fetcher,
+} from '@/mcp/http';
 import {
   closedWorldTools,
   feedbackTool,
@@ -38,7 +45,7 @@ const publicError =
   /^Provider HTTP \d{3}$|^Provider response exceeds size limit$|^Result too large; lower the limit$/;
 export type ServerProfile = Profile | DirectoryProfile;
 
-const instructions: Record<ServerProfile, string> = {
+const instructions: Record<Exclude<ServerProfile, `${string}-preview`>, string> = {
   plugin:
     'Cite each source, coverage and freshness. Preserve the attribution as written. Include observation times. Measurements are not forecasts.',
   claude:
@@ -56,13 +63,14 @@ const instructions: Record<ServerProfile, string> = {
   ].join(' '),
 };
 
-function failure(error: unknown): CallToolResult {
-  if (error instanceof InputError) return toolError(error.message);
+function failure(error: unknown, source?: string): CallToolResult {
+  if (error instanceof InputError || error instanceof SourceUnavailableError)
+    return toolError(error.message);
   const message = error instanceof Error ? error.message : '';
   const text = publicError.test(message)
     ? message
     : 'The upstream data could not be retrieved. Retry later or visit the source directly.';
-  return toolError(text);
+  return toolError(source ? `${text.replace(/\.$/, '')}. Source: ${source}` : text);
 }
 
 function tracerNotice(tracer?: Tracer) {
@@ -88,6 +96,24 @@ function registerOpenAiDiscovery(
   }));
 }
 
+function instructionsProfile(profile: ServerProfile) {
+  if (profile === 'plugin-preview') return 'plugin';
+  if (profile === 'claude-preview') return 'claude';
+  return profile;
+}
+
+function registerDirectory(
+  registry: Registry,
+  profile: DirectoryProfile,
+  openAiTools: (() => Tool)[],
+) {
+  const baseProfile = instructionsProfile(profile);
+  const onFailure = baseProfile !== profile ? failure : undefined;
+  for (const { action } of directoryTools[profile].values())
+    registerAction(registry, action, onFailure);
+  registerOpenAiDiscovery(registry.server, baseProfile, openAiTools);
+}
+
 /** One stateless server per request. */
 export function makeServer(
   fetcher: Fetcher = fetch,
@@ -96,11 +122,12 @@ export function makeServer(
   forecast?: Api['forecast'],
 ): McpServer {
   const directory = isDirectoryProfile(profile);
+  const baseProfile = instructionsProfile(profile);
   const reviewed = directory ? directoryTools[profile] : undefined;
   const tracer = directory ? undefined : configuredTracer;
   const server = new McpServer(
     { name: 'swiss-open-data-mcp', version },
-    { instructions: instructions[profile] + tracerNotice(tracer) },
+    { instructions: instructions[baseProfile] + tracerNotice(tracer) },
   );
   const names: string[] = [];
   const openAiTools: (() => Tool)[] = [];
@@ -118,7 +145,7 @@ export function makeServer(
       idempotentHint: true,
       openWorldHint: !closedWorldTools.has(name),
     };
-    if (profile === 'plugin')
+    if (baseProfile === 'plugin')
       openAiTools.push(() => ({
         name,
         description,
@@ -154,8 +181,7 @@ export function makeServer(
   };
   const registry: Registry = { tool, api: createApi(fetcher, forecast), server };
   if (directory) {
-    for (const { action } of directoryTools[profile].values()) registerAction(registry, action);
-    registerOpenAiDiscovery(server, profile, openAiTools);
+    registerDirectory(registry, profile, openAiTools);
     return server;
   }
   for (const action of listedActions[profile]) registerAction(registry, action);

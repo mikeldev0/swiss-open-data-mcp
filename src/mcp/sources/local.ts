@@ -1,6 +1,13 @@
 import { metresBetween, type Point } from '@/mcp/sources/distance';
 import { z } from 'zod';
-import type { Api } from '@/mcp/http';
+import { zurichFeed, type ZurichToilet } from '@/mcp/sources/zurich-wc';
+import {
+  CachedData,
+  ProviderBodyError,
+  ProviderHttpError,
+  SourceUnavailableError,
+  type Api,
+} from '@/mcp/http';
 import { coords, resultLimit } from '@/mcp/schema';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
@@ -70,21 +77,56 @@ const dogRules = {
 };
 type DogRule = keyof typeof dogRules;
 
-const zurichWc = 'https://www.ogd.stadt-zuerich.ch/wfs/geoportal/Zueri_WC';
-// Layers split toilets by kind and wheelchair access (from the service's GetCapabilities).
-const zurichLayers = {
-  accessible: 'poi_zueriwc_rs_view,poi_zueriwc_mobil_rs_view',
-  all: 'poi_zueriwc_view,poi_zueriwc_rs_view,poi_zueriwc_mobil_view,poi_zueriwc_mobil_rs_view',
-};
-interface ZurichToilet {
-  geometry: { coordinates: [number, number] };
-  properties: {
-    name: string;
-    adresse: string | null;
-    kategorie: string;
-    gebuehren: string | null;
-    oeffnungsz: string | null;
-  };
+const zurichToiletSource = 'https://data.stadt-zuerich.ch/dataset/geo_zueri_wc';
+type ZurichFailure = 'timeout' | 'network' | 'invalid_data';
+
+function zurichUnavailable(reason: ZurichFailure) {
+  return new SourceUnavailableError(
+    `Zürich toilet data unavailable (${reason}).`,
+    zurichToiletSource,
+  );
+}
+
+function zurichProviderFailure(error: unknown) {
+  if (error instanceof ProviderHttpError)
+    return new SourceUnavailableError(`Provider HTTP ${error.status}.`, zurichToiletSource);
+  if (error instanceof ProviderBodyError && error.kind === 'too_large')
+    return new SourceUnavailableError('Provider response exceeds size limit.', zurichToiletSource);
+  if (
+    error instanceof SyntaxError ||
+    error instanceof ProviderBodyError ||
+    error instanceof z.ZodError
+  )
+    return zurichUnavailable('invalid_data');
+  // An untyped workerd fetch or stream failure is not proof of a deadline.
+  if (error instanceof Error && error.name === 'TimeoutError') return zurichUnavailable('timeout');
+  return zurichUnavailable('network');
+}
+
+function nearbyZurichToilets(
+  { features }: { features: ZurichToilet[] },
+  here: Point,
+  radiusM: number,
+  limit: number,
+) {
+  return features
+    .map((toilet) => {
+      const [lon, lat] = toilet.geometry.coordinates;
+      const geo_point_2d = { lat, lon };
+      return { toilet, geo_point_2d, distance_m: metresBetween(here, geo_point_2d) };
+    })
+    .filter((near) => near.distance_m <= radiusM)
+    .toSorted((a, b) => a.distance_m - b.distance_m)
+    .slice(0, limit)
+    .map(({ toilet: { properties: p }, ...near }) => ({
+      name: p.name,
+      address: p.adresse,
+      wheelchair_accessible: !p.kategorie.includes('nicht rollstuhlgängig'),
+      type: p.kategorie,
+      fee: p.gebuehren,
+      opening_hours: p.oeffnungsz,
+      ...place(near),
+    }));
 }
 
 export const local: Record<string, SourceOperations> = {
@@ -96,38 +138,17 @@ export const local: Record<string, SourceOperations> = {
           'Find public toilets near a point in Zürich city, wheelchair-accessible by default.',
         coverage: 'City of Zürich only',
         freshness: 'published',
-        citation: 'https://data.stadt-zuerich.ch/dataset/geo_zueri_wc',
+        citation: zurichToiletSource,
       },
       toiletInput,
       async (api, { latitude, longitude, radius_m, accessible_only, limit }) => {
-        // The city publishes about 140 toilets, so distance is computed here.
-        const { features } = await api<{ features: ZurichToilet[] }>(zurichWc, {
-          SERVICE: 'WFS',
-          VERSION: '1.1.0',
-          REQUEST: 'GetFeature',
-          TYPENAME: zurichLayers[accessible_only ? 'accessible' : 'all'],
-          OUTPUTFORMAT: 'GeoJSON',
-          SRSNAME: 'EPSG:4326',
-        });
-        const here = { lat: latitude, lon: longitude };
-        return features
-          .map((toilet) => {
-            const [lon, lat] = toilet.geometry.coordinates;
-            const geo_point_2d = { lat, lon };
-            return { toilet, geo_point_2d, distance_m: metresBetween(here, geo_point_2d) };
-          })
-          .filter((near) => near.distance_m <= radius_m)
-          .toSorted((a, b) => a.distance_m - b.distance_m)
-          .slice(0, limit)
-          .map(({ toilet: { properties: p }, ...near }) => ({
-            name: p.name,
-            address: p.adresse,
-            wheelchair_accessible: !p.kategorie.includes('nicht rollstuhlgängig'),
-            type: p.kategorie,
-            fee: p.gebuehren,
-            opening_hours: p.oeffnungsz,
-            ...place(near),
-          }));
+        const { feed, fetchedAt } = await zurichFeed(api, accessible_only).catch(
+          (error: unknown) => {
+            throw zurichProviderFailure(error);
+          },
+        );
+        const rows = nearbyZurichToilets(feed, { lat: latitude, lon: longitude }, radius_m, limit);
+        return fetchedAt === undefined ? rows : new CachedData(rows, fetchedAt);
       },
     ),
   },
@@ -168,6 +189,8 @@ export const local: Record<string, SourceOperations> = {
         coverage,
         freshness: 'published',
         citation: 'https://data.bs.ch/explore/dataset/100023/',
+        attribution:
+          'Geodaten Kanton Basel-Stadt, Kantonales Veterinäramt, Hundesignalisation: Orte mit Leinenpflicht oder Hundeverbot (CC BY 4.0: https://creativecommons.org/licenses/by/4.0/). Filtered sign locations and renamed fields.',
       },
       {
         ...coords,

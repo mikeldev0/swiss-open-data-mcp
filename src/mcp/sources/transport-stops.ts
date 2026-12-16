@@ -74,10 +74,12 @@ function eventTime(
 function eventSummary(entry: BoardEntry, type: EventType) {
   const s = entry.stop ?? {};
   const prognosis = s.prognosis ?? {};
+  // On the legacy arrival board, a prognosis without a scheduled arrival is based on request time.
+  const placeholderArrival = type === 'arrival' && s.arrival == null && prognosis.arrival != null;
   return {
     station: stationSummary(s.station),
     time: eventTime(type, s),
-    predicted_time: eventTime(type, prognosis),
+    predicted_time: placeholderArrival ? null : eventTime(type, prognosis),
     platform: s.platform,
     predicted_platform: prognosis.platform,
     delay: s.delay,
