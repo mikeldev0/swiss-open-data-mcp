@@ -29,6 +29,40 @@ describe('market data availability', () => {
     ]);
   });
 
+  const updated = '2026-12-16T17:10:05Z';
+  it.each([
+    { quotes: { CHF: {} }, last_updated: updated },
+    { quotes: {}, last_updated: updated },
+    { quotes: { CHF: { price: 'private' } }, last_updated: updated },
+    { quotes: { CHF: { price: 42 } }, last_updated: 'not a timestamp' },
+    { quotes: { CHF: { price: 42 } } },
+    { quotes: { CHF: { price: 42 } }, last_updated: updated, id: 'eth-ethereum' },
+  ])('does not present malformed ticker %# as live market data', async (ticker) => {
+    const fetcher = vi.fn(async () => Response.json(ticker));
+    const client = await connectHttp(full, { profile: 'full', fetcher });
+    const error = await call(client, 'swiss_bitcoin_chf', {});
+    expect(error.isError).toBe(true);
+    expect(error.structuredContent).toBeUndefined();
+    expect(error.content[0]?.text).toMatch(/CoinPaprika.*invalid/i);
+    expect(error.content[0]?.text).not.toContain('private');
+    expect(await call(client, 'swiss_crypto_quote', { coin_id: 'btc-bitcoin' })).toEqual(error);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it('distinguishes a zero price from a missing change percentage', async () => {
+    const fetcher = async () =>
+      Response.json({ last_updated: updated, quotes: { USD: { price: 0 } } });
+    const client = await connectHttp(full, { profile: 'full', fetcher });
+    const args = { coin_id: 'btc-bitcoin', quote: 'USD' };
+    const result = await call(client, 'swiss_crypto_quote', args);
+    expect(result.structuredContent?.data).toEqual({
+      ...args,
+      price: 0,
+      change_24h_percent: null,
+      updated,
+    });
+  });
+
   it.each([
     ['37', 'at least 37 seconds'],
     ['private provider header', 'later'],
