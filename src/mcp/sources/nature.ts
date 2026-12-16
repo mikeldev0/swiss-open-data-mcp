@@ -147,6 +147,7 @@ export const nature = {
         ).payload.map((p) => ({
           parameter: p.par,
           value: p.val,
+          unit: { temperature: '°C', flow: 'm³/s', height: 'm above sea level' }[p.par] ?? null,
           time: new Date(p.timestamp * 1000).toISOString(),
         })),
     ),

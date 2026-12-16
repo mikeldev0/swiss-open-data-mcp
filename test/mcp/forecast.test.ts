@@ -312,6 +312,55 @@ it('applies Retry-After to all locations after MET throttling', async () => {
   await expect(restarted.read(46, 8)).resolves.toHaveProperty('properties');
 });
 
+it('caps provider Expires and Retry-After at 24 hours', async () => {
+  const start = Date.UTC(2026, 0, 1);
+  vi.setSystemTime(start);
+  const upstream = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(
+      Response.json(observed.forecast_response, {
+        headers: { Expires: new Date(start + 365 * 86400000).toUTCString() },
+      }),
+    )
+    .mockResolvedValueOnce(Response.json(observed.forecast_response));
+  const cache = new ForecastCache(memoryCache(), upstream);
+  await cache.read(47, 8);
+  vi.setSystemTime(start + 24 * 3600000);
+  await cache.read(47, 8);
+  expect(upstream).toHaveBeenCalledTimes(2);
+
+  const throttled = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(
+      new Response(null, { status: 429, headers: { 'Retry-After': '999999999' } }),
+    )
+    .mockResolvedValueOnce(Response.json(observed.forecast_response));
+  const store = memoryCache();
+  vi.setSystemTime(start);
+  await expect(new ForecastCache(store, throttled).read(47, 8)).rejects.toThrow('429');
+  vi.setSystemTime(start + 24 * 3600000);
+  await expect(new ForecastCache(store, throttled).read(46, 8)).resolves.toHaveProperty(
+    'properties',
+  );
+});
+
+it('sanitizes cache entries poisoned before the 24-hour cap', async () => {
+  const start = Date.UTC(2026, 0, 1);
+  vi.setSystemTime(start);
+  const store = memoryCache();
+  const upstream = vi.fn<typeof fetch>(async () => Response.json(observed.forecast_response));
+  const seed = new ForecastCache(store, upstream);
+  await seed.read(47, 8);
+  const entry = store.get('lat=47&lon=8') as { until: number };
+  store.put('lat=47&lon=8', { ...entry, until: start + 365 * 86400000 });
+  store.put('paused', start + 365 * 86400000);
+  vi.setSystemTime(start + 24 * 3600000);
+  await expect(new ForecastCache(store, upstream).read(47, 8)).resolves.toHaveProperty(
+    'properties',
+  );
+  expect(upstream).toHaveBeenCalledTimes(2);
+});
+
 it('never starts 20 provider calls within a rolling second', async () => {
   const start = Date.UTC(2026, 0, 1);
   vi.setSystemTime(start);

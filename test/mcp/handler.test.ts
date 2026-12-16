@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { handleMcp } from '@/mcp/handler';
 import { coreTools, findActionsTool, gatewayTools } from '@/mcp/names';
 import { noUpstream, connectHttp } from '@test/helpers';
@@ -24,6 +24,73 @@ describe('HTTP safeguards', () => {
   it('rejects bodies over 24 KiB', async () => {
     const request = new Request(url, { method: 'POST', body: ' '.repeat(24_577) });
     expect((await handleMcp(request, { rateLimiter: allow })).status).toBe(413);
+  });
+
+  it('rejects JSON-RPC batches so one request cannot amplify provider calls', async () => {
+    let fetches = 0;
+    const request = new Request(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+      },
+      body: JSON.stringify([
+        { jsonrpc: '2.0', id: 1, method: 'ping' },
+        { jsonrpc: '2.0', id: 2, method: 'ping' },
+      ]),
+    });
+    const response = await handleMcp(request, {
+      fetcher: async () => {
+        fetches += 1;
+        return new Response('{}');
+      },
+    });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: { code: -32600 } });
+    expect(fetches).toBe(0);
+    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+  });
+
+  it('fails closed with a controlled response when the rate limiter throws', async () => {
+    const broken: RateLimit = {
+      limit: async () => {
+        throw new Error('limiter down');
+      },
+    };
+    const response = await handleMcp(new Request(url, { method: 'POST', body: '{}' }), {
+      rateLimiter: broken,
+    });
+    expect(response.status).toBe(503);
+  });
+
+  it('propagates client cancellation to the provider fetch', async () => {
+    const controller = new AbortController();
+    let providerSignal: AbortSignal | undefined;
+    const request = new Request(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: { name: 'swiss_postal_codes', arguments: { postcode: '8001' } },
+      }),
+      signal: controller.signal,
+    });
+    const pending = handleMcp(request, {
+      fetcher: (_input, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          providerSignal = init?.signal ?? undefined;
+          providerSignal?.addEventListener('abort', () => reject(providerSignal?.reason));
+        }),
+    });
+    await vi.waitFor(() => expect(providerSignal).toBeDefined());
+    controller.abort();
+    await expect(pending).resolves.toMatchObject({ status: 200 });
+    expect(providerSignal?.aborted).toBe(true);
   });
 
   it('applies the rate limit before reading the body', async () => {

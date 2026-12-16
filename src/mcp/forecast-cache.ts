@@ -14,6 +14,7 @@ export const forecastUrl = 'https://api.met.no/weatherapi/locationforecast/2.0/c
 const product = new URL(forecastUrl);
 const redirectStatuses = [301, 302, 303, 307, 308];
 const threeHours = 3 * 60 * 60 * 1000;
+const maxCacheMs = 24 * 60 * 60 * 1000;
 type Entry = {
   until: number;
   model?: Forecast;
@@ -24,7 +25,7 @@ type Storage = Pick<SyncKvStorage, 'get' | 'put'>;
 
 function retryAt(value: string | null, now: number) {
   const time = value && /^\d+$/.test(value) ? now + Number(value) * 1000 : Date.parse(value ?? '');
-  return Math.max(now + 60_000, time || 0);
+  return Math.min(now + maxCacheMs, Math.max(now + 60_000, time || 0));
 }
 
 function forecastRedirect(response: Response, from: URL): URL {
@@ -75,6 +76,8 @@ export class ForecastCache {
 
     const entry = this.storage.get<Entry>(key);
     const now = Date.now();
+    // Entries stored before the 24 h cap must not stay poisoned forever.
+    if (entry && entry.until > now + maxCacheMs) entry.until = now;
     if (entry && now < entry.until) {
       if (entry.model) return entry.model;
       if (entry.warning) return entry.warning;
@@ -90,7 +93,8 @@ export class ForecastCache {
   }
 
   private reserve(now: number) {
-    const paused = this.storage.get<number>('paused') ?? 0;
+    const storedPause = this.storage.get<number>('paused') ?? 0;
+    const paused = storedPause > now + maxCacheMs ? 0 : storedPause;
     const recent = (this.storage.get<number[]>('requests') ?? []).filter((t) => t > now - 1000);
     if (now < paused || recent.length >= 19) throw new ProviderHttpError(429);
     this.storage.put('requests', [...recent, now]);
@@ -135,12 +139,15 @@ export class ForecastCache {
 
   private recordLimits(key: string, response: Response) {
     const now = Date.now();
-    const recorded = this.storage.get<Entry>(key)?.until ?? 0;
+    const storedUntil = this.storage.get<Entry>(key)?.until ?? 0;
+    const recorded = storedUntil > now + maxCacheMs ? 0 : storedUntil;
     const expires = Date.parse(response.headers.get('Expires') ?? '');
-    const until = Math.max(now + threeHours, expires || 0, recorded);
+    const until = Math.min(now + maxCacheMs, Math.max(now + threeHours, expires || 0, recorded));
     if (response.status === 429) {
       const pause = retryAt(response.headers.get('Retry-After'), now);
-      this.storage.put('paused', Math.max(pause, this.storage.get<number>('paused') ?? 0));
+      const stored = this.storage.get<number>('paused') ?? 0;
+      const existing = stored > now + maxCacheMs ? 0 : stored;
+      this.storage.put('paused', Math.max(pause, existing));
     }
     if (until > recorded) this.storage.put(key, { until });
     return until;
