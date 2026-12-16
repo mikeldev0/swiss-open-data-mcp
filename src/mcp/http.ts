@@ -170,15 +170,19 @@ export interface Provenance {
   attribution?: string;
 }
 
-/** Retrieval time is not the publication date and does not imply real-time availability. */
-export class CachedData {
-  readonly fetched_at: string;
-  readonly cache_age_seconds: number;
+export class DataNotice {
   constructor(
     readonly data: unknown,
-    fetchedAt: number,
     readonly stale_reason?: string,
-  ) {
+  ) {}
+}
+
+/** Retrieval time is not the publication date and does not imply real-time availability. */
+export class CachedData extends DataNotice {
+  readonly fetched_at: string;
+  readonly cache_age_seconds: number;
+  constructor(data: unknown, fetchedAt: number, staleReason?: string) {
+    super(data, staleReason);
     this.fetched_at = new Date(fetchedAt).toISOString();
     this.cache_age_seconds = Math.floor((Date.now() - fetchedAt) / 1000);
   }
@@ -188,7 +192,7 @@ export class CachedData {
 export function result(source: string, data: unknown, provenance?: Provenance): CallToolResult {
   const structuredContent = {
     source,
-    ...(data instanceof CachedData ? data : { data }),
+    ...(data instanceof DataNotice ? data : { data }),
     ...provenance,
   };
   const text = JSON.stringify(structuredContent);

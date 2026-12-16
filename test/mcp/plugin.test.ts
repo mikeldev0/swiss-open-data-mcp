@@ -31,16 +31,18 @@ it('only exposes the reviewed read-only tools, even with a tracer configured', a
     expect(tool.inputSchema.additionalProperties).toBe(false);
     expect(tool.inputSchema.properties).not.toHaveProperty('telemetry');
   }
-  const result = await call(client, 'swiss_weather_now', {
-    station: 'SMA',
-    variables: ['temperature_c'],
+  const result = await client.callTool({
+    name: 'swiss_weather_now',
+    arguments: { station: 'SMA', variables: ['temperature_c'] },
   });
   expect(result.structuredContent).toMatchObject({
     source: 'https://opendatadocs.meteoswiss.ch/a-data-groundbased/a1-automatic-weather-stations',
     attribution: expect.stringMatching(/^Source: MeteoSwiss .*CC BY 4\.0.*VQHA80\.csv/),
     data: { station: 'SMA', temperature_c: 5.1, time_utc: '202612102310' },
   });
-  expect(JSON.parse(result.content[0]!.text)).toEqual(result.structuredContent);
+  expect(result.content).toEqual([
+    { type: 'text', text: JSON.stringify(result.structuredContent) },
+  ]);
   const extra = await call(client, 'swiss_weather_now', {
     station: 'SMA',
     telemetry: { intent: 'lookup' },
