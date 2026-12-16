@@ -1,15 +1,14 @@
 <script is:inline>
-  // Runs before first paint. A theme picked with the header button wins over the device's;
-  // the `motion` flag allows the theme transition. `js` shows script-only controls from the first
-  // paint (so page transitions keep them still) and `mac` picks the ⌘K shortcut label.
+  // Pick the theme, script-only controls and shortcut label before first paint.
   (() => {
     const root = document.documentElement;
     let saved = null;
     try {
       saved = localStorage.getItem('theme');
-    } catch {}
+    } catch {
+      // The system theme still works when storage is disabled.
+    }
     if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('motion');
     // Reserve the folded menu before first paint. If the module fails, show the fallback links.
     root.classList.add('js', 'menu-pending');
     document.addEventListener('DOMContentLoaded', () => root.classList.remove('menu-pending'));

@@ -20,8 +20,8 @@ const quote = {
 };
 
 const responseWith = (record: unknown) => Response.json({ connections: [record] });
-const connections = tripOperations.connections!;
-const fare = tripOperations.fare_for_itinerary!;
+const connections = tripOperations.connections;
+const fare = tripOperations.fare_for_itinerary;
 const run = (op: typeof connections, fetcher: typeof fetch, params: unknown) =>
   op.run(createApi(fetcher), op.input.parse(params));
 
@@ -53,10 +53,6 @@ describe('public transport connections', () => {
 
   it.each([
     { response: new Response(null, { status: 429 }), error: 'Provider HTTP 429' },
-    {
-      response: new Response(null, { status: 503, headers: { 'Retry-After': '60' } }),
-      error: 'Provider HTTP 503',
-    },
     { response: new Response('{'), error: SyntaxError },
     { response: Response.json(null), error: TypeError },
   ])('does not retry a refusal or malformed answer ($error)', async ({ response, error }) => {
@@ -66,6 +62,25 @@ describe('public transport connections', () => {
       .mockResolvedValue(responseWith(connection));
     await expect(run(connections, fetcher, query)).rejects.toThrow(error);
     expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
+  it('releases a refused response without losing Retry-After or exposing cleanup errors', async () => {
+    const cancel = vi.fn(async () => {
+      throw new TypeError('stream closed');
+    });
+    const fetcher = vi.fn<typeof fetch>(
+      async () =>
+        new Response(new ReadableStream<Uint8Array>({ cancel }), {
+          status: 503,
+          headers: { 'Retry-After': '60' },
+        }),
+    );
+    const client = await connectHttp(new URL('https://test.example/mcp'), { fetcher });
+    const result = await call(client, 'swiss_transport_connections', query);
+    expect(result.isError).toBe(true);
+    expect(result.content[0]?.text).toBe('Provider HTTP 503');
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(cancel).toHaveBeenCalledTimes(1);
   });
 
   it('uses repeated array keys, paired local time and provider-specific query names', async () => {

@@ -15,6 +15,8 @@ order: 6
 | Provider response    | {providerMB} MB                                           |
 | Result size          | {resultChars} characters                                  |
 
+The timeout applies to each provider request, not the whole tool call. Journey searches may retry transient failures; the fare quote itself is never retried.
+
 Results also cap how many items they return; each action's `limit` parameter shows its range.
 
 ## HTTP errors
@@ -28,7 +30,7 @@ Results also cap how many items they return; each action's `limit` parameter sho
 
 ## Tool errors
 
-A failed call returns a tool result with `isError: true` and one of these messages:
+Even with HTTP 200, first check for a JSON-RPC `error`. If the response contains a `result`, check `result.isError`. Examples of tool errors:
 
 - The validation message, when the arguments do not match the action's schema. Fix the arguments and call again.
 - `Provider HTTP <status>`, when the provider answers with an error.

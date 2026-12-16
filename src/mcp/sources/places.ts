@@ -26,6 +26,10 @@ function searchCredit({ kind }: Record<string, unknown>): string {
 
 const lv95East = z.number().min(2_385_000).max(2_935_000);
 const lv95North = z.number().min(974_000).max(1_404_000);
+// Keep the original value and units; the provider also returns heights as decimal strings.
+const elevation = z.looseObject({
+  height: z.union([z.number(), z.string().regex(/^[+-]?\d+(?:\.\d+)?$/)]),
+});
 const searchBounds = z
   .tuple([lv95East, lv95North, lv95East, lv95North])
   .refine(([w, s, e, n]) => w < e && s < n, 'Use west,south,east,north in Swiss LV95 metres.');
@@ -44,7 +48,7 @@ interface GazetteerHit {
   attrs: { label: string; objectclass: string; lat: number; lon: number };
 }
 
-export const places: Record<string, SourceOperations> = {
+export const places = {
   openplz: {
     localities: operation(
       {
@@ -115,8 +119,10 @@ export const places: Record<string, SourceOperations> = {
         easting: lv95East,
         northing: lv95North,
       },
-      async (api, { easting, northing }) =>
-        api<{ height: string }>(`${geoAdmin}/height`, { easting, northing, sr: 2056 }),
+      async (api, { easting, northing }) => {
+        const response = await api<unknown>(`${geoAdmin}/height`, { easting, northing, sr: 2056 });
+        return elevation.parse(response);
+      },
     ),
   },
   ortsnamen: {
@@ -193,4 +199,4 @@ export const places: Record<string, SourceOperations> = {
     ),
     at_point: pointLayerOperation,
   },
-};
+} satisfies Record<string, SourceOperations>;

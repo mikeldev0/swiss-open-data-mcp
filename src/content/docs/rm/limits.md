@@ -15,6 +15,8 @@ order: 6
 | Resposta dal purschider         | {providerMB} MB                                          |
 | Grondezza dal resultat          | {resultChars} caracters                                  |
 
+Il temp da spetga vala per mintga dumonda al purschider, betg per l’entira acziun. En cas da sbagls temporars po il server repeter la tschertga da colliaziuns, ma mai la dumonda dal pretsch.
+
 Il parameter `limit` da mintga acziun inditgescha quants elements ch’ella po returnar.
 
 ## Sbagls HTTP
@@ -28,7 +30,7 @@ Il parameter `limit` da mintga acziun inditgescha quants elements ch’ella po r
 
 ## Sbagls dals utensils
 
-Sche l’acziun na reussescha betg, survegns ti `isError: true` ed ina communicaziun:
+Era cun HTTP 200 controllescha l’emprim sch’igl exista in sbagl da JSON-RPC (`error`). Sche la resposta cuntegna `result`, controllescha `result.isError`. Exempels da sbagls dals utensils:
 
 - Sch’ils arguments na correspundan betg al schema, curregia els tenor la communicaziun e prova anc ina giada.
 - `Provider HTTP <status>`: il purschider ha returnà in sbagl.

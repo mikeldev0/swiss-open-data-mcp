@@ -17,7 +17,8 @@ export function themeToggle(): void {
     }
   };
   button.addEventListener('click', () => {
-    if (!document.startViewTransition || !root.classList.contains('motion')) return apply();
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches)
+      return apply();
     // The new theme grows as a circle from the button until it covers the farthest corner.
     const { left, top, width, height } = button.getBoundingClientRect();
     const x = left + width / 2;
@@ -25,12 +26,17 @@ export function themeToggle(): void {
     const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     root.classList.add('switching');
     const transition = document.startViewTransition(apply);
-    void transition.ready.then(() => {
-      root.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        { duration: 400, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' },
-      );
-    });
+    void transition.ready.then(
+      () => {
+        root.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+          { duration: 400, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' },
+        );
+      },
+      () => {
+        // A newer transition can skip this reveal before the snapshot is ready.
+      },
+    );
     void transition.finished.finally(() => root.classList.remove('switching'));
   });
 }

@@ -217,6 +217,16 @@ describe.each(locales)('docs in %s', (locale) => {
     }
   });
 
+  it('shows schema formats, keeping month alternatives within one Markdown cell', () => {
+    const food = actionBody(doc('swiss_food_product'), locale);
+    const rates = actionBody(doc('swiss_exchange_rates'), locale);
+    expect(food).toContain(docsText[locale].format + ' `^\\d{8,14}$`');
+    expect(rates).toContain('`^\\d{4}-(0[1-9]\\|1[0-2])$`');
+    expect(actionBody(doc('swiss_transport_connections'), locale)).toContain(
+      docsText[locale].format + ' date',
+    );
+  });
+
   it('labels placeholder requests and validates unmarked examples against the tool schema', () => {
     for (const action of actionDocs) {
       const body = actionBody(action, locale);

@@ -110,12 +110,14 @@ function arrayLimits(s: JsonSchema, text: DocsText) {
 /** Allowed values and limits in one short phrase, e.g. "1–10, default 5". */
 function limits(s: JsonSchema, text: DocsText): string[] {
   const values = s.enum ?? (s.items && s.items.enum);
+  // Prefer a named format or prose. Otherwise keep a required pattern visible to callers.
+  const pattern = s.pattern && !s.description ? `\`${s.pattern}\`` : '';
   return [
     values ? `${text.oneOf} ${values.map((v) => `\`${String(v)}\``).join(', ')}` : '',
     span(text, s.minimum, s.maximum),
     labeled(text.length, span(text, s.minLength, s.maxLength)),
     arrayLimits(s, text),
-    s.format ? `${text.format} ${s.format}` : '',
+    labeled(text.format, s.format ?? pattern),
     s.default === undefined ? '' : `${text.defaultValue} \`${JSON.stringify(s.default)}\``,
   ].filter(Boolean);
 }

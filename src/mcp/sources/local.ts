@@ -129,7 +129,7 @@ function nearbyZurichToilets(
     }));
 }
 
-export const local: Record<string, SourceOperations> = {
+export const local = {
   zurich: {
     toilets_nearby: operation(
       {
@@ -207,4 +207,4 @@ export const local: Record<string, SourceOperations> = {
         })),
     ),
   },
-};
+} satisfies Record<string, SourceOperations>;

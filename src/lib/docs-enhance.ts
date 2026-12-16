@@ -37,9 +37,11 @@ function menu(): void {
 function copyMenu(): void {
   const menuEl = document.querySelector<HTMLDetailsElement>('.copy-menu');
   if (!menuEl) return;
-  document.addEventListener('click', (event) => {
-    if (!menuEl.contains(event.target as Node)) menuEl.open = false;
-  });
+  const closeOutside = (event: Event) => {
+    if (menuEl.open && !event.composedPath().includes(menuEl)) menuEl.open = false;
+  };
+  document.addEventListener('click', closeOutside);
+  document.addEventListener('focusin', closeOutside);
   closeOnEscape(menuEl);
   const trigger = menuEl.querySelector('summary');
   const dialog = document.querySelector<HTMLDialogElement>('.copy-sheet');

@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { InputError } from '@/mcp/http';
 import { coords, isoDate, resultLimit, term } from '@/mcp/schema';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
-
 import { transportBase, transportModes } from '@/mcp/sources/transport-options';
 
 const localDatetime = z
@@ -92,7 +91,7 @@ function eventSummary(entry: BoardEntry, type: EventType) {
   };
 }
 
-export const stopOperations: SourceOperations = {
+export const stopOperations = {
   departures: operation(
     {
       tool: 'swiss_departures',
@@ -203,4 +202,4 @@ export const stopOperations: SourceOperations = {
       }));
     },
   ),
-};
+} satisfies SourceOperations;

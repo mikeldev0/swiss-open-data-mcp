@@ -15,6 +15,8 @@ order: 6
 | Respuesta del proveedor           | {providerMB} MB                                              |
 | Tamaño del resultado              | {resultChars} caracteres                                     |
 
+El tiempo máximo se aplica a cada petición al proveedor, no a toda la llamada. La búsqueda de trayectos puede reintentarse ante fallos transitorios, pero nunca se repite la petición de tarifa.
+
 El parámetro `limit` de cada acción indica cuántos elementos puede devolver.
 
 ## Errores HTTP
@@ -28,7 +30,7 @@ El parámetro `limit` de cada acción indica cuántos elementos puede devolver.
 
 ## Errores de herramienta
 
-Una llamada fallida devuelve `isError: true` y uno de estos mensajes:
+Incluso con HTTP 200, comprueba primero si hay un `error` de JSON-RPC. Si la respuesta incluye `result`, consulta `result.isError`. Ejemplos de errores de herramienta:
 
 - Si los argumentos no cumplen el esquema, corrígelos según el mensaje de validación y repite la llamada.
 - `Provider HTTP <status>`: el proveedor ha devuelto un error.

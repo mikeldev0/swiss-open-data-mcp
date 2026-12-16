@@ -12,14 +12,15 @@ const stationCode = z
   .toUpperCase()
   .regex(/^[A-Z0-9]{3}$/)
   .describe('MeteoSwiss station code, e.g. SMA (Zürich), BER (Bern), GVE (Geneva), LUG (Lugano)');
-const meteoColumns: Record<string, string> = {
+const meteoVariable = z.enum({
   tre200s0: 'temperature_c',
   rre150z0: 'precipitation_mm_10min',
   ure200s0: 'humidity_percent',
   fu3010z0: 'wind_kmh',
   fu3010z1: 'gust_kmh',
   sre000z0: 'sunshine_min_10min',
-};
+});
+const meteoColumns: Readonly<Record<string, string>> = meteoVariable.enum;
 
 /** Picks one station row from the MeteoSwiss semicolon CSV and names its columns. */
 export function meteoRow(
@@ -65,12 +66,13 @@ interface HydroValue {
   val: number;
   timestamp: number;
 }
-interface SunTimes {
-  status: string;
-  results: Record<string, string | number>;
-}
+const occurrenceSummary = z.object({ count: z.int().nonnegative() });
+const sunTimes = z.object({
+  status: z.literal('OK'),
+  results: z.looseObject({ sunrise: z.string().min(1) }),
+});
 
-export const nature: Record<string, SourceOperations> = {
+export const nature = {
   meteoswiss: {
     nearest_stations: nearestStations,
     current: operation(
@@ -83,20 +85,7 @@ export const nature: Record<string, SourceOperations> = {
       },
       {
         station: stationCode,
-        variables: z
-          .array(
-            z.enum([
-              'temperature_c',
-              'precipitation_mm_10min',
-              'humidity_percent',
-              'wind_kmh',
-              'gust_kmh',
-              'sunshine_min_10min',
-            ]),
-          )
-          .min(1)
-          .max(6)
-          .optional(),
+        variables: z.array(meteoVariable).min(1).max(meteoVariable.options.length).optional(),
       },
       async (api, { station, variables }) =>
         meteoRow(
@@ -179,15 +168,13 @@ export const nature: Record<string, SourceOperations> = {
       async (api, { taxon_key, from, to }) => {
         if (Boolean(from) !== Boolean(to) || (from && to && from > to))
           throw new InputError('Use both from and to in chronological order.');
-        const { count } = await api<{ count: number }>(
-          'https://api.gbif.org/v1/occurrence/search',
-          {
-            country: 'CH',
-            taxonKey: taxon_key,
-            eventDate: from && to ? [from, to].join(',') : undefined,
-            limit: 0,
-          },
-        );
+        const response = await api<unknown>('https://api.gbif.org/v1/occurrence/search', {
+          country: 'CH',
+          taxonKey: taxon_key,
+          eventDate: from && to ? [from, to].join(',') : undefined,
+          limit: 0,
+        });
+        const { count } = occurrenceSummary.parse(response);
         return { taxon_key, country: 'CH', count };
       },
     ),
@@ -210,16 +197,15 @@ export const nature: Record<string, SourceOperations> = {
         timezone: z.enum(['UTC', 'Europe/Zurich']).optional(),
       },
       async (api, { latitude, longitude, date, timezone }) => {
-        const x = await api<SunTimes>('https://api.sunrise-sunset.org/json', {
+        const response = await api<unknown>('https://api.sunrise-sunset.org/json', {
           lat: latitude,
           lng: longitude,
           date,
           formatted: 0,
           tzid: timezone,
         });
-        if (x.status !== 'OK') throw new Error('Sun provider error');
-        return x.results;
+        return sunTimes.parse(response).results;
       },
     ),
   },
-};
+} satisfies Record<string, SourceOperations>;

@@ -14,7 +14,7 @@ async function run(op: Operation, input: object, payload: unknown) {
 
 describe('optional filters keep upstream requests narrow', () => {
   it('passes LV95 bounds, origin and language to the federal geoportal; rejects reversed bounds', async () => {
-    const geo = places['geo-admin']!.search!;
+    const geo = places['geo-admin'].search;
     const { query } = await run(
       geo,
       {
@@ -37,7 +37,7 @@ describe('optional filters keep upstream requests narrow', () => {
     ).toBe(false);
   });
   it('preserves the postal query while requesting another page', async () => {
-    const { query } = await run(places.openplz!.localities!, { postcode: '3000', page: 2 }, []);
+    const { query } = await run(places.openplz.localities, { postcode: '3000', page: 2 }, []);
     expect(Object.fromEntries(query)).toMatchObject({
       postalCode: '3000',
       page: '2',
@@ -46,7 +46,7 @@ describe('optional filters keep upstream requests narrow', () => {
   });
   it('asks Basel for Eurokey sites without losing its wheelchair and proximity constraints', async () => {
     const { query } = await run(
-      local.basel!.toilets_nearby!,
+      local.basel.toilets_nearby,
       { latitude: 47.55, longitude: 7.59, eurokey_only: true },
       { results: [] },
     );
@@ -62,14 +62,14 @@ describe('optional filters keep upstream requests narrow', () => {
   });
   it('requests only the selected hydrological measurements', async () => {
     const { query } = await run(
-      nature.rivers!.latest!,
+      nature.rivers.latest,
       { station: '2091', parameters: ['flow'] },
       { payload: [] },
     );
     expect(query.get('parameters')).toBe('flow');
   });
   it('counts Swiss records within dates without retrieving records or coordinates', async () => {
-    const op = nature.gbif!.species_count!;
+    const op = nature.gbif.species_count;
     const { query, data } = await run(
       op,
       { taxon_key: 212, from: '2025-01-01', to: '2025-01-31' },
@@ -118,7 +118,7 @@ describe('optional filters keep upstream requests narrow', () => {
 });
 
 it('intersects only the federal hiking notices layer and never equates no report with a safe trail', async () => {
-  const op = places['geo-layers']!.trail_closures!;
+  const op = places['geo-layers'].trail_closures;
   const input = { bbox: [8.1, 46, 8.3, 46.2], language: 'fr' };
   const { query, data } = await run(op, input, {
     results: [
@@ -161,7 +161,7 @@ it('intersects only the federal hiking notices layer and never equates no report
 });
 
 it('ranks stations by distance after canton filtering, excluding missing positions', async () => {
-  const op = nature.meteoswiss!.nearest_stations!;
+  const op = nature.meteoswiss.nearest_stations;
   const data = [
     'station_abbr;station_name;station_canton;station_coordinates_wgs84_lat;station_coordinates_wgs84_lon',
     'BAS;Basel;BS;47.55;7.60',

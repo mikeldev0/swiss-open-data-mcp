@@ -60,9 +60,20 @@ describe('provider requests', () => {
     expect(seen).toHaveLength(2);
   });
 
-  it('reject oversized provider bodies', async () => {
-    const api = createApi(async () => new Response('x'.repeat(1_500_001)));
+  it('cancels the unread provider stream as soon as the byte limit is exceeded', async () => {
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(1_500_001));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const api = createApi(async () => new Response(body));
     await expect(api('https://example.test/')).rejects.toThrow(/exceeds size limit/);
+    expect(cancelled).toBe(true);
+    expect(body.locked).toBe(false);
   });
 
   it('fail closed on redirects with their status', async () => {

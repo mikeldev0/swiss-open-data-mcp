@@ -52,8 +52,8 @@ async function requirePublicStops(api: Api, ids: string[]) {
   }
 }
 
-const departures = stopOperations.departures!;
-const connections = tripOperations.connections!;
+const departures = stopOperations.departures;
+const connections = tripOperations.connections;
 
 /** Deliberately not registered until the directory manifests and privacy notices are updated. */
 export const directoryTransport = new Map<string, { title: string; action: Action }>([

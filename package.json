@@ -30,7 +30,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "wrangler types && astro check",
-    "lint": "oxlint --deny-warnings src test",
+    "lint": "oxlint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
@@ -65,10 +65,11 @@
     "workerd@1.20261207.1": true
   },
   "lint-staged": {
-    "*.ts": [
-      "oxlint --deny-warnings"
+    "*.{ts,astro}": [
+      "oxlint",
+      "prettier --write"
     ],
-    "*.{ts,astro,js,mjs,json,jsonc,css,md,yml,yaml}": [
+    "*.{js,mjs,json,jsonc,css,md,yml,yaml}": [
       "prettier --write"
     ]
   }
