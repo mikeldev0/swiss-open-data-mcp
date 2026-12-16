@@ -90,7 +90,8 @@ async function runAction(action: Action, api: Registry['api'], params: Record<st
   const data = await action.run(api, params);
   const { coverage, freshness, attribution: credit } = action;
   const attribution = typeof credit === 'function' ? credit(params) : credit;
-  return result(citation(action, action.source), data, {
+  const source = action.citationFor?.(params) ?? citation(action, action.source);
+  return result(source, data, {
     coverage,
     freshness,
     ...(attribution && { attribution }),

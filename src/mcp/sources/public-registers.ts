@@ -163,7 +163,10 @@ export const publicRegisters: Record<string, SourceOperations> = {
           'Find official Swiss municipality names and FSO codes by name, code, canton or date.',
         coverage: 'Swiss Federal Statistical Office municipality register',
         freshness: 'published',
-        citation: 'https://www.agvchapp.bfs.admin.ch/',
+        citation:
+          'https://opendata.swiss/en/dataset/historisiertes-gemeindeverzeichnis-der-schweiz',
+        attribution:
+          'Federal Statistical Office (FSO), Swiss official commune’s historicized list.',
       },
       {
         query: term.optional(),

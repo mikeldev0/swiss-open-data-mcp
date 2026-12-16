@@ -1,0 +1,57 @@
+import { expect, it, onTestFinished, vi } from 'vitest';
+import { call, connect } from '@test/helpers';
+
+const business = {
+  ID: 20190050,
+  BusinessShortNumber: '19.050',
+  Title: 'Stabilisierung der AHV (AHV 21)',
+  BusinessTypeName: 'Geschäft des Bundesrates',
+  BusinessStatusText: 'Erledigt',
+  SubmissionDate: '/Date(1566950400000)/',
+};
+
+it.each(['full', 'lite'] as const)(
+  'credits the source and records download time without changing the array on %s',
+  async (profile) => {
+    const downloaded = '2026-12-16T03:04:05.000Z';
+    vi.useFakeTimers({ now: new Date('2026-12-16T03:00:00.000Z'), toFake: ['Date'] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const client = await connect(async () => {
+      vi.setSystemTime(new Date(downloaded));
+      return Response.json({ d: profile === 'full' ? [business] : [] });
+    }, profile);
+    const params = { business_number: '19.050', language: 'DE', limit: 1 };
+    const result =
+      profile === 'full'
+        ? await call(client, 'swiss_parliament_search', params)
+        : await call(client, 'swiss_query_source', {
+            source: 'parliament',
+            operation: 'search_business',
+            params,
+          });
+
+    expect(result.structuredContent).toEqual({
+      source:
+        'https://www.parlament.ch/de/%C3%BCber-das-parlament/fakten-und-zahlen/open-data-web-services',
+      attribution: `Parlamentsdienste der Bundesversammlung, Bern. Downloaded at ${downloaded} (UTC). Independent extract, not an official publication.`,
+      coverage: 'Federal Parliament',
+      freshness: 'published',
+      data:
+        profile === 'full'
+          ? [
+              {
+                number: '19.050',
+                title: 'Stabilisierung der AHV (AHV 21)',
+                type: 'Geschäft des Bundesrates',
+                status: 'Erledigt',
+                submitted: '2019-08-28',
+                link: 'https://www.parlament.ch/de/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=20190050',
+              },
+            ]
+          : [],
+    });
+    expect(JSON.parse(result.content[0]?.text ?? 'null')).toEqual(result.structuredContent);
+  },
+);

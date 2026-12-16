@@ -205,6 +205,8 @@ export const local: Record<string, SourceOperations> = {
         coverage,
         freshness: 'published',
         citation: 'https://data.bs.ch/explore/dataset/100023/',
+        attribution:
+          'Geodaten Kanton Basel-Stadt, Kantonales Veterinäramt, Hundesignalisation: Orte mit Leinenpflicht oder Hundeverbot (CC BY 4.0: https://creativecommons.org/licenses/by/4.0/). Filtered sign locations and renamed fields.',
       },
       {
         ...coords,

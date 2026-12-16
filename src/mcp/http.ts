@@ -1,4 +1,5 @@
 import { version } from '@root/package.json';
+import { repositoryUrl } from '@root/site.config';
 import type { Forecast } from '@/mcp/sources/forecast';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
@@ -68,6 +69,13 @@ function providerAccept(url: string, format: 'json' | TextFormat) {
   return 'application/json';
 }
 
+function providerUserAgent(url: string) {
+  const needsContact =
+    url.startsWith('https://als.wikipedia.org/') ||
+    url.startsWith('https://world.openfoodfacts.org/');
+  return `${providerAgent} (${needsContact ? `${repositoryUrl}/issues` : 'public open-data integration'})`;
+}
+
 export function createApi(fetcher: Fetcher, forecast?: Api['forecast']): Api {
   async function request(url: string, format: 'json' | TextFormat, body?: string) {
     const response = await fetcher(url, {
@@ -80,7 +88,7 @@ export function createApi(fetcher: Fetcher, forecast?: Api['forecast']): Api {
       ...(body === undefined ? {} : { method: 'POST', body }),
       headers: {
         Accept: providerAccept(url, format),
-        'User-Agent': `${providerAgent} (public open-data integration)`,
+        'User-Agent': providerUserAgent(url),
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
     });

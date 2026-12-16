@@ -136,6 +136,9 @@ export const officialData = {
           'Annual FSO public health-care financing by funding source; omit year to inspect available filters and units.',
         coverage: 'Switzerland, state financing scheme',
         freshness: 'published',
+        citation: 'https://opendata.swiss/en/dataset/finanzierung-des-gesundheitswesens1',
+        attribution:
+          'Federal Statistical Office (FSO), Financing of health care (DF_COU_HEALTH_FINANCING).',
       },
       {
         year: z.number().int().min(1900).max(2099).optional(),
