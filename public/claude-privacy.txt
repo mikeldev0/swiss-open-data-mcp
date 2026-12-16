@@ -19,36 +19,44 @@ window. Only the arguments needed to query each source are sent onward:
   caches provider forecasts by coordinates to respect usage limits;
   the cache contains public model data, not account or chat information.
 - MeteoSwiss observations, station metadata and the City of Zürich
-  toilet locations and WSL SLF regional bulletins are fetched as public
-  datasets. Station selections
-  and coordinates for toilet and SLF queries are processed locally.
-  The SLF feed receives only the bulletin language.
+  toilet locations and WSL SLF regional bulletins are fetched as
+  public datasets. Station selections and coordinates for toilet and
+  SLF queries are processed locally. The SLF feed receives only the
+  bulletin language.
 - OpenPLZ receives the postcode or locality filter and pagination.
 - The federal LINDAS service receives the business name or UID and
   result limit to query the public Zefix extract.
 - Swiss Federal Office of Energy shared mobility receives coordinates,
-  radius and optional provider or vehicle filters.
+  radius, offset and optional provider or vehicle filters.
 - Basel-Stadt receives coordinates, radius and accessibility filters
   to locate public toilet facilities.
 - Sunrise-Sunset.org receives coordinates, date and timezone.
 - Fedlex receives the federal act number or ELI, and version or language
   filters. ElCom through LINDAS receives the official municipality ID,
   year and tariff category.
-
 - Basel-Stadt also receives coordinates, radius and rule filters for
-  signed dog areas. The City of Zürich waste calendars are fetched as
-  public annual files; the postcode and dates are applied locally and
-  are not sent to the city.
-- To verify public passenger stops, only stop IDs are sent to
-  geo.admin.ch. Verified stop IDs and timetable parameters (date, time,
-  limit) go to the Opendata.ch Transport API, which retains request
-  URLs for 30 days and publishes anonymised query statistics for 35
-  days. No names, street addresses or coordinates are forwarded.
-- The Federal Statistical Office receives municipality identifiers or
-  names, dates and health-financing filters. The Swiss Parliament
-  service receives business search terms and filters. Open Food Facts
-  receives the barcode. Wikimedia receives the Alemannic Wikipedia
-  search term and pagination, with the project's public contact header.
+  signed dog areas. The City of Zürich calendar file is selected by
+  waste type and year; the postcode and exact date range are filtered
+  locally.
+- For departures and connections, we send stop IDs to geo.admin.ch
+  for verification. Only verified public stop IDs and timetable
+  parameters go to the Opendata.ch Transport API, not names,
+  addresses or coordinates.
+  The Opendata.ch Transport API keeps operational logs for 30 days,
+  including the full request URL and parameters, time, connecting IP
+  address, response status and user agent. Its public statistics list
+  station board and connection queries as submitted, without linking
+  them to callers. It deletes these lists after 35 days. Stop IDs and
+  times can still reveal a planned journey. See
+  https://transport.opendata.ch/privacy.html
+- For municipality lookups the Federal Statistical Office (FSO)
+  receives only the register date. We filter names, codes and cantons
+  locally. For health financing the FSO receives the year and funding
+  source when fetching figures.
+- The Swiss Parliament service receives business search terms and
+  filters. Open Food Facts receives the barcode. Wikimedia receives
+  the Alemannic Wikipedia search term and pagination with the
+  project's public contact header.
 - Federal map layers (solar roof, building zone) receive the exact
   point coordinates requested; use public places, not a home address.
 

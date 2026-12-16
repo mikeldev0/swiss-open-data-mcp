@@ -155,31 +155,38 @@ it.each(['plugin', 'claude'] as const)(
   },
 );
 
-it('returns point-layer provenance on success and a safe source link when the provider fails', async () => {
-  const fetcher = vi
-    .fn<typeof fetch>()
-    .mockResolvedValueOnce(Response.json(fixtures.solar_roof.body))
-    .mockRejectedValueOnce(new Error('synthetic private provider body'));
-  const client = await connectHttp(new URL('/mcp/openai', host), {
-    profile: 'plugin-preview',
-    fetcher,
-  });
-  const point = {
-    layer: 'solar_roof',
-    latitude: fixtures.latitude,
-    longitude: fixtures.longitude,
-  };
-  const source =
-    'https://opendata.swiss/en/dataset/eignung-von-hausdachern-fur-die-nutzung-von-sonnenenergie';
-  const ok = await call(client, 'swiss_map_layer_at_point', point);
-  expect(ok.structuredContent).toMatchObject({
-    source,
-    freshness: 'estimated',
-    attribution: expect.stringMatching(/SFOE.*not a whole-building total/),
-  });
-  expect(JSON.parse(ok.content[0]!.text)).toEqual(ok.structuredContent);
-  const unavailable = await call(client, 'swiss_map_layer_at_point', point);
-  expect(unavailable.isError).toBe(true);
-  expect(unavailable.content[0]?.text).toContain(source);
-  expect(unavailable.content[0]?.text).not.toContain('synthetic private');
-});
+it.each(['plugin-preview', 'plugin', 'claude'] as const)(
+  'returns point-layer provenance and a safe source link on provider failure in %s',
+  async (profile) => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(fixtures.solar_roof.body))
+      .mockRejectedValueOnce(new Error('synthetic private provider body'));
+    const path = profile === 'claude' ? '/mcp/claude' : '/mcp/openai';
+    const client = await connectHttp(
+      new URL(path, profile === 'plugin-preview' ? host : publicHost),
+      {
+        profile,
+        fetcher,
+      },
+    );
+    const point = {
+      layer: 'solar_roof',
+      latitude: fixtures.latitude,
+      longitude: fixtures.longitude,
+    };
+    const source =
+      'https://opendata.swiss/en/dataset/eignung-von-hausdachern-fur-die-nutzung-von-sonnenenergie';
+    const ok = await call(client, 'swiss_map_layer_at_point', point);
+    expect(ok.structuredContent).toMatchObject({
+      source,
+      freshness: 'estimated',
+      attribution: expect.stringMatching(/SFOE.*not a whole-building total/),
+    });
+    expect(JSON.parse(ok.content[0]!.text)).toEqual(ok.structuredContent);
+    const unavailable = await call(client, 'swiss_map_layer_at_point', point);
+    expect(unavailable.isError).toBe(true);
+    expect(unavailable.content[0]?.text).toContain(source);
+    expect(unavailable.content[0]?.text).not.toContain('synthetic private');
+  },
+);

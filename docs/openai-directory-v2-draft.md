@@ -1,5 +1,7 @@
 # PR #58 salvage: expanded OpenAI draft only
 
+> Historical draft. For the package and submission steps after [the directory expansion](directory-expansion.md), see [OpenAI plugin](openai-plugin.md). The shortlist below is not the current tool set.
+
 [PR #58](https://github.com/mikeldev0/swiss-open-data-mcp/pull/58) merged as documentation only. Its superseded runtime draft on `e5c0fa9` would have replaced the five-tool `/mcp/openai` map with Claude's 17 tools, enabled MET Norway forecasts and overwritten the five-tool privacy statement and terms. Do not reuse that draft or its relaxed regression test. #69 is a separately guarded test slice, not an OpenAI release. The following is reusable material, not a package, listing or attestation.
 
 - Proposed copy: “Look up public Swiss data with linked sources: places, elevation, MeteoSwiss observations, local facilities and selected public records. Results identify their coverage, source and freshness. This independent service is not affiliated with the Swiss government.” Mention only final capabilities; no forecast, Zürich WC, payments or guaranteed live data on the 22 shortlist.

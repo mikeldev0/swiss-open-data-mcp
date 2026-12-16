@@ -11,31 +11,48 @@ rather than a home address. Do not send secrets or information about people.
 
 Cloudflare hosts the service. The connecting IP address (which may be the
 client service's address) is used for rate limiting in a 60-second window.
-The Swiss federal geoportal receives the search terms and filters needed
-to look up places, elevation, trail notices and federal map layers
-(solar roof, building zone; exact requested point). For station and
-weather queries the service fetches public MeteoSwiss datasets and
-filters them in memory. MET Norway receives rounded municipality
-coordinates for forecasts, cached by coordinates. OpenPLZ receives the
-postcode or locality filter. The federal LINDAS service receives the
-business name or UID for Zefix and the municipality ID, year and tariff
-category for ElCom. Shared mobility receives coordinates and radius.
-Basel-Stadt receives coordinates, radius and filters for toilets and
-dog areas; City of Zürich toilet locations and waste calendars and WSL
-SLF bulletins are fetched as public datasets and filtered locally, so
-postcodes and coordinates are not sent to the city. Sunrise-Sunset.org
-receives coordinates, date and timezone. Fedlex receives the act number
-or ELI and filters. The Federal Statistical Office receives municipality
-identifiers or names, dates and health-financing filters. The Swiss
-Parliament service receives business search terms and filters. Open
-Food Facts receives the barcode. Wikimedia receives the Alemannic
-Wikipedia search term and pagination with the project's public contact
-header. For transport, only verified public stop IDs are sent to
-geo.admin.ch, and verified stop IDs plus timetable parameters go to the
-Opendata.ch Transport API, which retains request URLs for 30 days and
-publishes anonymised query statistics for 35 days; no names, street
-addresses or coordinates are forwarded. Results are returned to the
-calling client.
+
+The Swiss federal geoportal receives the search terms and filters
+needed to look up places, elevation, trail notices and federal map
+layers (solar roof, building zone; exact requested point). It also
+resolves the municipality name for forecasts. For observation and
+weather station queries the service fetches public MeteoSwiss
+datasets and filters them in memory. MET Norway receives rounded
+municipality coordinates for forecasts, cached by coordinates.
+
+OpenPLZ receives the postcode or locality filter and pagination. The
+federal LINDAS service receives the business name or UID and result
+limit for Zefix and the municipality ID, year and tariff category for
+ElCom. Shared mobility receives coordinates, radius, offset and any
+provider or vehicle filters. Basel-Stadt receives coordinates, radius
+and filters for toilets and dog areas.
+
+The City of Zürich calendar file is selected by waste type and year;
+the postcode and exact date range are filtered locally. WSL SLF
+receives the bulletin language, not coordinates. Sunrise-Sunset.org
+receives coordinates, date and timezone.
+
+Fedlex receives the act number or ELI and filters. For municipality
+lookups the Federal Statistical Office (FSO) receives only the
+register date. We filter names, codes and cantons locally. For health
+financing the FSO receives the year and funding source when fetching
+figures. The Swiss Parliament service receives business search terms
+and filters. Open Food Facts receives the barcode. Wikimedia receives
+the Alemannic Wikipedia search term and pagination with the project's
+public contact header. Results are returned to the calling client.
+
+For departures and connections, we send stop IDs to geo.admin.ch for
+verification. Only verified public stop IDs and timetable parameters
+go to the Opendata.ch Transport API, not names, addresses or
+coordinates.
+
+The Opendata.ch Transport API keeps operational logs for 30 days,
+including the full request URL and parameters, time, connecting IP
+address, response status and user agent. Its public statistics list
+station board and connection queries as submitted, without linking
+them to callers. It deletes these lists after 35 days. Stop IDs and
+times can still reveal a planned journey. See
+https://transport.opendata.ch/privacy.html
 
 The plugin server processes queries and results for the duration of a request
 and does not save a query history, maintain accounts or send plugin activity

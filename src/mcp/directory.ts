@@ -34,7 +34,11 @@ export function directoryProfileForRequest(
   return `${platform}-preview`;
 }
 
-type Entry = Pick<Action, 'attribution' | 'citation'> & { title: string; variant?: Operation };
+type Entry = Pick<Action, 'attribution' | 'citation'> & {
+  title: string;
+  variant?: Operation;
+  notice?: string;
+};
 
 const openAiEntries = new Map<string, Entry>([
   ['swiss_geo_search', { title: 'Find Swiss localities and addresses' }],
@@ -129,52 +133,36 @@ const auditedEntries = new Map<string, Entry>([
 
 // Expansion reviewed 2026-12-16: the seven preview candidates plus the public-stop
 // transport variants and the City of Zürich waste calendar. Tools without confirmed
-// proxy rights or reliable provider behaviour stay out; see docs/directory-preview.md.
+// proxy rights or reliable provider behaviour stay out; see docs/directory-expansion.md.
 const expandedEntries = new Map<string, Entry>([
   ...auditedEntries,
   [
     'swiss_basel_dog_areas',
     {
       title: 'Find signed dog areas in Basel-Stadt',
-      citation: 'https://data.bs.ch/explore/dataset/100023/',
-      attribution:
-        'Kanton Basel-Stadt, Kantonales Veterinäramt, Hundezonen (CC BY 4.0: https://creativecommons.org/licenses/by/4.0/). Published signage only; no promise a dog is always allowed.',
+      notice: 'Published signage only; no promise a dog is always allowed.',
     },
   ],
   [
     'swiss_health_financing',
     {
       title: 'Look up published Swiss health funding totals',
-      citation: 'https://opendata.swiss/en/dataset/finanzierung-des-gesundheitswesens1',
-      attribution:
-        'Swiss Federal Statistical Office (FSO), health-care financing series. Published national aggregates only.',
+      notice: 'Published national aggregates only.',
     },
   ],
-  [
-    'swiss_municipality_lookup',
-    {
-      title: 'Look up the Swiss municipality register',
-      citation: 'https://opendata.swiss/en/dataset/historisiertes-gemeindeverzeichnis-der-schweiz',
-      attribution: 'Swiss Federal Statistical Office (FSO), historic municipality registry.',
-    },
-  ],
+  ['swiss_municipality_lookup', { title: 'Look up the Swiss municipality register' }],
   [
     'swiss_parliament_search',
     {
       title: 'Find Swiss Parliament business',
-      citation:
-        'https://www.parlament.ch/de/%C3%BCber-das-parlament/fakten-und-zahlen/open-data-web-services',
-      attribution:
-        'Swiss Parliament open data web service. Independent extract; not a determination of law.',
+      notice: 'This is not a determination of law.',
     },
   ],
   [
     'swiss_food_product',
     {
       title: 'Look up published food product nutrition',
-      citation: 'https://world.openfoodfacts.org/',
-      attribution:
-        'Open Food Facts and contributors (ODbL/DbCL: https://openfoodfacts.github.io/openfoodfacts-server/api/tutorials/license-be-on-the-legal-side/). Check the packaging for allergens; missing labels prove nothing.',
+      notice: 'Check the packaging for allergens; missing labels prove nothing.',
     },
   ],
   [
@@ -210,8 +198,17 @@ function reviewedActions(entries: ReadonlyMap<string, Entry>) {
   for (const action of listedActions.full) {
     const entry = entries.get(action.tool);
     if (!entry || tools.has(action.tool)) continue;
-    const { title, variant, ...provenance } = entry;
-    tools.set(action.tool, { title, action: { ...action, ...variant, ...provenance } });
+    const { title, variant, notice, ...provenance } = entry;
+    const reviewed = { ...action, ...variant, ...provenance };
+    // Preserve request-specific credits, including Parliament's download time and product links.
+    if (notice) {
+      const credit = reviewed.attribution;
+      reviewed.attribution =
+        typeof credit === 'function'
+          ? (params) => `${credit(params)} ${notice}`
+          : [credit, notice].filter(Boolean).join(' ');
+    }
+    tools.set(action.tool, { title, action: reviewed });
   }
   return tools;
 }
