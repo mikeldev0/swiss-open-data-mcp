@@ -6,7 +6,7 @@ import type { Action } from '@/mcp/sources';
 type Translations = Record<string, Partial<Record<Exclude<Locale, 'en'>, string>>>;
 
 // Short forms of the reference summaries, so long descriptions never truncate the tool ID.
-const purposes: Record<string, Record<Locale, string>> = {
+export const actionPurposes: Record<string, Record<Locale, string>> = {
   swiss_company_lookup: {
     en: 'Company lookup',
     de: 'Firmensuche',
@@ -330,7 +330,7 @@ const purposes: Record<string, Record<Locale, string>> = {
 };
 
 export function actionTitle(tool: string, locale: Locale) {
-  const purpose = purposes[tool]?.[locale];
+  const purpose = actionPurposes[tool]?.[locale];
   return purpose ? `${purpose} · ${tool}` : tool;
 }
 

@@ -1,4 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { locales } from '@/i18n/locales';
+import { actionTitle } from '@/i18n/reference';
+import { findActions } from '@/mcp/discovery';
+import { actions } from '@/mcp/sources';
 import { messages } from '@/i18n/messages';
 import { monthsAgo } from '@/mcp/sources/economy';
 import { call, connect, noUpstream } from '@test/helpers';
@@ -46,12 +50,26 @@ describe('action finder', () => {
     ['inflation in Switzerland', 'swiss_consumer_prices'],
     ['Teuerung Landesindex', 'swiss_consumer_prices'],
     ['SNB Leitzins', 'swiss_policy_rate'],
+    ['river temperature', 'swiss_river_latest'],
+    ['¿A qué altitud está Berna?', 'swiss_elevation'],
+    ['¿Qué tiempo hace en Zúrich?', 'swiss_weather_now'],
     ['how warm is the Aare', 'swiss_river_latest'],
     ['¿Cuál es el caudal del río Rin?', 'swiss_river_latest'],
     ['radon at my house', 'swiss_map_layer_at_point'],
     ['código postal de Bellinzona', 'swiss_postal_codes'],
   ])('routes %s to %s', async (query, expected) => {
     expect((await find(query))[0]?.action).toBe(expected);
+  });
+
+  it('recognizes localized action labels and complete headings pasted from the docs', () => {
+    for (const { tool } of actions) {
+      for (const locale of locales) {
+        const heading = actionTitle(tool, locale);
+        const label = heading.split(' · ')[0]!;
+        expect(findActions(label, 1)[0]?.tool, label).toBe(tool);
+        expect(findActions(heading, 1)[0]?.tool, heading).toBe(tool);
+      }
+    }
   });
 
   it.each(Object.entries(messages))(
