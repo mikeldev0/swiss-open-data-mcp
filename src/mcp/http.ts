@@ -1,6 +1,6 @@
 import { version } from '@root/package.json';
 import { repositoryUrl } from '@root/site.config';
-import type { Forecast } from '@/mcp/sources/forecast';
+import type { ForecastRead } from '@/mcp/sources/forecast';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 export type Fetcher = typeof fetch;
@@ -36,7 +36,7 @@ export class SourceUnavailableError extends Error {
 
 /** Calls one fixed provider URL. Pass the expected JSON shape, or 'text' for CSV feeds. */
 export interface Api {
-  forecast: (lat: number, lon: number) => Promise<Forecast>;
+  forecast: (lat: number, lon: number) => Promise<ForecastRead>;
   <T>(base: string, params?: Params): Promise<T>;
   /** Full JSON publication with provider headers for cache policy, never HTTP partial content. */
   (
