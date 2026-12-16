@@ -98,8 +98,20 @@ function providerUserAgent(url: string) {
   return `${providerAgent} (${needsContact ? `${repositoryUrl}/issues` : 'public open-data integration'})`;
 }
 
+/** The City of Zürich CKAN portal redirects dataset downloads to its Datopian host. */
+function zurichDownloadRedirect(url: string, response: Response): string | null {
+  if (![301, 302, 307, 308].includes(response.status)) return null;
+  if (new URL(url).hostname !== 'data.stadt-zuerich.ch') return null;
+  const location = response.headers.get('Location');
+  if (!location) return null;
+  const target = new URL(location, url);
+  return target.protocol === 'https:' && target.hostname === 'ckan-prod.zurich.datopian.com'
+    ? target.href
+    : null;
+}
+
 export function createApi(fetcher: Fetcher, forecast?: Api['forecast'], client?: AbortSignal): Api {
-  async function request(url: string, format: Format, body?: string) {
+  async function request(url: string, format: Format, body?: string, followed = false) {
     const response = await fetcher(url, {
       redirect: 'manual',
       // Share the public SLF feed at the edge, never cache a location or an error.
@@ -117,6 +129,11 @@ export function createApi(fetcher: Fetcher, forecast?: Api['forecast'], client?:
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
     });
+    const redirect = followed ? null : zurichDownloadRedirect(url, response);
+    if (redirect) {
+      discardBody(response.body);
+      return request(redirect, format, body, true);
+    }
     return readProvider(response, format);
   }
 
