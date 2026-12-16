@@ -7,7 +7,8 @@ const blockedNames = [
   'swiss_send_feedback',
   'swiss_query_source',
   'swiss_catalog_search',
-  'swiss_departures',
+  'swiss_crypto_quote',
+  'swiss_river_latest',
   'swiss_electricity_spot_price',
   'swiss_transport_fare',
   'swiss_policy_rate',
@@ -21,23 +22,33 @@ it('lists only reviewed Full actions with stable read-only metadata and isolates
   const { tools } = await claude.listTools();
   const names = tools.map(({ name }) => name);
   expect(names.toSorted()).toEqual([
+    'swiss_alemannic_wikipedia',
     'swiss_avalanche_bulletin',
+    'swiss_basel_dog_areas',
     'swiss_basel_toilets',
     'swiss_company_lookup',
+    'swiss_departures',
     'swiss_elevation',
     'swiss_federal_act_lookup',
     'swiss_federal_act_versions',
+    'swiss_food_product',
     'swiss_geo_search',
+    'swiss_health_financing',
     'swiss_household_electricity_tariff',
+    'swiss_map_layer_at_point',
+    'swiss_municipality_lookup',
+    'swiss_parliament_search',
     'swiss_place_names',
     'swiss_postal_codes',
     'swiss_shared_mobility_nearby',
     'swiss_sun_times',
     'swiss_trail_closures',
+    'swiss_transport_connections',
     'swiss_weather_forecast',
     'swiss_weather_now',
     'swiss_weather_stations_nearby',
     'swiss_zurich_toilets',
+    'swiss_zurich_waste_calendar',
   ]);
   const { tools: fullTools } = await full.listTools();
   expect(names).toEqual(fullTools.map(({ name }) => name).filter((name) => names.includes(name)));

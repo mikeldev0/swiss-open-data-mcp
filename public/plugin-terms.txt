@@ -2,14 +2,19 @@ Swiss Open Data | Plugin terms of use
 Operator: Mikel Echeverria
 
 Swiss Open Data is an independent, read-only interface to public Swiss
-geographic data and weather observations. It is not a Swiss government
+data: geography, weather, public transport by published stop ID, local
+facilities and official registers. It is not a Swiss government
 service. No account or payment is required. Requests are rate limited.
 
 Use the service for public data lookups, not to locate people or process
 private information. Respect the attribution and reuse terms of the linked
 sources. The project's MIT software license does not license third-party data.
 
-Measurements are observations at stations, not forecasts or safety advice.
+Measurements are station observations; forecasts are estimates. Timetable
+results are scheduled and reported data, not a booking or a fare quote.
+Avalanche bulletins are regional and trail notices are reports; neither
+is a safety clearance. Legal, company and tariff records are published
+extracts, not certificates, legal advice or a bill.
 Data may be incomplete, delayed or unavailable. Check timestamps and consult
 the original provider for authoritative information and official warnings.
 

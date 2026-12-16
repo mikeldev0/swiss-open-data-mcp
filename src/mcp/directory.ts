@@ -1,6 +1,8 @@
 import { listedActions, type Action } from '@/mcp/sources';
 import type { Operation } from '@/mcp/sources/operation';
 import { directoryPointLayerOperation } from '@/mcp/sources/point-layer';
+import { directoryTransport } from '@/mcp/directory-transport';
+import { directoryZurichWaste } from '@/mcp/directory-zurich-waste';
 
 type DirectoryPlatform = 'plugin' | 'claude';
 export type DirectoryProfile = DirectoryPlatform | `${DirectoryPlatform}-preview`;
@@ -125,20 +127,83 @@ const auditedEntries = new Map<string, Entry>([
   ['swiss_trail_closures', { title: 'Find reported trail closures and detours' }],
 ]);
 
-// A separate preview must not run a second, independent MET Norway request budget.
-const candidateEntries = new Map<string, Entry>([
-  ...[...auditedEntries].filter(([tool]) => tool !== 'swiss_weather_forecast'),
-  ['swiss_basel_dog_areas', { title: 'Find signed dog areas in Basel-Stadt' }],
-  ['swiss_health_financing', { title: 'Look up published Swiss health funding totals' }],
-  ['swiss_municipality_lookup', { title: 'Look up the Swiss municipality register' }],
-  ['swiss_parliament_search', { title: 'Find Swiss Parliament business' }],
-  ['swiss_food_product', { title: 'Look up published food product nutrition' }],
-  ['swiss_alemannic_wikipedia', { title: 'Find Alemannic Wikipedia articles' }],
+// Expansion reviewed 2026-12-16: the seven preview candidates plus the public-stop
+// transport variants and the City of Zürich waste calendar. Tools without confirmed
+// proxy rights or reliable provider behaviour stay out; see docs/directory-preview.md.
+const expandedEntries = new Map<string, Entry>([
+  ...auditedEntries,
+  [
+    'swiss_basel_dog_areas',
+    {
+      title: 'Find signed dog areas in Basel-Stadt',
+      citation: 'https://data.bs.ch/explore/dataset/100023/',
+      attribution:
+        'Kanton Basel-Stadt, Kantonales Veterinäramt, Hundezonen (CC BY 4.0: https://creativecommons.org/licenses/by/4.0/). Published signage only; no promise a dog is always allowed.',
+    },
+  ],
+  [
+    'swiss_health_financing',
+    {
+      title: 'Look up published Swiss health funding totals',
+      citation: 'https://opendata.swiss/en/dataset/finanzierung-des-gesundheitswesens1',
+      attribution:
+        'Swiss Federal Statistical Office (FSO), health-care financing series. Published national aggregates only.',
+    },
+  ],
+  [
+    'swiss_municipality_lookup',
+    {
+      title: 'Look up the Swiss municipality register',
+      citation: 'https://opendata.swiss/en/dataset/historisiertes-gemeindeverzeichnis-der-schweiz',
+      attribution: 'Swiss Federal Statistical Office (FSO), historic municipality registry.',
+    },
+  ],
+  [
+    'swiss_parliament_search',
+    {
+      title: 'Find Swiss Parliament business',
+      citation:
+        'https://www.parlament.ch/de/%C3%BCber-das-parlament/fakten-und-zahlen/open-data-web-services',
+      attribution:
+        'Swiss Parliament open data web service. Independent extract; not a determination of law.',
+    },
+  ],
+  [
+    'swiss_food_product',
+    {
+      title: 'Look up published food product nutrition',
+      citation: 'https://world.openfoodfacts.org/',
+      attribution:
+        'Open Food Facts and contributors (ODbL/DbCL: https://openfoodfacts.github.io/openfoodfacts-server/api/tutorials/license-be-on-the-legal-side/). Check the packaging for allergens; missing labels prove nothing.',
+    },
+  ],
+  [
+    'swiss_alemannic_wikipedia',
+    {
+      title: 'Find Alemannic Wikipedia articles',
+      citation: 'https://als.wikipedia.org/',
+      attribution:
+        'Alemannic Wikipedia contributors (CC BY-SA). Public titles and links only, not official geographic records.',
+    },
+  ],
   [
     directoryPointLayerOperation.tool,
     { title: 'Look up solar roofs or Swiss building zones', variant: directoryPointLayerOperation },
   ],
+  ...[...directoryTransport].map(([tool, { title, action }]): [string, Entry] => [
+    tool,
+    { title, variant: action },
+  ]),
+  [
+    directoryZurichWaste.action.tool,
+    { title: directoryZurichWaste.title, variant: directoryZurichWaste.action },
+  ],
 ]);
+
+// A separate preview must not run a second, independent MET Norway request budget.
+const candidateEntries = new Map<string, Entry>(
+  [...expandedEntries].filter(([tool]) => tool !== 'swiss_weather_forecast'),
+);
 
 function reviewedActions(entries: ReadonlyMap<string, Entry>) {
   const tools = new Map<string, { title: string; action: Action }>();
@@ -153,9 +218,16 @@ function reviewedActions(entries: ReadonlyMap<string, Entry>) {
 
 /** Directory clients only see explicitly reviewed Full actions; never the gateway or feedback. */
 const candidateTools = reviewedActions(candidateEntries);
+// Zürich toilets timed out again in production on 2026-12-16; keep the existing
+// Claude scope with its labelled stale fallback, but do not add it to OpenAI
+// until representative live calls succeed consistently.
+const pluginEntries = new Map(
+  [...expandedEntries].filter(([tool]) => tool !== 'swiss_zurich_toilets'),
+);
+
 export const directoryTools = {
-  plugin: reviewedActions(openAiEntries),
-  claude: reviewedActions(auditedEntries),
+  plugin: reviewedActions(pluginEntries),
+  claude: reviewedActions(expandedEntries),
   'plugin-preview': candidateTools,
   'claude-preview': candidateTools,
 };

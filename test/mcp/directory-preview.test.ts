@@ -13,6 +13,7 @@ const expected = [
   'basel_dog_areas',
   'basel_toilets',
   'company_lookup',
+  'departures',
   'elevation',
   'federal_act_lookup',
   'federal_act_versions',
@@ -28,9 +29,11 @@ const expected = [
   'shared_mobility_nearby',
   'sun_times',
   'trail_closures',
+  'transport_connections',
   'weather_now',
   'weather_stations_nearby',
   'zurich_toilets',
+  'zurich_waste_calendar',
 ].map((action) => `swiss_${action}`);
 
 it('keeps approval baselines even with the flag on the public host and allows per-profile reversion in preview', () => {
@@ -109,20 +112,20 @@ it.each(['plugin', 'claude'] as const)(
 );
 
 it.each(['plugin', 'claude'] as const)(
-  'keeps separate transport, waste and water actions out of the %s directories',
+  'keeps unreviewed water, fare and finance actions out of the %s directories',
   async (platform) => {
     const path = platform === 'plugin' ? '/mcp/openai' : '/mcp/claude';
     const withheld = [
-      'swiss_departures',
-      'swiss_transport_connections',
-      'swiss_zurich_waste_calendar',
       'swiss_river_stations',
+      'swiss_crypto_quote',
+      'swiss_transport_fare',
+      'swiss_catalog_search',
     ];
     const fetcher = vi.fn(noUpstream);
     const enabled = { MCP_DIRECTORY_PREVIEW: 'both' };
     for (const [origin, count] of [
-      [publicHost, platform === 'plugin' ? 5 : 17],
-      [host, 23],
+      [publicHost, platform === 'plugin' ? 26 : 27],
+      [host, 26],
     ] as const) {
       const url = new URL(path, origin);
       const profile = directoryProfileForRequest(platform, url.href, enabled);
