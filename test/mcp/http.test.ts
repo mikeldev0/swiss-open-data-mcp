@@ -98,13 +98,18 @@ describe('provider requests', () => {
       if (seen.length === 2)
         return new Response(null, {
           status: 302,
+          headers: { Location: 'https://proxy-server.datopian.com/z.csv?sig=1' },
+        });
+      if (seen.length === 3)
+        return new Response(null, {
+          status: 302,
           headers: { Location: 'https://bucket.eu.r2.cloudflarestorage.com/z.csv?sig=1' },
         });
       return new Response('\uFEFF"PLZ","Abholdatum"\n8001,"2026-12-18"');
     });
     const csv = await api('https://data.stadt-zuerich.ch/dataset/x/download/z.csv', {}, 'text');
     expect(csv).toContain('8001');
-    expect(seen).toHaveLength(3);
+    expect(seen).toHaveLength(4);
   });
 
   it('use manual redirects, a timeout and query parameters', async () => {

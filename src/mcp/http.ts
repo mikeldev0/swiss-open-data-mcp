@@ -112,8 +112,8 @@ function zurichDownloadRedirect(url: string, response: Response): string | null 
   if (target.protocol !== 'https:') return null;
   const allowed =
     (from === 'data.stadt-zuerich.ch' && target.hostname === 'ckan-prod.zurich.datopian.com') ||
-    (from === 'ckan-prod.zurich.datopian.com' &&
-      target.hostname.endsWith('.r2.cloudflarestorage.com'));
+    (from === 'ckan-prod.zurich.datopian.com' && target.hostname === 'proxy-server.datopian.com') ||
+    (from === 'proxy-server.datopian.com' && target.hostname.endsWith('.r2.cloudflarestorage.com'));
   return allowed ? target.href : null;
 }
 
@@ -136,7 +136,7 @@ export function createApi(fetcher: Fetcher, forecast?: Api['forecast'], client?:
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
     });
-    const redirect = followed < 2 ? zurichDownloadRedirect(url, response) : null;
+    const redirect = followed < 3 ? zurichDownloadRedirect(url, response) : null;
     if (redirect) {
       discardBody(response.body);
       return request(redirect, format, body, followed + 1);
