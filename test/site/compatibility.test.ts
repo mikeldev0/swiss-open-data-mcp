@@ -35,7 +35,7 @@ describe.each(locales)('installer compatibility (%s)', (locale) => {
       .slice(1)
       .find((group) => group.includes('id="agent-meta-muse"'));
     expect(museGroup).toContain(text.groupChat);
-    expect(museGroup).toContain('data-icon="brain"');
+    expect(museGroup).toContain('src="/agents/meta-muse.png"');
     for (const agent of agents) {
       const prompt = html
         .split('data-agent="')

@@ -36,11 +36,26 @@ function toTop(): void {
   button.addEventListener('click', () => scrollTo({ top: 0 }));
 }
 
-/** Picking an agent closes the picker; Escape closes it too. */
+/** Keep native arrow-key navigation open; pointer picks and Enter close the picker. */
 function agentPicker(): void {
   const picker = document.querySelector<HTMLDetailsElement>('.picker');
-  if (!picker) return;
-  picker.addEventListener('change', () => (picker.open = false));
+  const summary = picker?.querySelector('summary');
+  if (!picker || !summary) return;
+
+  const close = () => {
+    picker.open = false;
+    summary.focus({ preventScroll: true });
+  };
+  picker.addEventListener('click', (event) => {
+    // Native arrow-key selection also fires click, but with detail 0.
+    if (event.detail > 0 && event.target instanceof HTMLInputElement) close();
+  });
+  picker.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || !(event.target instanceof HTMLInputElement)) return;
+    event.preventDefault();
+    event.target.checked = true;
+    close();
+  });
   closeOnEscape(picker);
 }
 
