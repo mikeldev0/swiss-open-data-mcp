@@ -6,14 +6,35 @@ import { call, connect, connectHttp } from '@test/helpers';
 
 describe('MeteoSwiss CSV', () => {
   it.each([
-    { time: '202612161830', warning: undefined },
-    { time: '202612161640', warning: /128 minutes old.*not.*current conditions/i },
-    { time: '202612161910', warning: /in the future.*not.*current conditions/i },
-    { time: '202613161640', invalid: true },
+    { name: 'exactly 30 minutes old', time: '202612161800', elapsed: 0 },
+    {
+      name: '30 minutes plus 1 ms old',
+      time: '202612161800',
+      elapsed: 1,
+      warning: /30 minutes old.*not.*current conditions/i,
+      age: 1_800_001,
+    },
+    { name: 'exactly 10 minutes ahead', time: '202612161840', elapsed: 0 },
+    {
+      name: '10 minutes plus 1 ms ahead',
+      time: '202612161840',
+      elapsed: -1,
+      warning: /in the future.*not.*current conditions/i,
+      age: -600_001,
+    },
+    {
+      name: 'more than two hours old',
+      time: '202612161640',
+      elapsed: 1_107_000,
+      warning: /128 minutes old.*not.*current conditions/i,
+      age: 7_707_000,
+    },
+    { name: 'impossible calendar date', time: '202613161640', elapsed: 0, invalid: true },
   ])(
-    'handles observation timestamp $time without labelling old data as current',
-    async ({ time, warning, invalid }) => {
-      const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.UTC(2026, 11, 16, 18, 48, 27));
+    'reports honest observation freshness when the timestamp is $name',
+    async ({ time, elapsed, warning, age, invalid }) => {
+      const now = Date.UTC(2026, 11, 16, 18, 30) + elapsed;
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
       onTestFinished(() => {
         clock.mockRestore();
       });
@@ -39,12 +60,17 @@ describe('MeteoSwiss CSV', () => {
           'https://opendatadocs.meteoswiss.ch/a-data-groundbased/a1-automatic-weather-stations',
         data: { station: 'SMA', time_utc: time, temperature_c: 5.2, humidity_percent: 81.6 },
       });
-      if (warning)
-        expect(reply.structuredContent).toHaveProperty(
-          'stale_reason',
-          expect.stringMatching(warning),
-        );
-      else expect(reply.structuredContent).not.toHaveProperty('stale_reason');
+      if (warning) {
+        expect(reply.structuredContent).toMatchObject({
+          freshness: 'published',
+          observation_age_ms: age,
+          stale_reason: expect.stringMatching(warning),
+        });
+      } else {
+        expect(reply.structuredContent).toHaveProperty('freshness', 'live');
+        expect(reply.structuredContent).not.toHaveProperty('stale_reason');
+        expect(reply.structuredContent).not.toHaveProperty('observation_age_ms');
+      }
       expect(reply.content).toEqual([
         { type: 'text', text: JSON.stringify(reply.structuredContent) },
       ]);

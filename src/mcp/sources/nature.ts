@@ -58,11 +58,18 @@ function observationWarning(time: string) {
   const iso = time.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/, '$1-$2-$3T$4:$5:00Z');
   if (!z.iso.datetime().safeParse(iso).success)
     throw new Error('Invalid MeteoSwiss observation time');
-  const minutes = Math.floor((Date.now() - Date.parse(iso)) / 60_000);
-  if (minutes < -10)
-    return 'The observation timestamp is in the future. Do not describe this as current conditions.';
-  if (minutes > 30)
-    return `This observation is ${minutes} minutes old. Do not describe it as current conditions.`;
+  const ageMs = Date.now() - Date.parse(iso);
+  if (ageMs < -10 * 60_000)
+    return {
+      ageMs,
+      reason:
+        'The observation timestamp is in the future. Do not describe this as current conditions.',
+    };
+  if (ageMs > 30 * 60_000)
+    return {
+      ageMs,
+      reason: `This observation is ${Math.floor(ageMs / 60_000)} minutes old. Do not describe it as current conditions.`,
+    };
   return undefined;
 }
 
@@ -102,8 +109,8 @@ export const nature = {
           'text',
         );
         const observation = meteoRow(csv, station, variables);
-        const warning = observationWarning(observation.time_utc);
-        return warning ? new DataNotice(observation, warning) : observation;
+        const notice = observationWarning(observation.time_utc);
+        return notice ? new DataNotice(observation, notice.reason, notice.ageMs) : observation;
       },
     ),
   },

@@ -174,6 +174,7 @@ export class DataNotice {
   constructor(
     readonly data: unknown,
     readonly stale_reason?: string,
+    readonly observation_age_ms?: number,
   ) {}
 }
 
@@ -190,10 +191,12 @@ export class CachedData extends DataNotice {
 
 /** Wraps provider data with its citation link (and provenance), as text and structured content. */
 export function result(source: string, data: unknown, provenance?: Provenance): CallToolResult {
+  const notice = data instanceof DataNotice ? data : undefined;
   const structuredContent = {
     source,
-    ...(data instanceof DataNotice ? data : { data }),
+    ...(notice ?? { data }),
     ...provenance,
+    ...(notice?.stale_reason && provenance?.freshness === 'live' && { freshness: 'published' }),
   };
   const text = JSON.stringify(structuredContent);
   if (text.length > maxResultChars) throw new Error('Result too large; lower the limit');
