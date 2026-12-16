@@ -9,6 +9,7 @@ vi.mock(import('@/mcp/directory'), async (original) => {
   return {
     ...rest,
     directoryTools: {
+      ...directoryTools,
       plugin: new Map([...directoryTools.plugin, ...directoryTransport]),
       claude: new Map([...directoryTools.claude, ...directoryTransport]),
     },
