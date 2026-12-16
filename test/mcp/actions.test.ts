@@ -5,7 +5,7 @@ import { findActions } from '@/mcp/discovery';
 import { actions } from '@/mcp/sources';
 import { messages } from '@/i18n/messages';
 import { monthsAgo } from '@/mcp/sources/economy';
-import { call, connect, noUpstream } from '@test/helpers';
+import { call, connect, connectHttp, noUpstream } from '@test/helpers';
 
 interface Card {
   action: string;
@@ -155,17 +155,21 @@ describe('Basel nearby actions', () => {
       urls.push(new URL(String(input)));
       return Response.json({ results: [] });
     }, 'full');
-    const res = await call(client, 'swiss_basel_toilets', {
-      latitude: 47.5476,
-      longitude: 7.5896,
-    });
+    const point = { latitude: 47.5476, longitude: 7.5896 };
+    const res = await call(client, 'swiss_basel_toilets', point);
     expect(res.isError).not.toBe(true);
     expect(res.structuredContent).toMatchObject({
       data: [],
       source: 'https://data.bs.ch/explore/dataset/100031/',
       coverage: expect.stringMatching(/Basel-Stadt/),
       freshness: 'published',
+      attribution: expect.stringMatching(/Geodaten Kanton Basel-Stadt, Tiefbauamt.*CC BY 4\.0/),
     });
+    const claude = await connectHttp(new URL('https://test.example/mcp/claude'), {
+      profile: 'claude',
+      fetcher: async () => Response.json({ results: [] }),
+    });
+    expect(await call(claude, 'swiss_basel_toilets', point)).toEqual(res);
     expect(urls[0]?.hostname).toBe('data.bs.ch');
     expect(urls[0]?.searchParams.get('where')).toBe(
       "within_distance(geo_point_2d, geom'POINT(7.5896 47.5476)', 1000m) and typ = 'rollstuhlgängig'",

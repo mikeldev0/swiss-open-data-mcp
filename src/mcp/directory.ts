@@ -121,22 +121,8 @@ const auditedEntries = new Map<string, Entry>([
         'WSL Institute for Snow and Avalanche Research SLF, regional summary of the avalanche bulletin (CC BY 4.0: https://creativecommons.org/licenses/by/4.0/). Not an assessment of route safety.',
     },
   ],
-  [
-    'swiss_basel_toilets',
-    {
-      title: 'Find public toilets in Basel-Stadt',
-      attribution:
-        'Geodaten Kanton Basel-Stadt, Tiefbauamt, Sanitäre Anlagen (CC BY 4.0: https://creativecommons.org/licenses/by/4.0/). Filtered places and renamed fields.',
-    },
-  ],
-  [
-    'swiss_trail_closures',
-    {
-      title: 'Find reported trail closures and detours',
-      attribution:
-        'Federal Roads Office FEDRO and cantons, hiking trail closures and detours. Dataset maintained with swisstopo, the Swiss Hiking Federation and SwitzerlandMobility. Absence of a notice does not show that a trail is safe.',
-    },
-  ],
+  ['swiss_basel_toilets', { title: 'Find public toilets in Basel-Stadt' }],
+  ['swiss_trail_closures', { title: 'Find reported trail closures and detours' }],
 ]);
 
 // A separate preview must not run a second, independent MET Norway request budget.

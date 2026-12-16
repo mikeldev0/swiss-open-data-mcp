@@ -162,6 +162,8 @@ export const places = {
         freshness: 'published',
         citation:
           'https://opendata.swiss/de/dataset/sperrungen-umleitungen-wanderwege-und-wanderland',
+        attribution:
+          'Federal Roads Office FEDRO and cantons, hiking trail closures and detours. Dataset maintained with swisstopo, the Swiss Hiking Federation and SwitzerlandMobility. Absence of a notice does not show that a trail is safe.',
       },
       {
         bbox: bounds.refine(

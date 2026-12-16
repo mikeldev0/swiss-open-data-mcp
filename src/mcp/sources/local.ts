@@ -165,6 +165,8 @@ export const local = {
         coverage,
         freshness: 'published',
         citation: 'https://data.bs.ch/explore/dataset/100031/',
+        attribution:
+          'Geodaten Kanton Basel-Stadt, Tiefbauamt, Sanitäre Anlagen (CC BY 4.0: https://creativecommons.org/licenses/by/4.0/). Filtered places and renamed fields.',
       },
       { ...toiletInput, eurokey_only: z.boolean().default(false) },
       async (api, { accessible_only, eurokey_only, ...near }) =>
