@@ -112,6 +112,14 @@ describe.each(locales)('docs in %s', (locale) => {
     }
   });
 
+  it('guides Muse users to a clearly conditional one-session fallback in their language', () => {
+    const agent = agents.find((candidate) => candidate.id === 'meta-muse')!;
+    const url = 'https://swissdatamcp.ch/mcp';
+    const guide = installStep(agent, locale, url);
+    expect(guide).toContain(`(${prefix}/#http-access)`);
+    if (locale !== defaultLocale) expect(guide).not.toBe(installStep(agent, defaultLocale, url));
+  });
+
   it('shows a localized, undated forecast example', () => {
     const action = doc('swiss_weather_forecast');
     const { input, note } = actionGuidance[action.tool]!;

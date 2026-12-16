@@ -23,13 +23,19 @@ describe.each(locales)('installer compatibility (%s)', (locale) => {
     for (const [id, name] of [
       ['instinct', 'Instinct'],
       ['dots', 'OpenAI Dots'],
-      ['muse', 'Meta Muse'],
       ['claude-duet', 'Claude Duet'],
     ] as const) {
       expect(html).toContain(name);
       expect(html).not.toContain(`id="agent-${id}"`);
       expect(html).not.toContain(`data-agent-prompt="${id}"`);
     }
+    expect(html.match(/id="agent-meta-muse"/g)).toHaveLength(1);
+    const museGroup = html
+      .split(/<div class="picker-group"[^>]*>/)
+      .slice(1)
+      .find((group) => group.includes('id="agent-meta-muse"'));
+    expect(museGroup).toContain(text.groupChat);
+    expect(museGroup).toContain('data-icon="brain"');
     for (const agent of agents) {
       const prompt = html
         .split('data-agent="')

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agents, installPrompt } from '@/lib/agents';
+import { agents, installPrompt, isChatApp } from '@/lib/agents';
 
 const origin = 'https://swissdatamcp.ch';
 
@@ -54,6 +54,24 @@ describe('endpoint choice', () => {
     expect(prompt).not.toContain('/mcp/full only if');
   });
 
+  it('keeps Muse to the exact public endpoint and stops safely if installation is not supported', () => {
+    const prompt = promptFor('meta-muse');
+    expect(prompt).toContain(`Use only ${origin}/mcp.`);
+    expect(prompt).toContain(`create a Custom Connector for ${origin}/mcp without credentials`);
+    expect(prompt).not.toMatch(/\/mcp(?:\/full|%60|`)/i);
+    expect(prompt).toContain(
+      'Swiss Open Data needs no account, API key, password or other credential.',
+    );
+    expect(prompt).toContain(`one-session HTTP prompt at ${origin}/#http-access`);
+    expect(prompt).toContain('If outbound HTTPS POST is permitted');
+    expect(prompt).toContain('Do not enter a key, claim a connector was installed');
+    expect(prompt).toContain('If rate-limited, stop and tell me.');
+    expect(prompt).toContain('Zürich HB" and limit 3');
+    expect(prompt).toContain('source link and freshness');
+    expect(prompt).toContain('verified the connector is available in a new chat');
+    expect(prompt).toContain('Settings → Connectors');
+  });
+
   it('keeps each client to its own feature check', () => {
     expect(promptFor('claude-code')).toMatch(/ENABLE_TOOL_SEARCH/);
     expect(promptFor('opencode')).toMatch(/codemode/);
@@ -79,6 +97,13 @@ describe('evidence for installer choices', () => {
       tested: false,
       docs: 'https://docs.grok.com/grok-bot/computer-and-apps',
     });
+    const muse = agents.find((a) => a.id === 'meta-muse');
+    expect(muse).toMatchObject({
+      name: 'Meta Muse',
+      tested: false,
+      docs: 'https://www.meta.com/en-gb/help/superintelligence/1687253048996149/',
+    });
+    expect(muse && isChatApp(muse)).toBe(true);
     expect(agents.find((a) => a.id === 'openclaw')?.add).toContain('otherwise stop');
   });
 });

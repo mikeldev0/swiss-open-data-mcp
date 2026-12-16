@@ -1,4 +1,4 @@
-import type { Locale } from '@/i18n/locales';
+import { localePath, type Locale } from '@/i18n/locales';
 import { setup, type Agent } from '@/lib/agents';
 import { jsonBlock } from '@/lib/docs';
 
@@ -104,6 +104,17 @@ const steps: Record<string, (string | Record<Locale, string>)[]> = {
     },
     block('text', '{url}'),
   ],
+  'meta-muse': [
+    {
+      en: 'Copy the Meta Muse prompt from the home page and paste it into Muse. Setup and availability in a new chat have not been tested with this server. Swiss Open Data needs no account or API key. Approve only this read-only Custom Connector. If Muse requires credentials or cannot add the public server, stop and consider [one-session HTTP]({httpAccess}) only if it can send outbound POST requests. This alternative has not been tested in Muse.',
+      de: 'Kopiere den Prompt für Meta Muse von der Startseite und füge ihn in Muse ein. Die Einrichtung und die Verfügbarkeit in einem neuen Chat wurden mit diesem Server nicht getestet. Swiss Open Data benötigt kein Konto und keinen API-Schlüssel. Genehmige nur diesen benutzerdefinierten Connector mit Lesezugriff. Falls Muse Zugangsdaten verlangt oder den öffentlichen Server nicht hinzufügen kann, brich ab. [HTTP für eine Sitzung]({httpAccess}) kommt nur infrage, wenn ausgehende POST-Anfragen möglich sind; auch das wurde in Muse nicht getestet.',
+      fr: 'Copiez le prompt pour Meta Muse depuis la page d’accueil et collez-le dans Muse. La configuration et la disponibilité dans un nouveau chat n’ont pas été testées avec ce serveur. Swiss Open Data ne demande ni compte ni clé API. Autorisez uniquement ce connecteur personnalisé en lecture seule. Si Muse demande des identifiants ou ne peut pas ajouter le serveur public, arrêtez-vous. L’[accès HTTP pour une session]({httpAccess}) n’est envisageable que si Muse peut envoyer des requêtes POST sortantes ; cette solution n’a pas non plus été testée dans Muse.',
+      it: 'Copia il prompt per Meta Muse dalla pagina iniziale e incollalo in Muse. La configurazione e la disponibilità in una nuova chat non sono state testate con questo server. Swiss Open Data non richiede un account né una chiave API. Autorizza solo questo connettore personalizzato in sola lettura. Se Muse chiede credenziali o non può aggiungere il server pubblico, fermati. L’[accesso HTTP per una sessione]({httpAccess}) è un’alternativa solo se Muse può inviare richieste POST in uscita; non è stata testata in Muse.',
+      rm: 'Copia il prompt per Meta Muse da la pagina principala ed al encolla en Muse. La configuraziun e la disponibladad en in nov chat n’èn betg vegnidas testadas cun quest server. Swiss Open Data na dovra nagin conto e nagina clav API. Autorisescha mo quest connector persunalisà cun access da lectura. Sche Muse pretenda datas d’access u na po betg agiuntar il server public, interrumpa. L’[access HTTP per ina sesida]({httpAccess}) è ina alternativa mo sche Muse po trametter dumondas POST; er quella n’è betg vegnida testada en Muse.',
+      es: 'Copia el prompt de Meta Muse desde la página principal y pégalo en Muse. No hemos probado la configuración con este servidor ni si el conector aparece en un chat nuevo. Swiss Open Data no requiere cuenta ni clave API. Aprueba solo este conector personalizado de solo lectura. Si Muse pide credenciales o no puede añadir el servidor público, detente. El [acceso HTTP para una sesión]({httpAccess}) es una alternativa solo si Muse puede enviar solicitudes POST; tampoco lo hemos probado en Muse.',
+    },
+    block('text', '{url}'),
+  ],
 };
 
 export function installStep(agent: Agent, locale: Locale, url: string): string {
@@ -113,5 +124,6 @@ export function installStep(agent: Agent, locale: Locale, url: string): string {
     .map((part) => (typeof part === 'string' ? part : part[locale]))
     .join('\n\n')
     .replace('{connector}', setup.connector)
+    .replace('{httpAccess}', `${localePath(locale, '/')}#http-access`)
     .replaceAll('{url}', url);
 }
