@@ -69,6 +69,10 @@ export const searchBusiness = operation(
     description: 'Search Federal Parliament business (motions, questions, bills) by title.',
     coverage: 'Federal Parliament',
     freshness: 'published',
+    citation:
+      'https://www.parlament.ch/de/%C3%BCber-das-parlament/fakten-und-zahlen/open-data-web-services',
+    attribution: () =>
+      `Parlamentsdienste der Bundesversammlung, Bern. Downloaded at ${new Date().toISOString()} (UTC). Independent extract, not an official publication.`,
   },
   searchParams,
   async (api, input) => {
