@@ -1,12 +1,38 @@
 import { listedActions, type Action } from '@/mcp/sources';
+import type { Operation } from '@/mcp/sources/operation';
+import { directoryPointLayerOperation } from '@/mcp/sources/point-layer';
 
-export type DirectoryProfile = 'plugin' | 'claude';
+type DirectoryPlatform = 'plugin' | 'claude';
+export type DirectoryProfile = DirectoryPlatform | `${DirectoryPlatform}-preview`;
 
 export function isDirectoryProfile(profile: string): profile is DirectoryProfile {
-  return profile === 'plugin' || profile === 'claude';
+  return (
+    profile === 'plugin' ||
+    profile === 'claude' ||
+    profile === 'plugin-preview' ||
+    profile === 'claude-preview'
+  );
 }
 
-type Entry = Pick<Action, 'attribution' | 'citation'> & { title: string };
+/** Only an explicitly opted-in, separate Worker may select a candidate. */
+export function directoryProfileForRequest(
+  platform: DirectoryPlatform,
+  url: string,
+  env: unknown,
+): DirectoryProfile {
+  if (!env || typeof env !== 'object' || !('MCP_DIRECTORY_PREVIEW' in env)) return platform;
+  const enabled = env.MCP_DIRECTORY_PREVIEW;
+  if (enabled !== platform && enabled !== 'both') return platform;
+  const { protocol, hostname } = new URL(url);
+  if (
+    protocol !== 'https:' ||
+    !/^swiss-open-data-preview\.[a-z0-9-]+\.workers\.dev$/.test(hostname)
+  )
+    return platform;
+  return `${platform}-preview`;
+}
+
+type Entry = Pick<Action, 'attribution' | 'citation'> & { title: string; variant?: Operation };
 
 const openAiEntries = new Map<string, Entry>([
   ['swiss_geo_search', { title: 'Find Swiss localities and addresses' }],
@@ -113,19 +139,37 @@ const auditedEntries = new Map<string, Entry>([
   ],
 ]);
 
+// Do not expand use of MET Norway before the operator accepts the provider terms.
+const candidateEntries = new Map<string, Entry>([
+  ...[...auditedEntries].filter(([tool]) => tool !== 'swiss_weather_forecast'),
+  ['swiss_basel_dog_areas', { title: 'Find signed dog areas in Basel-Stadt' }],
+  ['swiss_health_financing', { title: 'Look up published Swiss health funding totals' }],
+  ['swiss_municipality_lookup', { title: 'Look up the Swiss municipality register' }],
+  ['swiss_parliament_search', { title: 'Find Swiss Parliament business' }],
+  ['swiss_food_product', { title: 'Look up published food product nutrition' }],
+  ['swiss_alemannic_wikipedia', { title: 'Find Alemannic Wikipedia articles' }],
+  [
+    directoryPointLayerOperation.tool,
+    { title: 'Look up solar roofs or Swiss building zones', variant: directoryPointLayerOperation },
+  ],
+]);
+
 function reviewedActions(entries: ReadonlyMap<string, Entry>) {
   const tools = new Map<string, { title: string; action: Action }>();
   for (const action of listedActions.full) {
     const entry = entries.get(action.tool);
     if (!entry || tools.has(action.tool)) continue;
-    const { title, ...provenance } = entry;
-    tools.set(action.tool, { title, action: { ...action, ...provenance } });
+    const { title, variant, ...provenance } = entry;
+    tools.set(action.tool, { title, action: { ...action, ...variant, ...provenance } });
   }
   return tools;
 }
 
 /** Directory clients only see explicitly reviewed Full actions; never the gateway or feedback. */
+const candidateTools = reviewedActions(candidateEntries);
 export const directoryTools = {
   plugin: reviewedActions(openAiEntries),
   claude: reviewedActions(auditedEntries),
+  'plugin-preview': candidateTools,
+  'claude-preview': candidateTools,
 };

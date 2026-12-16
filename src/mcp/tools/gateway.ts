@@ -1,5 +1,5 @@
 import { ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { McpError } from '@modelcontextprotocol/sdk/types.js';
+import { McpError, type CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { sources } from '@/mcp/catalog';
 import { result, toolError } from '@/mcp/http';
@@ -110,10 +110,19 @@ function howToCall(action: Action, profile: Profile) {
 }
 
 /** Registers one action as its own MCP tool, with the same validation and limits as the gateway. */
-export function registerAction({ tool, api }: Registry, action: Action): void {
-  tool(action.tool, action.description, action.input.shape, (params) =>
-    runAction(action, api, params),
-  );
+export function registerAction(
+  { tool, api }: Registry,
+  action: Action,
+  onFailure?: (error: unknown, source: string) => CallToolResult,
+): void {
+  tool(action.tool, action.description, action.input.shape, (params) => {
+    const response = runAction(action, api, params);
+    return onFailure
+      ? response.catch((error: unknown) =>
+          onFailure(error, action.citationFor?.(params) ?? citation(action, action.source)),
+        )
+      : response;
+  });
 }
 
 /** Action search: short cards first, schemas only when the agent picks one. */
