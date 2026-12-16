@@ -1,8 +1,13 @@
 import { z } from 'zod';
 import { docsText, type DocsText } from '@/i18n/docs';
 import { defaultLocale, localePath, type Locale } from '@/i18n/locales';
-import { messages } from '@/i18n/messages';
-import { actionGuidance, actionSummary, referenceLabel } from '@/i18n/reference';
+import {
+  actionFreshnessLabel,
+  actionGuidance,
+  actionSourceLabel,
+  actionSummary,
+  referenceLabel,
+} from '@/i18n/reference';
 import { sources } from '@/mcp/catalog';
 import { coreTools, describeTool, endpointPath, queryTool } from '@/mcp/names';
 import { actions, type Action } from '@/mcp/sources';
@@ -243,9 +248,9 @@ export function recordingSection({ recording }: ActionDoc, locale: Locale): stri
 export function actionFacts(doc: ActionDoc, locale: Locale = defaultLocale): string {
   const text = docsText[locale];
   return [
-    `- ${text.freshness}: ${messages[locale][doc.freshness]}`,
+    `- ${text.freshness}: ${actionFreshnessLabel(doc, locale)}`,
     `- ${text.coverage}: ${referenceLabel(doc.coverage, locale)}`,
-    `- ${text.source}: [${doc.sourceName}](${doc.citation})`,
+    `- ${text.source}: [${actionSourceLabel(doc, locale)}](${doc.citation})`,
     `- ${text.gatewayName}: \`${doc.source}.${doc.operation}\``,
   ].join('\n');
 }
@@ -280,7 +285,7 @@ export function actionsIndexBody(locale: Locale = defaultLocale): string {
           group.actions.map((a) => [
             `[\`${a.tool}\`](${actionPath(a.tool, locale)})`,
             actionSummary(a, locale),
-            messages[locale][a.freshness],
+            actionFreshnessLabel(a, locale),
             referenceLabel(a.coverage, locale),
           ]),
         )}`,

@@ -59,7 +59,7 @@ const groups: Record<string, Row[]> = {
       'swiss_catalog_search, swiss_open_dataset_records',
     ],
     ['charging', 'Federal portal: charge points', 'https://data.geo.admin.ch/'],
-    ['shared-mobility', 'Shared e-bikes and scooters', 'https://api.sharedmobility.ch/'],
+    ['shared-mobility', 'Shared mobility services', 'https://api.sharedmobility.ch/'],
     ['zurich-parking', 'Zürich car park guidance', 'https://www.pls-zh.ch/'],
   ],
   nature: [

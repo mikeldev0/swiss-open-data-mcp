@@ -66,7 +66,8 @@ function businessSummary(business: Business) {
 export const searchBusiness = operation(
   {
     tool: 'swiss_parliament_search',
-    description: 'Search Federal Parliament business (motions, questions, bills) by title.',
+    description:
+      'Search Federal Parliament business (motions, questions, bills) by title or business number, for example 19.050.',
     coverage: 'Federal Parliament',
     freshness: 'published',
     citation:

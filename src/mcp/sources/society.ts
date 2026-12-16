@@ -189,7 +189,7 @@ export const society = {
           nutri_score: p.nutrition_grades,
           per_100g: Object.fromEntries(nutrientNames.map((k) => [k, p.nutriments?.[`${k}_100g`]])),
           nutrition_note:
-            'Open Food Facts reports per 100 g or 100 ml under the same key. Check the package label for the unit.',
+            'Open Food Facts reports per 100 g or 100 ml under the same key. Values are from the source, not verified here. Check the package label for quantities and units.',
         };
       },
     ),

@@ -158,8 +158,49 @@ it.each([
   },
 );
 
+const trailSources = {
+  en: 'Hiking trail and SwitzerlandMobility route closures and detours',
+  de: 'Sperrungen / Umleitungen Wanderwege und Wanderland',
+  fr: 'Fermetures et déviations des chemins de randonnée et des itinéraires SuisseMobile',
+  it: 'Chiusure e deviazioni di sentieri escursionistici e percorsi SvizzeraMobile',
+  rm: 'Serradas e sviaments da sendas e da rutas SvizraMobila',
+  es: 'Cierres y desvíos de senderos y rutas de SwitzerlandMobility',
+};
+const mobilitySources = {
+  en: 'Shared mobility services',
+  de: 'Sharing-Mobilitätsangebote',
+  fr: 'Services de mobilité partagée',
+  it: 'Servizi di mobilità condivisa',
+  rm: 'Servetschs da mobilitad cuminaivla',
+  es: 'Servicios de movilidad compartida',
+};
+
 describe.each(locales)('docs in %s', (locale) => {
   const prefix = locale === defaultLocale ? '' : `/${locale}`;
+
+  it('uses the specific citation label without changing the source link or unrelated layers', () => {
+    const trails = doc('swiss_trail_closures');
+    expect(actionFacts(trails, locale)).toContain(
+      `[${trailSources[locale]}](https://opendata.swiss/de/dataset/sperrungen-umleitungen-wanderwege-und-wanderland)`,
+    );
+    expect(actionFacts(doc('swiss_map_layer_at_point'), locale)).toContain(
+      'Federal geodata layers: buildings, solar, zoning and radon',
+    );
+    expect(actionFacts(doc('swiss_shared_mobility_nearby'), locale)).toContain(
+      `[${mobilitySources[locale]}](https://api.sharedmobility.ch/)`,
+    );
+  });
+
+  it('distinguishes a weather observation from retrieval and explains the fixed examples', () => {
+    const observation = doc('swiss_weather_now');
+    expect(actionFacts(observation, locale)).toContain(docsText[locale].latestObservation);
+    expect(actionBody(observation, locale)).toContain('`time_utc`');
+    expect(actionBody(observation, locale)).toContain('`stale_reason`');
+    expect(actionBody(doc('swiss_geo_search'), locale)).toContain('Berne');
+    expect(actionBody(doc('swiss_place_names'), locale)).toContain('Matterhorn');
+    expect(actionBody(doc('swiss_food_product'), locale)).toContain('`*_100g`');
+    expect(actionSummary(doc('swiss_parliament_search'), locale)).toContain('19.050');
+  });
 
   it('keeps each client’s setup blocks copyable and identical across translations', () => {
     const url = 'https://example.org/mcp';

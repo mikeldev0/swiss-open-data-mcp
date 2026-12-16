@@ -26,8 +26,10 @@ export async function runExample(id: string, fetcher: typeof fetch = fetch) {
   const example = exampleById(id);
   if (!example) throw new Error('Unknown example');
   const result = await readExample(example, fetcher);
+  const status = statusFor(result, id === findActionsTool);
+  const observation = id === 'swiss_weather_now' || id === 'lite:swiss_weather_now';
   return {
-    status: statusFor(result, id === findActionsTool),
+    status: observation && status === 'live' ? 'observation' : status,
     json: JSON.stringify(result, null, 2),
   };
 }

@@ -127,14 +127,20 @@ describe('docs examples', () => {
   });
 
   it('separates rate limits, provider errors, empty, stale and successful responses without retries', async () => {
-    const data = { source: 'https://example.org/', freshness: 'live', data: [{}] };
+    const data = {
+      source: 'https://example.org/',
+      freshness: 'live',
+      data: { time_utc: '202612161830' },
+    };
     const fetcher = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(new Response(null, { status: 429 }))
       .mockResolvedValueOnce(response({ isError: true }))
       .mockResolvedValueOnce(response({ structuredContent: { ...data, data: [] } }))
       .mockResolvedValueOnce(
-        response({ structuredContent: { ...data, stale_reason: 'older snapshot' } }),
+        response({
+          structuredContent: { ...data, freshness: 'published', stale_reason: 'older snapshot' },
+        }),
       )
       .mockResolvedValueOnce(
         response({
@@ -145,16 +151,30 @@ describe('docs examples', () => {
           },
         }),
       )
+      .mockResolvedValueOnce(response({ structuredContent: data }))
+      .mockResolvedValueOnce(response({ structuredContent: data }))
       .mockResolvedValueOnce(response({ structuredContent: data }));
     const query = () => runExample('swiss_weather_now', fetcher);
     await expect(query()).rejects.toBeInstanceOf(DemoRateLimitError);
     await expect(query()).rejects.toBeInstanceOf(ExampleToolError);
     await expect(query()).resolves.toMatchObject({ status: 'empty' });
-    await expect(query()).resolves.toMatchObject({ status: 'stale' });
+    const stale = await query();
+    expect(stale.status).toBe('stale');
+    expect(JSON.parse(stale.json)).toMatchObject({
+      freshness: 'published',
+      stale_reason: 'older snapshot',
+      data: { time_utc: '202612161830' },
+    });
     await expect(runExample('swiss_weather_forecast', fetcher)).resolves.toMatchObject({
       status: 'empty',
     });
-    await expect(query()).resolves.toMatchObject({ status: 'live' });
-    expect(fetcher).toHaveBeenCalledTimes(6);
+    await expect(query()).resolves.toMatchObject({ status: 'observation' });
+    await expect(runExample('lite:swiss_weather_now', fetcher)).resolves.toMatchObject({
+      status: 'observation',
+    });
+    await expect(runExample('swiss_departures', fetcher)).resolves.toMatchObject({
+      status: 'live',
+    });
+    expect(fetcher).toHaveBeenCalledTimes(8);
   });
 });

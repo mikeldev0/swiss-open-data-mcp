@@ -5,8 +5,12 @@ import { render } from 'astro:content';
 import CopyPage from '@/components/CopyPage.astro';
 import DocsLayout from '@/layouts/DocsLayout.astro';
 import { docsText } from '@/i18n/docs';
-import { messages } from '@/i18n/messages';
-import { actionFallback, referenceLabel } from '@/i18n/reference';
+import {
+  actionFallback,
+  actionFreshnessLabel,
+  actionSourceLabel,
+  referenceLabel,
+} from '@/i18n/reference';
 import { paired } from '@/lib/docs';
 import {
   actionDocFor,
@@ -76,11 +80,11 @@ const fallback = action && actionFallback(action, locale);
     {action && (
       <p class="doc-meta">
         <span class:list={['tag', action.freshness]} {...paired('freshness', action.tool)}>
-          {messages[locale][action.freshness]}
+          {actionFreshnessLabel(action, locale)}
         </span>
         <span>{referenceLabel(action.coverage, locale)}</span>
         <span>{action.core ? text.coreTool : text.ownTool}</span>
-        <a href={action.citation}>{action.sourceName}</a>
+        <a href={action.citation}>{actionSourceLabel(action, locale)}</a>
       </p>
     )}
     {fallback && (

@@ -13,9 +13,11 @@ Mintga acziun returna la medema structura:
 
 | Indicaziun  | Significaziun                                                                              |
 | ----------- | ------------------------------------------------------------------------------------------ |
-| `live`      | Datas dal purschider en temp real, per exempel partenzas u l’aura actuala.                 |
+| `live`      | Datas dal purschider en temp real, per exempel partenzas.                                  |
 | `published` | Publicaziun uffiziala, per exempel curs da stgomi mensils u in’inscripziun en in register. |
 | `estimated` | Calculaziun u stimaziun, per exempel la levada dal sulegl u in pretsch indicativ.          |
+
+{observationGuide}
 
 ## Territori
 
