@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { zurichFeed, type ZurichToilet } from '@/mcp/sources/zurich-wc';
 import {
   CachedData,
+  isProviderTimeout,
   ProviderBodyError,
   ProviderHttpError,
   SourceUnavailableError,
@@ -99,7 +100,7 @@ function zurichProviderFailure(error: unknown) {
   )
     return zurichUnavailable('invalid_data');
   // An untyped workerd fetch or stream failure is not proof of a deadline.
-  if (error instanceof Error && error.name === 'TimeoutError') return zurichUnavailable('timeout');
+  if (isProviderTimeout(error)) return zurichUnavailable('timeout');
   return zurichUnavailable('network');
 }
 
@@ -142,13 +143,17 @@ export const local = {
       },
       toiletInput,
       async (api, { latitude, longitude, radius_m, accessible_only, limit }) => {
-        const { feed, fetchedAt } = await zurichFeed(api, accessible_only).catch(
+        const { feed, fetchedAt, stale } = await zurichFeed(api, accessible_only).catch(
           (error: unknown) => {
             throw zurichProviderFailure(error);
           },
         );
         const rows = nearbyZurichToilets(feed, { lat: latitude, lon: longitude }, radius_m, limit);
-        return fetchedAt === undefined ? rows : new CachedData(rows, fetchedAt);
+        if (fetchedAt === undefined) return rows;
+        const warning = stale
+          ? 'City feed timeout. These cached listings are not current. Check the city map: https://www.stadt-zuerich.ch/zueriwc'
+          : undefined;
+        return new CachedData(rows, fetchedAt, warning);
       },
     ),
   },

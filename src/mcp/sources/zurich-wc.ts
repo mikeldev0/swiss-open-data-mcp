@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { siteUrl } from '@root/site.config';
-import { maxProviderBytes, readBoundedBody, type Api } from '@/mcp/http';
+import { isProviderTimeout, maxProviderBytes, readBoundedBody, type Api } from '@/mcp/http';
 import { coords } from '@/mcp/schema';
 
 const service = 'https://www.ogd.stadt-zuerich.ch/wfs/geoportal/Zueri_WC';
@@ -9,7 +9,10 @@ const layers = {
   accessible: 'poi_zueriwc_rs_view,poi_zueriwc_mobil_rs_view',
   all: 'poi_zueriwc_view,poi_zueriwc_rs_view,poi_zueriwc_mobil_view,poi_zueriwc_mobil_rs_view',
 };
-const ttlSeconds = 300;
+// WFS 1.1 needs one parenthesized projection per type, including 'geometry' for QGIS.
+const fields = '(geometry,name,adresse,kategorie,gebuehren,oeffnungsz)';
+const freshSeconds = 300;
+const maxRetentionSeconds = 3600;
 const count = z
   .union([z.int().nonnegative(), z.literal('unknown'), z.string().regex(/^\d+$/).transform(Number)])
   .optional();
@@ -51,16 +54,17 @@ async function cachedFeed(cache: Cache, key: string, accessible: boolean) {
   const hit = await cache.match(key);
   if (!hit?.body || hit.status !== 200) return;
   const fetchedAt = Number(hit.headers.get('x-fetched-at'));
+  const expiresAt = Number(hit.headers.get('x-expires-at'));
+  const now = Date.now();
+  if (!(fetchedAt <= now && now < expiresAt && expiresAt <= fetchedAt + maxRetentionSeconds * 1000))
+    return;
   const text = await readBoundedBody(hit.body.getReader(), maxProviderBytes);
-  if (!text || !Number.isSafeInteger(fetchedAt) || fetchedAt <= 0) return;
+  if (!text) return;
   const feed = validated(JSON.parse(text), accessible);
-  const age = Date.now() - fetchedAt;
-  return age >= 0 && age < ttlSeconds * 1000 && feed.features.length
-    ? { feed, fetchedAt }
-    : undefined;
+  return feed.features.length ? { feed, fetchedAt, expiresAt } : undefined;
 }
 
-function permitsCache(headers: Headers) {
+function cacheSeconds(headers: Headers) {
   const control = headers.get('cache-control') ?? '';
   if (
     headers.has('set-cookie') ||
@@ -68,22 +72,19 @@ function permitsCache(headers: Headers) {
     headers.has('expires') ||
     /private|no-store|no-cache/i.test(control)
   )
-    return false;
+    return 0;
   const age = Number(headers.get('age'));
-  if (!Number.isSafeInteger(age) || age < 0) return false;
-  return [...control.matchAll(/max-?age\s*=\s*"?(\d+)/gi)].every(
-    ([, seconds]) => Number(seconds) - age >= ttlSeconds,
-  );
+  if (!Number.isSafeInteger(age) || age < 0) return 0;
+  const limits = [...control.matchAll(/max-?age\s*=\s*"?(\d+)/gi)];
+  return Math.min(maxRetentionSeconds, ...limits.map(([, seconds]) => Number(seconds) - age));
 }
 
-/** Only the two public layer sets are cached, never caller parameters or filtered results. */
-export async function zurichFeed(api: Api, accessible: boolean) {
-  const group = accessible ? 'accessible' : 'all';
-  const key = `${siteUrl}/zueri-wc/${group}`;
-  const cache = await globalThis.caches?.open('zueri-wc-v1').catch(() => undefined);
-  const hit = cache && (await cachedFeed(cache, key, accessible).catch(() => undefined));
-  if (hit) return hit;
-
+async function loadFeed(
+  api: Api,
+  group: keyof typeof layers,
+  cache: Cache | undefined,
+  key: string,
+) {
   const { data, headers } = await api(
     service,
     {
@@ -93,18 +94,49 @@ export async function zurichFeed(api: Api, accessible: boolean) {
       TYPENAME: layers[group],
       OUTPUTFORMAT: 'GeoJSON',
       SRSNAME: 'EPSG:4326',
+      PROPERTYNAME: fields.repeat(layers[group].split(',').length),
     },
     'publication',
   );
-  const feed = validated(data, accessible);
-  if (cache && feed.features.length && permitsCache(headers)) {
+  const feed = validated(data, group === 'accessible');
+  const lifetime = cacheSeconds(headers);
+  if (!cache) return feed;
+  if (feed.features.length && lifetime >= freshSeconds) {
+    const fetchedAt = Date.now();
     const saved = Response.json(feed, {
       headers: {
-        'Cache-Control': `public, max-age=${ttlSeconds}`,
-        'X-Fetched-At': String(Date.now()),
+        'Cache-Control': `public, max-age=${lifetime}`,
+        'X-Fetched-At': String(fetchedAt),
+        'X-Expires-At': String(fetchedAt + lifetime * 1000),
       },
     });
     await cache.put(key, saved).catch(() => {});
+  } else {
+    // A valid but uncacheable refresh supersedes the previous public layer.
+    await cache.delete(key).catch(() => {});
   }
-  return { feed, fetchedAt: undefined };
+  return feed;
+}
+
+interface Publication {
+  feed: { features: ZurichToilet[] };
+  fetchedAt?: number;
+  stale?: true;
+}
+
+/** Cache public layers, never caller parameters. Expired data must not outlive a slow refresh. */
+export async function zurichFeed(api: Api, accessible: boolean): Promise<Publication> {
+  const group = accessible ? 'accessible' : 'all';
+  const key = `${siteUrl}/zueri-wc/${group}`;
+  const cache = await globalThis.caches?.open('zueri-wc-v2').catch(() => undefined);
+  const hit = cache && (await cachedFeed(cache, key, accessible).catch(() => undefined));
+  if (hit && Date.now() - hit.fetchedAt < freshSeconds * 1000) return hit;
+
+  try {
+    return { feed: await loadFeed(api, group, cache, key) };
+  } catch (error) {
+    if (isProviderTimeout(error) && hit && Date.now() < hit.expiresAt)
+      return { ...hit, stale: true };
+    throw error;
+  }
 }

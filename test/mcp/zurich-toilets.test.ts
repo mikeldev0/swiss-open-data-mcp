@@ -24,6 +24,9 @@ describe('Zürich toilets in Claude', () => {
         expect(url.searchParams.get('TYPENAME')).toBe(
           'poi_zueriwc_view,poi_zueriwc_rs_view,poi_zueriwc_mobil_view,poi_zueriwc_mobil_rs_view',
         );
+        expect(url.searchParams.get('PROPERTYNAME')).toBe(
+          '(geometry,name,adresse,kategorie,gebuehren,oeffnungsz)'.repeat(4),
+        );
         expect(url.search).not.toContain(String(here.latitude));
         expect(url.search).not.toContain(String(here.longitude));
         return Response.json({ features: [ordinary] });
@@ -126,6 +129,7 @@ const publicFeed = {
 function edgeCache() {
   const entries = new Map<string, Response>();
   const cache = {
+    delete: async (key: string) => entries.delete(key),
     match: async (key: string) => entries.get(key)?.clone(),
     put: async (key: string, value: Response) => {
       entries.set(key, value);
@@ -145,14 +149,19 @@ describe('ZüriWC public layer cache', () => {
     const entries = edgeCache();
     const now = Date.now();
     const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
-    const provider = vi.fn(async () => Response.json(publicFeed));
+    const provider = vi.fn(async (input: string | URL | Request) => {
+      expect(new URL(String(input)).searchParams.get('PROPERTYNAME')).toBe(
+        '(geometry,name,adresse,kategorie,gebuehren,oeffnungsz)'.repeat(2),
+      );
+      return Response.json(publicFeed);
+    });
     const first = await lookup(provider, { radius_m: 100 });
     expect(first.structuredContent?.data).toMatchObject([{ name: 'North' }]);
     expect(entries.size).toBe(1);
     const [key, saved] = [...entries][0]!;
     expect(key).not.toContain(String(here.latitude));
     expect(key).not.toContain(String(here.longitude));
-    expect(saved.headers.get('cache-control')).toContain('max-age=300');
+    expect(saved.headers.get('cache-control')).toContain('max-age=3600');
     expect(await saved.clone().json()).toEqual(publicFeed);
 
     clock.mockReturnValue(now + 29000);
@@ -179,7 +188,43 @@ describe('ZüriWC public layer cache', () => {
     expect(provider).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps all-mode, cold and expired requests separate without an error fallback or retry', async () => {
+  it('uses the last validated layer only on timeout and labels its original age', async () => {
+    edgeCache();
+    const now = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
+    await lookup(async () => Response.json(publicFeed));
+    const timeout = vi.fn(async () => {
+      throw new DOMException('private', 'TimeoutError');
+    });
+    clock.mockReturnValue(now + 310_000);
+    const client = await connectHttp(endpoint, { profile: 'claude', fetcher: timeout });
+    const result = await client.callTool({
+      name: 'swiss_zurich_toilets',
+      arguments: { ...here, latitude: 47.36, radius_m: 100 },
+    });
+    expect(result.structuredContent).toMatchObject({
+      source: dataset,
+      data: [{ name: 'South' }],
+      freshness: 'published',
+      fetched_at: new Date(now).toISOString(),
+      cache_age_seconds: 310,
+      stale_reason: expect.stringMatching(/timeout.*not current/i),
+    });
+    expect(result.content).toEqual([
+      { type: 'text', text: JSON.stringify(result.structuredContent) },
+    ]);
+    expect(timeout).toHaveBeenCalledTimes(1);
+    expect((await lookup(async () => new Response(null, { status: 429 }))).isError).toBe(true);
+    clock.mockReturnValue(now + 3_599_000);
+    const expiresDuringFetch = async () => {
+      clock.mockReturnValue(now + 3_600_000);
+      throw new DOMException('private', 'TimeoutError');
+    };
+    expect((await lookup(expiresDuringFetch)).isError).toBe(true);
+    expect((await lookup(timeout)).isError).toBe(true);
+  });
+
+  it('keeps all-mode, cold and provider-expired requests separate without a retry', async () => {
     const entries = edgeCache();
     const now = Date.now();
     const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
@@ -197,7 +242,9 @@ describe('ZüriWC public layer cache', () => {
     };
     expect(await lookup(timedOut)).toMatchObject(error);
     expect(entries.size).toBe(0);
-    await lookup(async () => Response.json(publicFeed));
+    await lookup(async () =>
+      Response.json(publicFeed, { headers: { 'cache-control': 'max-age=300' } }),
+    );
     expect(entries.size).toBe(1);
     expect(await lookup(timedOut, { accessible_only: false })).toMatchObject(error);
     clock.mockReturnValue(now + 300_000);
@@ -205,6 +252,19 @@ describe('ZüriWC public layer cache', () => {
     clock.mockReturnValue(now - 1);
     expect(await lookup(timedOut)).toMatchObject(error);
     expect(timedOut).toHaveBeenCalledTimes(4);
+  });
+
+  it('retires the old layer when a newer publication forbids caching', async () => {
+    const entries = edgeCache();
+    const now = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
+    await lookup(async () => Response.json(publicFeed));
+    expect(entries.size).toBe(1);
+    clock.mockReturnValue(now + 301_000);
+    await lookup(async () =>
+      Response.json(publicFeed, { headers: { 'cache-control': 'no-store' } }),
+    );
+    expect(entries.size).toBe(0);
   });
 
   it('uses the provider if the edge cache is unavailable', async () => {

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { InputError } from '@/mcp/http';
+import { InputError, ProviderHttpError, SourceUnavailableError, type Api } from '@/mcp/http';
 import { resultLimit, term } from '@/mcp/schema';
 import { spotPrice } from '@/mcp/sources/electricity-prices';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
@@ -7,10 +7,42 @@ import { searchBusiness } from '@/mcp/sources/parliament';
 import { checkRange, dateRange, pageOffset } from '@/mcp/sources/society-filters';
 import { todayInZurich } from '@/mcp/sources/swiss-date';
 
-interface Ticker {
-  last_updated: string;
-  quotes: Record<string, { price: number; percent_change_24h: number }>;
+const tickerSchema = z.object({
+  id: z.string().optional(),
+  last_updated: z.iso.datetime({ offset: true }),
+  quotes: z.record(
+    z.string(),
+    z.object({
+      price: z.number().nonnegative(),
+      percent_change_24h: z.number().nullish(),
+    }),
+  ),
+});
+
+async function readTicker(api: Api, id: string, quote: string) {
+  try {
+    const raw = await api<unknown>(`https://api.coinpaprika.com/v1/tickers/${id}`, {
+      quotes: quote,
+    });
+    const ticker = tickerSchema.safeParse(raw).data;
+    const value = ticker?.quotes[quote];
+    if (!ticker || !value || (ticker.id !== undefined && ticker.id !== id))
+      throw new SourceUnavailableError(
+        'CoinPaprika returned an invalid or incomplete quote.',
+        'https://coinpaprika.com/api',
+        'Provider',
+      );
+    return { ...value, updated: ticker.last_updated };
+  } catch (error) {
+    if (!(error instanceof ProviderHttpError) || error.status !== 402) throw error;
+    throw new SourceUnavailableError(
+      'CoinPaprika HTTP 402: quote unavailable. The provider may have reached a quota or restricted this data by plan. Do not retry automatically or ask the user for credentials.',
+      'https://coinpaprika.com/api',
+      'Provider',
+    );
+  }
 }
+
 interface FoodProduct {
   product: {
     code: string;
@@ -49,16 +81,13 @@ export const society = {
         quote: z.enum(['CHF', 'EUR', 'USD']).default('CHF'),
       },
       async (api, { coin_id, quote }) => {
-        const ticker = await api<Ticker>(`https://api.coinpaprika.com/v1/tickers/${coin_id}`, {
-          quotes: quote,
-        });
-        const data = ticker.quotes[quote];
+        const { price, percent_change_24h, updated } = await readTicker(api, coin_id, quote);
         return {
           coin_id,
           quote,
-          price: data?.price ?? null,
-          change_24h_percent: data?.percent_change_24h ?? null,
-          updated: ticker.last_updated,
+          price,
+          change_24h_percent: percent_change_24h ?? null,
+          updated,
         };
       },
     ),
@@ -71,16 +100,11 @@ export const society = {
       },
       {},
       async (api) => {
-        const x = await api<Ticker>('https://api.coinpaprika.com/v1/tickers/btc-bitcoin', {
-          quotes: 'CHF',
-        });
-        const chf = x.quotes.CHF;
-        if (!chf) throw new Error('Provider did not return a CHF quote');
-        const { price, percent_change_24h } = chf;
+        const { price, percent_change_24h, updated } = await readTicker(api, 'btc-bitcoin', 'CHF');
         return {
           price_chf: price,
           change_24h_percent: percent_change_24h,
-          updated: x.last_updated,
+          updated,
         };
       },
     ),

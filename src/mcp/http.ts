@@ -12,13 +12,24 @@ export type Params = Record<string, Param | readonly Param[] | undefined>;
 type TextFormat = 'text' | 'text-latin1';
 type Format = 'json' | 'publication' | TextFormat;
 export class ProviderHttpError extends Error {
+  readonly hasRetryAfter: boolean;
+  readonly retryAfterSeconds?: number;
+
   constructor(
     readonly status: number,
-    readonly hasRetryAfter = false,
+    retryAfter: string | null = null,
   ) {
     super(`Provider HTTP ${status}`);
+    this.hasRetryAfter = retryAfter !== null;
+    // Never reflect arbitrary upstream header text into an agent response.
+    if (retryAfter && /^\d+$/.test(retryAfter) && Number.isSafeInteger(Number(retryAfter)))
+      this.retryAfterSeconds = Number(retryAfter);
   }
 }
+export function isProviderTimeout(error: unknown) {
+  return error instanceof Error && error.name === 'TimeoutError';
+}
+
 export class ProviderBodyError extends Error {
   constructor(readonly kind: 'empty' | 'too_large') {
     super(
@@ -29,8 +40,12 @@ export class ProviderBodyError extends Error {
 
 /** Safe to display: the caller must use a fixed source and a public, prewritten message. */
 export class SourceUnavailableError extends Error {
-  constructor(message: string, source: string) {
-    super(`${message} Official dataset: ${source}`);
+  constructor(
+    message: string,
+    source: string,
+    label: 'Official dataset' | 'Provider' = 'Official dataset',
+  ) {
+    super(`${message} ${label}: ${source}`);
   }
 }
 
@@ -131,7 +146,7 @@ export function discardBody(body: Pick<ReadableStream<Uint8Array>, 'cancel'> | n
 async function readProvider(response: Response, format: Format) {
   if (!response.ok || (format === 'publication' && response.status !== 200)) {
     discardBody(response.body);
-    throw new ProviderHttpError(response.status, response.headers.has('Retry-After'));
+    throw new ProviderHttpError(response.status, response.headers.get('Retry-After'));
   }
   const reader = response.body?.getReader();
   if (!reader) throw new ProviderBodyError('empty');
@@ -159,6 +174,7 @@ export class CachedData {
   constructor(
     readonly data: unknown,
     fetchedAt: number,
+    readonly stale_reason?: string,
   ) {
     this.fetched_at = new Date(fetchedAt).toISOString();
     this.cache_age_seconds = Math.floor((Date.now() - fetchedAt) / 1000);

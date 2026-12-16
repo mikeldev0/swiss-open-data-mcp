@@ -141,7 +141,7 @@ describe('bounded provider filters', () => {
       .fn()
       .mockResolvedValueOnce({ query: { search: [] } })
       .mockResolvedValueOnce({
-        last_updated: 'today',
+        last_updated: '2026-12-16T17:10:05Z',
         quotes: { EUR: { price: 12, percent_change_24h: 0 } },
       });
     await run(society['als-wikipedia'].search, { query: 'Stadt', offset: 3 }, api);
