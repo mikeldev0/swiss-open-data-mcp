@@ -1,7 +1,9 @@
 ---
+import type { Locale } from '@/i18n/locales';
 import type { Messages } from '@/i18n/messages';
 import LucideIcon from '@/icons/LucideIcon.astro';
 import { agents, isChatApp, manualConfig, type Agent } from '@/lib/agents';
+import { docsPath } from '@/lib/docs';
 import { httpPrompt } from '@/lib/http-prompt';
 import { endpointPath } from '@/mcp/names';
 import CopyButton from '@/components/CopyButton.astro';
@@ -9,9 +11,11 @@ import InstallItem from '@/components/InstallItem.astro';
 
 interface Props {
   text: Messages;
+  locale: Locale;
 }
 
-const { text } = Astro.props;
+const { text, locale } = Astro.props;
+const guide = docsPath('install', locale);
 const endpoint = new URL(endpointPath.lite, Astro.site).href;
 const manual = manualConfig(Astro.site!);
 // Show only the chosen agent's prompt, without JS. Without :has support every prompt stays
@@ -107,6 +111,13 @@ const groups: [string, Agent[]][] = [
   </details>
   <aside class="compatibility" aria-labelledby="compatibility-title">
     <h2 id="compatibility-title">{text.compatibilityH}</h2>
+    <p>
+      {text.connectorGuides} <a href={`${guide}#claude`}>Claude</a>
+      {' · '}
+      <a href={`${guide}#chatgpt`}>ChatGPT</a>
+      {' · '}
+      <a href={`${guide}#meta-muse`}>Meta Muse</a>
+    </p>
     <p>{text.compatibilityP}</p>
     <a href="#demo">{text.compatibilitySources}</a>
   </aside>

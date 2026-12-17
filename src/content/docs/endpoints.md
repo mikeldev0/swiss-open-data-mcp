@@ -1,11 +1,11 @@
 ---
-title: Lite and full endpoints
-description: Two addresses, one catalogue. Lite keeps the tool list short; full lists every action as its own tool.
+title: 'MCP endpoints'
+description: 'Compare Lite, Full and the read-only profiles for Claude and ChatGPT.'
 section: Get started
 order: 3
 ---
 
-Both endpoints use Streamable HTTP (`POST`, JSON responses). They support the same {actions} actions, but `tools/list` returns different tools for each endpoint.
+Lite and Full use Streamable HTTP (`POST`, JSON responses). They support the same {actions} actions, but `tools/list` returns different tools for each endpoint.
 
 | Endpoint    | Read-only tools | Best for                                                                 |
 | ----------- | --------------- | ------------------------------------------------------------------------ |
@@ -42,3 +42,14 @@ The gateway reaches every other action. [The gateway](/docs/gateway/) shows a fu
 Full lists every action as its own tool with its own schema. Use it only when your client defers tool definitions until they are needed; otherwise every schema lands in your agent's context.
 
 The install prompt checks this for your client and chooses for you.
+
+## Connector and plugin profiles
+
+`tools/list` describes the server, not the version approved in a directory. [Choose a setup]({docs}/install/) and check which tools your app enables.
+
+- **Claude**: `{claudeUrl}` offers {claudeTools} read-only tools.
+- **ChatGPT**: `{chatgptUrl}` offers {chatgptTools} read-only tools. Unlike Claude, this profile excludes `swiss_zurich_toilets`.
+
+Neither profile includes the gateway, `swiss_find_actions` or feedback. For departures, use a published stop ID (`station_id`: `8503000` for Zürich HB), not a name. Test-only tools are excluded.
+
+**Meta Muse**: the tested [Custom Connector]({docs}/install/#meta-muse) uses Lite in read-only mode. Leave feedback disabled.

@@ -1,15 +1,37 @@
 ---
 title: Install in your agent
-description: Paste the install prompt from the home page, or add the endpoint yourself with your agent's own MCP command.
+description: 'Choose a connector for Claude, ChatGPT or Meta Muse, or add Lite or Full to a coding agent.'
 section: Get started
 order: 2
 ---
 
 ## The quick way
 
-Open the [home page](/), pick your agent and copy the prompt. The prompt asks your agent to try its documented setup and report what it could verify. You never edit JSON yourself.
+For [Claude](#claude) and [ChatGPT](#chatgpt), follow the steps below, not the Claude Code or Codex prompts. For clients in the [home page]({home}) picker, copy the prompt into your agent. It will try the documented setup and report what it could verify.
 
-## By hand
+## Chat apps
+
+Use one connection per app. If Swiss Open Data MCP is already connected, check its tools before adding anything. [Compare the profiles]({docs}/endpoints/).
+
+### Claude
+
+Open [Swiss Open Data MCP in the Claude directory]({claudeListing}), review the tools and choose **Connect** or **Install**. Your team may need to enable it first. For the CLI, see [Claude Code](#claude-code).
+
+**Directory check ({directoryCheck}):** the public listing showed {claudeListed} tools. The update to {claudeSubmitted} was under review. The server at `{claudeUrl}` advertises {claudeTools} read-only tools, but your chat may see fewer.
+
+### ChatGPT
+
+**Custom plugin ({directoryCheck}):** a public listing was not confirmed. If your workspace [allows custom MCP servers]({chatgptSetup}), open **Plugins → + → Add custom MCP server** in ChatGPT on the web. Name it **Swiss Open Data MCP** and enter this URL without authentication:
+
+```text
+{chatgptUrl}
+```
+
+Read the warning. If you agree, choose **Create as a plugin** and review the tools. The server advertises {chatgptTools} read-only tools. This does not publish a plugin in the public directory.
+
+{chatApps}
+
+## Coding agents
 
 Use `{liteUrl}` over Streamable HTTP without custom headers or credentials. Choose [Full](/docs/endpoints/) (`{fullUrl}`) instead only if your client loads tools on demand.
 
@@ -19,4 +41,4 @@ If you already have a JSON or YAML file, merge only the `swiss-open-data` entry.
 
 ## Check it works
 
-Try [Zürich HB to Winterthur]({docs}/swiss-trains/) and check that your agent cites the timetable source.
+In a new chat, ask: _Use Swiss Open Data MCP to find the locality Bern and cite the source. Do not search the web._ Check that the app called `swiss_geo_search`. A provider error is not a reason to install a second connector.

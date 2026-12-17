@@ -1,15 +1,37 @@
 ---
 title: 'Installation dans votre agent'
-description: 'Copiez les instructions depuis la page d’accueil ou ajoutez le serveur avec la commande MCP de votre agent.'
+description: 'Choisissez un connecteur pour Claude, ChatGPT ou Meta Muse, ou configurez Lite ou Full dans votre agent de programmation.'
 section: Premiers pas
 order: 2
 ---
 
 ## Méthode rapide
 
-Sur la [page d’accueil]({home}), choisissez votre agent et copiez le prompt. Le prompt demande à votre agent d’essayer la configuration documentée et d’indiquer ce qu’il a pu vérifier. Vous n’avez pas à modifier le JSON.
+Pour [Claude](#claude) et [ChatGPT](#chatgpt), suivez les étapes ci-dessous, pas les prompts de Claude Code ou Codex. Si votre agent figure dans le sélecteur de la [page d’accueil]({home}), collez-y le prompt correspondant. L’agent essaiera la configuration et vous indiquera ce qu’il a pu vérifier.
 
-## Configuration manuelle
+## Applications de chat
+
+Utilisez une seule connexion par application. Si Swiss Open Data MCP est déjà connecté, vérifiez les outils disponibles avant d’ajouter une connexion. [Comparer les profils]({docs}/endpoints/).
+
+### Claude
+
+Ouvrez [Swiss Open Data MCP dans le répertoire de Claude]({claudeListing}), vérifiez les outils et choisissez **Connecter** ou **Installer**. Votre équipe devra peut-être d’abord autoriser le connecteur. Pour le terminal, consultez [Claude Code](#claude-code).
+
+**Répertoire ({directoryCheck}) :** la fiche publique affichait {claudeListed} outils. La mise à jour à {claudeSubmitted} était en cours d’examen. Le serveur `{claudeUrl}` annonce {claudeTools} outils en lecture seule, mais votre chat peut en afficher moins.
+
+### ChatGPT
+
+**Plugin personnalisé ({directoryCheck}) :** aucune fiche publique n’était confirmée. Si votre espace de travail [autorise les serveurs MCP personnalisés]({chatgptSetup}), ouvrez **Plugins → + → Add custom MCP server** dans ChatGPT sur le web. Nommez le serveur **Swiss Open Data MCP** et entrez cette URL sans authentification :
+
+```text
+{chatgptUrl}
+```
+
+Lisez l’avertissement. Si vous acceptez, choisissez **Create as a plugin** et vérifiez les outils. Le serveur annonce {chatgptTools} outils en lecture seule. Cette opération ne publie pas le plugin dans le répertoire public.
+
+{chatApps}
+
+## Agents de programmation
 
 Utilisez `{liteUrl}` via Streamable HTTP, sans en-tête ni identifiant. Vous pouvez choisir [Full]({docs}/endpoints/) (`{fullUrl}`) à la place uniquement si votre client charge les outils à la demande.
 
@@ -19,4 +41,4 @@ Si vous avez déjà un fichier JSON ou YAML, ajoutez uniquement l’entrée `swi
 
 ## Vérifier la connexion
 
-Essayez le [trajet de Zürich HB à Winterthour]({docs}/swiss-trains/) et vérifiez que votre agent cite la source des horaires.
+Dans un nouveau chat, demandez : « Cherche la localité de Bern avec Swiss Open Data MCP et cite la source, sans recherche web. » Vérifiez que l’application a appelé `swiss_geo_search`. Une panne du fournisseur ne justifie pas l’ajout d’un deuxième connecteur.

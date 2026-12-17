@@ -2,7 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 import { siteUrl } from '@root/site.config';
 import Install from '@/components/Install.astro';
-import { locales } from '@/i18n/locales';
+import { locales, localePath } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
 import { agents } from '@/lib/agents';
 
@@ -11,13 +11,16 @@ const container = await AstroContainer.create({ astroConfig: { site: siteUrl } }
 describe.each(locales)('installer compatibility (%s)', (locale) => {
   it('distinguishes evidence levels and keeps unverified chat apps out of the picker', async () => {
     const text = messages[locale];
-    const html = await container.renderToString(Install, { props: { text } });
+    const html = await container.renderToString(Install, { props: { text, locale } });
     expect(html).toContain('id="http-access"');
     expect(html).toContain(text.httpAccessH);
     expect(html).toContain('data-copy="http-prompt"');
     expect(html).toContain(text.copyHttpPrompt);
     expect(html).toContain('id="http-prompt"');
     expect(html).toContain(text.compatibilityH);
+    for (const section of ['claude', 'chatgpt', 'meta-muse']) {
+      expect(html).toContain(`href="${localePath(locale, '/docs/install/')}#${section}"`);
+    }
     expect(html).toContain(text.compatibilitySources);
     expect(html).toContain('href="#demo"');
     for (const [id, name] of [

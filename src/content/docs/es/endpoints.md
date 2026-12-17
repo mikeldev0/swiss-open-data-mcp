@@ -1,11 +1,11 @@
 ---
-title: 'Lite y Full'
-description: 'Dos direcciones, un catálogo. Lite ofrece una lista breve de herramientas y Full expone cada acción por separado.'
+title: 'Puntos de acceso MCP'
+description: 'Compara Lite, Full y los perfiles de solo lectura para Claude y ChatGPT.'
 section: Primeros pasos
 order: 3
 ---
 
-Los dos puntos de acceso usan Streamable HTTP (`POST` con respuestas JSON). Permiten las mismas {actions} acciones, pero la lista de herramientas que devuelve `tools/list` es distinta.
+Lite y Full usan Streamable HTTP (`POST` con respuestas JSON). Permiten las mismas {actions} acciones, pero la lista de herramientas que devuelve `tools/list` es distinta.
 
 | Dirección   | Herramientas de lectura | Cuándo usarla                                                                         |
 | ----------- | ----------------------- | ------------------------------------------------------------------------------------- |
@@ -38,3 +38,14 @@ Para el resto, consulta [cómo usar la pasarela]({docs}/gateway/).
 ## Full
 
 Cada acción tiene su propia herramienta y esquema. Si el cliente no aplaza la carga hasta que haga falta, todos los esquemas ocupan contexto desde el inicio. El prompt de instalación lo comprueba y elige por ti.
+
+## Perfiles de conectores y plugins
+
+`tools/list` indica qué ofrece el servidor, no qué versión ha aprobado un directorio. [Elige cómo instalarlo]({docs}/install/) y comprueba qué herramientas habilita tu aplicación.
+
+- **Claude**: `{claudeUrl}` ofrece {claudeTools} herramientas de solo lectura.
+- **ChatGPT**: `{chatgptUrl}` ofrece {chatgptTools} herramientas de solo lectura. A diferencia de Claude, este perfil no incluye `swiss_zurich_toilets`.
+
+Ninguno de los dos incluye la pasarela, `swiss_find_actions` ni el envío de comentarios. Para las salidas usa el ID publicado de la parada (`station_id`: `8503000` para Zürich HB), no el nombre. Las herramientas en pruebas quedan fuera.
+
+**Meta Muse**: el [conector personalizado]({docs}/install/#meta-muse) que se probó usa Lite en modo de solo lectura. Mantén desactivado el envío de comentarios.

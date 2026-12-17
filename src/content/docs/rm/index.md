@@ -1,6 +1,6 @@
 ---
 title: 'Introducziun'
-description: 'In server MCP gratuit per leger datas publicas svizras. Mintga resposta inditgescha la funtauna e l’actualitad da las datas.'
+description: 'In server MCP gratuit per consultar datas publicas svizras cun funtauna ed actualitad. L’utensil facultativ da feedback trametta in rapport.'
 section: Emprims pass
 order: 1
 ---
@@ -10,7 +10,7 @@ Swiss Open Data MCP è in server per il [Model Context Protocol](https://modelco
 ## Tge che ti survegns
 
 - **{actions} acziuns**, mintgina testada cun il purschider public. Guarda [tut las acziuns]({docs}/actions/).
-- **Dus puncts d’access** al medem catalog: `{liteUrl}` porscha {tools} utensils da lectura e `{fullUrl}` {fullTools}. [Tgenin tscherner?]({docs}/endpoints/)
+- **Lite e Full** partan il medem catalog: `{liteUrl}` porscha {tools} utensils da lectura e `{fullUrl}` {fullTools}. [Tgenin tscherner?]({docs}/endpoints/)
 - **Ina funtauna per mintga resultat**, cun colliaziun, territori e l’indicaziun `live`, `published` u `estimated`. Dapli davart [actualitad e citaziuns]({docs}/freshness/).
 
 ## Cumenzar svelt
