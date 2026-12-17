@@ -1,3 +1,4 @@
+import { JSONRPCResultResponseSchema } from '@modelcontextprotocol/sdk/types.js';
 import { describe, expect, it } from 'vitest';
 import { httpPrompt } from '@/lib/http-prompt';
 import { handleMcp } from '@/mcp/handler';
@@ -26,9 +27,7 @@ async function run(body: object) {
     { fetcher: upstream },
   );
   expect(response.status).toBe(200);
-  const message = (await response.json()) as { result: Record<string, unknown>; error?: unknown };
-  expect(message.error).toBeUndefined();
-  return message.result;
+  return JSONRPCResultResponseSchema.parse(await response.json()).result;
 }
 
 describe('copyable stateless HTTP recipe', () => {

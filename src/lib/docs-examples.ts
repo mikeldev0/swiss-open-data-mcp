@@ -20,13 +20,14 @@ const examples = new Map<string, RequestExample>();
 
 // Pin the exact gateway route too. Tests check it against the catalogue; the browser
 // need not import any provider adapters, or trust the contents of a code block.
-function example(name: string, args: Input, source?: string, operation?: string) {
+function example(name: string, args: Input, ...gateway: [] | [source: string, operation: string]) {
   examples.set(name, { profile: 'full', params: { name, arguments: args } });
-  if (source && operation)
-    examples.set('lite:' + name, {
-      profile: 'lite',
-      params: { name: queryTool, arguments: { source, operation, params: args } },
-    });
+  if (!gateway.length) return;
+  const [source, operation] = gateway;
+  examples.set('lite:' + name, {
+    profile: 'lite',
+    params: { name: queryTool, arguments: { source, operation, params: args } },
+  });
 }
 
 example('swiss_postal_codes', { postcode: '8001' });

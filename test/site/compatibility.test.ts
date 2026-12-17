@@ -43,7 +43,7 @@ describe.each(locales)('installer compatibility (%s)', (locale) => {
           (part) => part.startsWith(`${agent.id}"`) && part.includes(`id="prompt-${agent.id}"`),
         );
       expect(prompt).toContain(agent.tested ? text.supportTested : text.supportDocumented);
-      if (agent.docs) expect(prompt).toContain(`href="${agent.docs}"`);
+      expect(prompt).toContain(`href="${agent.docs}"`);
     }
   });
 });

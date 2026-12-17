@@ -1,3 +1,5 @@
+import type { Messages } from '@/i18n/messages';
+
 /**
  * Words (questions, coverage, waste kinds, publisher) are translated in src/i18n/messages.ts;
  * dates and months are formatted per locale from the recorded ISO values.
@@ -48,3 +50,20 @@ export const money = {
     per: 'EUR 1',
   },
 } as const;
+
+export function demoLabels(text: Messages) {
+  return {
+    checked: text.demoChecked,
+    previous: text.demoPrevious,
+    loading: text.demoLoading,
+    empty: text.demoEmpty,
+    error: text.demoError,
+    limited: text.demoLimited,
+    bags: text.wasteBags,
+    cardboard: text.wasteCardboard,
+    organic: text.wasteOrganic,
+    month: text.thMonth,
+    by: text.thBy,
+    snb: text.snb,
+  };
+}

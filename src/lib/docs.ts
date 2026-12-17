@@ -32,24 +32,11 @@ export const categoryLabels: Record<string, string> = {
   data: 'Statistics',
 };
 
-/** The slice of JSON Schema that z.toJSONSchema writes for action inputs. */
-interface JsonSchema {
-  type?: string;
-  description?: string;
-  default?: unknown;
-  enum?: unknown[];
-  items?: JsonSchema | false;
-  prefixItems?: JsonSchema[];
-  minimum?: number;
-  maximum?: number;
-  minLength?: number;
-  maxLength?: number;
-  minItems?: number;
-  maxItems?: number;
-  pattern?: string;
-  format?: string;
-  properties?: Record<string, JsonSchema>;
-  required?: string[];
+type JsonSchema = z.core.JSONSchema.JSONSchema;
+
+// Boolean schemas and legacy tuple arrays have no per-field metadata.
+function fieldSchema(value: JsonSchema['items']): JsonSchema {
+  return typeof value === 'object' && !Array.isArray(value) ? value : {};
 }
 
 export interface Param {
@@ -100,22 +87,24 @@ const labeled = (label: string, text: string) => (text ? `${label} ${text}` : ''
 
 function typeLabel(s: JsonSchema): string {
   if (s.enum) return 'enum';
-  if (s.prefixItems) return `[${s.prefixItems.map(typeLabel).join(', ')}]`;
-  if (s.type === 'array') return `${s.items ? typeLabel(s.items) : 'value'}[]`;
-  return s.type ?? 'value';
+  if (s.prefixItems)
+    return `[${s.prefixItems.map((item) => typeLabel(fieldSchema(item))).join(', ')}]`;
+  if (s.type === 'array') return `${typeLabel(fieldSchema(s.items))}[]`;
+  return Array.isArray(s.type) ? s.type.join(' | ') : (s.type ?? 'value');
 }
 
 function arrayLimits(s: JsonSchema, text: DocsText) {
   if (!s.prefixItems) return labeled(text.items, span(text, s.minItems, s.maxItems));
-  const ranges = s.prefixItems.map(
-    (item) => span(text, item.minimum, item.maximum) || typeLabel(item),
-  );
+  const ranges = s.prefixItems.map((item) => {
+    const field = fieldSchema(item);
+    return span(text, field.minimum, field.maximum) || typeLabel(field);
+  });
   return `[${ranges.join(', ')}]`;
 }
 
 /** Allowed values and limits in one short phrase, e.g. "1–10, default 5". */
 function limits(s: JsonSchema, text: DocsText): string[] {
-  const values = s.enum ?? (s.items && s.items.enum);
+  const values = s.enum ?? fieldSchema(s.items).enum;
   // Prefer a named format or prose. Otherwise keep a required pattern visible to callers.
   const pattern = s.pattern && !s.description ? `\`${s.pattern}\`` : '';
   return [
@@ -135,9 +124,10 @@ const boxDetails: Record<string, string | undefined> = {
 };
 
 export function params(action: Action, locale: Locale = defaultLocale): Param[] {
-  const schema = z.toJSONSchema(action.input, { io: 'input' }) as JsonSchema;
+  const schema = z.toJSONSchema(action.input, { io: 'input' });
   const required = new Set(schema.required);
-  return Object.entries(schema.properties ?? {}).map(([name, s]) => {
+  return Object.entries(schema.properties ?? {}).map(([name, value]) => {
+    const s = fieldSchema(value);
     const description = s.description ?? boxDetails[name];
     return {
       name,

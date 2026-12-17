@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { siteUrl } from '@root/site.config';
-import { agents, installPrompt, isChatApp, manualConfig } from '@/lib/agents';
+import { agents, installPrompt, isChatApp, manualConfig, type AgentId } from '@/lib/agents';
 import { installTextForOrigin } from '@/lib/enhance';
 
 const origin = new URL(siteUrl).origin;
@@ -49,7 +49,7 @@ describe.each(agents)('install prompt for $name', (agent) => {
   });
 });
 
-function promptFor(id: string) {
+function promptFor(id: AgentId) {
   const agent = agents.find((a) => a.id === id);
   if (!agent) throw new Error(`Unknown agent ${id}`);
   return installPrompt(agent, origin);
