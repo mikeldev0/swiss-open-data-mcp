@@ -227,7 +227,40 @@ const pluginEntries = new Map(
   [...expandedEntries].filter(([tool]) => tool !== 'swiss_zurich_toilets'),
 );
 
+// The isolated Muse review does not have a shared MET budget. No new operation
+// becomes eligible just because it entered another client's directory.
+const museReview = new Set([
+  'swiss_alemannic_wikipedia',
+  'swiss_avalanche_bulletin',
+  'swiss_basel_dog_areas',
+  'swiss_basel_toilets',
+  'swiss_company_lookup',
+  'swiss_departures',
+  'swiss_elevation',
+  'swiss_federal_act_lookup',
+  'swiss_federal_act_versions',
+  'swiss_food_product',
+  'swiss_geo_search',
+  'swiss_health_financing',
+  'swiss_household_electricity_tariff',
+  'swiss_map_layer_at_point',
+  'swiss_municipality_lookup',
+  'swiss_parliament_search',
+  'swiss_place_names',
+  'swiss_postal_codes',
+  'swiss_shared_mobility_nearby',
+  'swiss_sun_times',
+  'swiss_trail_closures',
+  'swiss_transport_connections',
+  'swiss_weather_now',
+  'swiss_weather_stations_nearby',
+  'swiss_zurich_waste_calendar',
+]);
+
 export const directoryTools = {
+  'muse-preview': reviewedActions(
+    new Map([...expandedEntries].filter(([id]) => museReview.has(id))),
+  ),
   plugin: reviewedActions(pluginEntries),
   claude: reviewedActions(expandedEntries),
   'plugin-preview': candidateTools,
