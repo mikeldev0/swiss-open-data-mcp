@@ -27,6 +27,7 @@ const expected = [
   'place_names',
   'postal_codes',
   'shared_mobility_nearby',
+  'station_events',
   'sun_times',
   'trail_closures',
   'transport_connections',
@@ -125,7 +126,7 @@ it.each(['plugin', 'claude'] as const)(
     const enabled = { MCP_DIRECTORY_PREVIEW: 'both' };
     for (const [origin, count] of [
       [publicHost, platform === 'plugin' ? 26 : 27],
-      [host, 26],
+      [host, expected.length],
     ] as const) {
       const url = new URL(path, origin);
       const profile = directoryProfileForRequest(platform, url.href, enabled);

@@ -1,7 +1,7 @@
 import { listedActions, type Action } from '@/mcp/sources';
 import type { Operation } from '@/mcp/sources/operation';
 import { directoryPointLayerOperation } from '@/mcp/sources/point-layer';
-import { directoryTransport } from '@/mcp/directory-transport';
+import { directoryStationEvents, directoryTransport } from '@/mcp/directory-transport';
 import { directoryZurichWaste } from '@/mcp/directory-zurich-waste';
 
 type DirectoryPlatform = 'plugin' | 'claude';
@@ -192,6 +192,10 @@ const expandedEntries = new Map<string, Entry>([
 const candidateEntries = new Map<string, Entry>(
   [...expandedEntries].filter(([tool]) => tool !== 'swiss_weather_forecast'),
 );
+candidateEntries.set(directoryStationEvents.action.tool, {
+  title: directoryStationEvents.title,
+  variant: directoryStationEvents.action,
+});
 
 function reviewedActions(entries: ReadonlyMap<string, Entry>) {
   const tools = new Map<string, { title: string; action: Action }>();
