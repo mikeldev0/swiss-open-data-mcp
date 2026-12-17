@@ -19,29 +19,26 @@ const { text, locale } = Astro.props;
 const guide = docsPath('install', locale);
 const endpoint = new URL(endpointPath.lite, Astro.site).href;
 const manual = manualConfig(Astro.site!);
-// Show only the chosen agent's prompt, without JS. Without :has support every prompt stays
-// visible, which still works. Generated from the agent list so a new agent needs no CSS.
-const switching = agents
+const claudeChat = { id: 'claude-chat', name: text.claudeChat } as const;
+const groups: [string, Pick<Agent, 'id' | 'name' | 'logo'>[]][] = [
+  [text.groupCode, agents.filter((a) => !isChatApp(a))],
+  [text.groupChat, [claudeChat, ...agents.filter(isChatApp)]],
+];
+const options = groups.flatMap(([, list]) => list);
+// Radios switch prompts and the directory link without JavaScript.
+const switching = options
   .map(({ id }) => `.install:has(input[value='${id}']:not(:checked)) [data-agent='${id}']`)
   .join(',');
-const groups: [string, Agent[]][] = [
-  [text.groupCode, agents.filter((a) => !isChatApp(a))],
-  [text.groupChat, agents.filter(isChatApp)],
-];
 ---
 
 <style is:inline set:html={`${switching}{display:none}`}></style>
 
 <div class="install">
-  <a class="claude-link" href={claudeListing}>
-    {text.connectClaude}
-    <LucideIcon name="arrow-up-right" />
-  </a>
   <fieldset class="agents">
     <legend>{text.chooseH}</legend>
     <details class="picker">
       <summary>
-        {agents.map((agent) => (
+        {options.map((agent) => (
           <span class="current" data-agent={agent.id}>
             {agent.logo ? (
               <img src={agent.logo} alt="" width="20" height="20" />
@@ -86,6 +83,10 @@ const groups: [string, Agent[]][] = [
       </div>
     </details>
   </fieldset>
+  <a class="prompt claude-link" data-agent={claudeChat.id} href={claudeListing}>
+    {text.connectClaude}
+    <LucideIcon name="arrow-up-right" />
+  </a>
   {agents.map((agent) => (
     <InstallItem agent={agent} text={text} />
   ))}
@@ -157,15 +158,13 @@ const groups: [string, Agent[]][] = [
     align-items: center;
     justify-content: space-between;
     padding: 14px 20px;
-    border-bottom: 1px solid var(--line);
     font-size: 15px;
     font-weight: 600;
   }
 
-  @media (max-width: 560px) {
+  @supports not selector(:has(*)) {
     .claude-link {
-      margin-bottom: 16px;
-      padding-inline: 0;
+      display: none;
     }
   }
 
