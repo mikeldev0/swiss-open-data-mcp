@@ -1,6 +1,6 @@
 // Raster icons are generated from the light SVG so the light mark stays the
 // default everywhere; the dark SVG is only referenced for dark mode.
-import { readFile, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
 const svg = await readFile(new URL('../public/favicon-light.svg', import.meta.url));
@@ -40,3 +40,6 @@ const header = Buffer.alloc(6);
 header.writeUInt16LE(1, 2);
 header.writeUInt16LE(sizes.length, 4);
 await writeFile(out('favicon.ico'), Buffer.concat([header, ...entries, ...images]));
+
+// Directory reviewers need a stable demo URL; serve the README recording.
+await copyFile(new URL('../docs/images/agent-demo.gif', import.meta.url), out('agent-demo.gif'));
