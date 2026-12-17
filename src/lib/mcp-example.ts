@@ -56,5 +56,5 @@ export async function readExample({ profile, params }: RequestExample, fetcher: 
   if (!reader) invalid();
   const body = await readBoundedBody(reader, 100_000);
   if (body === null) invalid();
-  return unpack(JSON.parse(body) as unknown);
+  return unpack(JSON.parse(body));
 }

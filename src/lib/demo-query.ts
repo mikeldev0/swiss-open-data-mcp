@@ -5,19 +5,7 @@ import { commute, money, waste } from '@/lib/demo';
 const demos = { commute, waste, money };
 export type DemoKey = keyof typeof demos;
 
-type CommuteRow = {
-  departs: string;
-  arrives: string;
-  train: string;
-  platform: string | null;
-  delay: number | null;
-};
-type WasteRow = { date: string; waste: string[] };
-type MoneyRow = { month: string; chf: string; per: string };
-export type DemoResult =
-  | { kind: 'commute'; rows: CommuteRow[] }
-  | { kind: 'waste'; rows: WasteRow[] }
-  | { kind: 'money'; rows: MoneyRow[] };
+export type DemoResult = ReturnType<typeof project>;
 
 function label(value: unknown): string {
   if (typeof value !== 'string' || value.length > 100 || !value.trim()) {
@@ -45,7 +33,7 @@ function timestamp(value: unknown): string {
   return value;
 }
 
-function commuteRow(value: unknown): CommuteRow {
+function commuteRow(value: unknown) {
   const { from, to, products } = object(value);
   const { departure, platform, delay } = object(from);
   if (!Array.isArray(products) || !products.length || products.length > 6) invalid();
@@ -59,7 +47,7 @@ function commuteRow(value: unknown): CommuteRow {
   };
 }
 
-function wasteRows(values: unknown[]): WasteRow[] {
+function wasteRows(values: unknown[]) {
   const dates = new Map<string, Set<string>>();
   for (const value of values) {
     const { date, waste: kind } = object(value);
@@ -75,7 +63,7 @@ function wasteRows(values: unknown[]): WasteRow[] {
     .map(([date, kinds]) => ({ date, waste: [...kinds] }));
 }
 
-function moneyRow(value: unknown): MoneyRow {
+function moneyRow(value: unknown) {
   const { month, chf, per } = object(value);
   if (typeof month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) invalid();
   if (typeof chf !== 'number' || !Number.isFinite(chf) || chf <= 0) invalid();
@@ -84,14 +72,14 @@ function moneyRow(value: unknown): MoneyRow {
   return { month, chf: String(chf), per: `EUR ${per}` };
 }
 
-function project(key: DemoKey, data: unknown[]): DemoResult {
+function project(key: DemoKey, data: unknown[]) {
   switch (key) {
     case 'commute':
-      return { kind: key, rows: data.map(commuteRow).slice(0, commute.rows.length) };
+      return { kind: key, rows: data.map(commuteRow).slice(0, commute.rows.length) } as const;
     case 'waste':
-      return { kind: key, rows: wasteRows(data) };
+      return { kind: key, rows: wasteRows(data) } as const;
     case 'money':
-      return { kind: key, rows: data.map(moneyRow).slice(-1) };
+      return { kind: key, rows: data.map(moneyRow).slice(-1) } as const;
   }
 }
 

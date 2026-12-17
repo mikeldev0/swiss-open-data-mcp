@@ -17,7 +17,7 @@ const id = `prompt-${agent.id}`;
     <div>
       <p class="prompt-support">
         <strong>{agent.tested ? text.supportTested : text.supportDocumented}</strong>
-        {agent.docs && <a href={agent.docs}>{text.supportDocs}</a>}
+        <a href={agent.docs}>{text.supportDocs}</a>
       </p>
       <p>{text.promptHint}</p>
     </div>

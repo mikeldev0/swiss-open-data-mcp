@@ -1,22 +1,8 @@
+import type { demoLabels } from '@/lib/demo';
 import { DemoRateLimitError, queryDemo, type DemoKey, type DemoResult } from '@/lib/demo-query';
-
 import { demoPresentation } from '@/lib/motion';
 
-type Labels = Record<
-  | 'loading'
-  | 'checked'
-  | 'previous'
-  | 'empty'
-  | 'error'
-  | 'limited'
-  | 'bags'
-  | 'cardboard'
-  | 'organic'
-  | 'month'
-  | 'by'
-  | 'snb',
-  string
->;
+type Labels = ReturnType<typeof demoLabels>;
 const keys: DemoKey[] = ['commute', 'waste', 'money'];
 
 function formatted(value: Date, locale: string, options: Intl.DateTimeFormatOptions): string {

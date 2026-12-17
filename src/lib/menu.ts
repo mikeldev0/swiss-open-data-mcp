@@ -21,6 +21,6 @@ export function foldingMenu(button: HTMLButtonElement, panel: HTMLElement): void
   document.addEventListener('focusin', closeOutside);
   document.addEventListener('pointerdown', closeOutside);
   panel.addEventListener('click', (event) => {
-    if ((event.target as Element).closest('a')) toggle(false);
+    if (event.target instanceof Element && event.target.closest('a')) toggle(false);
   });
 }

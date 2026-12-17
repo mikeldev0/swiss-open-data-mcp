@@ -88,7 +88,8 @@ async function facts(
     ].join('\n'),
     agents: agents
       .map(
-        (agent) => `### [${agent.name}](${agent.docs})\n\n${installStep(agent, locale, liteUrl)}`,
+        (agent) =>
+          `### [${agent.name}](${agent.docs})\n\n${installStep(agent.id, locale, liteUrl)}`,
       )
       .join('\n\n'),
     rateLimit: await rateLimit(root),

@@ -1,5 +1,6 @@
 ---
 import type { Messages } from '@/i18n/messages';
+import type { Freshness } from '@/mcp/sources/operation';
 import LucideIcon from '@/icons/LucideIcon.astro';
 
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
     input: Record<string, string | number>;
     source: string;
     coverage: string;
-    freshness: 'live' | 'published' | 'estimated';
+    freshness: Freshness;
   };
   text: Messages;
 }

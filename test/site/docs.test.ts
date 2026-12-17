@@ -1,3 +1,4 @@
+import { CallToolRequestParamsSchema } from '@modelcontextprotocol/sdk/types.js';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import {
@@ -115,6 +116,9 @@ describe('action docs', () => {
 
 const blocks = (text: string) => text.match(/```\w+\n[\s\S]*?\n```/g);
 
+const exampleParams = CallToolRequestParamsSchema.required({ arguments: true });
+const readCall = (block: string) => exampleParams.parse(JSON.parse(block.slice(8, -4)));
+
 it.each([
   ['swiss_postal_codes', 'https://openplzapi.org/ch/Localities', Response.json([])],
   [
@@ -139,10 +143,7 @@ it.each([
     const isCore = coreTools.includes(tool);
     const requests = blocks(actionBody(page, 'es'))!;
     const request = requests[isCore ? 0 : 1]!;
-    const { name, arguments: args } = JSON.parse(request.slice(8, -4)) as {
-      name: string;
-      arguments: Record<string, unknown>;
-    };
+    const { name, arguments: args } = readCall(request);
     const endpoints: string[] = [];
     const client = await connectHttp(new URL('https://swissdatamcp.ch/mcp'), {
       profile: 'lite',
@@ -205,11 +206,11 @@ describe.each(locales)('docs in %s', (locale) => {
   it('keeps each client’s setup blocks copyable and identical across translations', () => {
     const url = 'https://example.org/mcp';
     for (const agent of agents) {
-      const step = installStep(agent, locale, url);
+      const step = installStep(agent.id, locale, url);
       const code = blocks(step);
       expect(code?.join('\n')).toContain(url);
       if (locale !== defaultLocale)
-        expect(code).toEqual(blocks(installStep(agent, defaultLocale, url)));
+        expect(code).toEqual(blocks(installStep(agent.id, defaultLocale, url)));
       expect(step).not.toMatch(/\{\w+\}/);
     }
   });
@@ -217,11 +218,11 @@ describe.each(locales)('docs in %s', (locale) => {
   it('guides Muse users through the tested setup and conditional fallback in their language', () => {
     const agent = agents.find((candidate) => candidate.id === 'meta-muse')!;
     const url = 'https://swissdatamcp.ch/mcp';
-    const guide = installStep(agent, locale, url);
+    const guide = installStep(agent.id, locale, url);
     expect(agent.tested).toBe(true);
     expect(guide).toContain('2026');
     expect(guide).toContain(`(${prefix}/#http-access)`);
-    if (locale !== defaultLocale) expect(guide).not.toBe(installStep(agent, defaultLocale, url));
+    if (locale !== defaultLocale) expect(guide).not.toBe(installStep(agent.id, defaultLocale, url));
   });
 
   it('shows a localized, undated forecast example', () => {
@@ -273,9 +274,8 @@ describe.each(locales)('docs in %s', (locale) => {
       const body = actionBody(action, locale);
       const request = blocks(body)?.[0];
       expect(request).toBeDefined();
-      const { arguments: args } = JSON.parse(request!.slice(8, -4)) as {
-        arguments: Record<string, unknown>;
-      };
+      const { name, arguments: args } = readCall(request!);
+      expect(name).toBe(action.tool);
       const template = Object.values(args).some(
         (value) => typeof value === 'string' && /^<[^>]+>$/.test(value),
       );
