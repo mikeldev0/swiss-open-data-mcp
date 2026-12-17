@@ -19,8 +19,12 @@ describe.each(locales)('installer compatibility (%s)', (locale) => {
     expect(html).toContain('id="http-prompt"');
     const listing = 'href="https://claude.ai/directory/connectors/swiss-open-data-mcp"';
     expect(html.split(listing)).toHaveLength(2);
-    expect(html.indexOf(listing)).toBeLessThan(html.indexOf('id="agent-claude-code"'));
-    expect(html).toContain(text.connectClaude);
+    const claudeLink = html.split('</fieldset>')[1]?.split('</a>')[0];
+    expect(claudeLink).toContain('data-agent="claude-chat"');
+    expect(claudeLink).toContain(listing);
+    expect(claudeLink).toContain(text.connectClaude);
+    expect(html).not.toContain('data-agent-prompt="claude-chat"');
+    expect(html).toMatch(/id="agent-claude-code"[^>]+checked/);
     expect(html).toContain(text.compatibilityH);
     for (const section of ['claude', 'chatgpt', 'meta-muse']) {
       expect(html).toContain(`href="${localePath(locale, '/docs/install/')}#${section}"`);
@@ -37,12 +41,14 @@ describe.each(locales)('installer compatibility (%s)', (locale) => {
       expect(html).not.toContain(`data-agent-prompt="${id}"`);
     }
     expect(html.match(/id="agent-meta-muse"/g)).toHaveLength(1);
-    const museGroup = html
+    const chatGroup = html
       .split(/<div class="picker-group"[^>]*>/)
       .slice(1)
       .find((group) => group.includes('id="agent-meta-muse"'));
-    expect(museGroup).toContain(text.groupChat);
-    expect(museGroup).toContain('src="/agents/meta-muse.png"');
+    expect(chatGroup).toContain(text.groupChat);
+    expect(chatGroup).toContain('id="agent-claude-chat"');
+    expect(chatGroup).toContain(text.claudeChat);
+    expect(chatGroup).toContain('src="/agents/meta-muse.png"');
     for (const agent of agents) {
       const prompt = html
         .split('data-agent="')
