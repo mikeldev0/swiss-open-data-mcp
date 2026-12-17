@@ -45,7 +45,9 @@ const publicError =
   /^Provider HTTP \d{3}$|^Provider response exceeds size limit$|^Result too large; lower the limit$/;
 export type ServerProfile = Profile | DirectoryProfile;
 
-const instructions: Record<Exclude<ServerProfile, `${string}-preview`>, string> = {
+const instructions: Record<ReturnType<typeof instructionsProfile>, string> = {
+  'muse-preview':
+    'Read-only Swiss public data. Cite the source, attribution, coverage and freshness. Timetables require published Swiss stop IDs. Measurements are not forecasts.',
   plugin:
     'Cite each source, coverage and freshness. Preserve the attribution as written. Include observation times. Measurements are not forecasts.',
   claude:
