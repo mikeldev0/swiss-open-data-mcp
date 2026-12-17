@@ -148,12 +148,13 @@ export function makeServer(
       ...(inputSchema as z.ZodRawShape),
       ...(directory ? {} : { telemetry: telemetrySchema }),
     });
+    const entry = reviewed?.get(name);
     const annotations = {
-      ...(reviewed ? { title: reviewed.get(name)?.title } : {}),
+      ...(entry ? { title: entry.title } : {}),
       readOnlyHint: true,
       destructiveHint: false,
       idempotentHint: true,
-      openWorldHint: !closedWorldTools.has(name),
+      openWorldHint: entry?.openWorldHint ?? !closedWorldTools.has(name),
     };
     if (baseProfile === 'plugin')
       openAiTools.push(() => ({

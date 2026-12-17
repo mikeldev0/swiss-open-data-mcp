@@ -1,6 +1,7 @@
 import { listedActions, type Action } from '@/mcp/sources';
 import type { Operation } from '@/mcp/sources/operation';
 import { directoryPointLayerOperation } from '@/mcp/sources/point-layer';
+import { directoryRiverStations } from '@/mcp/directory-river-stations';
 import { directoryTransport } from '@/mcp/directory-transport';
 import { directoryZurichWaste } from '@/mcp/directory-zurich-waste';
 
@@ -37,6 +38,7 @@ export function directoryProfileForRequest(
 type Entry = Pick<Action, 'attribution' | 'citation'> & {
   title: string;
   variant?: Operation;
+  openWorldHint?: boolean;
   notice?: string;
 };
 
@@ -193,12 +195,18 @@ const candidateEntries = new Map<string, Entry>(
   [...expandedEntries].filter(([tool]) => tool !== 'swiss_weather_forecast'),
 );
 
+candidateEntries.set(directoryRiverStations.tool, {
+  title: 'Search published Swiss gauging stations',
+  variant: directoryRiverStations,
+  openWorldHint: false,
+});
+
 function reviewedActions(entries: ReadonlyMap<string, Entry>) {
-  const tools = new Map<string, { title: string; action: Action }>();
+  const tools = new Map<string, { title: string; action: Action; openWorldHint?: boolean }>();
   for (const action of listedActions.full) {
     const entry = entries.get(action.tool);
     if (!entry || tools.has(action.tool)) continue;
-    const { title, variant, notice, ...provenance } = entry;
+    const { title, variant, notice, openWorldHint = true, ...provenance } = entry;
     const reviewed = { ...action, ...variant, ...provenance };
     // Preserve request-specific credits, including Parliament's download time and product links.
     if (notice) {
@@ -208,7 +216,7 @@ function reviewedActions(entries: ReadonlyMap<string, Entry>) {
           ? (params) => `${credit(params)} ${notice}`
           : [credit, notice].filter(Boolean).join(' ');
     }
-    tools.set(action.tool, { title, action: reviewed });
+    tools.set(action.tool, { title, action: reviewed, openWorldHint });
   }
   return tools;
 }
