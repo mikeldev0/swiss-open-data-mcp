@@ -3,6 +3,7 @@ import type { Operation } from '@/mcp/sources/operation';
 import { directoryPointLayerOperation } from '@/mcp/sources/point-layer';
 import { directoryTransport } from '@/mcp/directory-transport';
 import { directoryZurichWaste } from '@/mcp/directory-zurich-waste';
+import { directoryEmsc } from '@/mcp/sources/emsc';
 
 type DirectoryPlatform = 'plugin' | 'claude';
 export type DirectoryProfile = DirectoryPlatform | `${DirectoryPlatform}-preview`;
@@ -213,8 +214,10 @@ function reviewedActions(entries: ReadonlyMap<string, Entry>) {
   return tools;
 }
 
-/** Directory clients only see explicitly reviewed Full actions; never the gateway or feedback. */
 const candidateTools = reviewedActions(candidateEntries);
+// An independent preview source, never a replacement for Full’s SED catalogue.
+candidateTools.set(directoryEmsc.action.tool, directoryEmsc);
+
 // Zürich toilets timed out again in production on 2026-12-16; keep the existing
 // Claude scope with its labelled stale fallback, but do not add it to OpenAI
 // until representative live calls succeed consistently.
