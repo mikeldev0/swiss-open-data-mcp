@@ -1,5 +1,5 @@
 import { localePath, type Locale } from '@/i18n/locales';
-import { setup, type Agent } from '@/lib/agents';
+import { setup, type AgentId } from '@/lib/agents';
 import { jsonBlock } from '@/lib/docs';
 
 const block = (language: string, value: string) => ['```' + language, value, '```'].join('\n');
@@ -8,7 +8,7 @@ const block = (language: string, value: string) => ['```' + language, value, '``
 const config = (key: string, entry: string) => jsonBlock({ [key]: JSON.parse(`{${entry}}`) });
 
 // Share commands and config across all locales. Each item is one Markdown paragraph or code block.
-const steps: Record<string, (string | Record<Locale, string>)[]> = {
+const steps: Record<AgentId, (string | Record<Locale, string>)[]> = {
   'claude-code': [block('sh', setup.claude)],
   opencode: [
     {
@@ -117,10 +117,8 @@ const steps: Record<string, (string | Record<Locale, string>)[]> = {
   ],
 };
 
-export function installStep(agent: Agent, locale: Locale, url: string): string {
-  const instructions = steps[agent.id];
-  if (!instructions) throw new Error(`Missing setup guide for ${agent.name}`);
-  return instructions
+export function installStep(id: AgentId, locale: Locale, url: string): string {
+  return steps[id]
     .map((part) => (typeof part === 'string' ? part : part[locale]))
     .join('\n\n')
     .replace('{connector}', setup.connector)

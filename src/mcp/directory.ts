@@ -8,15 +8,10 @@ import { directoryStationEvents, directoryTransport } from '@/mcp/directory-tran
 import { directoryZurichWaste } from '@/mcp/directory-zurich-waste';
 
 type DirectoryPlatform = 'plugin' | 'claude';
-export type DirectoryProfile = DirectoryPlatform | `${DirectoryPlatform}-preview`;
+export type DirectoryProfile = keyof typeof directoryTools;
 
 export function isDirectoryProfile(profile: string): profile is DirectoryProfile {
-  return (
-    profile === 'plugin' ||
-    profile === 'claude' ||
-    profile === 'plugin-preview' ||
-    profile === 'claude-preview'
-  );
+  return Object.hasOwn(directoryTools, profile);
 }
 
 /** Only an explicitly opted-in, separate Worker may select a candidate. */
@@ -210,14 +205,7 @@ function reviewedActions(entries: ReadonlyMap<string, Entry>) {
     if (!entry || tools.has(action.tool)) continue;
     const { title, variant, notice, ...provenance } = entry;
     const reviewed = { ...action, ...variant, ...provenance };
-    // Preserve request-specific credits, including Parliament's download time and product links.
-    if (notice) {
-      const credit = reviewed.attribution;
-      reviewed.attribution =
-        typeof credit === 'function'
-          ? (params) => `${credit(params)} ${notice}`
-          : [credit, notice].filter(Boolean).join(' ');
-    }
+    if (notice) reviewed.attribution = [reviewed.attribution, notice].filter(Boolean).join(' ');
     tools.set(action.tool, { title, action: reviewed });
   }
   return tools;

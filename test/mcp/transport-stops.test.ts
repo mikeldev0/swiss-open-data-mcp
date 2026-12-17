@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ZodError } from 'zod';
 import { createApi, InputError } from '@/mcp/http';
+import type { Operation } from '@/mcp/sources/operation';
 import { stopOperations } from '@/mcp/sources/transport-stops';
 import { call, connectHttp } from '@test/helpers';
 
 function use(name: keyof typeof stopOperations, upstream: unknown) {
-  const operation = stopOperations[name];
+  const operation: Operation = stopOperations[name];
   const fetcher = vi.fn(async (_input: RequestInfo | URL) => Response.json(upstream));
   const api = createApi(fetcher);
   return {

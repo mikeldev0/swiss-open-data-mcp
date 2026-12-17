@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { InputError, ProviderHttpError, type Api, type Params } from '@/mcp/http';
+import {
+  InputError,
+  isProviderTimeout,
+  ProviderHttpError,
+  type Api,
+  type Params,
+} from '@/mcp/http';
 import { isoDate, term } from '@/mcp/schema';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
 import { transportBase, transportModes } from '@/mcp/sources/transport-options';
@@ -94,7 +100,7 @@ const retryDelaysMs = [200, 400] as const;
 function transientFailure(error: unknown) {
   if (error instanceof ProviderHttpError)
     return !error.hasRetryAfter && [502, 503, 504].includes(error.status);
-  return error instanceof TypeError || (error instanceof Error && error.name === 'TimeoutError');
+  return error instanceof TypeError || isProviderTimeout(error);
 }
 
 // Retry only the fixed GET. Inspect the returned data and request any fare outside this loop.

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isoDate } from '@/mcp/schema';
+import { isoDate, resultLimit } from '@/mcp/schema';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
 interface SparqlRows<K extends string> {
@@ -69,7 +69,7 @@ export const officialData = {
       {
         eli: z.string().max(80).regex(eliPattern),
         through: isoDate.optional(),
-        limit: z.number().int().min(1).max(10).default(5),
+        limit: resultLimit,
       },
       async (api, { eli, through, limit }) => {
         const constraint = through

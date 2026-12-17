@@ -6,12 +6,12 @@ import { endpointPath } from '@/mcp/names';
  * enables a feature: it only reads whether the client already loads MCP tools on demand.
  */
 export interface Agent {
-  id: string;
+  id: Lowercase<string>;
   name: string;
   /** Publisher’s mark, served locally as a client identifier. */
   logo?: string;
   /** The client's official MCP documentation. */
-  docs: string;
+  docs: `https://${string}`;
   /** Whether this repo tested setup in a real client, not every tool or account. */
   tested: boolean;
   /** Commands that print the version and the configured MCP servers. */
@@ -42,7 +42,7 @@ export const setup = {
   claude: 'claude mcp add --transport http --scope user swiss-open-data {url}',
 };
 
-export const agents: Agent[] = [
+export const agents = [
   {
     id: 'claude-code',
     tested: true,
@@ -163,7 +163,9 @@ export const agents: Agent[] = [
       'After steps 6 and 7, say whether you verified the connector is available in a new chat. If it is listed in Settings → Connectors, tell me how to disconnect it there; do not remove it during setup.',
     httpFallback: true,
   },
-];
+] satisfies Agent[];
+
+export type AgentId = (typeof agents)[number]['id'];
 
 const fill = (text: string, url: string) => text.replace('{url}', url);
 
@@ -177,9 +179,7 @@ export function manualConfig(origin: string | URL): string {
 
 function firstStep(agent: Agent): string {
   const guide = agent.httpFallback ? 'connector' : 'MCP';
-  const docs = agent.docs
-    ? ` Read the ${agent.name} ${guide} docs if a step below does not match your version: ${agent.docs}`
-    : '';
+  const docs = ` Read the ${agent.name} ${guide} docs if a step below does not match your version: ${agent.docs}`;
   if (agent.check) return agent.check + docs;
   if (!agent.inspect.length)
     return (

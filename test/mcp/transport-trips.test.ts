@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { call, connect, connectHttp } from '@test/helpers';
 import { endpointPath } from '@/mcp/names';
 import { createApi } from '@/mcp/http';
+import type { Operation } from '@/mcp/sources/operation';
 import { tripOperations } from '@/mcp/sources/transport-trips';
 
 const query = { from: 'Bern', to: 'Basel SBB' };
@@ -22,7 +23,7 @@ const quote = {
 const responseWith = (record: unknown) => Response.json({ connections: [record] });
 const connections = tripOperations.connections;
 const fare = tripOperations.fare_for_itinerary;
-const run = (op: typeof connections, fetcher: typeof fetch, params: unknown) =>
+const run = (op: Operation, fetcher: typeof fetch, params: unknown) =>
   op.run(createApi(fetcher), op.input.parse(params));
 
 describe('public transport connections', () => {
