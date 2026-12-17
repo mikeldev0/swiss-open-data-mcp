@@ -43,6 +43,17 @@ const previewOnly = [
 ];
 const expected = [...shared, ...previewOnly].toSorted();
 
+it('limits Muse discovery to the reviewed reads without the Zürich toilet feed or other preview tools', async () => {
+  const client = await connectHttp(new URL('/mcp/muse', host), {
+    profile: 'muse-preview',
+    fetcher: noUpstream,
+  });
+  const { tools } = await client.listTools();
+  expect(tools.map(({ name }) => name).toSorted()).toEqual(
+    shared.filter((name) => name !== 'swiss_zurich_toilets'),
+  );
+});
+
 it('keeps approval baselines even with the flag on the public host and allows per-profile reversion in preview', () => {
   for (const profile of ['claude', 'plugin'] as const) {
     expect(directoryProfileForRequest(profile, publicHost, { MCP_DIRECTORY_PREVIEW: 'both' })).toBe(

@@ -1,6 +1,6 @@
 # Working on Swiss Open Data MCP
 
-One Astro 7 project on Cloudflare Workers: four MCP endpoints, a static multilingual landing page and generated documentation. TypeScript everywhere, `strictest` config.
+One Astro 7 project on Cloudflare Workers: four public MCP endpoints, a static multilingual landing page and generated documentation. TypeScript everywhere, `strictest` config.
 
 ## Principles
 
@@ -22,7 +22,7 @@ One Astro 7 project on Cloudflare Workers: four MCP endpoints, a static multilin
 - Translate homepage copy in `src/i18n/messages.ts`. Every locale must match the English keys. Derive counts from `src/lib/facts.ts` and action references from the catalogue. English guides live in `src/content/docs/`; keep the same filenames and placeholders under `<locale>/`. Translate docs UI in `src/i18n/docs.ts` and action summaries and labels in `src/i18n/reference.ts`. Keep tool names and example payloads unchanged.
 - When docs generation changes, check the same action in HTML, its Markdown twin, the search index and `llms-full.txt`.
 - To highlight a newly published tool, append its ID in `src/lib/new-actions.ts`. After seven days, replace the list and use the first new tool’s UTC publication time. Never reset the clock for later additions or fixes.
-- Only `/mcp`, `/mcp/full`, `/mcp/openai`, `/mcp/claude`, `/health` and the OpenAI domain-verification route run on demand (`export const prerender = false`). Prerender the rest.
+- Keep the isolated `/mcp/muse` preview off the public site. Only `/mcp`, `/mcp/full`, `/mcp/openai`, `/mcp/claude`, `/mcp/muse`, `/health` and the OpenAI domain-verification route run on demand (`export const prerender = false`). Prerender the rest.
 - `siteUrl` in `site.config.ts` is the single source for canonical URLs, hreflang, the sitemap and `llms.txt`.
 - JavaScript is progressive enhancement only. Respect `prefers-reduced-motion`. For lazy-loaded UI, test a failed request followed by a successful retry without reloading.
 
