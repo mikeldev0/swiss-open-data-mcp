@@ -9,20 +9,7 @@ import { feedbackTool, findActionsTool, queryTool } from '@/mcp/names';
 import { connect, noUpstream } from '@test/helpers';
 
 // Review new actions explicitly, including provider terms and a working public input.
-const copyOnly = new Set([
-  'swiss_bitcoin_chf',
-  'swiss_crypto_quote',
-  'swiss_electricity_spot_price',
-  'swiss_exchange_rates',
-  'swiss_consumer_prices',
-  'swiss_policy_rate',
-  'swiss_river_latest',
-  'swiss_river_stations',
-  'swiss_species_count',
-  'swiss_seismic_events',
-  'swiss_transport_fare',
-  'swiss_zurich_toilets',
-]);
+const copyOnly = new Set(['swiss_bitcoin_chf', 'swiss_crypto_quote']);
 const ids = (markdown: string) =>
   Array.from(markdown.matchAll(/```json\n([\s\S]*?)\n```/g), ([, code]) => exampleId(code ?? ''));
 

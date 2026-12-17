@@ -117,6 +117,27 @@ example(
   'locations',
 );
 example(waste.tool, waste.input, 'openerz', 'waste_calendar');
+
+example(
+  'swiss_zurich_toilets',
+  { latitude: 47.378177, longitude: 8.540192, radius_m: 1000, limit: 2 },
+  'zurich',
+  'toilets_nearby',
+);
+example('swiss_river_stations', { query: 'Aare', limit: 2 }, 'rivers', 'stations');
+example('swiss_river_latest', { station: '2091' }, 'rivers', 'latest');
+example('swiss_species_count', { taxon_key: 212 }, 'gbif', 'species_count');
+example('swiss_electricity_spot_price', {}, 'energy-charts', 'spot_price');
+example('swiss_exchange_rates', { currency: 'EUR', months: 2 }, 'snb', 'exchange_rates');
+example('swiss_consumer_prices', { months: 2 }, 'snb', 'consumer_prices');
+example('swiss_policy_rate', {}, 'snb', 'policy_rate');
+example('swiss_seismic_events', { min_magnitude: 1, limit: 2 }, 'earthquakes', 'events');
+example(
+  'swiss_transport_fare',
+  { from: 'Zürich HB', to: 'Winterthur' },
+  'transport',
+  'fare_for_itinerary',
+);
 examples.set(findActionsTool, { profile: 'lite', params: findCompany });
 
 export const queryCompany = examples.get('lite:swiss_company_lookup')!.params;

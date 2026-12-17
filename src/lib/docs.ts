@@ -179,12 +179,12 @@ export const actionGroups = Object.entries(categoryLabels)
   }))
   .filter((group) => group.actions.length > 0);
 
-/** Prefer recorded arguments, then a worked example, then typed placeholders. */
+/** Prefer the runnable example so the page shows exactly what the run button executes. */
 function callArguments(doc: ActionDoc) {
   const example =
+    exampleById(doc.tool)?.params.arguments ??
     doc.recording?.input ??
-    actionGuidance[doc.tool]?.input ??
-    exampleById(doc.tool)?.params.arguments;
+    actionGuidance[doc.tool]?.input;
   if (example) return { args: example, template: false };
   const required = doc.params.filter((p) => p.required);
   const args = Object.fromEntries(required.map((p) => [p.name, `<${p.type}>`]));
