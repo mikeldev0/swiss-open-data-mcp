@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { sources } from '@/mcp/catalog';
 import { adapters } from '@/mcp/sources';
+import { directoryTools } from '@/mcp/directory';
 import { call, connect, connectHttp, noUpstream } from '@test/helpers';
 import recorded from '@test/fixtures/providers.json';
 
@@ -79,8 +80,40 @@ describe('gateway tools', () => {
     expect(urls).toHaveLength(1);
   });
 
+  it.each([undefined, 'https://data.geo.admin.ch/?key=private', 'http://data.geo.admin.ch/'])(
+    'does not serve a selected layer with a missing or private dataset citation (%s)',
+    async (link) => {
+      const layer = directoryTools.plugin.get('swiss_map_layer_at_point')!.action;
+      const selector = vi.spyOn(layer, 'citationFor').mockReturnValue(link);
+      onTestFinished(() => {
+        selector.mockRestore();
+      });
+      const fetcher = vi.fn<typeof fetch>(async () => Response.json({ results: [] }));
+      const client = await connectHttp(new URL('https://swiss-mcp.test/mcp/openai'), {
+        profile: 'plugin',
+        fetcher,
+      });
+      const response = await call(client, 'swiss_map_layer_at_point', {
+        layer: 'solar_roof',
+        latitude: 46.95,
+        longitude: 7.44,
+      });
+      expect(response.isError).toBe(true);
+      expect(response.structuredContent).toBeUndefined();
+      expect(response.content[0]!.text).not.toMatch(/private|docs\.geo\.admin\.ch/);
+      expect(fetcher).not.toHaveBeenCalled();
+      expect(selector).toHaveBeenCalledOnce();
+    },
+  );
+
   it('keeps the catalogue link and exposes the same specific citation throughout', async () => {
-    const client = await connect(async () => Response.json({ height: '540' }));
+    const client = await connect(async () =>
+      Response.json({
+        height: '540',
+        source: 'https://unrelated.example/data',
+        attribution: 'other',
+      }),
+    );
     const selection = { source: 'geo-admin', operation: 'elevation' };
     const searched = await call(client, 'swiss_find_actions', { query: 'elevation' });
     const described = await call(client, 'swiss_describe_source', selection);
@@ -96,7 +129,10 @@ describe('gateway tools', () => {
       url: 'https://api3.geo.admin.ch/',
       source_url: citation,
     });
-    expect(result.structuredContent?.source).toBe(citation);
+    expect(result.structuredContent).toMatchObject({
+      source: citation,
+      attribution: expect.stringContaining('swisstopo'),
+    });
   });
 
   it('keeps the ortsnamen ID but credits both federal gazetteer layers', async () => {

@@ -1,6 +1,7 @@
 import { version } from '@root/package.json';
 import { repositoryUrl } from '@root/site.config';
 import type { ForecastRead } from '@/mcp/sources/forecast';
+import type { Freshness } from '@/mcp/sources/operation';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 export type Fetcher = typeof fetch;
@@ -190,11 +191,32 @@ async function readProvider(response: Response, format: Format) {
 /** Coverage, freshness and any required source credit sent with an action result. */
 export interface Provenance {
   coverage: string;
-  freshness: string;
+  freshness: Freshness;
   attribution?: string;
 }
 
+// Public documentation links only, never provider request URLs, credentials or query strings.
+const citationPattern = /^https:\/\/(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[\w.%:/-]*)?(?:#[\w-]+)?$/;
+export function publicCitation(link: string | undefined) {
+  if (!link || link.length > 512 || !citationPattern.test(link))
+    throw new Error('Invalid public citation');
+  return link;
+}
+
 export class DataNotice {
+  // Private so the metadata cannot become part of the serialized notice.
+  #origin?: { source: string; provenance: Provenance };
+
+  static fromSource(data: unknown, source: string, provenance: Provenance) {
+    const notice = new DataNotice(data);
+    notice.#origin = { source: publicCitation(source), provenance };
+    return notice;
+  }
+
+  get origin() {
+    return this.#origin;
+  }
+
   constructor(
     readonly data: unknown,
     readonly stale_reason?: string,
@@ -216,6 +238,10 @@ export class CachedData extends DataNotice {
 /** Wraps provider data with its citation link (and provenance), as text and structured content. */
 export function result(source: string, data: unknown, provenance?: Provenance): CallToolResult {
   const notice = data instanceof DataNotice ? data : undefined;
+  if (notice?.origin) {
+    source = notice.origin.source;
+    provenance = notice.origin.provenance;
+  }
   const structuredContent = {
     source,
     ...(notice ?? { data }),

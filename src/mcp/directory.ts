@@ -61,8 +61,6 @@ const auditedEntries = new Map<string, Entry>([
     'swiss_weather_forecast',
     {
       title: 'Get an hourly forecast for a Swiss municipality',
-      attribution:
-        'Norwegian Meteorological Institute (MET Norway), Locationforecast 2.0 (CC BY 4.0: https://creativecommons.org/licenses/by/4.0/); municipality coordinates from the Federal Office of Topography swisstopo (https://docs.geo.admin.ch/access-data/search.html).',
     },
   ],
   [

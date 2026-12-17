@@ -5,7 +5,7 @@ import { providerTimeoutMs } from '@/mcp/http';
 import { hourlyForecast, selectHours } from '@/mcp/sources/forecast';
 import { findActions } from '@/mcp/discovery';
 import { call, connectHttp } from '@test/helpers';
-import { endpointPath, type Profile } from '@/mcp/names';
+import { endpointPath } from '@/mcp/names';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -45,22 +45,39 @@ const makeModel = (timeseries: ReturnType<typeof sample>[]) => ({
     timeseries,
   },
 });
-function open(profile: Profile | 'claude', fetcher: typeof fetch) {
+const profiles = ['lite', 'full', 'claude', 'plugin'] as const;
+type ForecastProfile = (typeof profiles)[number];
+
+function open(profile: ForecastProfile, fetcher: typeof fetch) {
   const cache = new ForecastCache(memoryCache(), fetcher);
-  const path = profile === 'claude' ? '/mcp/claude' : endpointPath[profile];
+  const path = { ...endpointPath, plugin: '/mcp/openai', claude: '/mcp/claude' }[profile];
   return connectHttp(new URL(path, 'https://swiss-mcp.test'), {
     profile,
     fetcher,
     forecast: cache.read.bind(cache),
   });
 }
+function forecastCall(
+  client: Awaited<ReturnType<typeof open>>,
+  profile: ForecastProfile,
+  params: Record<string, unknown>,
+) {
+  return profile === 'lite'
+    ? call(client, 'swiss_query_source', {
+        source: 'met-norway',
+        operation: 'hourly_forecast',
+        params,
+      })
+    : call(client, 'swiss_weather_forecast', params);
+}
+
 it('finds forecast rather than an observation for a future Swiss weather question', () => {
   expect(findActions('¿Qué tiempo hará mañana en Zürich a las 18?', 1)[0]?.tool).toBe(
     'swiss_weather_forecast',
   );
   expect(findActions('current weather at station BER', 1)[0]?.tool).toBe('swiss_weather_now');
 });
-it.each(['lite', 'full', 'claude'] as const)(
+it.each(profiles)(
   'reports exact local hours and units through %s Streamable HTTP',
   async (profile) => {
     vi.setSystemTime(new Date('2026-10-24T21:00:00Z'));
@@ -72,19 +89,16 @@ it.each(['lite', 'full', 'claude'] as const)(
       );
     });
     const client = await open(profile, upstream);
-    const ask = (hour: number, end_hour?: number) => {
-      const params = { locality: 'Zürich', date: '2026-10-25', hour, end_hour };
-      return profile !== 'lite'
-        ? call(client, 'swiss_weather_forecast', params)
-        : call(client, 'swiss_query_source', {
-            source: 'met-norway',
-            operation: 'hourly_forecast',
-            params,
-          });
-    };
+    const ask = (hour: number, end_hour?: number) =>
+      forecastCall(client, profile, { locality: 'Zürich', date: '2026-10-25', hour, end_hour });
     expect((await ask(3, 2)).isError).toBe(true);
     expect(upstream).not.toHaveBeenCalled();
     const range = await ask(1, 3);
+    expect(range.structuredContent).toMatchObject({
+      source: 'https://api.met.no/weatherapi/locationforecast/2.0/documentation',
+      attribution: expect.stringMatching(/MET Norway.*CC BY 4\.0.*swisstopo.*docs\.geo\.admin\.ch/),
+    });
+    expect(JSON.parse(range.content[0]!.text)).toEqual(range.structuredContent);
     expect(range.structuredContent?.data).toMatchObject({
       status: 'forecast',
       hour: 1,
@@ -164,26 +178,39 @@ it('accepts a full day and rejects malformed final hours', () => {
   }
 });
 
-it('does not send an ambiguous or unknown locality to MET', async () => {
-  const fetcher = vi.fn<typeof fetch>(async () =>
-    Response.json({
-      results: [
-        { attrs: { ...place.attrs, label: '<b>Rüti (ZH)</b>' } },
-        { attrs: { ...place.attrs, label: '<b>Rüti (GL)</b>' } },
-      ],
-    }),
-  );
-  const client = await open('full', fetcher);
-  expect(
-    (await call(client, 'swiss_weather_forecast', { locality: 'Rüti', hour: 18 })).structuredContent
-      ?.data,
-  ).toEqual({ status: 'choose_locality', options: ['Rüti (ZH)', 'Rüti (GL)'] });
-  expect(fetcher).toHaveBeenCalledTimes(1);
-  fetcher.mockResolvedValueOnce(Response.json({ results: [] }));
-  const unknown = await call(client, 'swiss_weather_forecast', { locality: 'Unknown', hour: 18 });
-  expect(unknown.structuredContent?.data).toEqual({ status: 'choose_locality', options: [] });
-  expect(fetcher).toHaveBeenCalledTimes(2);
-});
+it.each(profiles)(
+  'credits only the geocoder for ambiguous or unknown localities on %s',
+  async (profile) => {
+    const fetcher = vi.fn<typeof fetch>(async () =>
+      Response.json({
+        results: [
+          { attrs: { ...place.attrs, label: '<b>Rüti (ZH)</b>' } },
+          { attrs: { ...place.attrs, label: '<b>Rüti (GL)</b>' } },
+        ],
+      }),
+    );
+    const client = await open(profile, fetcher);
+    const ask = (locality: string) => forecastCall(client, profile, { locality, hour: 18 });
+    const ambiguous = await ask('Rüti');
+    expect(ambiguous.structuredContent).toEqual({
+      coverage: 'Swiss municipalities',
+      source: 'https://docs.geo.admin.ch/access-data/search.html',
+      freshness: 'published',
+      attribution: expect.stringContaining('swisstopo'),
+      data: { status: 'choose_locality', options: ['Rüti (ZH)', 'Rüti (GL)'] },
+    });
+    expect(ambiguous.content[0]!.text).not.toMatch(/MET Norway|api\.met\.no/);
+    expect(JSON.parse(ambiguous.content[0]!.text)).toEqual(ambiguous.structuredContent);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    fetcher.mockResolvedValueOnce(Response.json({ results: [] }));
+    const unknown = await ask('Unknown');
+    expect(unknown.structuredContent).toEqual({
+      ...ambiguous.structuredContent,
+      data: { status: 'choose_locality', options: [] },
+    });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  },
+);
 it('honours the longer Expires and revalidates using the original Last-Modified, never a personal identifier', async () => {
   const start = Date.UTC(2026, 0, 1);
   vi.setSystemTime(start);

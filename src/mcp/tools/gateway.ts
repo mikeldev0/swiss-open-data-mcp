@@ -2,7 +2,7 @@ import { ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { McpError, type CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { sources } from '@/mcp/catalog';
-import { result, toolError } from '@/mcp/http';
+import { publicCitation, result, toolError } from '@/mcp/http';
 import type { Registry } from '@/mcp/server';
 import { term } from '@/mcp/schema';
 import { findActions, findSources } from '@/mcp/discovery';
@@ -25,12 +25,12 @@ const sourceCategory = z.enum([...new Set(sources.map((s) => s.category))]);
 const operationName = z.string().regex(/^[a-z_]{1,40}$/);
 
 function citation(action: Action, params?: Record<string, unknown>) {
-  return (
-    (params && action.citationFor?.(params)) ??
-    action.citation ??
-    sourcesById.get(action.source)?.url ??
-    catalogue
-  );
+  // A selected dataset must not silently fall back to a different catalogue source.
+  const link =
+    params && action.citationFor
+      ? action.citationFor(params)
+      : (action.citation ?? sourcesById.get(action.source)?.url);
+  return publicCitation(link);
 }
 
 /** Each source with its operation schemas, sent only when a client asks for that source. */
@@ -94,16 +94,28 @@ function registerResources({ server }: Registry): void {
   );
 }
 
-async function runAction(action: Action, api: Registry['api'], params: Record<string, unknown>) {
-  const data = await action.run(api, params);
-  const { coverage, freshness, attribution: credit } = action;
-  const attribution = typeof credit === 'function' ? credit(params) : credit;
+type OnFailure = (error: unknown, source: string) => CallToolResult;
+
+async function runAction(
+  action: Action,
+  api: Registry['api'],
+  params: Record<string, unknown>,
+  onFailure?: OnFailure,
+) {
   const source = citation(action, params);
-  return result(source, data, {
-    coverage,
-    freshness,
-    ...(attribution && { attribution }),
-  });
+  try {
+    const data = await action.run(api, params);
+    const { coverage, freshness, attribution: credit } = action;
+    const attribution = typeof credit === 'function' ? credit(params) : credit;
+    return result(source, data, {
+      coverage,
+      freshness,
+      ...(attribution && { attribution }),
+    });
+  } catch (error) {
+    if (!onFailure) throw error;
+    return onFailure(error, source);
+  }
 }
 
 /** How to call an action on this profile: its own tool, or the gateway with source and operation. */
@@ -121,14 +133,11 @@ function howToCall(action: Action, profile: Profile) {
 export function registerAction(
   { tool, api }: Registry,
   action: Action,
-  onFailure?: (error: unknown, source: string) => CallToolResult,
+  onFailure?: OnFailure,
 ): void {
-  tool(action.tool, action.description, action.input.shape, (params) => {
-    const response = runAction(action, api, params);
-    return onFailure
-      ? response.catch((error: unknown) => onFailure(error, citation(action, params)))
-      : response;
-  });
+  tool(action.tool, action.description, action.input.shape, (params) =>
+    runAction(action, api, params, onFailure),
+  );
 }
 
 /** Action search: short cards first, schemas only when the agent picks one. */
@@ -167,9 +176,10 @@ export function registerGateway(registry: Registry): void {
     async (filters) =>
       result(
         catalogue,
-        findSources(filters).map(({ id, name, category, status, tools, operations }) => ({
+        findSources(filters).map(({ id, name, url, category, status, tools, operations }) => ({
           id,
           name,
+          url: publicCitation(url),
           category,
           status,
           ...(tools && { tools }),

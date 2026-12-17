@@ -62,7 +62,8 @@ describe('source discovery through the registered MCP tool', () => {
     expect(live.map((source) => source.status)).toEqual(Array(5).fill('live'));
     expect(await find({ query: 'data' })).toHaveLength(5);
     expect((await find({ query: 'data', browse: true })).length).toBeGreaterThan(5);
-    expect(await find({ browse: true })).toHaveLength(sources.length);
+    const all = await find({ browse: true });
+    expect(all).toMatchObject(sources.map(({ id, url }) => ({ id, url })));
     const group = await find({ category: 'nature', live_only: true, browse: true });
     expect(group.map((s) => s.id)).toEqual(
       sources.filter((s) => s.category === 'nature' && s.status === 'live').map((s) => s.id),
