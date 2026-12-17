@@ -7,7 +7,7 @@ import recorded from '@test/fixtures/providers.json';
 
 const host = 'https://swiss-open-data-preview.example.workers.dev';
 const publicHost = 'https://swissdatamcp.ch';
-const expected = [
+const shared = [
   'alemannic_wikipedia',
   'avalanche_bulletin',
   'basel_dog_areas',
@@ -35,6 +35,13 @@ const expected = [
   'zurich_toilets',
   'zurich_waste_calendar',
 ].map((action) => `swiss_${action}`);
+const previewOnly = [
+  'swiss_electricity_spot_price',
+  'swiss_emsc_seismic_events',
+  'swiss_river_stations',
+  'swiss_station_events',
+];
+const expected = [...shared, ...previewOnly].toSorted();
 
 it('keeps approval baselines even with the flag on the public host and allows per-profile reversion in preview', () => {
   for (const profile of ['claude', 'plugin'] as const) {
@@ -42,6 +49,14 @@ it('keeps approval baselines even with the flag on the public host and allows pe
       profile,
     );
     expect(directoryProfileForRequest(profile, host, {})).toBe(profile);
+    expect(directoryProfileForRequest(profile, host, { MCP_DIRECTORY_PREVIEW: 'true' })).toBe(
+      profile,
+    );
+    expect(
+      directoryProfileForRequest(profile, host.replace('https:', 'http:'), {
+        MCP_DIRECTORY_PREVIEW: 'both',
+      }),
+    ).toBe(profile);
     expect(directoryProfileForRequest(profile, host, { MCP_DIRECTORY_PREVIEW: profile })).toBe(
       `${profile}-preview`,
     );
@@ -66,7 +81,7 @@ function expectPreviewDiscovery(tools: Tool[], platform: 'plugin' | 'claude') {
       title: expect.stringMatching(/\S+\s+\S+/),
       readOnlyHint: true,
       destructiveHint: false,
-      openWorldHint: true,
+      openWorldHint: tool.name !== 'swiss_river_stations',
     });
     expect(tool.inputSchema.additionalProperties).toBe(false);
     expect(tool.inputSchema.properties).not.toHaveProperty('telemetry');
@@ -112,26 +127,32 @@ it.each(['plugin', 'claude'] as const)(
 );
 
 it.each(['plugin', 'claude'] as const)(
-  'keeps unreviewed water, fare and finance actions out of the %s directories',
+  'keeps the %s allowlist intact and rejects direct calls to withheld tools',
   async (platform) => {
     const path = platform === 'plugin' ? '/mcp/openai' : '/mcp/claude';
     const withheld = [
-      'swiss_river_stations',
+      'swiss_river_latest',
       'swiss_crypto_quote',
       'swiss_transport_fare',
       'swiss_catalog_search',
     ];
     const fetcher = vi.fn(noUpstream);
     const enabled = { MCP_DIRECTORY_PREVIEW: 'both' };
-    for (const [origin, count] of [
-      [publicHost, platform === 'plugin' ? 26 : 27],
-      [host, 26],
+    const approved = [...shared, 'swiss_weather_forecast']
+      .filter((name) => platform === 'claude' || name !== 'swiss_zurich_toilets')
+      .toSorted();
+    for (const [origin, env, names] of [
+      [publicHost, enabled, approved],
+      [host, {}, approved],
+      [host, enabled, expected],
     ] as const) {
       const url = new URL(path, origin);
-      const profile = directoryProfileForRequest(platform, url.href, enabled);
+      const profile = directoryProfileForRequest(platform, url.href, env);
       const client = await connectHttp(url, { profile, fetcher });
-      expect((await client.listTools()).tools).toHaveLength(count);
-      for (const name of withheld) {
+      const { tools } = await client.listTools();
+      expect(tools.map(({ name }) => name).toSorted()).toEqual(names);
+      const excluded = profile === platform ? [...withheld, ...previewOnly] : withheld;
+      for (const name of excluded) {
         const unavailable = await call(client, name, {});
         expect(unavailable.isError).toBe(true);
         expect(unavailable.content[0]?.text).toContain('not found');
@@ -144,7 +165,11 @@ it.each(['plugin', 'claude'] as const)(
       profile: 'full',
       fetcher: async () => new Response(body),
     });
-    const fullTools = (await full.listTools()).tools.map(({ name }) => name);
+    const { tools } = await full.listTools();
+    expect(
+      tools.find(({ name }) => name === 'swiss_river_stations')?.annotations?.openWorldHint,
+    ).toBe(true);
+    const fullTools = tools.map(({ name }) => name);
     expect(fullTools).toEqual(expect.arrayContaining(withheld));
     const river = await call(full, 'swiss_river_stations', args);
     expect(river.isError).toBeFalsy();

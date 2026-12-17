@@ -1,6 +1,6 @@
 # Public-stop transport for the directories
 
-Only departures and connections. Both accept exact, published seven-digit Swiss passenger-stop
+Only departures and connections in production. Both accept exact, published seven-digit Swiss passenger-stop
 IDs; for example, Zürich HB is `8503000` and Winterthur is `8506000`. Resolve IDs from the
 [official public stop list](https://opendata.swiss/en/dataset/haltestellen-des-offentlichen-verkehrs)
 and do not guess. There is deliberately no directory name, address, coordinate or waypoint search,
@@ -39,3 +39,24 @@ two uses of the request:
 - Public statistics list station board and connection queries as submitted, without linking
   them to callers. The lists are deleted after 35 days. Stop IDs and times can still reveal
   a planned journey.
+
+## Isolated station-board preview
+
+The opt-in directory preview adds one action, `swiss_station_events`, for a scheduled
+arrival or departure board at a verified public stop. The live directory profiles, Lite and
+Full do not change. The preview takes an exact published `id`, a `type` of `arrival` or
+`departure`, and optionally a local Swiss `datetime` or a bounded `limit`. It does not
+accept names, coordinates, cancelled-journey or other filters. A synthetic preview example is
+`{"id":"8503000","type":"arrival","limit":3}`.
+
+The same stop verification, source credits and
+[provider privacy terms](https://transport.opendata.ch/privacy.html) apply to the preview.
+The timetable provider receives only the verified ID and timetable parameters. Its public
+query lists can include queries for arrival boards; stop IDs and times can still reveal a
+planned journey.
+
+Before promotion: disclose this usage to preview testers, check both upstreams from Cloudflare
+using public test cases, and verify in the native platform clients that scheduled and predicted
+times are distinguishable, empty boards are valid results and failures cite the right source.
+Only then update the live allowlists, platform manifests and privacy notices, and submit for
+platform review. The preview is not a review submission or a public release.

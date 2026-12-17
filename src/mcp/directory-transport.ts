@@ -52,8 +52,37 @@ async function requirePublicStops(api: Api, ids: string[]) {
   }
 }
 
+const arrivalsAndDepartures = stopOperations.station_events;
 const departures = stopOperations.departures;
 const connections = tripOperations.connections;
+
+/** Candidate only: the production transport map below does not include this action. */
+export const directoryStationEvents = {
+  title: 'Get arrivals or departures by Swiss public stop ID',
+  action: {
+    ...operation(
+      {
+        tool: arrivalsAndDepartures.tool,
+        coverage: arrivalsAndDepartures.coverage,
+        freshness: arrivalsAndDepartures.freshness,
+        description:
+          'Get scheduled arrivals or departures and any reported predictions for one verified Swiss public stop ID. No free-text station search.',
+        citation: source,
+        attribution,
+      },
+      {
+        id: publicStopId,
+        ...arrivalsAndDepartures.input.pick({ type: true, datetime: true, limit: true }).shape,
+      },
+      async (api, { id, ...args }) => {
+        await requirePublicStops(api, [id]);
+        return arrivalsAndDepartures.run(api, { ...args, id });
+      },
+    ),
+    source: 'transport',
+    operation: 'station_events',
+  },
+};
 
 /** Directory variants verify public stops before forwarding identifiers to the timetable API. */
 export const directoryTransport = new Map<string, { title: string; action: Action }>([

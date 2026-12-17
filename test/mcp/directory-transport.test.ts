@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
-import type { DirectoryProfile } from '@/mcp/directory';
-import { call, connectHttp } from '@test/helpers';
+import { directoryProfileForRequest, type DirectoryProfile } from '@/mcp/directory';
+import { call, connectHttp, noUpstream } from '@test/helpers';
 
 const zurich = { id: '8503000', name: 'Zürich HB' };
 const winterthur = { id: '8506000', name: 'Winterthur' };
@@ -123,3 +123,149 @@ it.each([
     `${registryUrl}/8503000,8506000?returnGeometry=false&lang=en`,
   ]);
 });
+
+const previewHost = 'https://swiss-open-data-preview.example.workers.dev';
+const eventsTool = 'swiss_station_events';
+const eventTime = '2026-12-17T14:01:00+0100';
+const prediction = '2026-12-17T14:03:00+0100';
+const timeQuery = '2026-12-17 14:00';
+
+function stationEventsClient(
+  fetcher: typeof fetch,
+  platform: 'plugin' | 'claude',
+  origin = previewHost,
+  enablePreview = true,
+) {
+  const url = new URL(platform === 'plugin' ? '/mcp/openai' : '/mcp/claude', origin);
+  const env = enablePreview ? { MCP_DIRECTORY_PREVIEW: platform } : {};
+  const profile = directoryProfileForRequest(platform, url.href, env);
+  return connectHttp(url, { profile, fetcher });
+}
+
+it.each([
+  { platform: 'plugin', type: 'departure', expectedPrediction: prediction },
+  { platform: 'claude', type: 'arrival', expectedPrediction: null },
+] as const)(
+  'uses only a verified public stop ID for $type on the $platform preview',
+  async (scenario) => {
+    const { platform, type, expectedPrediction } = scenario;
+    const entry = {
+      to: winterthur.name,
+      stop: {
+        station: zurich,
+        departure: eventTime,
+        prognosis: { arrival: prediction, departure: prediction },
+      },
+    };
+    const fetcher = vi
+      .fn(noUpstream)
+      .mockResolvedValueOnce(Response.json({ feature: stopFeature(zurich.id) }))
+      .mockResolvedValueOnce(Response.json({ station: zurich, stationboard: [entry, entry] }));
+    const client = await stationEventsClient(fetcher, platform);
+    const { tools } = await client.listTools();
+    const definition = tools.find(({ name }) => name === eventsTool);
+    expect(definition).toMatchObject({
+      annotations: {
+        title: 'Get arrivals or departures by Swiss public stop ID',
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+      inputSchema: {
+        additionalProperties: false,
+        required: ['id', 'type'],
+        properties: {
+          id: { type: 'string', pattern: '^85\\d{5}$' },
+          type: { enum: ['departure', 'arrival'] },
+          limit: { minimum: 1, maximum: 10 },
+        },
+      },
+    });
+    const result = await call(client, eventsTool, {
+      id: zurich.id,
+      type,
+      datetime: timeQuery,
+      limit: 1,
+    });
+    expect(result.structuredContent).toMatchObject({
+      source: 'https://transport.opendata.ch/docs.html#source',
+      attribution: expect.stringMatching(/opentransportdata\.swiss.*Federal Office of Transport/),
+      freshness: 'live',
+      data: {
+        station: zurich,
+        type,
+        events: [{ time: eventTime, predicted_time: expectedPrediction }],
+      },
+    });
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      `${registryUrl}/8503000?returnGeometry=false&lang=en`,
+      `https://transport.opendata.ch/v1/stationboard?id=8503000&type=${type}&limit=1&datetime=2026-12-17+14%3A00`,
+    ]);
+  },
+);
+
+it.each([
+  { station: 'Zürich HB', type: 'arrival' },
+  { id: 'Zürich HB', type: 'arrival' },
+  { id: '47.3,8.5', type: 'arrival' },
+  { id: zurich.id, type: 'arrival', latitude: 47.3, longitude: 8.5 },
+  { id: zurich.id },
+  { id: zurich.id, type: 'arrival', datetime: '2026-02-31 14:00' },
+  { id: zurich.id, type: 'arrival', limit: 11 },
+])('rejects invalid station-board input before either provider request: %j', async (args) => {
+  const fetcher = vi.fn(noUpstream);
+  const client = await stationEventsClient(fetcher, 'plugin');
+  expect((await call(client, eventsTool, args)).isError).toBe(true);
+  expect(fetcher).not.toHaveBeenCalled();
+});
+
+it('does not request a timetable for an ID that fails public passenger-stop verification', async () => {
+  const fetcher = vi
+    .fn(noUpstream)
+    .mockResolvedValueOnce(Response.json({ feature: stopFeature(zurich.id, 'Bedienpunkt') }));
+  const client = await stationEventsClient(fetcher, 'claude');
+  const result = await call(client, eventsTool, { id: zurich.id, type: 'arrival' });
+  expect(result.isError).toBe(true);
+  expect(result.content[0]?.text).toContain(stopDataset);
+  expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+    `${registryUrl}/8503000?returnGeometry=false&lang=en`,
+  ]);
+});
+
+it('keeps an empty station board distinct from a failed timetable request', async () => {
+  const passengerStop = { feature: stopFeature(zurich.id) };
+  const fetcher = vi
+    .fn(noUpstream)
+    .mockResolvedValueOnce(Response.json(passengerStop))
+    .mockResolvedValueOnce(Response.json({ station: zurich, stationboard: [] }))
+    .mockResolvedValueOnce(Response.json(passengerStop))
+    .mockResolvedValueOnce(new Response(null, { status: 429 }));
+  const client = await stationEventsClient(fetcher, 'plugin');
+  const args = { id: zurich.id, type: 'arrival' };
+  const empty = await call(client, eventsTool, args);
+  expect(empty.isError).toBeFalsy();
+  expect(empty.structuredContent?.data).toEqual({ station: zurich, type: 'arrival', events: [] });
+  const unavailable = await call(client, eventsTool, args);
+  expect(unavailable.isError).toBe(true);
+  expect(unavailable.content[0]?.text).toContain('Provider HTTP 429');
+  expect(unavailable.content[0]?.text).toContain('https://transport.opendata.ch/docs.html#source');
+  expect(fetcher).toHaveBeenCalledTimes(4);
+});
+
+it.each(['plugin', 'claude'] as const)(
+  'keeps the station board unlisted and unavailable outside the opted-in %s preview',
+  async (platform) => {
+    const fetcher = vi.fn(noUpstream);
+    const publicClient = await stationEventsClient(fetcher, platform, 'https://swissdatamcp.ch');
+    const disabledPreview = await stationEventsClient(fetcher, platform, previewHost, false);
+    for (const client of [publicClient, disabledPreview]) {
+      const { tools } = await client.listTools();
+      expect(tools.map(({ name }) => name)).not.toContain(eventsTool);
+      const result = await call(client, eventsTool, { id: zurich.id, type: 'arrival' });
+      expect(result.isError).toBe(true);
+      expect(result.content[0]?.text).toContain('not found');
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+  },
+);

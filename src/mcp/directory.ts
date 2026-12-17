@@ -1,7 +1,10 @@
 import { listedActions, type Action } from '@/mcp/sources';
 import type { Operation } from '@/mcp/sources/operation';
 import { directoryPointLayerOperation } from '@/mcp/sources/point-layer';
-import { directoryTransport } from '@/mcp/directory-transport';
+import { directoryEmsc } from '@/mcp/sources/emsc';
+import { directoryRiverStations } from '@/mcp/directory-river-stations';
+import { directorySpotPrice } from '@/mcp/directory-spot-price';
+import { directoryStationEvents, directoryTransport } from '@/mcp/directory-transport';
 import { directoryZurichWaste } from '@/mcp/directory-zurich-waste';
 
 type DirectoryPlatform = 'plugin' | 'claude';
@@ -186,8 +189,17 @@ const candidateEntries = new Map<string, Entry>(
   [...expandedEntries].filter(([tool]) => tool !== 'swiss_weather_forecast'),
 );
 
+candidateEntries.set(directoryStationEvents.action.tool, {
+  title: directoryStationEvents.title,
+  variant: directoryStationEvents.action,
+});
+candidateEntries.set(directorySpotPrice.tool, {
+  title: "Get today's Swiss day-ahead electricity prices",
+  variant: directorySpotPrice,
+});
+
 function reviewedActions(entries: ReadonlyMap<string, Entry>) {
-  const tools = new Map<string, { title: string; action: Action }>();
+  const tools = new Map<string, { title: string; action: Action; openWorldHint?: boolean }>();
   for (const action of listedActions.full) {
     const entry = entries.get(action.tool);
     if (!entry || tools.has(action.tool)) continue;
@@ -199,8 +211,15 @@ function reviewedActions(entries: ReadonlyMap<string, Entry>) {
   return tools;
 }
 
-/** Directory clients only see explicitly reviewed Full actions; never the gateway or feedback. */
 const candidateTools = reviewedActions(candidateEntries);
+// These preview sources must not inherit Full's SED or Existenz metadata.
+candidateTools.set(directoryEmsc.action.tool, directoryEmsc);
+candidateTools.set(directoryRiverStations.tool, {
+  title: 'Search published Swiss gauging stations',
+  action: { ...directoryRiverStations, source: 'foen', operation: 'stations' },
+  openWorldHint: false,
+});
+
 // Zürich toilets timed out again in production on 2026-12-16; keep the existing
 // Claude scope with its labelled stale fallback, but do not add it to OpenAI
 // until representative live calls succeed consistently.
