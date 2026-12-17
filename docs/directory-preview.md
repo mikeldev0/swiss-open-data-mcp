@@ -2,7 +2,20 @@
 
 > This proposal predates [the directory expansion](directory-expansion.md). Its baselines and candidate lists are historical; see [the profile registry](../src/mcp/directory.ts) for the current tool sets. It is not a record of deployment or publication.
 
-## Candidate
+## Isolated candidates (2026-12-17)
+
+The two opt-in previews start from the [expanded Claude server profile](directory-expansion.md)
+without MET forecasts. Only those previews add [station boards](directory-public-transit.md),
+[EMSC events](directory-emsc.md), [Swiss day-ahead prices](directory-spot-price.md)
+and the [dated FOEN station index](directory-river-stations.md). These are not additions
+to the public profiles or submissions to the directories.
+
+The hostname and flag are profile selectors, **not access controls**. Use fixtures until
+an access-protected test is separately approved. Before live calls, disclose the public
+station-query lists to testers and isolate the Energy-Charts budget as described above.
+Do not run live price checks on a multi-instance Worker without quota coordination.
+
+## Historical candidate
 
 Both platforms can exercise the same candidate on a separate Worker. The production baselines remain 17 and five. The preview retains 16 shared operations from the Claude baseline and adds seven. The forecast remains evaluated but is not registered in either preview until the technical conditions below are verified. The project operator has already given separate human acceptance of MET Norway's terms. Zürich toilets is intermittent: it has returned genuine published records and definitively returned an upstream timeout. A timeout without an eligible cached publication returns an error linked to the official dataset. A timeout fallback is not proof of a healthy provider: retain its `stale_reason`, retrieval time and age, and offer the [city toilet map](https://www.stadt-zuerich.ch/zueriwc). Never imply live opening status. Test it in the final submission's target environment. If valid calls consistently fail, leave it out of that release instead of masking the failure.
 
