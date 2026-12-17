@@ -15,7 +15,9 @@ Nutze pro App nur eine Verbindung. Ist Swiss Open Data MCP bereits verbunden, pr
 
 ### Claude
 
-Öffne [Swiss Open Data MCP im Claude-Verzeichnis]({claudeListing}), prüfe die Tools und wähle **Verbinden** oder **Installieren**. Dein Team muss den Connector eventuell zuerst freigeben. Für das Terminal siehe [Claude Code](#claude-code).
+Öffne den [Community-Connector Swiss Open Data MCP]({claudeListing}) in Claude. Prüfe die Tools und wähle **Verbinden** oder **Installieren**. Dein Team muss den Connector eventuell zuerst freigeben. Du brauchst weder Prompt noch URL.
+
+Ist der Eintrag nicht verfügbar und erlaubt dein Arbeitsbereich eigene Connectors, füge stattdessen `{claudeUrl}` manuell hinzu. Für das Terminal siehe [Claude Code](#claude-code).
 
 **Verzeichnis ({directoryCheck}):** der öffentliche Eintrag zeigte {claudeListed} Tools. Der Server unter `{claudeUrl}` meldet {claudeTools} Lesetools. Im Chat können es weniger sein.
 

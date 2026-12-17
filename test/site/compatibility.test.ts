@@ -17,6 +17,10 @@ describe.each(locales)('installer compatibility (%s)', (locale) => {
     expect(html).toContain('data-copy="http-prompt"');
     expect(html).toContain(text.copyHttpPrompt);
     expect(html).toContain('id="http-prompt"');
+    const listing = 'href="https://claude.ai/directory/connectors/swiss-open-data-mcp"';
+    expect(html.split(listing)).toHaveLength(2);
+    expect(html.indexOf(listing)).toBeLessThan(html.indexOf('id="agent-claude-code"'));
+    expect(html).toContain(text.connectClaude);
     expect(html).toContain(text.compatibilityH);
     for (const section of ['claude', 'chatgpt', 'meta-muse']) {
       expect(html).toContain(`href="${localePath(locale, '/docs/install/')}#${section}"`);

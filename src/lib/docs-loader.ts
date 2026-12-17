@@ -1,5 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import type { Loader, LoaderContext } from 'astro/loaders';
+import { claudeListing } from '@root/site.config';
 import { maxRequestBytes } from '@/mcp/handler';
 import { maxProviderBytes, maxResultChars, providerTimeoutMs } from '@/mcp/http';
 import { endpointPath } from '@/mcp/names';
@@ -95,7 +96,7 @@ async function facts(
     chatApps: agents.filter(isChatApp).map(guide).join('\n\n'),
     claudeUrl: new URL('/mcp/claude', site).href,
     chatgptUrl: new URL('/mcp/openai', site).href,
-    claudeListing: 'https://claude.ai/directory/connectors/swiss-open-data-mcp',
+    claudeListing,
     chatgptSetup:
       'https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt',
     // Store reviews are dated observations, not live tool counts.

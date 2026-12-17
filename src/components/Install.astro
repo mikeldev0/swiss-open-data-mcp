@@ -1,4 +1,5 @@
 ---
+import { claudeListing } from '@root/site.config';
 import type { Locale } from '@/i18n/locales';
 import type { Messages } from '@/i18n/messages';
 import LucideIcon from '@/icons/LucideIcon.astro';
@@ -32,6 +33,10 @@ const groups: [string, Agent[]][] = [
 <style is:inline set:html={`${switching}{display:none}`}></style>
 
 <div class="install">
+  <a class="claude-link" href={claudeListing}>
+    {text.connectClaude}
+    <LucideIcon name="arrow-up-right" />
+  </a>
   <fieldset class="agents">
     <legend>{text.chooseH}</legend>
     <details class="picker">
@@ -147,6 +152,23 @@ const groups: [string, Agent[]][] = [
 </div>
 
 <style>
+  .claude-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 560px) {
+    .claude-link {
+      margin-bottom: 16px;
+      padding-inline: 0;
+    }
+  }
+
   .http-access {
     border-top: 1px solid var(--line);
     scroll-margin-top: 88px;

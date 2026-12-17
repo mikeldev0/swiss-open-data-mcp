@@ -15,7 +15,9 @@ Utilisez une seule connexion par application. Si Swiss Open Data MCP est déjà 
 
 ### Claude
 
-Ouvrez [Swiss Open Data MCP dans le répertoire de Claude]({claudeListing}), vérifiez les outils et choisissez **Connecter** ou **Installer**. Votre équipe devra peut-être d’abord autoriser le connecteur. Pour le terminal, consultez [Claude Code](#claude-code).
+Ouvrez le [connecteur communautaire Swiss Open Data MCP]({claudeListing}) dans Claude. Vérifiez les outils et choisissez **Connecter** ou **Installer**. Votre équipe devra peut-être d’abord autoriser le connecteur. Aucun prompt ni aucune URL à coller.
+
+Si la fiche est inaccessible et que votre espace de travail autorise les connecteurs personnalisés, ajoutez plutôt `{claudeUrl}` manuellement. Pour le terminal, consultez [Claude Code](#claude-code).
 
 **Répertoire ({directoryCheck}) :** la fiche publique affichait {claudeListed} outils. Le serveur `{claudeUrl}` annonce {claudeTools} outils en lecture seule, mais votre chat peut en afficher moins.
 
