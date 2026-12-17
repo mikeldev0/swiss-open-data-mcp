@@ -14,7 +14,7 @@ const gazetteerCredit = [
   'The layer is not identified per result.',
 ].join(' ');
 
-function searchCredit({ kind }: Record<string, unknown>): string {
+function searchCredit(kind: keyof typeof origins): string {
   if (kind === 'place_names') return gazetteerCredit;
   if (kind === 'addresses')
     return `Official directory of building addresses: ${swisstopo} (https://www.swisstopo.admin.ch/en/official-directory-of-building-addresses)`;
@@ -83,7 +83,7 @@ export const places = {
       {
         tool: 'swiss_geo_search',
         citation: geoSearchDocs,
-        attribution: searchCredit,
+        attributionFor: ({ kind }) => searchCredit(kind),
         description:
           'Search Swiss municipalities (localities), postal localities (postal_codes) or building addresses, without personal lookups.',
         coverage: 'Switzerland',
@@ -101,9 +101,7 @@ export const places = {
         bbox_lv95: searchBounds.optional(),
         limit: resultLimit,
       },
-      async (api, { query, kind, limit, language, bbox_lv95 }) => {
-        return searchLocations(api, { query, kind, limit, language, bbox_lv95 });
-      },
+      searchLocations,
     ),
     elevation: operation(
       {

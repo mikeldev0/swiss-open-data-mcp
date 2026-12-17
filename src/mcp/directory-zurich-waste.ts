@@ -49,7 +49,7 @@ async function calendarDays(api: Api, kind: Calendar, year: string, zip: string)
   }
 }
 
-/** Candidate only: not registered until the directory approval and disclosures are updated. */
+/** Directory clients use only the City of Zürich calendar, not the broader OpenERZ feed. */
 export const directoryZurichWaste: { title: string; action: Action } = {
   title: 'Find published Zürich waste collections',
   action: {
@@ -60,7 +60,7 @@ export const directoryZurichWaste: { title: string; action: Action } = {
           'Find scheduled household waste, paper, cardboard or organic collections for one City of Zürich postcode and waste type. Dates must fall in one calendar year.',
         coverage: 'City of Zürich, postcodes in the selected household waste calendar only',
         freshness: 'published',
-        citationFor: ({ waste_type }) => dataset(calendarType.parse(waste_type)),
+        citationFor: ({ waste_type }) => dataset(waste_type),
         attribution:
           'City of Zürich, Entsorgung + Recycling Zürich (ERZ), published waste collection calendar (CC0: https://creativecommons.org/publicdomain/zero/1.0/).',
       },

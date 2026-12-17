@@ -5,6 +5,12 @@ import recorded from '@test/fixtures/providers.json';
 const downloaded = '2026-12-16T03:04:05.000Z';
 const cases = [
   {
+    tool: 'swiss_geo_search',
+    args: { query: 'Bern' },
+    body: '{"results":[]}',
+    credit: 'swissBOUNDARIES3D (municipalities)',
+  },
+  {
     tool: 'swiss_parliament_search',
     args: { business_number: '19.050' },
     body: '{"d":[]}',

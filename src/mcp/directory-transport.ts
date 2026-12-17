@@ -64,7 +64,9 @@ export const directoryTransport = new Map<string, { title: string; action: Actio
       action: {
         ...operation(
           {
-            ...departures,
+            tool: departures.tool,
+            coverage: departures.coverage,
+            freshness: departures.freshness,
             description:
               'Get scheduled departures and reported delays for one verified Swiss public stop ID. No free-text station search.',
             citation: source,
@@ -91,7 +93,9 @@ export const directoryTransport = new Map<string, { title: string; action: Actio
       action: {
         ...operation(
           {
-            ...connections,
+            tool: connections.tool,
+            coverage: connections.coverage,
+            freshness: connections.freshness,
             description:
               'Find scheduled trips and reported delays between two verified Swiss public stop IDs. No addresses, coordinates, fares or bookings.',
             citation: source,

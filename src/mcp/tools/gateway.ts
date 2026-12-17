@@ -105,8 +105,10 @@ async function runAction(
   const source = citation(action, params);
   try {
     const data = await action.run(api, params);
-    const { coverage, freshness, attribution: credit } = action;
-    const attribution = typeof credit === 'function' ? credit(params) : credit;
+    const { coverage, freshness } = action;
+    const attribution = [action.attributionFor?.(params), action.attribution]
+      .filter(Boolean)
+      .join(' ');
     return result(source, data, {
       coverage,
       freshness,

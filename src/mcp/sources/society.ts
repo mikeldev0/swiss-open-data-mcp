@@ -161,8 +161,8 @@ export const society = {
           'Get a food product’s name, brand, Nutri-Score and nutrients per 100 g or 100 ml by barcode; check the label for units and allergens.',
         coverage: 'Products listed in Open Food Facts',
         freshness: 'published',
-        attribution: ({ barcode }) =>
-          `Open Food Facts and its contributors. Database: ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/); individual contents: DbCL 1.0 (https://opendatacommons.org/licenses/dbcl/1-0/). Product: https://world.openfoodfacts.org/product/${String(barcode)}.`,
+        attributionFor: ({ barcode }) =>
+          `Open Food Facts and its contributors. Database: ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/); individual contents: DbCL 1.0 (https://opendatacommons.org/licenses/dbcl/1-0/). Product: https://world.openfoodfacts.org/product/${barcode}.`,
       },
       { barcode: z.string().regex(/^\d{8,14}$/), include_allergens: z.boolean().default(false) },
       async (api, { barcode, include_allergens }) => {
