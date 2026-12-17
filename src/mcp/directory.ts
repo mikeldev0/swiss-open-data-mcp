@@ -5,15 +5,10 @@ import { directoryTransport } from '@/mcp/directory-transport';
 import { directoryZurichWaste } from '@/mcp/directory-zurich-waste';
 
 type DirectoryPlatform = 'plugin' | 'claude';
-export type DirectoryProfile = DirectoryPlatform | `${DirectoryPlatform}-preview`;
+export type DirectoryProfile = keyof typeof directoryTools;
 
 export function isDirectoryProfile(profile: string): profile is DirectoryProfile {
-  return (
-    profile === 'plugin' ||
-    profile === 'claude' ||
-    profile === 'plugin-preview' ||
-    profile === 'claude-preview'
-  );
+  return Object.hasOwn(directoryTools, profile);
 }
 
 /** Only an explicitly opted-in, separate Worker may select a candidate. */

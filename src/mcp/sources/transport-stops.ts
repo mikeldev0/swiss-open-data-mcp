@@ -60,12 +60,10 @@ const stationSummary = (value?: z.output<typeof station> | null) => ({
 });
 
 type BoardEntry = z.output<typeof board>['stationboard'][number];
-type EventType = 'arrival' | 'departure';
+const eventType = z.enum(['departure', 'arrival']);
+type EventType = z.output<typeof eventType>;
 
-function eventTime(
-  type: EventType,
-  values: { arrival?: string | null | undefined; departure?: string | null | undefined },
-) {
+function eventTime(type: EventType, values: Pick<z.output<typeof stop>, EventType>) {
   // Arrival boards may put the board time in the stop's departure field.
   return type === 'arrival' ? (values.arrival ?? values.departure) : values.departure;
 }
@@ -135,7 +133,7 @@ export const stopOperations = {
     {
       station: term.describe('Stop name; supply exactly one of station or id').optional(),
       id: term.describe('Exact stop ID from transport locations').optional(),
-      type: z.enum(['departure', 'arrival']),
+      type: eventType,
       show_cancelled: z.boolean().optional(),
       ...boardOptions,
     },

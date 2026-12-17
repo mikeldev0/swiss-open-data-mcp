@@ -101,9 +101,7 @@ export const places = {
         bbox_lv95: searchBounds.optional(),
         limit: resultLimit,
       },
-      async (api, { query, kind, limit, language, bbox_lv95 }) => {
-        return searchLocations(api, { query, kind, limit, language, bbox_lv95 });
-      },
+      searchLocations,
     ),
     elevation: operation(
       {
