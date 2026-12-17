@@ -24,13 +24,19 @@ const sourceId = z.enum([...sourcesById.keys()]);
 const sourceCategory = z.enum([...new Set(sources.map((s) => s.category))]);
 const operationName = z.string().regex(/^[a-z_]{1,40}$/);
 
+// Only public documentation links from tool metadata, never request URLs or provider fields.
+const citationLink = z
+  .url({ protocol: /^https$/, hostname: z.regexes.domain })
+  .max(512)
+  .regex(/^https:\/\/[\w.-]+(?:\/[\w.%:/-]*)?(?:#[\w-]+)?$/);
+
 function citation(action: Action, params?: Record<string, unknown>) {
-  return (
-    (params && action.citationFor?.(params)) ??
-    action.citation ??
-    sourcesById.get(action.source)?.url ??
-    catalogue
-  );
+  // A selected dataset must not silently fall back to a different catalogue source.
+  const link =
+    params && action.citationFor
+      ? action.citationFor(params)
+      : (action.citation ?? sourcesById.get(action.source)?.url);
+  return citationLink.parse(link);
 }
 
 /** Each source with its operation schemas, sent only when a client asks for that source. */
@@ -95,10 +101,15 @@ function registerResources({ server }: Registry): void {
 }
 
 async function runAction(action: Action, api: Registry['api'], params: Record<string, unknown>) {
+  const source = citation(action, params);
   const data = await action.run(api, params);
+  const alternate = action.resultSource?.(data);
+  if (alternate) {
+    const { source: link, ...provenance } = alternate;
+    return result(citationLink.parse(link), data, provenance);
+  }
   const { coverage, freshness, attribution: credit } = action;
   const attribution = typeof credit === 'function' ? credit(params) : credit;
-  const source = citation(action, params);
   return result(source, data, {
     coverage,
     freshness,
@@ -167,9 +178,10 @@ export function registerGateway(registry: Registry): void {
     async (filters) =>
       result(
         catalogue,
-        findSources(filters).map(({ id, name, category, status, tools, operations }) => ({
+        findSources(filters).map(({ id, name, url, category, status, tools, operations }) => ({
           id,
           name,
+          url: citationLink.parse(url),
           category,
           status,
           ...(tools && { tools }),
