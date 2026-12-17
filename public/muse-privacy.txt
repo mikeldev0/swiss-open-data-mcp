@@ -1,0 +1,85 @@
+Swiss Open Data MCP | Muse connector privacy policy
+Operator: Mikel Echeverria
+
+Scope and availability
+
+This notice describes the proposed Muse directory connector: 25 read-only
+tools for Swiss public data. It does not cover a personal Muse Custom
+Connector configured with Lite, or any other Swiss Open Data MCP profile.
+The proposed directory connector has not been approved by Muse and has no
+public endpoint.
+
+Data used by the connector
+
+Swiss Open Data MCP receives the tool name, structured arguments and
+connection metadata to answer requests and limit abuse. Its tools do
+not require a Swiss Open Data account or payment, read your Muse account
+or chat history, or send feedback. Tool arguments can still reveal
+personal information. Use public places, stops and organisations, not
+private addresses, personal journeys, other personal data or secrets.
+
+Cloudflare hosts the connector. Access uses HTTPS. The connecting IP
+address, which may be Muse's address, is used for rate limiting in a
+60-second window. This window is not a log-retention period.
+
+Data sent to sources
+
+The connector returns results to Muse and sends the relevant arguments
+to the source needed to answer each request:
+
+- OpenPLZ: postcode or locality filter, page and page size.
+- Swiss federal geoportal (geo.admin.ch): search terms, search category,
+  count, optional bounds and language, or exact coordinates for place and
+  elevation queries. Trail notices use the area and limit; language is
+  selected locally. Map layers receive the point, derived bounds and layer
+  (solar roof or building zone).
+- The geoportal verifies published stop IDs. The Opendata.ch Transport API
+  receives only verified stop IDs, timetable options and the result limit,
+  not names, free text, addresses or coordinates.
+- Swiss shared mobility data service: coordinates, radius, offset and
+  optional provider and vehicle filters. Basel-Stadt: coordinates,
+  radius, filters and limit for public toilets and dog areas.
+- MeteoSwiss datasets are fetched as public files; station, variable and
+  location filters stay local. The WSL SLF bulletin feed receives the
+  language, not the location. Sunrise-Sunset.org receives coordinates,
+  date and time zone.
+- City of Zürich waste calendars are selected by year and waste type via
+  the city's data portal (Datopian) and Cloudflare R2. Postcode and exact
+  dates are filtered locally.
+- Federal Statistical Office: the register date for municipal records
+  (names, codes and canton filters stay local), and the financing series
+  and year for published health financing figures.
+- LINDAS: company name or UID and result limit for Zefix; municipality ID,
+  year and household category for ElCom tariffs.
+- Fedlex: act number or ELI, language, date or result limit as applicable.
+  Swiss Parliament: search text, identifiers, language, filters and
+  pagination.
+- Open Food Facts: barcode and requested response fields. The optional
+  flag requests the product's allergen and trace tags; it does not send a
+  person's allergies. Wikimedia: Alemannic Wikipedia search terms and
+  pagination. Both receive the public project contact header.
+
+The Opendata.ch Transport API keeps operational logs for 30 days,
+including the full request URL and parameters, time, connecting IP
+address, response status and user agent. Its public statistics display
+submitted station board and connection queries without linking them
+to callers; those lists are deleted after 35 days. Stop IDs and times
+can still reveal a planned journey.
+https://transport.opendata.ch/privacy.html
+
+Retention and controls
+
+The connector processes queries and results to answer the request
+without saving a query history, maintaining accounts or sending
+connector activity to Braintrust. Muse, Cloudflare and data sources
+may separately process or retain information under their own policies.
+
+Disconnect the connector in Muse to stop future requests. Use Muse
+to manage your conversations and its copies of your data. Disconnecting
+does not delete copies kept separately by a provider or Muse.
+
+For questions or requests about your data, contact the project maintainer:
+https://github.com/mikeldev0/swiss-open-data-mcp/issues
+Issues are public. Do not include private details. For security reports,
+use the private reporting route in the project's security policy:
+https://github.com/mikeldev0/swiss-open-data-mcp/blob/main/SECURITY.md
