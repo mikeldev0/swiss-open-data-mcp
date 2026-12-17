@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { coords, isoDate } from '@/mcp/schema';
-import { InputError, SourceUnavailableError } from '@/mcp/http';
+import { DataNotice, InputError, SourceUnavailableError } from '@/mcp/http';
 import { searchLocations } from '@/mcp/sources/location-search';
 import { geoSearchDocs } from '@/mcp/geo';
 import { operation } from '@/mcp/sources/operation';
@@ -101,22 +101,6 @@ export const hourlyForecast = operation(
     freshness: 'estimated',
     citation: 'https://api.met.no/weatherapi/locationforecast/2.0/documentation',
     attribution: `Norwegian Meteorological Institute (MET Norway), Locationforecast 2.0 (CC BY 4.0: https://creativecommons.org/licenses/by/4.0/); municipality coordinates from the Federal Office of Topography swisstopo (${geoSearchDocs}).`,
-    resultSource(data) {
-      if (
-        !data ||
-        typeof data !== 'object' ||
-        !('status' in data) ||
-        data.status !== 'choose_locality'
-      )
-        return;
-      return {
-        source: geoSearchDocs,
-        coverage: 'Swiss municipalities',
-        freshness: 'published',
-        attribution:
-          'Swiss municipality names from the Federal Office of Topography swisstopo (swissBOUNDARIES3D).',
-      };
-    },
   },
   {
     locality: z
@@ -149,7 +133,16 @@ export const hourlyForecast = operation(
         ),
     );
     if (matches.length !== 1)
-      return { status: 'choose_locality', options: options.map((p) => p.label).filter(Boolean) };
+      return DataNotice.fromSource(
+        { status: 'choose_locality', options: options.map((p) => p.label).filter(Boolean) },
+        geoSearchDocs,
+        {
+          coverage: 'Swiss municipalities',
+          freshness: 'published',
+          attribution:
+            'Swiss municipality names from the Federal Office of Topography swisstopo (swissBOUNDARIES3D).',
+        },
+      );
     const place = matches[0]!;
     if (!z.object(coords).safeParse(place).success)
       throw new InputError('Location is outside Swiss coverage.');

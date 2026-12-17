@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Api, Provenance } from '@/mcp/http';
+import type { Api } from '@/mcp/http';
 
 /** How current the data is: queried in real time, an official publication, or a model estimate. */
 export type Freshness = 'live' | 'published' | 'estimated';
@@ -17,8 +17,6 @@ export interface ActionInfo {
   citation?: string;
   /** Dataset citation when validated parameters select a particular dataset. */
   citationFor?: (params: Record<string, unknown>) => string | undefined;
-  /** An early result may come from a different provider than the requested action. */
-  resultSource?: (data: unknown) => (Provenance & { source: string }) | undefined;
   /** Credit may depend on the requested dataset, e.g. the geoportal's search origin. */
   attribution?: string | ((params: Record<string, unknown>) => string);
 }

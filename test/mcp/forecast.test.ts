@@ -192,7 +192,8 @@ it.each(profiles)(
     const client = await open(profile, fetcher);
     const ask = (locality: string) => forecastCall(client, profile, { locality, hour: 18 });
     const ambiguous = await ask('Rüti');
-    expect(ambiguous.structuredContent).toMatchObject({
+    expect(ambiguous.structuredContent).toEqual({
+      coverage: 'Swiss municipalities',
       source: 'https://docs.geo.admin.ch/access-data/search.html',
       freshness: 'published',
       attribution: expect.stringContaining('swisstopo'),

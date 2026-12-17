@@ -2,7 +2,7 @@ import { ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { McpError, type CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { sources } from '@/mcp/catalog';
-import { result, toolError } from '@/mcp/http';
+import { publicCitation, result, toolError } from '@/mcp/http';
 import type { Registry } from '@/mcp/server';
 import { term } from '@/mcp/schema';
 import { findActions, findSources } from '@/mcp/discovery';
@@ -24,19 +24,13 @@ const sourceId = z.enum([...sourcesById.keys()]);
 const sourceCategory = z.enum([...new Set(sources.map((s) => s.category))]);
 const operationName = z.string().regex(/^[a-z_]{1,40}$/);
 
-// Only public documentation links from tool metadata, never request URLs or provider fields.
-const citationLink = z
-  .url({ protocol: /^https$/, hostname: z.regexes.domain })
-  .max(512)
-  .regex(/^https:\/\/[\w.-]+(?:\/[\w.%:/-]*)?(?:#[\w-]+)?$/);
-
 function citation(action: Action, params?: Record<string, unknown>) {
   // A selected dataset must not silently fall back to a different catalogue source.
   const link =
     params && action.citationFor
       ? action.citationFor(params)
       : (action.citation ?? sourcesById.get(action.source)?.url);
-  return citationLink.parse(link);
+  return publicCitation(link);
 }
 
 /** Each source with its operation schemas, sent only when a client asks for that source. */
@@ -111,11 +105,6 @@ async function runAction(
   const source = citation(action, params);
   try {
     const data = await action.run(api, params);
-    const alternate = action.resultSource?.(data);
-    if (alternate) {
-      const { source: link, ...provenance } = alternate;
-      return result(citationLink.parse(link), data, provenance);
-    }
     const { coverage, freshness, attribution: credit } = action;
     const attribution = typeof credit === 'function' ? credit(params) : credit;
     return result(source, data, {
@@ -190,7 +179,7 @@ export function registerGateway(registry: Registry): void {
         findSources(filters).map(({ id, name, url, category, status, tools, operations }) => ({
           id,
           name,
-          url: citationLink.parse(url),
+          url: publicCitation(url),
           category,
           status,
           ...(tools && { tools }),
