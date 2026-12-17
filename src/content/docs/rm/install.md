@@ -17,11 +17,13 @@ Dovra mo ina connexiun per app. Sche Swiss Open Data MCP è gia collià, control
 
 Avra [Swiss Open Data MCP en il register da Claude]({claudeListing}), controllescha ils utensils e tscherna **Connect** u **Install**. Eventualmain sto tes team l’emprim activar il connector. Per il terminal guarda [Claude Code](#claude-code).
 
-**Register ({directoryCheck}):** l’endata publica mussava {claudeListed} utensils. L’actualisaziun a {claudeSubmitted} era anc en examinaziun. Il server `{claudeUrl}` annunzia {claudeTools} utensils da lectura, ma en tes chat pon cumparair damain.
+**Register ({directoryCheck}):** l’endata publica mussava {claudeListed} utensils. Il server `{claudeUrl}` annunzia {claudeTools} utensils da lectura, ma en tes chat pon cumparair damain.
 
 ### ChatGPT
 
-**Plugin persunalisà ({directoryCheck}):** ina publicaziun en il register n’era betg confermada. Sche tes spazi da lavur [permetta servers MCP persunalisads]({chatgptSetup}), avra **Plugins → + → Add custom MCP server** en ChatGPT sin il web. Dovra il num **Swiss Open Data MCP** ed endatescha questa URL senza autentificaziun:
+**Register ({directoryCheck}):** l’actualisaziun a la versiun {chatgptSubmittedVersion} era en examinaziun e n’era anc betg publitgada.
+
+Sche tes spazi da lavur [permetta servers MCP persunalisads]({chatgptSetup}), avra **Plugins → + → Add custom MCP server** en ChatGPT sin il web. Dovra il num **Swiss Open Data MCP** ed endatescha questa URL senza autentificaziun:
 
 ```text
 {chatgptUrl}
