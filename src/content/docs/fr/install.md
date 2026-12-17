@@ -17,11 +17,13 @@ Utilisez une seule connexion par application. Si Swiss Open Data MCP est déjà 
 
 Ouvrez [Swiss Open Data MCP dans le répertoire de Claude]({claudeListing}), vérifiez les outils et choisissez **Connecter** ou **Installer**. Votre équipe devra peut-être d’abord autoriser le connecteur. Pour le terminal, consultez [Claude Code](#claude-code).
 
-**Répertoire ({directoryCheck}) :** la fiche publique affichait {claudeListed} outils. La mise à jour à {claudeSubmitted} était en cours d’examen. Le serveur `{claudeUrl}` annonce {claudeTools} outils en lecture seule, mais votre chat peut en afficher moins.
+**Répertoire ({directoryCheck}) :** la fiche publique affichait {claudeListed} outils. Le serveur `{claudeUrl}` annonce {claudeTools} outils en lecture seule, mais votre chat peut en afficher moins.
 
 ### ChatGPT
 
-**Plugin personnalisé ({directoryCheck}) :** aucune fiche publique n’était confirmée. Si votre espace de travail [autorise les serveurs MCP personnalisés]({chatgptSetup}), ouvrez **Plugins → + → Add custom MCP server** dans ChatGPT sur le web. Nommez le serveur **Swiss Open Data MCP** et entrez cette URL sans authentification :
+**Répertoire ({directoryCheck}) :** la mise à jour vers la version {chatgptSubmittedVersion} était en cours d’examen et n’avait pas encore été publiée.
+
+Si votre espace de travail [autorise les serveurs MCP personnalisés]({chatgptSetup}), ouvrez **Plugins → + → Add custom MCP server** dans ChatGPT sur le web. Nommez le serveur **Swiss Open Data MCP** et entrez cette URL sans authentification :
 
 ```text
 {chatgptUrl}

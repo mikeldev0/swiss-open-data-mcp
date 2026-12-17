@@ -100,8 +100,8 @@ async function facts(
       'https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt',
     // Store reviews are dated observations, not live tool counts.
     directoryCheck: '2026-12-17',
-    claudeListed: 17,
-    claudeSubmitted: 27,
+    claudeListed: 27,
+    chatgptSubmittedVersion: '2.0.0',
     rateLimit: await rateLimit(root),
     requestKiB: String(maxRequestBytes / 1024),
     providerSeconds: String(providerTimeoutMs / 1000),
