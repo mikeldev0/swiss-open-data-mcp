@@ -15,7 +15,9 @@ Dovra mo ina connexiun per app. Sche Swiss Open Data MCP è gia collià, control
 
 ### Claude
 
-Avra [Swiss Open Data MCP en il register da Claude]({claudeListing}), controllescha ils utensils e tscherna **Connect** u **Install**. Eventualmain sto tes team l’emprim activar il connector. Per il terminal guarda [Claude Code](#claude-code).
+Avra il [connector da la communitad Swiss Open Data MCP]({claudeListing}) en Claude. Controllescha ils utensils e tscherna **Connect** u **Install**. Eventualmain sto tes team l’emprim activar il connector. Ti na stos betg inserir in prompt u ina URL.
+
+Sche l’endata n’è betg disponibla e tes spazi da lavur permetta connectors persunalisads, agiunta empè da quai `{claudeUrl}` a maun. Per il terminal guarda [Claude Code](#claude-code).
 
 **Register ({directoryCheck}):** l’endata publica mussava {claudeListed} utensils. Il server `{claudeUrl}` annunzia {claudeTools} utensils da lectura, ma en tes chat pon cumparair damain.
 
