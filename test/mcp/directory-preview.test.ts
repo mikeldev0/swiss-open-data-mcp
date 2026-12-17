@@ -14,6 +14,7 @@ const expected = [
   'basel_toilets',
   'company_lookup',
   'departures',
+  'electricity_spot_price',
   'elevation',
   'federal_act_lookup',
   'federal_act_versions',
@@ -125,7 +126,7 @@ it.each(['plugin', 'claude'] as const)(
     const enabled = { MCP_DIRECTORY_PREVIEW: 'both' };
     for (const [origin, count] of [
       [publicHost, platform === 'plugin' ? 26 : 27],
-      [host, 26],
+      [host, expected.length],
     ] as const) {
       const url = new URL(path, origin);
       const profile = directoryProfileForRequest(platform, url.href, enabled);

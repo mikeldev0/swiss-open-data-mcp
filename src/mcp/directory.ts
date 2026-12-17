@@ -1,6 +1,7 @@
 import { listedActions, type Action } from '@/mcp/sources';
 import type { Operation } from '@/mcp/sources/operation';
 import { directoryPointLayerOperation } from '@/mcp/sources/point-layer';
+import { directorySpotPrice } from '@/mcp/directory-spot-price';
 import { directoryTransport } from '@/mcp/directory-transport';
 import { directoryZurichWaste } from '@/mcp/directory-zurich-waste';
 
@@ -192,6 +193,11 @@ const expandedEntries = new Map<string, Entry>([
 const candidateEntries = new Map<string, Entry>(
   [...expandedEntries].filter(([tool]) => tool !== 'swiss_weather_forecast'),
 );
+
+candidateEntries.set(directorySpotPrice.tool, {
+  title: "Get today's Swiss day-ahead electricity prices",
+  variant: directorySpotPrice,
+});
 
 function reviewedActions(entries: ReadonlyMap<string, Entry>) {
   const tools = new Map<string, { title: string; action: Action }>();
