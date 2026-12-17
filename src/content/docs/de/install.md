@@ -1,15 +1,37 @@
 ---
 title: 'Installation im Agenten'
-description: 'Kopiere den Prompt von der Startseite oder füge den Server mit dem MCP-Befehl deines Agenten hinzu.'
+description: 'Wähle einen Connector für Claude, ChatGPT oder Meta Muse oder richte Lite oder Full in deinem Coding-Agenten ein.'
 section: Erste Schritte
 order: 2
 ---
 
 ## Der schnelle Weg
 
-Wähle auf der [Startseite]({home}) deinen Agenten und kopiere den Prompt. Der Prompt bittet deinen Agenten, die dokumentierte Einrichtung zu versuchen und zu melden, was er prüfen konnte. Du musst kein JSON bearbeiten.
+Für [Claude](#claude) und [ChatGPT](#chatgpt) gelten die Schritte unten, nicht die Prompts für Claude Code oder Codex. Steht dein Agent in der Auswahl auf der [Startseite]({home}), kopiere seinen Prompt in den Agenten. Er versucht die dokumentierte Einrichtung und meldet, was er prüfen konnte.
 
-## Manuelle Einrichtung
+## Chat-Apps
+
+Nutze pro App nur eine Verbindung. Ist Swiss Open Data MCP bereits verbunden, prüfe zuerst die verfügbaren Tools. [Profile vergleichen]({docs}/endpoints/).
+
+### Claude
+
+Öffne [Swiss Open Data MCP im Claude-Verzeichnis]({claudeListing}), prüfe die Tools und wähle **Verbinden** oder **Installieren**. Dein Team muss den Connector eventuell zuerst freigeben. Für das Terminal siehe [Claude Code](#claude-code).
+
+**Verzeichnis ({directoryCheck}):** der öffentliche Eintrag zeigte {claudeListed} Tools. Die Erweiterung auf {claudeSubmitted} war noch in Prüfung. Der Server unter `{claudeUrl}` meldet {claudeTools} Lesetools. Im Chat können es weniger sein.
+
+### ChatGPT
+
+**Eigenes Plugin ({directoryCheck}):** Ein öffentlicher Eintrag war nicht bestätigt. Wenn dein Arbeitsbereich [eigene MCP-Server erlaubt]({chatgptSetup}), öffne in ChatGPT im Web **Plugins → + → Add custom MCP server**. Gib **Swiss Open Data MCP** als Namen ein und verwende diese URL ohne Authentifizierung:
+
+```text
+{chatgptUrl}
+```
+
+Lies den Warnhinweis. Wenn du einverstanden bist, wähle **Create as a plugin** und prüfe die Tools. Der Server meldet {chatgptTools} Lesetools. Das Plugin wird dadurch nicht im öffentlichen Verzeichnis veröffentlicht.
+
+{chatApps}
+
+## Coding-Agenten
 
 Nutze `{liteUrl}` über Streamable HTTP ohne eigene Header oder Zugangsdaten. Verwende stattdessen [Full]({docs}/endpoints/) (`{fullUrl}`) nur, wenn dein Client Tools bei Bedarf lädt.
 
@@ -19,4 +41,4 @@ Hast du schon eine JSON- oder YAML-Datei, ergänze nur den Eintrag `swiss-open-d
 
 ## Verbindung prüfen
 
-Probiere die [Verbindung von Zürich HB nach Winterthur]({docs}/swiss-trains/) aus und prüfe, ob dein Agent die Quelle der Fahrplandaten nennt.
+Bitte in einem neuen Chat: «Suche den Ort Bern mit Swiss Open Data MCP und nenne die Quelle. Verwende keine Websuche.» Prüfe, ob die App `swiss_geo_search` aufgerufen hat. Bei einem Fehler des Datenanbieters brauchst du keinen zweiten Connector.

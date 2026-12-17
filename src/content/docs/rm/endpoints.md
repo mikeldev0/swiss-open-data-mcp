@@ -1,11 +1,11 @@
 ---
-title: 'Lite e Full'
-description: 'Duas adressas, in catalog. Lite porscha ina curta glista d’utensils, Full in utensil per mintga acziun.'
+title: 'Puncts d’access MCP'
+description: 'Cumpareglia Lite, Full ed ils profils da lectura per Claude e ChatGPT.'
 section: Emprims pass
 order: 3
 ---
 
-Omadus puncts d’access dovran Streamable HTTP (`POST` cun respostas JSON). Els porschan las medemas {actions} acziuns, ma `tools/list` las preschenta a moda differenta.
+Lite e Full dovran Streamable HTTP (`POST` cun respostas JSON). Els porschan las medemas {actions} acziuns, ma `tools/list` las preschenta a moda differenta.
 
 | Adressa     | Utensils da lectura | Cura duvrar                                                                              |
 | ----------- | ------------------- | ---------------------------------------------------------------------------------------- |
@@ -38,3 +38,14 @@ Per las autras acziuns guarda [la porta d’access]({docs}/gateway/).
 ## Full
 
 Mintga acziun ha in agen utensil ed in agen schema. Sch’il client na chargia betg ils utensils sin dumonda, occupan tut ils schemas spazi en il context gia a l’entschatta. Il prompt d’installaziun controllescha quai e tscherna il punct d’access adattà.
+
+## Profils per connectors e plugins
+
+`tools/list` mussa ils utensils dal server, betg la versiun approvada dal register. [Tscherna l’installaziun]({docs}/install/) e controllescha tge utensils che tia app activescha.
+
+- **Claude**: `{claudeUrl}` porscha {claudeTools} utensils da lectura.
+- **ChatGPT**: `{chatgptUrl}` porscha {chatgptTools} utensils da lectura. Cuntrari a Claude na cuntegna quest profil betg `swiss_zurich_toilets`.
+
+Omadus profils excludan la porta d’access, `swiss_find_actions` e la tramessa da feedback. Per las partenzas dovra l’ID publitgada da la fermada (`station_id`: `8503000` per Zürich HB), betg il num. Ils utensils en prova èn exclus.
+
+**Meta Muse**: il [connector persunalisà]({docs}/install/#meta-muse) testà dovra Lite mo per leger. Lascha deactivada la tramessa da feedback.

@@ -1,15 +1,37 @@
 ---
 title: 'Installaziun en tes agent'
-description: 'Copiescha il prompt da la pagina iniziala u agiunta il server cun il cumond MCP da tes agent.'
+description: 'Tscherna in connector per Claude, ChatGPT u Meta Muse u configurescha Lite u Full en tes agent da programmar.'
 section: Emprims pass
 order: 2
 ---
 
 ## La via svelta
 
-Tscherna tes agent sin la [pagina iniziala]({home}) e copiescha il prompt. Il prompt dumonda tes agent d’empruvar la configuraziun documentada e da dir tge ch’el ha pudì verifitgar. Ti na stos betg modifitgar JSON.
+Per [Claude](#claude) e [ChatGPT](#chatgpt) suonda las instrucziuns qua sut, betg ils prompts per Claude Code u Codex. Sche tes agent è en la tscherna sin la [pagina iniziala]({home}), copiescha il prompt correspundent en tes agent. El emprova la configuraziun ed inditgescha tge ch’el ha pudì verifitgar.
 
-## Configuraziun manuala
+## Apps da chat
+
+Dovra mo ina connexiun per app. Sche Swiss Open Data MCP è gia collià, controllescha ils utensils avant che agiuntar in’autra connexiun. [Cumpareglia ils profils]({docs}/endpoints/).
+
+### Claude
+
+Avra [Swiss Open Data MCP en il register da Claude]({claudeListing}), controllescha ils utensils e tscherna **Connect** u **Install**. Eventualmain sto tes team l’emprim activar il connector. Per il terminal guarda [Claude Code](#claude-code).
+
+**Register ({directoryCheck}):** l’endata publica mussava {claudeListed} utensils. L’actualisaziun a {claudeSubmitted} era anc en examinaziun. Il server `{claudeUrl}` annunzia {claudeTools} utensils da lectura, ma en tes chat pon cumparair damain.
+
+### ChatGPT
+
+**Plugin persunalisà ({directoryCheck}):** ina publicaziun en il register n’era betg confermada. Sche tes spazi da lavur [permetta servers MCP persunalisads]({chatgptSetup}), avra **Plugins → + → Add custom MCP server** en ChatGPT sin il web. Dovra il num **Swiss Open Data MCP** ed endatescha questa URL senza autentificaziun:
+
+```text
+{chatgptUrl}
+```
+
+Legia l’avertiment. Sche ti es d’accord, tscherna **Create as a plugin** e controllescha ils utensils. Il server annunzia {chatgptTools} utensils da lectura. Quai na publitgescha betg il plugin en il register public.
+
+{chatApps}
+
+## Agents da programmar
 
 Dovra `{liteUrl}` via Streamable HTTP senza champs supplementars en il chau da la dumonda e senza datas d’access. Tscherna enstagl [Full]({docs}/endpoints/) (`{fullUrl}`) mo sch’il client chargia ils utensils sin dumonda.
 
@@ -19,4 +41,4 @@ Sche ti has gia ina datoteca JSON u YAML, agiunta mo l’endata `swiss-open-data
 
 ## Controllar la connexiun
 
-Emprova la [colliaziun da Zürich HB a Winterthur]({docs}/swiss-trains/) e controllescha sche tes agent inditgescha la funtauna da l’urari.
+Dumonda en in nov chat: «Tschertga la localitad Bern cun Swiss Open Data MCP ed inditgescha la funtauna. Na tschertga betg sin il web.» Controllescha sche l’app ha clamà `swiss_geo_search`. En cas d’ina errur dal purschider na dovras ti betg in segund connector.

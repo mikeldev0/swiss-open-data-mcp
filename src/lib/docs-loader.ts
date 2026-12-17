@@ -9,7 +9,7 @@ import { defaultLocale, locales, localePath, type Locale } from '@/i18n/locales'
 import { messages } from '@/i18n/messages';
 import { installStep } from '@/i18n/install';
 import { actionSummary, observationGuide, referenceLabel } from '@/i18n/reference';
-import { agents, setup } from '@/lib/agents';
+import { agents, isChatApp, setup } from '@/lib/agents';
 import {
   actionBody,
   actionDocs,
@@ -54,6 +54,8 @@ async function facts(
   const liteUrl = new URL(endpointPath.lite, site).href;
   const command = (template: string) =>
     ['```sh', template.replace('{url}', liteUrl), '```'].join('\n');
+  const guide = (agent: (typeof agents)[number]) =>
+    `### [${agent.name}](${agent.docs})\n\n${installStep(agent.id, locale, liteUrl)}`;
   const train = actionDocs.find((doc) => doc.tool === commute.tool);
   if (!train?.recording) throw new Error('The Swiss train guide needs the recorded connection.');
   return {
@@ -87,11 +89,19 @@ async function facts(
         ),
     ].join('\n'),
     agents: agents
-      .map(
-        (agent) =>
-          `### [${agent.name}](${agent.docs})\n\n${installStep(agent.id, locale, liteUrl)}`,
-      )
+      .filter((agent) => !isChatApp(agent))
+      .map(guide)
       .join('\n\n'),
+    chatApps: agents.filter(isChatApp).map(guide).join('\n\n'),
+    claudeUrl: new URL('/mcp/claude', site).href,
+    chatgptUrl: new URL('/mcp/openai', site).href,
+    claudeListing: 'https://claude.ai/directory/connectors/swiss-open-data-mcp',
+    chatgptSetup:
+      'https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt',
+    // Store reviews are dated observations, not live tool counts.
+    directoryCheck: '2026-12-17',
+    claudeListed: 17,
+    claudeSubmitted: 27,
     rateLimit: await rateLimit(root),
     requestKiB: String(maxRequestBytes / 1024),
     providerSeconds: String(providerTimeoutMs / 1000),

@@ -1,11 +1,11 @@
 ---
-title: 'Lite e Full'
-description: 'Due indirizzi, un catalogo. Lite presenta una breve lista di strumenti, Full uno strumento per ogni azione.'
+title: 'Endpoint MCP'
+description: 'Confronta Lite, Full e i profili di sola lettura per Claude e ChatGPT.'
 section: Primi passi
 order: 3
 ---
 
-Entrambi gli endpoint usano Streamable HTTP (`POST` con risposte JSON). Offrono le stesse {actions} azioni, ma `tools/list` le presenta in modo diverso.
+Lite e Full usano Streamable HTTP (`POST` con risposte JSON). Offrono le stesse {actions} azioni, ma `tools/list` le presenta in modo diverso.
 
 | Indirizzo   | Strumenti di lettura | Quando usarlo                                                                   |
 | ----------- | -------------------- | ------------------------------------------------------------------------------- |
@@ -38,3 +38,14 @@ Per le altre azioni vedi [come usare il gateway]({docs}/gateway/).
 ## Full
 
 Ogni azione ha uno strumento e uno schema propri. Se il client non li carica su richiesta, tutti gli schemi occupano spazio nel contesto fin dall’inizio. Il prompt di installazione lo verifica e sceglie l’endpoint.
+
+## Profili di connettori e plugin
+
+`tools/list` descrive gli strumenti del server, non la versione approvata dalla directory. [Scegli come installare il server]({docs}/install/) e verifica gli strumenti abilitati nell’app.
+
+- **Claude**: `{claudeUrl}` offre {claudeTools} strumenti di sola lettura.
+- **ChatGPT**: `{chatgptUrl}` offre {chatgptTools} strumenti di sola lettura. A differenza di Claude, questo profilo esclude `swiss_zurich_toilets`.
+
+Nessuno dei due profili include il gateway, `swiss_find_actions` o l’invio di feedback. Per le partenze usa l’ID pubblicato della fermata (`station_id`: `8503000` per Zürich HB), non il nome. Gli strumenti in prova sono esclusi.
+
+**Meta Muse**: il [connettore personalizzato]({docs}/install/#meta-muse) testato usa Lite in sola lettura. Lascia disattivato l’invio di feedback.

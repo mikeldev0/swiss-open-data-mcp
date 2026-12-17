@@ -26,7 +26,7 @@
 
 ## Overview
 
-Switzerland publishes a lot of useful public data, but every provider has its own API, format and terms. Swiss Open Data MCP puts them behind **one remote [MCP](https://modelcontextprotocol.io/) endpoint**, so your assistant can answer questions like these without you wiring up any API:
+Switzerland publishes a lot of useful public data, but every provider has its own API, format and terms. Swiss Open Data MCP puts them behind **one remote [MCP](https://modelcontextprotocol.io/) server**, so your assistant can answer questions like these without you wiring up any API:
 
 | You ask                                                   | The agent uses                         | Source                |
 | --------------------------------------------------------- | -------------------------------------- | --------------------- |
@@ -50,6 +50,8 @@ Switzerland publishes a lot of useful public data, but every provider has its ow
 
 > [!TIP]
 > **Fastest:** open [swissdatamcp.ch](https://swissdatamcp.ch), pick your agent, press **Copy install prompt** and paste it into the agent. The prompt asks the agent to try the documented setup and report what it can verify. It never installs software or asks for credentials.
+
+**Using a chat app?** Choose one setup: [Claude directory connector](https://swissdatamcp.ch/docs/install/#claude), [ChatGPT custom plugin](https://swissdatamcp.ch/docs/install/#chatgpt) or [Meta Muse Custom Connector](https://swissdatamcp.ch/docs/install/#meta-muse). A manual connection is not a public listing. The Claude and ChatGPT profiles are read-only subsets, not Full. Check the tools available in your chat before adding a second connection.
 
 **Or add it by hand** (1 minute):
 
@@ -75,7 +77,7 @@ codex mcp add swiss-open-data --url https://swissdatamcp.ch/mcp
 }
 ```
 
-**Check the connection:** discover and call `swiss_find_actions` with `{"query":"swiss_departures"}`. The built-in catalogue should return the departures action on either endpoint. Then ask for three departures from Zürich HB. A transport outage does not mean you need to reinstall.
+**Check Lite or Full:** discover and call `swiss_find_actions` with `{"query":"swiss_departures"}`. The built-in catalogue should return the departures action on either endpoint. Then ask for three departures from Zürich HB. A transport outage does not mean you need to reinstall.
 
 ### Which endpoint?
 
@@ -106,7 +108,7 @@ Both share the same validators, adapters and limits. The six-second timeout appl
 
 </details>
 
-**Meta Muse:** Tested on 16 December 2026. The home-page prompt created a public, read-only Custom Connector without credentials, returned live Zürich HB departures with their source and freshness, and the connector remained available in a new chat. Availability may vary by account or surface. Muse may require a Meta account, but Swiss Open Data does not need an account or credentials. Repeating the prompt for deduplication, removing the connector and the [one-session HTTP prompt](https://swissdatamcp.ch/#http-access) were not tested in Muse.
+**Meta Muse:** Tested on 16 December 2026. The home-page prompt created a private, read-only Custom Connector to the public Lite endpoint without credentials, returned live Zürich HB departures with their source and freshness, and the connector remained available in a new chat. Availability may vary by account or surface. Muse may require a Meta account, but Swiss Open Data does not need an account or credentials. Repeating the prompt for deduplication, removing the connector and the [one-session HTTP prompt](https://swissdatamcp.ch/#http-access) were not tested in Muse.
 
 **Other chat apps:** a prompt cannot give a client new tools. These surfaces do not have a verified direct installation of this server, so they have no installer button:
 

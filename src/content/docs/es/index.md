@@ -1,6 +1,6 @@
 ---
 title: 'Introducción'
-description: 'Un servidor MCP gratuito de solo lectura para consultar datos públicos suizos. Cada respuesta incluye la fuente y el grado de actualidad.'
+description: 'Un servidor MCP gratuito para consultar datos públicos suizos con su fuente y grado de actualidad. La herramienta opcional de feedback envía un informe.'
 section: Primeros pasos
 order: 1
 ---
@@ -10,7 +10,7 @@ Swiss Open Data MCP es un servidor del [Model Context Protocol](https://modelcon
 ## Qué ofrece
 
 - **{actions} acciones** probadas con sus proveedores públicos. Consulta [todas las acciones]({docs}/actions/).
-- **Dos puntos de acceso** al mismo catálogo: `{liteUrl}` ofrece {tools} herramientas de lectura y `{fullUrl}`, {fullTools}. [Cómo elegir]({docs}/endpoints/).
+- **Lite y Full** comparten catálogo: `{liteUrl}` ofrece {tools} herramientas de lectura y `{fullUrl}`, {fullTools}. [Cómo elegir]({docs}/endpoints/).
 - **Una fuente por respuesta**, con enlace, cobertura y una etiqueta: `live`, `published` o `estimated`. Más sobre [actualidad y citas]({docs}/freshness/).
 
 ## Inicio rápido

@@ -1,11 +1,11 @@
 ---
-title: 'Points d’accès Lite et Full'
-description: 'Deux adresses, un catalogue. Lite limite la liste des outils, tandis que Full présente chaque action comme un outil distinct.'
+title: 'Points d’accès MCP'
+description: 'Comparez Lite, Full et les profils en lecture seule de Claude et ChatGPT.'
 section: Premiers pas
 order: 3
 ---
 
-Les deux points d’accès utilisent Streamable HTTP (`POST`, réponses JSON). Ils donnent accès aux mêmes {actions} actions, mais `tools/list` les présente différemment.
+Lite et Full utilisent Streamable HTTP (`POST`, réponses JSON). Ils donnent accès aux mêmes {actions} actions, mais `tools/list` les présente différemment.
 
 | Adresse     | Outils de lecture | Usage                                                                    |
 | ----------- | ----------------- | ------------------------------------------------------------------------ |
@@ -38,3 +38,14 @@ Pour les autres actions, consultez [la passerelle]({docs}/gateway/).
 ## Full
 
 Chaque action dispose de son propre outil et de son schéma. Si le client ne diffère pas leur chargement, tous les schémas occupent le contexte de l’agent dès le départ. Le prompt d’installation le vérifie et choisit pour vous.
+
+## Profils des connecteurs et plugins
+
+`tools/list` décrit les outils du serveur, pas la version approuvée par un répertoire. [Choisissez une installation]({docs}/install/) et vérifiez les outils activés dans votre application.
+
+- **Claude** : `{claudeUrl}` propose {claudeTools} outils en lecture seule.
+- **ChatGPT** : `{chatgptUrl}` propose {chatgptTools} outils en lecture seule. Contrairement à Claude, ce profil exclut `swiss_zurich_toilets`.
+
+Ces deux profils excluent la passerelle, `swiss_find_actions` et l’envoi de commentaires. Pour les départs, utilisez l’identifiant publié de l’arrêt (`station_id` : `8503000` pour Zürich HB), pas son nom. Les outils en test ne sont pas inclus.
+
+**Meta Muse** : le [connecteur personnalisé]({docs}/install/#meta-muse) testé utilise Lite en lecture seule. Laissez l’envoi de commentaires désactivé.

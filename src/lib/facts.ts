@@ -3,6 +3,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
 import type { Messages } from '@/i18n/messages';
 import { sources } from '@/mcp/catalog';
+import { directoryTools } from '@/mcp/directory';
 import { makeServer } from '@/mcp/server';
 import type { Profile } from '@/mcp/names';
 import { actions } from '@/mcp/sources';
@@ -28,6 +29,8 @@ export const liveSources = sources.filter((s) => s.status === 'live');
 export const counts = {
   tools: tools.length,
   fullTools: fullTools.length,
+  claudeTools: directoryTools.claude.size,
+  chatgptTools: directoryTools.plugin.size,
   fullUtilities: fullTools.length - actions.length,
   toolsWithFeedback: lite.length,
   fullToolsWithFeedback: full.length,
