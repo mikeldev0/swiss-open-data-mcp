@@ -2,21 +2,6 @@ import { expect, it, vi } from 'vitest';
 import type { DirectoryProfile } from '@/mcp/directory';
 import { call, connectHttp } from '@test/helpers';
 
-// Exercise the real protocol and validation without adding to either production allowlist.
-vi.mock(import('@/mcp/directory'), async (original) => {
-  const { directoryTools, ...rest } = await original();
-  const { directoryZurichWaste } = await import('@/mcp/directory-zurich-waste');
-  const entry = [directoryZurichWaste.action.tool, directoryZurichWaste] as const;
-  return {
-    ...rest,
-    directoryTools: {
-      ...directoryTools,
-      plugin: new Map([...directoryTools.plugin, entry]),
-      claude: new Map([...directoryTools.claude, entry]),
-    },
-  };
-});
-
 const tool = 'swiss_zurich_waste_calendar';
 const args = { zip: '8004', waste_type: 'waste', start: '2026-12-15', end: '2026-12-18' };
 const csv = [
@@ -71,6 +56,7 @@ it('rejects unsupported types, private free text and ranges crossing a calendar 
   const client = await clientFor(fetcher);
   for (const patch of [
     { waste_type: 'special' },
+    { waste_type: undefined },
     { zip: 'private address' },
     { region: 'basel' },
     { end: '2027-01-02' },

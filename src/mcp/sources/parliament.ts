@@ -72,7 +72,7 @@ export const searchBusiness = operation(
     freshness: 'published',
     citation:
       'https://www.parlament.ch/de/%C3%BCber-das-parlament/fakten-und-zahlen/open-data-web-services',
-    attribution: () =>
+    attributionFor: () =>
       `Parlamentsdienste der Bundesversammlung, Bern. Downloaded at ${new Date().toISOString()} (UTC). Independent extract, not an official publication.`,
   },
   searchParams,

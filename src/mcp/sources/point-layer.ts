@@ -69,11 +69,6 @@ const layers = {
 const openLayers = ['solar_roof', 'building_zone'] as const;
 const layerNames = ['radon', ...openLayers] as const;
 
-function layerSource({ layer }: Record<string, unknown>) {
-  const matched = layerNames.find((name) => name === layer);
-  return matched ? layers[matched] : undefined;
-}
-
 // Keep the layer allowlist server-side: never pass through an arbitrary technical ID or filter.
 export const pointLayerOperation = operation(
   {
@@ -82,8 +77,8 @@ export const pointLayerOperation = operation(
       'Read a federal map layer at a point: radon probability, solar roof suitability or building zone.',
     coverage: 'Switzerland',
     freshness: 'estimated',
-    citationFor: (params) => layerSource(params)?.citation,
-    attribution: (params) => layerSource(params)?.attribution ?? '',
+    citationFor: ({ layer }) => layers[layer].citation,
+    attributionFor: ({ layer }) => layers[layer].attribution,
   },
   { layer: z.enum(layerNames), ...coords },
   async (api, { layer, latitude, longitude }) => {
