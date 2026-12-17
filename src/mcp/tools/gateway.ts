@@ -100,21 +100,33 @@ function registerResources({ server }: Registry): void {
   );
 }
 
-async function runAction(action: Action, api: Registry['api'], params: Record<string, unknown>) {
+type OnFailure = (error: unknown, source: string) => CallToolResult;
+
+async function runAction(
+  action: Action,
+  api: Registry['api'],
+  params: Record<string, unknown>,
+  onFailure?: OnFailure,
+) {
   const source = citation(action, params);
-  const data = await action.run(api, params);
-  const alternate = action.resultSource?.(data);
-  if (alternate) {
-    const { source: link, ...provenance } = alternate;
-    return result(citationLink.parse(link), data, provenance);
+  try {
+    const data = await action.run(api, params);
+    const alternate = action.resultSource?.(data);
+    if (alternate) {
+      const { source: link, ...provenance } = alternate;
+      return result(citationLink.parse(link), data, provenance);
+    }
+    const { coverage, freshness, attribution: credit } = action;
+    const attribution = typeof credit === 'function' ? credit(params) : credit;
+    return result(source, data, {
+      coverage,
+      freshness,
+      ...(attribution && { attribution }),
+    });
+  } catch (error) {
+    if (!onFailure) throw error;
+    return onFailure(error, source);
   }
-  const { coverage, freshness, attribution: credit } = action;
-  const attribution = typeof credit === 'function' ? credit(params) : credit;
-  return result(source, data, {
-    coverage,
-    freshness,
-    ...(attribution && { attribution }),
-  });
 }
 
 /** How to call an action on this profile: its own tool, or the gateway with source and operation. */
@@ -132,14 +144,11 @@ function howToCall(action: Action, profile: Profile) {
 export function registerAction(
   { tool, api }: Registry,
   action: Action,
-  onFailure?: (error: unknown, source: string) => CallToolResult,
+  onFailure?: OnFailure,
 ): void {
-  tool(action.tool, action.description, action.input.shape, (params) => {
-    const response = runAction(action, api, params);
-    return onFailure
-      ? response.catch((error: unknown) => onFailure(error, citation(action, params)))
-      : response;
-  });
+  tool(action.tool, action.description, action.input.shape, (params) =>
+    runAction(action, api, params, onFailure),
+  );
 }
 
 /** Action search: short cards first, schemas only when the agent picks one. */

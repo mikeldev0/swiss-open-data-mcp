@@ -1,6 +1,7 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { sources } from '@/mcp/catalog';
-import { actions, adapters } from '@/mcp/sources';
+import { adapters } from '@/mcp/sources';
+import { directoryTools } from '@/mcp/directory';
 import { call, connect, connectHttp, noUpstream } from '@test/helpers';
 import recorded from '@test/fixtures/providers.json';
 
@@ -82,13 +83,16 @@ describe('gateway tools', () => {
   it.each([undefined, 'https://data.geo.admin.ch/?key=private', 'http://data.geo.admin.ch/'])(
     'does not serve a selected layer with a missing or private dataset citation (%s)',
     async (link) => {
-      const layer = actions.find(({ tool }) => tool === 'swiss_map_layer_at_point')!;
+      const layer = directoryTools.plugin.get('swiss_map_layer_at_point')!.action;
       const selector = vi.spyOn(layer, 'citationFor').mockReturnValue(link);
       onTestFinished(() => {
         selector.mockRestore();
       });
       const fetcher = vi.fn<typeof fetch>(async () => Response.json({ results: [] }));
-      const client = await connect(fetcher, 'full');
+      const client = await connectHttp(new URL('https://swiss-mcp.test/mcp/openai'), {
+        profile: 'plugin',
+        fetcher,
+      });
       const response = await call(client, 'swiss_map_layer_at_point', {
         layer: 'solar_roof',
         latitude: 46.95,
@@ -98,6 +102,7 @@ describe('gateway tools', () => {
       expect(response.structuredContent).toBeUndefined();
       expect(response.content[0]!.text).not.toMatch(/private|docs\.geo\.admin\.ch/);
       expect(fetcher).not.toHaveBeenCalled();
+      expect(selector).toHaveBeenCalledOnce();
     },
   );
 
