@@ -23,7 +23,7 @@ Jede Aktion liefert dieselbe Struktur:
 
 Lokale Quellen gelten nur für ihr Gebiet, etwa Basel-Stadt oder die Stadt Zürich. Stelle ihre Daten nicht als schweizweit gültig dar.
 
-[Nachnutzung der Daten zu öffentlichen Toiletten durch dieses Projekt im Datenportal Basel-Stadt](https://data.bs.ch/explore/assets/swiss-open-data-mcp/).
+Das offizielle Datenportal des Kantons Basel-Stadt [stellt Swiss Open Data MCP vor](https://data.bs.ch/explore/assets/swiss-open-data-mcp/) und zeigt, wie das Projekt den Datensatz zu öffentlichen Toiletten nutzt. Das Projekt ist vom Kanton unabhängig.
 
 ## Quellen zitieren
 
