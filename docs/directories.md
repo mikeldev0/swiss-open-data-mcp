@@ -78,6 +78,9 @@ update `retrieved` only after that check.
 4. Notify Anthropic of material Claude changes and submit the new OpenAI
    package version for review. Submitted, in review and published are
    different states; verify each listing separately.
+5. Catalogue copy may say: “Listed by Basel-Stadt open data as a reuse of
+   its public toilets dataset.” Link the data.bs.ch asset record, not the
+   dataset page, until the latter links back.
 
 Build the OpenAI ZIP from a reviewed commit:
 

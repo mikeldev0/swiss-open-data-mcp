@@ -89,7 +89,7 @@
   "interface": {
     "displayName": "Swiss Open Data",
     "shortDescription": "Swiss public data, cited",
-    "longDescription": "Look up public Swiss data with linked sources: places, postcodes and elevation, MeteoSwiss observations and MET Norway forecasts, station boards, departures and trips by published public stop ID, toilets and dog areas, Zürich waste collections, companies, municipalities, Parliament business, federal acts, household electricity tariffs, avalanche bulletins, trail closures, food products, Alemannic Wikipedia, EMSC seismic events and dated FOEN gauging-station metadata. Results identify their coverage, source and freshness; measurements can be delayed and forecasts are estimates. Read-only, no account. This independent project is not a Swiss government service.",
+    "longDescription": "Look up public Swiss data with linked sources: places, postcodes and elevation, MeteoSwiss observations and MET Norway forecasts, station boards, departures and trips by published public stop ID, toilets and dog areas, Zürich waste collections, companies, municipalities, Parliament business, federal acts, household electricity tariffs, avalanche bulletins, trail closures, food products, Alemannic Wikipedia, EMSC seismic events and dated FOEN gauging-station metadata. Results identify their coverage, source and freshness; measurements can be delayed and forecasts are estimates. Read-only, no account. Listed by Basel-Stadt open data as a reuse of its public toilets dataset. This independent project is not a Swiss government service.",
     "developerName": "Mikel Echeverria",
     "category": "Data & Analytics",
     "websiteURL": "https://swissdatamcp.ch/",

@@ -727,6 +727,30 @@ h1 span::selection {
   overflow-x: auto;
 }
 
+.proof {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 34rem;
+  margin: 18px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.proof .lucide-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ok);
+}
+.proof a {
+  color: inherit;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+.proof a:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
 /* Counters: one quiet row under the hero facts, each a verified count. */
 .metrics {
   display: flex;

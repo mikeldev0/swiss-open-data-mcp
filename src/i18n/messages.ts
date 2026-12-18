@@ -42,6 +42,7 @@ const en = {
   factRead: 'Read-only queries',
   factAccount: 'No account',
   factOpen: 'MIT, open source',
+  baselReuse: 'Listed by Basel-Stadt open data as a reuse of its public toilets dataset',
   claudeChat: 'Claude (chat)',
   connectClaude: 'Connect with Claude',
   chooseH: 'Choose your agent',
@@ -167,6 +168,8 @@ export const messages: Record<Locale, Messages> = {
     factRead: 'Nur Lesezugriff auf Daten',
     factAccount: 'Kein Konto',
     factOpen: 'MIT, Open Source',
+    baselReuse:
+      'Von Open Data Basel-Stadt als Nachnutzung des Datensatzes zu öffentlichen Toiletten aufgeführt',
     claudeChat: 'Claude (Chat)',
     connectClaude: 'Mit Claude verbinden',
     chooseH: 'Wähle deinen Agenten',
@@ -287,6 +290,8 @@ export const messages: Record<Locale, Messages> = {
     factRead: 'Données en lecture seule',
     factAccount: 'Sans compte',
     factOpen: 'MIT, open source',
+    baselReuse:
+      'Répertorié par Open Data Bâle-Ville comme réutilisation du jeu de données des toilettes publiques',
     claudeChat: 'Claude (chat)',
     connectClaude: 'Connecter à Claude',
     chooseH: 'Choisissez votre agent',
@@ -408,6 +413,8 @@ export const messages: Record<Locale, Messages> = {
     factRead: 'Dati in sola lettura',
     factAccount: 'Senza account',
     factOpen: 'MIT, open source',
+    baselReuse:
+      'Elencato da Open Data Basilea Città come riutilizzo del dataset dei servizi igienici pubblici',
     claudeChat: 'Claude (chat)',
     connectClaude: 'Collega a Claude',
     chooseH: 'Scegli il tuo agente',
@@ -529,6 +536,8 @@ export const messages: Record<Locale, Messages> = {
     factRead: 'Datas mo per leger',
     factAccount: 'Nagin conto',
     factOpen: 'MIT, open source',
+    baselReuse:
+      'Registrà da Open Data Basilea-Citad sco reutilisaziun dal set da datas davart las tualettas publicas',
     claudeChat: 'Claude (chat)',
     connectClaude: 'Colliar cun Claude',
     chooseH: 'Tscherni Voss agent',
@@ -650,6 +659,8 @@ export const messages: Record<Locale, Messages> = {
     factRead: 'Consultas de solo lectura',
     factAccount: 'Sin cuenta',
     factOpen: 'MIT, código abierto',
+    baselReuse:
+      'Registrado por Open Data Basilea-Ciudad como reutilización del conjunto de baños públicos',
     claudeChat: 'Claude (chat)',
     connectClaude: 'Conectar con Claude',
     chooseH: 'Elige tu agente',
