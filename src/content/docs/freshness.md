@@ -23,7 +23,7 @@ Every action returns the same envelope:
 
 Coverage says where the data applies. Municipal sources cover only their city, such as Basel-Stadt or the City of Zürich. An agent should never present them as national.
 
-[See how this project uses the public toilet dataset on the Basel-Stadt data portal](https://data.bs.ch/explore/assets/swiss-open-data-mcp/).
+Basel-Stadt’s official open data portal [features Swiss Open Data MCP](https://data.bs.ch/explore/assets/swiss-open-data-mcp/) as an example of how its public toilet dataset is reused. The project is independent of the canton.
 
 ## Citing
 

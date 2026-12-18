@@ -23,7 +23,7 @@ Todas las acciones devuelven la misma estructura:
 
 Los datos municipales solo cubren su ámbito local, como Basilea-Ciudad o la ciudad de Zúrich. No los presentes como datos nacionales.
 
-[Ver cómo utiliza este proyecto los datos de aseos públicos en el portal de Basilea-Ciudad](https://data.bs.ch/explore/assets/swiss-open-data-mcp/).
+El portal oficial de datos abiertos de Basilea-Ciudad ha publicado [una ficha de Swiss Open Data MCP](https://data.bs.ch/explore/assets/swiss-open-data-mcp/) como ejemplo de reutilización de sus datos sobre aseos públicos. El proyecto es independiente del cantón.
 
 ## Cómo citar
 

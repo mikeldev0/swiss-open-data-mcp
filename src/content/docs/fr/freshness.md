@@ -23,7 +23,7 @@ Toutes les actions renvoient la même structure :
 
 Les données communales concernent uniquement leur territoire, par exemple Bâle-Ville ou la ville de Zurich. Ne les présentez pas comme des données nationales.
 
-[Voir comment ce projet réutilise les données des toilettes publiques sur le portail de Bâle-Ville](https://data.bs.ch/explore/assets/swiss-open-data-mcp/).
+Le portail officiel des données ouvertes de Bâle-Ville [présente Swiss Open Data MCP](https://data.bs.ch/explore/assets/swiss-open-data-mcp/) comme exemple de réutilisation de son jeu de données sur les toilettes publiques. Le projet est indépendant du canton.
 
 ## Citation
 

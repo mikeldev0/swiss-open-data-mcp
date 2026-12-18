@@ -23,7 +23,7 @@ Mintga acziun returna la medema structura:
 
 Las funtaunas localas valan mo per lur territori, per exempel Basilea-Citad u la citad da Turitg. Na preschenta betg questas datas sco datas naziunalas.
 
-[Reutilisaziun da las datas davart las tualettas publicas sin il portal da datas da Basilea-Citad](https://data.bs.ch/explore/assets/swiss-open-data-mcp/).
+Il portal uffizial da datas avertas da Basilea-Citad [preschenta Swiss Open Data MCP](https://data.bs.ch/explore/assets/swiss-open-data-mcp/) sco exempel da reutilisaziun da sias datas davart las tualettas publicas. Il project è independent dal chantun.
 
 ## Citar las funtaunas
 
