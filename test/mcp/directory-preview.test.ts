@@ -14,6 +14,7 @@ const shared = [
   'basel_toilets',
   'company_lookup',
   'departures',
+  'emsc_seismic_events',
   'elevation',
   'federal_act_lookup',
   'federal_act_versions',
@@ -26,7 +27,9 @@ const shared = [
   'parliament_search',
   'place_names',
   'postal_codes',
+  'river_stations',
   'shared_mobility_nearby',
+  'station_events',
   'sun_times',
   'trail_closures',
   'transport_connections',
@@ -35,12 +38,7 @@ const shared = [
   'zurich_toilets',
   'zurich_waste_calendar',
 ].map((action) => `swiss_${action}`);
-const previewOnly = [
-  'swiss_electricity_spot_price',
-  'swiss_emsc_seismic_events',
-  'swiss_river_stations',
-  'swiss_station_events',
-];
+const previewOnly = ['swiss_electricity_spot_price'];
 const expected = [...shared, ...previewOnly].toSorted();
 
 it('limits Muse discovery to the reviewed reads without the Zürich toilet feed or other preview tools', async () => {
@@ -50,7 +48,15 @@ it('limits Muse discovery to the reviewed reads without the Zürich toilet feed 
   });
   const { tools } = await client.listTools();
   expect(tools.map(({ name }) => name).toSorted()).toEqual(
-    shared.filter((name) => name !== 'swiss_zurich_toilets'),
+    shared.filter(
+      (name) =>
+        ![
+          'swiss_zurich_toilets',
+          'swiss_emsc_seismic_events',
+          'swiss_river_stations',
+          'swiss_station_events',
+        ].includes(name),
+    ),
   );
 });
 

@@ -27,7 +27,7 @@ Thanks for helping. Issues and pull requests are welcome.
 3. **Record and test.** Verify one public example. Save a [minimal fixture](test/fixtures/federal-point-layers.json) without private data if redistribution is allowed. Otherwise label synthetic data clearly. Test success, empty results, invalid input and provider failure. Run `npm run verify`.
 4. **Compare profiles.** In Lite, check `swiss_describe_source` then `swiss_query_source`. In Full, pass the same parameters to the named tool. Compare results and citations. [Site counts](src/lib/facts.ts) are derived; update documentation only for verified changes.
 
-Example: pass `{"source":"geo-layers","operation":"at_point","params":{"layer":"radon","latitude":46.95,"longitude":7.44}}` to the Lite gateway, or just its `params` to `swiss_map_layer_at_point` in Full. See the [map layer checklist](docs/geo-layer-rollout.md).
+Example: pass `{"source":"geo-layers","operation":"at_point","params":{"layer":"radon","latitude":46.95,"longitude":7.44}}` to the Lite gateway, or just its `params` to `swiss_map_layer_at_point` in Full.
 
 ## Translations
 

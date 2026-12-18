@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Renders the 25-second launch cut for X (1280x720, H.264 + AAC).
-# Usage: KOKORO_DIR=<model dir> [PYTHON=<python with kokoro-onnx>] docs/film/render-x.sh <work-dir>
+# Usage: KOKORO_DIR=<model dir> [PYTHON=<python with kokoro-onnx>] scripts/film/render-x.sh <work-dir>
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$1"

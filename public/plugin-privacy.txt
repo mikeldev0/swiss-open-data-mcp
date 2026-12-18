@@ -41,8 +41,13 @@ and filters. Open Food Facts receives the barcode. Wikimedia receives
 the Alemannic Wikipedia search term and pagination with the project's
 public contact header. Results are returned to the calling client.
 
-For departures and connections, we send stop IDs to geo.admin.ch for
-verification. Only verified public stop IDs and timetable parameters
+EMSC-CSEM SeismicPortal receives only the requested UTC date range,
+minimum magnitude, result limit and a fixed bounding box around
+Switzerland. Gauging-station search uses a dated FOEN snapshot stored
+with the service; the search text is not sent to a provider.
+
+For station boards, departures and connections, we send stop IDs to
+geo.admin.ch for verification. Only verified public stop IDs and timetable parameters
 go to the Opendata.ch Transport API, not names, addresses or
 coordinates.
 

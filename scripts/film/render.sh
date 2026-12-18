@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Renders the README demo. Needs Python with Pillow (built with brotli for the WOFF2 fonts) and ffmpeg.
-# Usage: docs/film/render.sh [work-dir]   (writes docs/images/agent-demo.gif)
+# Usage: scripts/film/render.sh [work-dir]   (writes docs/images/agent-demo.gif)
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 work="${1:-$(mktemp -d)}"
 mkdir -p "$work"
-python3 "$root/docs/film/make_film.py" "$work"
+python3 "$root/scripts/film/make_film.py" "$work"
 
 # Master with sound, for sharing outside GitHub.
 ffmpeg -y -v error -framerate 30 -i "$work/frames/%04d.png" -i "$work/score.wav" \

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Renders the promo cut (1920x1080, H.264 + AAC, voice-over over a music bed).
-# Usage: KOKORO_DIR=<model dir> [PYTHON=<python with Pillow, numpy and kokoro-onnx>] docs/film/render-promo.sh <work-dir>
+# Usage: KOKORO_DIR=<model dir> [PYTHON=<python with Pillow, numpy and kokoro-onnx>] scripts/film/render-promo.sh <work-dir>
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$1"

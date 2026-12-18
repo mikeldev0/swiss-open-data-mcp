@@ -1,12 +1,12 @@
 import { expect, it, vi } from 'vitest';
 import { call, connectHttp, noUpstream } from '@test/helpers';
 
-const host = 'https://swiss-open-data-preview.example.workers.dev';
+const host = 'https://swissdatamcp.ch';
 const tool = 'swiss_emsc_seismic_events';
 const args = { from_date: '2026-11-01', to_date: '2026-11-30', min_magnitude: 1.5, limit: 1 };
 const source = 'https://www.seismicportal.eu/fdsn-wsevent.html';
 
-// Reduced EMSC-CSEM SeismicPortal FDSN record, CC BY 4.0 (see docs/directory-emsc.md).
+// Reduced EMSC-CSEM SeismicPortal FDSN record, CC BY 4.0 (see docs/directories.md).
 const feature = {
   type: 'Feature',
   id: '20261130_0000219',
@@ -23,11 +23,11 @@ const feature = {
 };
 const sample = { type: 'FeatureCollection', metadata: { count: 1 }, features: [feature] };
 
-it.each(['plugin-preview', 'claude-preview'] as const)(
+it.each(['plugin', 'claude'] as const)(
   'answers “Which seismic event did EMSC last report near Switzerland in November 2026?” in %s',
   async (profile) => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(sample));
-    const path = profile === 'plugin-preview' ? '/mcp/openai' : '/mcp/claude';
+    const path = profile === 'plugin' ? '/mcp/openai' : '/mcp/claude';
     const client = await connectHttp(new URL(path, host), { profile, fetcher });
     const discovery = (await client.listTools()).tools.find(({ name }) => name === tool);
     expect(discovery?.description).toMatch(/EMSC.*not the Swiss SED/i);
@@ -75,7 +75,7 @@ it.each(['plugin-preview', 'claude-preview'] as const)(
 it('rejects invalid windows and caller coordinates before contacting EMSC', async () => {
   const fetcher = vi.fn(noUpstream);
   const client = await connectHttp(new URL('/mcp/openai', host), {
-    profile: 'plugin-preview',
+    profile: 'plugin',
     fetcher,
   });
   for (const invalid of [
@@ -93,7 +93,7 @@ it('rejects invalid windows and caller coordinates before contacting EMSC', asyn
 it('distinguishes FDSN no-data from incomplete, inconsistent or unavailable publications', async () => {
   const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(null, { status: 204 }));
   const client = await connectHttp(new URL('/mcp/claude', host), {
-    profile: 'claude-preview',
+    profile: 'claude',
     fetcher,
   });
   expect((await call(client, tool, args)).structuredContent).toMatchObject({ source, data: [] });
@@ -119,13 +119,11 @@ it('distinguishes FDSN no-data from incomplete, inconsistent or unavailable publ
   expect(fetcher).toHaveBeenCalledTimes(6);
 });
 
-it.each(['lite', 'full', 'plugin', 'claude'] as const)(
-  'does not expose the EMSC candidate on public %s',
+it.each(['lite', 'full'] as const)(
+  'does not expose the directory EMSC tool on public %s',
   async (profile) => {
     const fetcher = vi.fn(noUpstream);
-    const path = { lite: '/mcp', full: '/mcp/full', plugin: '/mcp/openai', claude: '/mcp/claude' }[
-      profile
-    ];
+    const path = { lite: '/mcp', full: '/mcp/full' }[profile];
     const client = await connectHttp(new URL(path, 'https://swissdatamcp.ch'), {
       profile,
       fetcher,
