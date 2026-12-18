@@ -71,7 +71,7 @@ function searchCommunes(
   for (const row of rows) index.set(row.id, [...(index.get(row.id) ?? []), row]);
   const name = normalize(filter.query ?? '');
   const bfsCode = filter.bfs_code?.padStart(4, '0');
-  return rows
+  const matching = rows
     .filter(
       (row) => row.level === '3' && (bfsCode === undefined || row.bfs.padStart(4, '0') === bfsCode),
     )
@@ -80,14 +80,14 @@ function searchCommunes(
       ({ row, canton }) =>
         normalize(row.name).includes(name) &&
         (!filter.canton || canton?.shortName === filter.canton),
-    )
-    .slice(0, filter.limit)
-    .map(({ row, canton }) => ({
-      name: row.name,
-      bfs_code: row.bfs,
-      canton: canton?.shortName,
-      canton_name: canton?.name,
-    }));
+    );
+  const municipalities = matching.slice(0, filter.limit).map(({ row, canton }) => ({
+    name: row.name,
+    bfs_code: row.bfs,
+    canton: canton?.shortName,
+    canton_name: canton?.name,
+  }));
+  return { total: matching.length, municipalities };
 }
 
 function numeric(value?: string) {
@@ -205,7 +205,13 @@ export const publicRegisters: Record<string, SourceOperations> = {
         if (!csv.trimStart().startsWith('HistoricalCode,BfsCode,')) {
           throw new Error('Unrecognized municipality register response');
         }
-        return { as_of: date, municipalities: searchCommunes(communeRows(csv, date), filter) };
+        const { total, municipalities } = searchCommunes(communeRows(csv, date), filter);
+        return {
+          as_of: date,
+          total_matching_records: total,
+          returned: municipalities.length,
+          municipalities,
+        };
       },
     ),
   },

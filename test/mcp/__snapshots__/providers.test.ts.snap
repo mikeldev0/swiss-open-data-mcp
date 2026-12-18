@@ -1,16 +1,20 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`swiss_alemannic_wikipedia > maps the recorded provider response 1`] = `
-[
-  {
-    "link": "https://als.wikipedia.org/?curid=2632",
-    "title": "Zürich",
-  },
-  {
-    "link": "https://als.wikipedia.org/?curid=41906",
-    "title": "Bezirk Zürich",
-  },
-]
+{
+  "articles": [
+    {
+      "link": "https://als.wikipedia.org/?curid=2632",
+      "title": "Zürich",
+    },
+    {
+      "link": "https://als.wikipedia.org/?curid=41906",
+      "title": "Bezirk Zürich",
+    },
+  ],
+  "returned": 2,
+  "total_matching_records": 1831,
+}
 `;
 
 exports[`swiss_bitcoin_chf > maps the recorded provider response 1`] = `
@@ -71,24 +75,28 @@ exports[`swiss_geo_search > maps the recorded provider response 1`] = `
 `;
 
 exports[`swiss_parliament_search > maps the recorded provider response 1`] = `
-[
-  {
-    "link": "https://www.parlament.ch/de/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=20268217",
-    "number": "26.8217",
-    "status": "Eingereicht",
-    "submitted": "2026-12-08",
-    "title": "Die Schweiz begrüsst den Fonds für klimabedingte Verluste und Schäden, leistet aber keinen Beitrag: Welches Signal sendet sie damit aus?",
-    "type": "Fragestunde. Frage",
-  },
-  {
-    "link": "https://www.parlament.ch/de/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=20268219",
-    "number": "26.8219",
-    "status": "Eingereicht",
-    "submitted": "2026-12-08",
-    "title": "Klimapolitik: Ziellücke 2030 inklusiv Landnutzung",
-    "type": "Fragestunde. Frage",
-  },
-]
+{
+  "business": [
+    {
+      "link": "https://www.parlament.ch/de/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=20268217",
+      "number": "26.8217",
+      "status": "Eingereicht",
+      "submitted": "2026-12-08",
+      "title": "Die Schweiz begrüsst den Fonds für klimabedingte Verluste und Schäden, leistet aber keinen Beitrag: Welches Signal sendet sie damit aus?",
+      "type": "Fragestunde. Frage",
+    },
+    {
+      "link": "https://www.parlament.ch/de/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=20268219",
+      "number": "26.8219",
+      "status": "Eingereicht",
+      "submitted": "2026-12-08",
+      "title": "Klimapolitik: Ziellücke 2030 inklusiv Landnutzung",
+      "type": "Fragestunde. Frage",
+    },
+  ],
+  "returned": 2,
+  "total_matching_records": 654,
+}
 `;
 
 exports[`swiss_place_names > maps the recorded provider response 1`] = `
@@ -109,18 +117,22 @@ exports[`swiss_place_names > maps the recorded provider response 1`] = `
 `;
 
 exports[`swiss_river_stations > maps the recorded provider response 1`] = `
-[
-  {
-    "id": "2016",
-    "name": "Brugg",
-    "water": "Aare",
-  },
-  {
-    "id": "2019",
-    "name": "Brienzwiler",
-    "water": "Aare",
-  },
-]
+{
+  "returned": 2,
+  "stations": [
+    {
+      "id": "2016",
+      "name": "Brugg",
+      "water": "Aare",
+    },
+    {
+      "id": "2019",
+      "name": "Brienzwiler",
+      "water": "Aare",
+    },
+  ],
+  "total_matching_records": 3,
+}
 `;
 
 exports[`swiss_shared_mobility_nearby > maps the recorded provider response 1`] = `

@@ -143,7 +143,7 @@ describe('action finder', () => {
   it('calls actions directly on the full profile', async () => {
     const full = await connect(noUpstream, 'full');
     const res = await call(full, 'swiss_find_actions', { query: 'accessible toilet Basel' });
-    const card = (res.structuredContent?.data as Card[] | undefined)?.[0];
+    const card = (res.structuredContent!.data as Card[] | undefined)?.[0];
     expect(card?.call).toEqual({ tool: 'swiss_basel_toilets' });
   });
 });
@@ -153,13 +153,13 @@ describe('Basel nearby actions', () => {
     const urls: URL[] = [];
     const client = await connect(async (input) => {
       urls.push(new URL(String(input)));
-      return Response.json({ results: [] });
+      return Response.json({ results: [], total_count: 0 });
     }, 'full');
     const point = { latitude: 47.5476, longitude: 7.5896 };
     const res = await call(client, 'swiss_basel_toilets', point);
     expect(res.isError).not.toBe(true);
     expect(res.structuredContent).toMatchObject({
-      data: [],
+      data: { total_matching_records: 0, returned: 0, toilets: [] },
       source: 'https://data.bs.ch/explore/dataset/100031/',
       coverage: expect.stringMatching(/Basel-Stadt/),
       freshness: 'published',
@@ -167,7 +167,7 @@ describe('Basel nearby actions', () => {
     });
     const claude = await connectHttp(new URL('https://test.example/mcp/claude'), {
       profile: 'claude',
-      fetcher: async () => Response.json({ results: [] }),
+      fetcher: async () => Response.json({ results: [], total_count: 0 }),
     });
     expect(await call(claude, 'swiss_basel_toilets', point)).toEqual(res);
     expect(urls[0]?.hostname).toBe('data.bs.ch');
@@ -187,6 +187,7 @@ describe('Basel nearby actions', () => {
     const client = await connect(
       async () =>
         Response.json({
+          total_count: 7,
           results: [
             {
               geo_point_2d: { lat: 47.5556, lon: 7.5845 },
@@ -205,16 +206,20 @@ describe('Basel nearby actions', () => {
       freshness: 'published',
       attribution: expect.stringContaining('Geodaten Kanton Basel-Stadt, Kantonales Veterinäramt'),
     });
-    expect(res.structuredContent?.data).toEqual([
-      {
-        rule: 'eingezäuntes Freilauf-Hundeareal',
-        period: 'ganzjährig',
-        note: null,
-        latitude: 47.5556,
-        longitude: 7.5845,
-        distance_m: 987,
-      },
-    ]);
+    expect(res.structuredContent?.data).toEqual({
+      total_matching_records: 7,
+      returned: 1,
+      dog_areas: [
+        {
+          rule: 'eingezäuntes Freilauf-Hundeareal',
+          period: 'ganzjährig',
+          note: null,
+          latitude: 47.5556,
+          longitude: 7.5845,
+          distance_m: 987,
+        },
+      ],
+    });
   });
 });
 
@@ -240,7 +245,9 @@ describe('Zürich toilets', () => {
       latitude: 47.3664,
       longitude: 8.54,
     });
-    const data = res.structuredContent?.data as { name: string; distance_m: number }[];
+    const data = (
+      res.structuredContent!.data as { toilets: { name: string; distance_m: number }[] }
+    ).toilets;
     expect(data.map((t) => t.name)).toEqual(['Nearer', 'Near']);
     expect(data[0]?.distance_m).toBeLessThan(data[1]?.distance_m ?? 0);
     expect(urls[0]?.hostname).toBe('www.ogd.stadt-zuerich.ch');
@@ -251,7 +258,11 @@ describe('Zürich toilets', () => {
   it('reports an empty list when nothing is within the radius', async () => {
     const client = await connect(async () => Response.json({ features: [] }), 'full');
     const res = await call(client, 'swiss_zurich_toilets', { latitude: 47.37, longitude: 8.54 });
-    expect(res.structuredContent?.data).toEqual([]);
+    expect(res.structuredContent?.data).toEqual({
+      total_matching_records: 0,
+      returned: 0,
+      toilets: [],
+    });
   });
 });
 

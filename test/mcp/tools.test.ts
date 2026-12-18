@@ -40,22 +40,26 @@ describe('core tools', () => {
       dataset_id,
       has_records: true,
     }));
-    const client = await connect(async () => Response.json({ results }));
+    const client = await connect(async () => Response.json({ results, total_count: 123 }));
     const result = await call(client, 'swiss_catalog_search', {
       portal: 'basel',
       query: 'toilets',
     });
     expect(result.structuredContent).toEqual({
       source: 'https://data.bs.ch',
-      data: [
-        { id: '100031', has_records: true, link: 'https://data.bs.ch/explore/dataset/100031/' },
-        {
-          id: 'unit/test?',
-          has_records: true,
-          link: 'https://data.bs.ch/explore/dataset/unit%2Ftest%3F/',
-        },
-        { id: '..', has_records: true },
-      ],
+      data: {
+        total_matching_records: 123,
+        returned: 3,
+        datasets: [
+          { id: '100031', has_records: true, link: 'https://data.bs.ch/explore/dataset/100031/' },
+          {
+            id: 'unit/test?',
+            has_records: true,
+            link: 'https://data.bs.ch/explore/dataset/unit%2Ftest%3F/',
+          },
+          { id: '..', has_records: true },
+        ],
+      },
     });
   });
 

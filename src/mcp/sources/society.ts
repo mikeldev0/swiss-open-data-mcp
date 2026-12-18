@@ -203,23 +203,30 @@ export const society = {
         freshness: 'published',
       },
       { query: term, limit: resultLimit, offset: pageOffset },
-      async (api, { query, limit, offset }) =>
-        (
-          await api<{ query: { search: { title: string; pageid: number }[] } }>(
-            'https://als.wikipedia.org/w/api.php',
-            {
-              action: 'query',
-              list: 'search',
-              srsearch: query,
-              srlimit: limit,
-              sroffset: offset,
-              format: 'json',
-            },
-          )
-        ).query.search.map((d) => ({
+      async (api, { query, limit, offset }) => {
+        const { query: result } = await api<{
+          query: {
+            searchinfo?: { totalhits?: number };
+            search: { title: string; pageid: number }[];
+          };
+        }>('https://als.wikipedia.org/w/api.php', {
+          action: 'query',
+          list: 'search',
+          srsearch: query,
+          srlimit: limit,
+          sroffset: offset,
+          format: 'json',
+        });
+        const articles = result.search.map((d) => ({
           title: d.title,
           link: `https://als.wikipedia.org/?curid=${d.pageid}`,
-        })),
+        }));
+        return {
+          total_matching_records: result.searchinfo?.totalhits ?? articles.length,
+          returned: articles.length,
+          articles,
+        };
+      },
     ),
   },
 } satisfies Record<string, SourceOperations>;

@@ -39,16 +39,20 @@ describe('Zürich toilets in Claude', () => {
       attribution: 'City of Zürich, ZüriWC (CC0).',
       coverage: 'City of Zürich only',
       freshness: 'published',
-      data: [
-        {
-          name: 'Ordinary',
-          wheelchair_accessible: false,
-          type: ordinary.properties.kategorie,
-          fee: null,
-          ...here,
-          distance_m: 0,
-        },
-      ],
+      data: {
+        total_matching_records: 1,
+        returned: 1,
+        toilets: [
+          {
+            name: 'Ordinary',
+            wheelchair_accessible: false,
+            type: ordinary.properties.kategorie,
+            fee: null,
+            ...here,
+            distance_m: 0,
+          },
+        ],
+      },
     });
   });
 
@@ -156,7 +160,7 @@ describe('ZüriWC public layer cache', () => {
       return Response.json(publicFeed);
     });
     const first = await lookup(provider, { radius_m: 100 });
-    expect(first.structuredContent?.data).toMatchObject([{ name: 'North' }]);
+    expect(first.structuredContent?.data).toMatchObject({ toilets: [{ name: 'North' }] });
     expect(entries.size).toBe(1);
     const [key, saved] = [...entries][0]!;
     expect(key).not.toContain(String(here.latitude));
@@ -178,13 +182,17 @@ describe('ZüriWC public layer cache', () => {
       freshness: 'published',
       fetched_at: new Date(now).toISOString(),
       cache_age_seconds: 29,
-      data: [{ name: 'South' }],
+      data: { toilets: [{ name: 'South' }] },
     });
     expect(result.content).toEqual([
       { type: 'text', text: JSON.stringify(result.structuredContent) },
     ]);
     const empty = await lookup(provider, { latitude: 47.31, radius_m: 100 });
-    expect(empty.structuredContent?.data).toEqual([]);
+    expect(empty.structuredContent?.data).toEqual({
+      total_matching_records: 0,
+      returned: 0,
+      toilets: [],
+    });
     expect(provider).toHaveBeenCalledTimes(1);
   });
 
@@ -204,7 +212,7 @@ describe('ZüriWC public layer cache', () => {
     });
     expect(result.structuredContent).toMatchObject({
       source: dataset,
-      data: [{ name: 'South' }],
+      data: { toilets: [{ name: 'South' }] },
       freshness: 'published',
       fetched_at: new Date(now).toISOString(),
       cache_age_seconds: 310,
@@ -271,7 +279,7 @@ describe('ZüriWC public layer cache', () => {
     const fail = vi.fn().mockRejectedValue(new Error('edge unavailable'));
     vi.stubGlobal('caches', { open: async () => ({ match: fail, put: fail }) });
     const result = await lookup(async () => Response.json(publicFeed));
-    expect(result.structuredContent?.data).toMatchObject([{ name: 'North' }]);
+    expect(result.structuredContent?.data).toMatchObject({ toilets: [{ name: 'North' }] });
     expect(fail).toHaveBeenCalledTimes(2);
   });
 
@@ -290,7 +298,7 @@ describe('ZüriWC public layer cache', () => {
       const uncached = await lookup(async () =>
         Response.json(publicFeed, { headers: { 'Cache-Control': control } }),
       );
-      expect(uncached.structuredContent?.data).toMatchObject([{ name: 'North' }]);
+      expect(uncached.structuredContent?.data).toMatchObject({ toilets: [{ name: 'North' }] });
     }
     expect(entries.size).toBe(0);
   });

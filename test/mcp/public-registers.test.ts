@@ -64,6 +64,8 @@ describe('official public registers', () => {
         freshness: 'published',
         data: {
           as_of: '2025-01-02',
+          total_matching_records: 1,
+          returned: 1,
           municipalities: [
             { name: 'Zürich', bfs_code: '261', canton: 'ZH', canton_name: 'Zürich' },
           ],
@@ -81,6 +83,8 @@ describe('official public registers', () => {
     });
     expect(result.structuredContent?.data).toEqual({
       as_of: '2000-01-01',
+      total_matching_records: 1,
+      returned: 1,
       municipalities: [{ name: 'Zürich', bfs_code: '261', canton: 'ZH', canton_name: 'Zürich' }],
     });
   });

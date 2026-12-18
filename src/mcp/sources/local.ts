@@ -36,20 +36,24 @@ async function nearby<Row extends Nearby>(
   dataset: string,
   near: { latitude: number; longitude: number; radius_m: number; limit: number },
   filter: string,
-): Promise<Row[]> {
+): Promise<{ rows: Row[]; total: number }> {
   const point = `geom'POINT(${near.longitude} ${near.latitude})'`;
-  const { results } = await api<{ results: Row[] }>(`${basel}/${dataset}/records`, {
-    where: `within_distance(geo_point_2d, ${point}, ${near.radius_m}m) and ${filter}`,
-    order_by: `distance(geo_point_2d, ${point})`,
-    select: `*, distance(geo_point_2d, ${point}) as distance_m`,
-    limit: near.limit,
-  });
+  const { results, total_count } = await api<{ results: Row[]; total_count?: number }>(
+    `${basel}/${dataset}/records`,
+    {
+      where: `within_distance(geo_point_2d, ${point}, ${near.radius_m}m) and ${filter}`,
+      order_by: `distance(geo_point_2d, ${point})`,
+      select: `*, distance(geo_point_2d, ${point}) as distance_m`,
+      limit: near.limit,
+    },
+  );
   // Some places carry two identical signs; keep one per position.
   const seen = new Set<string>();
-  return results.filter(({ geo_point_2d: p }) => {
+  const rows = results.filter(({ geo_point_2d: p }) => {
     const key = `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
     return !seen.has(key) && Boolean(seen.add(key));
   });
+  return { rows, total: total_count ?? rows.length };
 }
 
 const place = ({ geo_point_2d: p, distance_m }: Nearby) => ({
@@ -110,24 +114,24 @@ function nearbyZurichToilets(
   radiusM: number,
   limit: number,
 ) {
-  return features
+  const matching = features
     .map((toilet) => {
       const [lon, lat] = toilet.geometry.coordinates;
       const geo_point_2d = { lat, lon };
       return { toilet, geo_point_2d, distance_m: metresBetween(here, geo_point_2d) };
     })
     .filter((near) => near.distance_m <= radiusM)
-    .toSorted((a, b) => a.distance_m - b.distance_m)
-    .slice(0, limit)
-    .map(({ toilet: { properties: p }, ...near }) => ({
-      name: p.name,
-      address: p.adresse,
-      wheelchair_accessible: !p.kategorie.includes('nicht rollstuhlgängig'),
-      type: p.kategorie,
-      fee: p.gebuehren,
-      opening_hours: p.oeffnungsz,
-      ...place(near),
-    }));
+    .toSorted((a, b) => a.distance_m - b.distance_m);
+  const toilets = matching.slice(0, limit).map(({ toilet: { properties: p }, ...near }) => ({
+    name: p.name,
+    address: p.adresse,
+    wheelchair_accessible: !p.kategorie.includes('nicht rollstuhlgängig'),
+    type: p.kategorie,
+    fee: p.gebuehren,
+    opening_hours: p.oeffnungsz,
+    ...place(near),
+  }));
+  return { total_matching_records: matching.length, returned: toilets.length, toilets };
 }
 
 export const local = {
@@ -161,7 +165,8 @@ export const local = {
     toilets_nearby: operation(
       {
         tool: 'swiss_basel_toilets',
-        description: 'Find public toilets near a point in Basel, wheelchair-accessible by default.',
+        description:
+          'Find public toilets near a point in Basel, wheelchair-accessible by default, with the total number matching the filters.',
         coverage,
         freshness: 'published',
         citation: 'https://data.bs.ch/explore/dataset/100031/',
@@ -169,16 +174,15 @@ export const local = {
           'Geodaten Kanton Basel-Stadt, Tiefbauamt, Sanitäre Anlagen (CC BY 4.0: https://creativecommons.org/licenses/by/4.0/). Filtered places and renamed fields.',
       },
       { ...toiletInput, eurokey_only: z.boolean().default(false) },
-      async (api, { accessible_only, eurokey_only, ...near }) =>
-        (
-          await nearby<Toilet>(
-            api,
-            '100031',
-            near,
-            (accessible_only ? "typ = 'rollstuhlgängig'" : "typ != 'Dusche'") +
-              (eurokey_only ? ' and eurokey = true' : ''),
-          )
-        ).map((t) => ({
+      async (api, { accessible_only, eurokey_only, ...near }) => {
+        const { rows, total } = await nearby<Toilet>(
+          api,
+          '100031',
+          near,
+          (accessible_only ? "typ = 'rollstuhlgängig'" : "typ != 'Dusche'") +
+            (eurokey_only ? ' and eurokey = true' : ''),
+        );
+        const toilets = rows.map((t) => ({
           name: t.bezeichnung,
           wheelchair_accessible: t.typ === 'rollstuhlgängig',
           type: t.typ,
@@ -186,7 +190,9 @@ export const local = {
           fee: t.gebuehr,
           eurokey: t.eurokey,
           ...place(t),
-        })),
+        }));
+        return { total_matching_records: total, returned: toilets.length, toilets };
+      },
     ),
     dog_areas: operation(
       {
@@ -205,13 +211,16 @@ export const local = {
         rule: z.enum(Object.keys(dogRules) as [DogRule, ...DogRule[]]).default('off_leash'),
         limit: resultLimit,
       },
-      async (api, { rule, ...near }) =>
-        (await nearby<DogSign>(api, '100023', near, dogRules[rule])).map((d) => ({
+      async (api, { rule, ...near }) => {
+        const { rows, total } = await nearby<DogSign>(api, '100023', near, dogRules[rule]);
+        const dog_areas = rows.map((d) => ({
           rule: d.hs_beschreibung,
           period: d.hs_beschraenkung,
           note: d.hs_bemerkung,
           ...place(d),
-        })),
+        }));
+        return { total_matching_records: total, returned: dog_areas.length, dog_areas };
+      },
     ),
   },
 } satisfies Record<string, SourceOperations>;
