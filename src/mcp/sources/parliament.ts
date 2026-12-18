@@ -77,17 +77,26 @@ export const searchBusiness = operation(
   },
   searchParams,
   async (api, input) => {
-    const { d: businesses } = await api<{ d: Business[] }>(
+    const { d } = await api<{ d: Business[] | { results: Business[]; __count?: string } }>(
       'https://ws.parlament.ch/odata.svc/Business',
       {
         $filter: businessFilter(input),
         $skip: input.offset,
         $orderby: 'SubmissionDate desc',
         $top: input.limit,
+        $inlinecount: 'allpages',
         $select: 'ID,BusinessShortNumber,Title,BusinessTypeName,BusinessStatusText,SubmissionDate',
         $format: 'json',
       },
     );
-    return businesses.map(businessSummary);
+    const businesses = Array.isArray(d) ? d : d.results;
+    const business = businesses.map(businessSummary);
+    return {
+      total_matching_records: Array.isArray(d)
+        ? business.length
+        : Number(d['__count'] ?? business.length),
+      returned: business.length,
+      business,
+    };
   },
 );

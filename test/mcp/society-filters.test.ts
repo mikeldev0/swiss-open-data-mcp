@@ -64,9 +64,9 @@ describe('bounded provider filters', () => {
   });
   it('preserves pre-1970 parliamentary submission dates', async () => {
     const api = vi.fn().mockResolvedValue({ d: [{ SubmissionDate: '/Date(-315619200000)/' }] });
-    expect(await run(society.parliament.search_business, { query: 'test' }, api)).toMatchObject([
-      { submitted: '1960-01-01' },
-    ]);
+    expect(await run(society.parliament.search_business, { query: 'test' }, api)).toMatchObject({
+      business: [{ submitted: '1960-01-01' }],
+    });
   });
   it('builds typed OData predicates including date bounds without interpolating unescaped title text', async () => {
     const api = vi.fn().mockResolvedValue({ d: [] });

@@ -130,10 +130,11 @@ export const nature = {
         const { payload } = await api<{ payload: Record<string, HydroStation> }>(
           `${hydro}/locations`,
         );
-        return Object.values(payload)
+        const matching = Object.values(payload)
           .map(({ details: d }) => ({ id: d.id, name: d.name, water: d['water-body-name'] }))
-          .filter((s) => `${s.name} ${s.water}`.toLowerCase().includes(q))
-          .slice(0, limit);
+          .filter((s) => `${s.name} ${s.water}`.toLowerCase().includes(q));
+        const stations = matching.slice(0, limit);
+        return { total_matching_records: matching.length, returned: stations.length, stations };
       },
     ),
     latest: operation(

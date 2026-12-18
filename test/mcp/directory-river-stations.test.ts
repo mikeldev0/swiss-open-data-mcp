@@ -25,7 +25,11 @@ it.each(['plugin', 'claude'] as const)(
     const client = await connectHttp(new URL(path, host), { profile, fetcher });
     const bern = await call(client, tool, { query: '  SCHÖNAU  ' });
     expect(bern.structuredContent).toEqual({
-      data: [{ id: '2135', name: 'Bern, Schönau', water: 'Aare' }],
+      data: {
+        total_matching_records: 1,
+        returned: 1,
+        stations: [{ id: '2135', name: 'Bern, Schönau', water: 'Aare' }],
+      },
       source: 'https://api.data-platform.cloud.bafu.admin.ch/en/dataproduct-water-observations',
       coverage: 'Switzerland, FOEN gauging stations',
       freshness: 'published',
@@ -35,13 +39,23 @@ it.each(['plugin', 'claude'] as const)(
     });
     expect(JSON.parse(bern.content[0]!.text)).toEqual(bern.structuredContent);
     const emme = await call(client, tool, { query: 'Emmenmatt', limit: 1 });
-    expect(emme.structuredContent?.data).toEqual([
-      { id: '0070', name: 'Emmenmatt', water: 'Emme' },
-    ]);
-    expect((await call(client, tool, { query: 'aare' })).structuredContent?.data).toHaveLength(5);
-    expect((await call(client, tool, { query: 'no-such-water' })).structuredContent?.data).toEqual(
-      [],
-    );
+    expect(emme.structuredContent?.data).toMatchObject({
+      returned: 1,
+      stations: [{ id: '0070', name: 'Emmenmatt', water: 'Emme' }],
+    });
+    const aare = (await call(client, tool, { query: 'aare' })).structuredContent?.data as {
+      total_matching_records: number;
+      returned: number;
+      stations: unknown[];
+    };
+    expect(aare.returned).toBe(5);
+    expect(aare.stations).toHaveLength(5);
+    expect(aare.total_matching_records).toBeGreaterThan(5);
+    expect((await call(client, tool, { query: 'no-such-water' })).structuredContent?.data).toEqual({
+      total_matching_records: 0,
+      returned: 0,
+      stations: [],
+    });
     for (const invalid of [
       { query: ' ' },
       { query: 'Aare', limit: 11 },

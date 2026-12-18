@@ -33,9 +33,13 @@ const isCkan = (portal: string): portal is CkanPortal => portal in ckan;
 
 interface CkanSearch {
   success: boolean;
-  result: { results: { name: string; title: unknown; organization?: { title: unknown } }[] };
+  result: {
+    count?: number;
+    results: { name: string; title: unknown; organization?: { title: unknown } }[];
+  };
 }
 interface OdsSearch {
+  total_count?: number;
   results: {
     dataset_id: string;
     has_records: boolean;
@@ -47,6 +51,10 @@ interface OdsSearch {
 function odsDatasetLink(base: string, id: string): string | undefined {
   if (!id || id === '.' || id === '..') return undefined;
   return `${base}/explore/dataset/${encodeURIComponent(id)}/`;
+}
+
+function matching<T>(total: number | undefined, datasets: T[]) {
+  return { total_matching_records: total ?? datasets.length, returned: datasets.length, datasets };
 }
 
 export function registerCatalog({ tool, api }: Registry): void {
@@ -82,43 +90,42 @@ export function registerCatalog({ tool, api }: Registry): void {
           rows: limit,
         });
         if (!x.success) throw new Error('Catalogue error');
-        return result(
-          base,
-          x.result.results.map((dataset) => {
-            const id = datasetId.safeParse(dataset.name);
-            const key = id.success ? encodeURIComponent(id.data) : undefined;
-            return {
-              id: dataset.name,
-              title: dataset.title,
-              organization: dataset.organization?.title,
-              link: key && `${base}/dataset/${key}`,
-              metadata_link: key && `${base}/api/3/action/package_show?id=${key}`,
-            };
-          }),
-        );
+        const datasets = x.result.results.map((dataset) => {
+          const id = datasetId.safeParse(dataset.name);
+          const key = id.success ? encodeURIComponent(id.data) : undefined;
+          return {
+            id: dataset.name,
+            title: dataset.title,
+            organization: dataset.organization?.title,
+            link: key && `${base}/dataset/${key}`,
+            metadata_link: key && `${base}/api/3/action/package_show?id=${key}`,
+          };
+        });
+        return result(base, matching(x.result.count, datasets));
       }
       if (tag || organization) throw new InputError('Organization and tag are CKAN filters');
       const base = ods[portal];
-      const { results } = await api<OdsSearch>(`${base}/api/explore/v2.1/catalog/datasets`, {
-        where: [
-          `search(${JSON.stringify(query)})`,
-          publisher && `publisher = ${JSON.stringify(publisher)}`,
-        ]
-          .filter(Boolean)
-          .join(' AND '),
-        offset,
-        limit,
-      });
-      return result(
-        base,
-        results.map((d) => ({
-          id: d.dataset_id,
-          link: odsDatasetLink(base, d.dataset_id),
-          title: d.metas?.default?.title,
-          licence: d.metas?.default?.license,
-          has_records: d.has_records,
-        })),
+      const { results, total_count } = await api<OdsSearch>(
+        `${base}/api/explore/v2.1/catalog/datasets`,
+        {
+          where: [
+            `search(${JSON.stringify(query)})`,
+            publisher && `publisher = ${JSON.stringify(publisher)}`,
+          ]
+            .filter(Boolean)
+            .join(' AND '),
+          offset,
+          limit,
+        },
       );
+      const datasets = results.map((d) => ({
+        id: d.dataset_id,
+        link: odsDatasetLink(base, d.dataset_id),
+        title: d.metas?.default?.title,
+        licence: d.metas?.default?.license,
+        has_records: d.has_records,
+      }));
+      return result(base, matching(total_count, datasets));
     },
   );
   tool(

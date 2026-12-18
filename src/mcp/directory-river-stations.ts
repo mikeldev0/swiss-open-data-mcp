@@ -15,8 +15,10 @@ export const directoryRiverStations = operation(
   { query: term, limit: resultLimit },
   async (_api, { query, limit }) => {
     const search = query.toLowerCase();
-    return snapshot.stations
-      .filter(({ name, water }) => `${name} ${water}`.toLowerCase().includes(search))
-      .slice(0, limit);
+    const matching = snapshot.stations.filter(({ name, water }) =>
+      `${name} ${water}`.toLowerCase().includes(search),
+    );
+    const stations = matching.slice(0, limit);
+    return { total_matching_records: matching.length, returned: stations.length, stations };
   },
 );

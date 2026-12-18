@@ -20,7 +20,12 @@ it.each(['full', 'lite'] as const)(
     });
     const client = await connect(async () => {
       vi.setSystemTime(new Date(downloaded));
-      return Response.json({ d: profile === 'full' ? [business] : [] });
+      return Response.json({
+        d: {
+          results: profile === 'full' ? [business] : [],
+          __count: profile === 'full' ? '1' : '0',
+        },
+      });
     }, profile);
     const params = { business_number: '19.050', language: 'DE', limit: 1 };
     const result =
@@ -38,19 +43,23 @@ it.each(['full', 'lite'] as const)(
       attribution: `Parlamentsdienste der Bundesversammlung, Bern. Downloaded at ${downloaded} (UTC). Independent extract, not an official publication.`,
       coverage: 'Federal Parliament',
       freshness: 'published',
-      data:
-        profile === 'full'
-          ? [
-              {
-                number: '19.050',
-                title: 'Stabilisierung der AHV (AHV 21)',
-                type: 'Geschäft des Bundesrates',
-                status: 'Erledigt',
-                submitted: '2019-08-28',
-                link: 'https://www.parlament.ch/de/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=20190050',
-              },
-            ]
-          : [],
+      data: {
+        total_matching_records: profile === 'full' ? 1 : 0,
+        returned: profile === 'full' ? 1 : 0,
+        business:
+          profile === 'full'
+            ? [
+                {
+                  number: '19.050',
+                  title: 'Stabilisierung der AHV (AHV 21)',
+                  type: 'Geschäft des Bundesrates',
+                  status: 'Erledigt',
+                  submitted: '2019-08-28',
+                  link: 'https://www.parlament.ch/de/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=20190050',
+                },
+              ]
+            : [],
+      },
     });
     expect(JSON.parse(result.content[0]?.text ?? 'null')).toEqual(result.structuredContent);
   },
