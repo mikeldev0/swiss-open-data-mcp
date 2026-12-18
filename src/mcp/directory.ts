@@ -127,9 +127,8 @@ const auditedEntries = new Map<string, Entry>([
   ['swiss_trail_closures', { title: 'Find reported trail closures and detours' }],
 ]);
 
-// Expansion reviewed 2026-12-16: the seven preview candidates plus the public-stop
-// transport variants and the City of Zürich waste calendar. Tools without confirmed
-// proxy rights or reliable provider behaviour stay out; see docs/directory-expansion.md.
+// Reviewed directory tools. Tools without confirmed proxy rights or reliable
+// provider behaviour stay out; see docs/directories.md.
 const expandedEntries = new Map<string, Entry>([
   ...auditedEntries,
   [
@@ -179,6 +178,10 @@ const expandedEntries = new Map<string, Entry>([
     { title, variant: action },
   ]),
   [
+    directoryStationEvents.action.tool,
+    { title: directoryStationEvents.title, variant: directoryStationEvents.action },
+  ],
+  [
     directoryZurichWaste.action.tool,
     { title: directoryZurichWaste.title, variant: directoryZurichWaste.action },
   ],
@@ -189,10 +192,6 @@ const candidateEntries = new Map<string, Entry>(
   [...expandedEntries].filter(([tool]) => tool !== 'swiss_weather_forecast'),
 );
 
-candidateEntries.set(directoryStationEvents.action.tool, {
-  title: directoryStationEvents.title,
-  variant: directoryStationEvents.action,
-});
 candidateEntries.set(directorySpotPrice.tool, {
   title: "Get today's Swiss day-ahead electricity prices",
   variant: directorySpotPrice,
@@ -212,20 +211,26 @@ function reviewedActions(entries: ReadonlyMap<string, Entry>) {
 }
 
 const candidateTools = reviewedActions(candidateEntries);
-// These preview sources must not inherit Full's SED or Existenz metadata.
-candidateTools.set(directoryEmsc.action.tool, directoryEmsc);
-candidateTools.set(directoryRiverStations.tool, {
-  title: 'Search published Swiss gauging stations',
-  action: { ...directoryRiverStations, source: 'foen', operation: 'stations' },
-  openWorldHint: false,
-});
+
+// These sources must not inherit Full's SED or Existenz metadata.
+function addDirectoryOnlyTools(tools: ReturnType<typeof reviewedActions>) {
+  tools.set(directoryEmsc.action.tool, directoryEmsc);
+  tools.set(directoryRiverStations.tool, {
+    title: 'Search published Swiss gauging stations',
+    action: { ...directoryRiverStations, source: 'foen', operation: 'stations' },
+    openWorldHint: false,
+  });
+  return tools;
+}
+
+const claudeTools = addDirectoryOnlyTools(reviewedActions(expandedEntries));
+addDirectoryOnlyTools(candidateTools);
 
 // Zürich toilets timed out again in production on 2026-12-16; keep the existing
 // Claude scope with its labelled stale fallback, but do not add it to OpenAI
 // until representative live calls succeed consistently.
-const pluginEntries = new Map(
-  [...expandedEntries].filter(([tool]) => tool !== 'swiss_zurich_toilets'),
-);
+const pluginTools = new Map(claudeTools);
+pluginTools.delete('swiss_zurich_toilets');
 
 // The isolated Muse review does not have a shared MET budget. No new operation
 // becomes eligible just because it entered another client's directory.
@@ -261,8 +266,8 @@ export const directoryTools = {
   'muse-preview': reviewedActions(
     new Map([...expandedEntries].filter(([id]) => museReview.has(id))),
   ),
-  plugin: reviewedActions(pluginEntries),
-  claude: reviewedActions(expandedEntries),
+  plugin: pluginTools,
+  claude: claudeTools,
   'plugin-preview': candidateTools,
   'claude-preview': candidateTools,
 };

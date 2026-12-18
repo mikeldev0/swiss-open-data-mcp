@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { call, connectHttp, noUpstream } from '@test/helpers';
 import snapshot from '@/mcp/foen-stations.json';
 
-const host = 'https://swiss-open-data-preview.example.workers.dev';
+const host = 'https://swissdatamcp.ch';
 const tool = 'swiss_river_stations';
 
 it('keeps a bounded snapshot of distinct, complete FOEN station records in station-number order', () => {
@@ -17,10 +17,10 @@ it('keeps a bounded snapshot of distinct, complete FOEN station records in stati
   }
 });
 
-it.each(['plugin-preview', 'claude-preview'] as const)(
+it.each(['plugin', 'claude'] as const)(
   'searches the dated FOEN snapshot without sharing a query in %s',
   async (profile) => {
-    const path = profile === 'plugin-preview' ? '/mcp/openai' : '/mcp/claude';
+    const path = profile === 'plugin' ? '/mcp/openai' : '/mcp/claude';
     const fetcher = vi.fn(noUpstream);
     const client = await connectHttp(new URL(path, host), { profile, fetcher });
     const bern = await call(client, tool, { query: '  SCHÖNAU  ' });

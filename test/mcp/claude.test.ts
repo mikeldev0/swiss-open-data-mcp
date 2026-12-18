@@ -14,7 +14,7 @@ const blockedNames = [
   'swiss_policy_rate',
 ];
 
-it('lists only reviewed Full actions with stable read-only metadata and isolates them from other profiles', async () => {
+it('lists only reviewed actions with stable read-only metadata and isolates them from other profiles', async () => {
   const tracer = { observe: vi.fn(), send: vi.fn() };
   const fetcher = vi.fn(noUpstream);
   const claude = await connectHttp(url, { profile: 'claude', fetcher, tracer });
@@ -29,6 +29,7 @@ it('lists only reviewed Full actions with stable read-only metadata and isolates
     'swiss_company_lookup',
     'swiss_departures',
     'swiss_elevation',
+    'swiss_emsc_seismic_events',
     'swiss_federal_act_lookup',
     'swiss_federal_act_versions',
     'swiss_food_product',
@@ -40,7 +41,9 @@ it('lists only reviewed Full actions with stable read-only metadata and isolates
     'swiss_parliament_search',
     'swiss_place_names',
     'swiss_postal_codes',
+    'swiss_river_stations',
     'swiss_shared_mobility_nearby',
+    'swiss_station_events',
     'swiss_sun_times',
     'swiss_trail_closures',
     'swiss_transport_connections',
@@ -51,7 +54,12 @@ it('lists only reviewed Full actions with stable read-only metadata and isolates
     'swiss_zurich_waste_calendar',
   ]);
   const { tools: fullTools } = await full.listTools();
-  expect(names).toEqual(fullTools.map(({ name }) => name).filter((name) => names.includes(name)));
+  expect(names.filter((name) => name !== 'swiss_emsc_seismic_events').toSorted()).toEqual(
+    fullTools
+      .map(({ name }) => name)
+      .filter((name) => names.includes(name))
+      .toSorted(),
+  );
   expect(fullTools.some(({ name }) => name === 'swiss_send_feedback')).toBe(true);
   expect(claude.getInstructions()).not.toContain('Braintrust');
   for (const tool of tools) {

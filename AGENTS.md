@@ -14,6 +14,10 @@ One Astro 7 project on Cloudflare Workers: four public MCP endpoints, a static m
 - Validate external input with Zod at tool boundaries (`.strict()` objects for operations), not again in trusted code. Type provider responses with explicit interfaces passed to `api<T>()`. Avoid `any`; keep casts to the SDK boundary and explain them.
 - Keep provider hosts fixed, secrets out of Git and user data out of logs. Keep the time, body, result and rate limits. Inject `fetch` for deterministic tests.
 
+## Documentation
+
+- Keep `docs/` small and current: user or operator documentation that is still true, plus assets it references. Do not add agent process notes, historical proposals, one-off checklists or per-tool diary files; put decisions and evidence in the PR or issue, and keep only the durable rule or source constraint in code or the relevant existing doc. Scripts belong in `scripts/`, not `docs/`.
+
 ## Site
 
 - Compose Astro pages in visual order like `src/pages/[...locale].astro`. Extract meaningful blocks that obscure a section’s outline, even if used once (`Actions` and `ActionItem`). Use PascalCase in `src/components/` and `SectionContainer` for sections with headings.

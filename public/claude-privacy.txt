@@ -38,7 +38,7 @@ window. Only the arguments needed to query each source are sent onward:
   signed dog areas. The City of Zürich calendar file is selected by
   waste type and year; the postcode and exact date range are filtered
   locally.
-- For departures and connections, we send stop IDs to geo.admin.ch
+- For station boards, departures and connections, we send stop IDs to geo.admin.ch
   for verification. Only verified public stop IDs and timetable
   parameters go to the Opendata.ch Transport API, not names,
   addresses or coordinates.
@@ -59,6 +59,10 @@ window. Only the arguments needed to query each source are sent onward:
   project's public contact header.
 - Federal map layers (solar roof, building zone) receive the exact
   point coordinates requested; use public places, not a home address.
+- EMSC-CSEM SeismicPortal receives only the requested UTC date range,
+  minimum magnitude, result limit and a fixed bounding box around
+  Switzerland. Gauging-station search uses a dated FOEN snapshot stored
+  with the service; the search text is not sent to a provider.
 
 The connector does not save a query history, read chat history or files,
 maintain accounts, send activity to Braintrust or accept feedback.
