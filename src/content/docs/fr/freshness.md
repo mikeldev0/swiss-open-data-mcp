@@ -23,6 +23,8 @@ Toutes les actions renvoient la même structure :
 
 Les données communales concernent uniquement leur territoire, par exemple Bâle-Ville ou la ville de Zurich. Ne les présentez pas comme des données nationales.
 
+[Voir comment ce projet réutilise les données des toilettes publiques sur le portail de Bâle-Ville](https://data.bs.ch/explore/assets/swiss-open-data-mcp/).
+
 ## Citation
 
 Citez `source` et précisez l’actualité des données. Chaque fournisseur conserve sa licence et ses conditions. Vérifiez les départs auprès de la source avant de voyager.
