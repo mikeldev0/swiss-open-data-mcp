@@ -78,6 +78,8 @@ update `retrieved` only after that check.
 4. Notify Anthropic of material Claude changes and submit the new OpenAI
    package version for review. Submitted, in review and published are
    different states; verify each listing separately.
+5. For the Basel public toilets tool, the [Basel-Stadt data portal listing](https://data.bs.ch/explore/assets/swiss-open-data-mcp/)
+   documents reuse of that dataset, not endorsement or permission for other sources.
 
 Build the OpenAI ZIP from a reviewed commit:
 

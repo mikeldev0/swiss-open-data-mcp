@@ -23,6 +23,8 @@ Tutte le azioni restituiscono la stessa struttura:
 
 Le fonti locali riguardano solo il loro territorio, come Basilea Città o la città di Zurigo. Non presentare questi dati come nazionali.
 
+[Scopri come questo progetto riutilizza i dati sui servizi igienici pubblici nel portale di Basilea Città](https://data.bs.ch/explore/assets/swiss-open-data-mcp/).
+
 ## Come citare
 
 Indica `source` e il grado di aggiornamento in ogni risposta. Restano valide le licenze e le condizioni dei fornitori. Prima di partire verifica le partenze alla fonte.
