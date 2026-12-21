@@ -639,10 +639,34 @@ h1 span::selection {
   color: var(--prompt-ink);
   min-height: 15rem;
 }
+/* Registered so the prompt fade can ease instead of jumping. */
+@property --fade-from {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 45%;
+}
+@property --fade-to {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
 @media (min-width: 561px) and (forced-colors: none) {
-  .prompt textarea:not(:hover, :focus) {
-    /* Gone by the last line, so no half-legible sentence; hover or focus shows it all. */
-    mask-image: linear-gradient(#000 45%, transparent 90%);
+  .prompt textarea {
+    /* Gone by the last line, so no half-legible sentence. Hover keeps it. */
+    mask-image: linear-gradient(#000 var(--fade-from), rgb(0 0 0 / var(--fade-to)) 90%);
+  }
+}
+/* A click or a little scrolling softens the fade for reading, but never removes it. */
+.prompt textarea:focus,
+.prompt textarea[data-read] {
+  --fade-from: 75%;
+  --fade-to: 0.45;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .prompt textarea {
+    transition:
+      --fade-from 0.4s var(--ease-out),
+      --fade-to 0.4s var(--ease-out);
   }
 }
 [data-copy] {
@@ -1252,13 +1276,15 @@ h1 span::selection {
     padding: 14px 16px;
     font-size: 12px;
     overflow: hidden;
-    mask-image: linear-gradient(#000 45%, transparent);
-    transition: height 0.3s var(--ease-out);
+    mask-image: linear-gradient(#000 var(--fade-from), rgb(0 0 0 / var(--fade-to)));
+    transition:
+      height 0.3s var(--ease-out),
+      --fade-from 0.3s var(--ease-out),
+      --fade-to 0.3s var(--ease-out);
   }
   .prompt textarea:focus {
     height: 26rem;
     overflow: auto;
-    mask-image: none;
     outline: none;
   }
   .prompt-head {
