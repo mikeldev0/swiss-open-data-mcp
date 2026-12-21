@@ -96,6 +96,26 @@ in the archive. For domain verification, set
 `OPENAI_APPS_CHALLENGE_TOKEN` as a Worker secret; never commit it or reuse
 another plugin's challenge token.
 
+## MCP Registry
+
+`server.json` lists the Lite and Full endpoints in the official
+[MCP Registry](https://registry.modelcontextprotocol.io) as
+`io.github.mikeldev0/swiss-open-data-mcp`. GitHub login proves the
+namespace; the remote URLs need no domain verification. A published
+version cannot be replaced, so bump `version` with `package.json` (a test
+keeps them equal) and publish from the deployed revision:
+
+```sh
+mcp-publisher validate
+mcp-publisher login github
+mcp-publisher publish
+curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.mikeldev0/swiss-open-data-mcp"
+```
+
+Install `mcp-publisher` from the
+[registry releases](https://github.com/modelcontextprotocol/registry/releases)
+or with `brew install mcp-publisher`.
+
 ## Muse review Worker
 
 `wrangler.muse-review.jsonc` packages a separate 25-tool, read-only profile
