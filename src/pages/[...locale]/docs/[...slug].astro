@@ -53,7 +53,7 @@ const fallback = action && actionFallback(action, locale);
   path={path}
   headings={headings}
 >
-  <article class="doc">
+  <article class="doc" data-page={slug}>
     <div class="doc-head">
       <p class="doc-section">{section}</p>
       {action ? (

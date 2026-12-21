@@ -127,8 +127,19 @@ body:has(dialog[open]) .to-top {
   color: var(--muted);
   font: 12px var(--mono);
 }
+.docs-nav summary .lucide-icon {
+  align-self: center;
+  width: 12px;
+  height: 12px;
+  margin-left: auto;
+  order: 1;
+  color: var(--faint);
+}
 .docs-nav details[open] > summary {
   color: var(--ink);
+}
+.docs-nav details[open] > summary .lucide-icon {
+  rotate: 180deg;
 }
 .docs-nav-tools {
   /* One guide line per level, like a tree; the current page reads by its tint. */
@@ -380,6 +391,17 @@ body:has(dialog[open]) .to-top {
 @media (width > 600px) {
   .prose td:last-child {
     min-width: 14rem;
+  }
+  /* In the action lists the answer is the long column, not the coverage at the end. */
+  .doc[data-page='actions'] :is(th, td) {
+    padding-inline: 10px;
+  }
+  .doc[data-page='actions'] td:nth-child(2) {
+    width: 60%;
+    min-width: 10rem;
+  }
+  .doc[data-page='actions'] td:last-child {
+    min-width: 0;
   }
   .prose td:first-child,
   .prose td > code {
@@ -1098,5 +1120,14 @@ body:has(dialog[open]) .to-top {
   .toc-trigger:not([hidden]) {
     padding-inline: 5px;
     font-size: 12px;
+  }
+}
+
+/* Forced colours drop the tint that marks the current page and the selected result. */
+@media (forced-colors: active) {
+  .docs-nav a[aria-current='page'],
+  .docs-search li[aria-selected='true'] a {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }
