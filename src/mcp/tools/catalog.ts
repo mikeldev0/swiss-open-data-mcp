@@ -3,6 +3,12 @@ import { InputError, result } from '@/mcp/http';
 import type { Registry } from '@/mcp/server';
 import { datasetId, resultLimit, term } from '@/mcp/schema';
 import { recordOptions, recordParams, type Field } from '@/mcp/tools/catalog-query';
+import {
+  exportLink,
+  needsSchema,
+  summaryOptions,
+  summaryParams,
+} from '@/mcp/tools/catalog-summary';
 
 const offsetParam = z.number().int().min(0).max(9990).optional();
 const facet = z
@@ -130,25 +136,30 @@ export function registerCatalog({ tool, api }: Registry): void {
   );
   tool(
     'swiss_open_dataset_records',
-    'Read, filter, sort or page records of a Basel, St. Gallen, Basel-Landschaft, Thurgau or SBB dataset by its ID.',
+    'Read, filter, count, group or export records of a Basel, St. Gallen, Basel-Landschaft, Thurgau or SBB dataset by its ID.',
     {
       portal: z.enum(odsPortals),
       dataset: datasetId,
       limit: resultLimit,
       offset: offsetParam,
       ...recordOptions.shape,
+      ...summaryOptions.shape,
     },
-    async ({ portal, dataset, limit, offset, ...options }) => {
+    async ({ portal, dataset, limit, offset, ...query }) => {
       const base = ods[portal];
+      const page = `${base}/explore/dataset/${dataset}`;
       const endpoint = `${base}/api/explore/v2.1/catalog/datasets/${dataset}`;
+      const fields = needsSchema(query) ? (await api<{ fields: Field[] }>(endpoint)).fields : [];
       const params =
-        options.fields || options.filters || options.sort
-          ? recordParams(options, (await api<{ fields: Field[] }>(endpoint)).fields)
-          : {};
-      return result(
-        `${base}/explore/dataset/${dataset}`,
-        await api(`${endpoint}/records`, { limit, offset, ...params }),
-      );
+        query.group_by || query.aggregate
+          ? summaryParams(query, fields)
+          : recordParams(query, fields);
+      if (query.export)
+        return result(page, {
+          format: query.export,
+          link: exportLink(endpoint, query.export, params, fields),
+        });
+      return result(page, await api(`${endpoint}/records`, { limit, offset, ...params }));
     },
   );
 }

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { InputError } from '@/mcp/http';
 
-const identifier = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,79}$/);
+export const identifier = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,79}$/);
 const operators = { eq: '=', lt: '<', lte: '<=', gt: '>', gte: '>=' } as const;
 const scalar = z.union([z.string().max(160), z.number(), z.boolean()]);
 export const recordOptions = z.object({
