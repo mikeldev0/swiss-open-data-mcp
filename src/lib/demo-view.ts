@@ -233,6 +233,7 @@ export function enableDemo(chat: HTMLElement): void {
   controls.hidden = false;
   strip.addEventListener('scroll', hintMore, { passive: true });
   select(0);
+  followLayout();
   // A late font resizes the topics, not the full-width row, so watch both.
   const layout = new ResizeObserver(followLayout);
   for (const element of [controls, ...topics]) layout.observe(element);
