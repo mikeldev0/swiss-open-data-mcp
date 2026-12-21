@@ -145,6 +145,7 @@ examples.set(findActionsTool, { profile: 'lite', params: findCompany });
 
 export const queryCompany = examples.get('lite:swiss_company_lookup')!.params;
 export const exampleById = (id: string) => examples.get(id);
+export const exampleIds = () => [...examples.keys()];
 
 const ids = new Map(
   Array.from(examples, ([id, { params }]) => [JSON.stringify(params, null, 2), id]),

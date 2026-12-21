@@ -234,9 +234,10 @@ docs/                     # Showcase notes and the script that renders the READM
 | `npm run deploy` | Build and deploy with Wrangler                                     |
 | `npm run verify` | Lint, format check, `astro check`, tests, build and Worker dry-run |
 | `npm test`       | Vitest only                                                        |
+| `npm run smoke`  | Run the reviewed docs examples against production (`SMOKE_URL`)    |
 | `npm run format` | Prettier                                                           |
 
-Husky runs lint-staged on commit, commitlint on the message, and lint, type checks and tests before each push. Tests replay recorded provider responses, so CI never calls a live API.
+Husky runs lint-staged on commit, commitlint on the message, and lint, type checks and tests before each push. Tests replay recorded provider responses, so CI never calls a live API. The Smoke workflow runs `npm run smoke` daily and on demand to catch providers that reject the deployment, which recorded responses cannot.
 
 > [!NOTE]
 > Contributions are welcome, especially new Swiss sources. See [ways to make a first contribution](CONTRIBUTING.md#your-first-contribution). Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) first. Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
