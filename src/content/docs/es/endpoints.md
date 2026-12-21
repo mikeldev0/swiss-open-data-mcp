@@ -17,7 +17,7 @@ Lite y Full usan Streamable HTTP (`POST` con respuestas JSON). Permiten las mism
 
 Ambos incluyen `swiss_find_actions` para encontrar una acción, `swiss_catalog_search` para buscar conjuntos de datos y `swiss_open_dataset_records` para leer sus registros en los portales compatibles.
 
-**Feedback opcional.** `swiss_send_feedback` añade una herramienta a cada lista: {toolsWithFeedback} en Lite y {fullToolsWithFeedback} en Full. Envía un informe, así que no cuenta como acción del catálogo ni como herramienta de lectura.
+**Feedback opcional.** Ambos puntos de acceso ofrecen además `swiss_send_feedback`, que envía un informe y no es de solo lectura. La tabla solo cuenta herramientas de lectura: con el feedback activado, `tools/list` devuelve {fullToolsWithFeedback} herramientas en Full ({fullTools} de lectura más la herramienta de feedback) y {toolsWithFeedback} en Lite ({tools} de lectura más la herramienta de feedback).
 
 **Fuentes.** Puedes consultar {live} de las {sources} fuentes del catálogo. Las demás solo figuran como referencia.
 
