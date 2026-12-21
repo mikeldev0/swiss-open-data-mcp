@@ -102,6 +102,16 @@ describe('incomplete provider responses', () => {
     ['swiss_sun_times', { latitude: 47, longitude: 8 }, { status: 'OK' }],
     ['swiss_sun_times', { latitude: 47, longitude: 8 }, { status: 'OK', results: {} }],
     ['swiss_elevation', { easting: 2_600_000, northing: 1_200_000 }, { height: '' }],
+    [
+      'swiss_elevation_profile',
+      {
+        points: [
+          { easting: 2_600_000, northing: 1_200_000 },
+          { latitude: 46.6, longitude: 8 },
+        ],
+      },
+      { alts: {} },
+    ],
   ] as const)('rejects missing measurements from %s for %o: %o', async (tool, args, body) => {
     const client = await connectHttp(new URL('https://test.example/mcp/full'), {
       profile: 'full',

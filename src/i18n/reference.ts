@@ -42,6 +42,14 @@ export const actionPurposes: Record<string, Record<Locale, string>> = {
     rm: 'Autezza dal terren',
     es: 'Altitud del terreno',
   },
+  swiss_elevation_profile: {
+    en: 'Elevation profile',
+    de: 'Höhenprofil',
+    fr: 'Profil altimétrique',
+    it: 'Profilo altimetrico',
+    rm: 'Profil d’autezza',
+    es: 'Perfil de elevación',
+  },
   swiss_place_names: {
     en: 'Swiss place names',
     de: 'Schweizer Ortsnamen',
@@ -360,11 +368,18 @@ const summaries: Translations = {
     es: 'Busca municipios suizos (localities), localidades postales (postal_codes) o direcciones de edificios, sin buscar personas.',
   },
   swiss_elevation: {
-    de: 'Geländehöhe in Metern für LV95-Koordinaten (EPSG:2056) vom Geoportal des Bundes abrufen.',
-    fr: 'Obtenir l’altitude du terrain en mètres pour des coordonnées MN95 (EPSG:2056) sur le géoportail fédéral.',
-    it: 'Ottieni dal geoportale federale la quota in metri per coordinate MN95 (EPSG:2056).',
-    rm: 'Consultescha sin il geoportal federal l’autezza dal terren en meters per coordinatas MN95 (EPSG:2056).',
-    es: 'Consulta la altitud del terreno en metros para coordenadas LV95 (EPSG:2056) en el geoportal federal.',
+    de: 'Geländehöhe in Metern an einem Schweizer Punkt abrufen, als WGS84-Breite/-Länge oder LV95-Ost-/Nordwert (EPSG:2056).',
+    fr: 'Obtenir l’altitude du terrain en mètres en un point suisse, en latitude/longitude WGS84 ou en coordonnées est/nord MN95 (EPSG:2056).',
+    it: 'Ottieni la quota in metri in un punto svizzero, in latitudine/longitudine WGS84 o in coordinate est/nord MN95 (EPSG:2056).',
+    rm: 'Consultescha l’autezza dal terren en meters en in punct svizzer, en latitude/longitude WGS84 u en coordinatas ost/nord MN95 (EPSG:2056).',
+    es: 'Consulta la altitud del terreno en metros en un punto suizo, en latitud/longitud WGS84 o en coordenadas este/norte LV95 (EPSG:2056).',
+  },
+  swiss_elevation_profile: {
+    de: 'Distanz, Auf- und Abstieg sowie minimale und maximale Höhe entlang einer Schweizer Linie aus WGS84- oder LV95-Punkten abrufen, etwa einer Wanderung oder Route.',
+    fr: 'Obtenir la distance, la montée, la descente et l’altitude minimale et maximale le long d’une ligne suisse de points WGS84 ou MN95, comme une randonnée ou un itinéraire.',
+    it: 'Ottieni distanza, salita, discesa e quota minima e massima lungo una linea svizzera di punti WGS84 o MN95, come un’escursione o un percorso.',
+    rm: 'Consultescha distanza, ascensiun, descensiun ed autezza minimala e maximala lung ina lingia svizra da puncts WGS84 u MN95, sco ina viandada u ina ruta.',
+    es: 'Consulta la distancia, el ascenso, el descenso y la altitud mínima y máxima a lo largo de una línea suiza de puntos WGS84 o LV95, como una excursión o una ruta.',
   },
   swiss_place_names: {
     de: 'Schweizer Orts- und Flurnamen sowie markante Punkte im Verzeichnis des Bundes finden.',

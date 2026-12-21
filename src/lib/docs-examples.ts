@@ -33,6 +33,18 @@ function example(name: string, args: Input, ...gateway: [] | [source: string, op
 example('swiss_postal_codes', { postcode: '8001' });
 example('swiss_geo_search', { query: 'Bern', kind: 'localities', limit: 2 });
 example('swiss_elevation', { easting: 2600000, northing: 1200000 });
+example(
+  'swiss_elevation_profile',
+  {
+    points: [
+      { latitude: 46.62476, longitude: 8.02884 },
+      { latitude: 46.58469, longitude: 7.96068 },
+    ],
+    samples: 5,
+  },
+  'geo-admin',
+  'elevation_profile',
+);
 example('swiss_departures', departures);
 example(commute.tool, commute.input);
 example('swiss_company_lookup', company, 'zefix', 'search');

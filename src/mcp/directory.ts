@@ -2,6 +2,7 @@ import { listedActions, type Action } from '@/mcp/sources';
 import type { Operation } from '@/mcp/sources/operation';
 import { directoryPointLayerOperation } from '@/mcp/sources/point-layer';
 import { directoryEmsc } from '@/mcp/sources/emsc';
+import { directoryElevation } from '@/mcp/sources/elevation';
 import { directoryRiverStations } from '@/mcp/directory-river-stations';
 import { directorySpotPrice } from '@/mcp/directory-spot-price';
 import { directoryStationEvents, directoryTransport } from '@/mcp/directory-transport';
@@ -40,7 +41,8 @@ type Entry = Pick<Action, 'attribution' | 'citation'> & {
 
 const openAiEntries = new Map<string, Entry>([
   ['swiss_geo_search', { title: 'Find Swiss localities and addresses' }],
-  ['swiss_elevation', { title: 'Look up ground elevation' }],
+  // Directories keep the reviewed LV95-only schema; WGS84 input is Lite and Full only.
+  ['swiss_elevation', { title: 'Look up ground elevation', variant: directoryElevation }],
   ['swiss_place_names', { title: 'Search the Swiss place name gazetteer' }],
   ['swiss_weather_stations_nearby', { title: 'Find nearby MeteoSwiss stations' }],
   ['swiss_weather_now', { title: 'Get the latest MeteoSwiss observations' }],
