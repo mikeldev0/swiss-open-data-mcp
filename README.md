@@ -12,6 +12,7 @@
 [![Verify](https://github.com/mikeldev0/swiss-open-data-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/mikeldev0/swiss-open-data-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-Streamable_HTTP-a93422)](https://modelcontextprotocol.io/)
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-a93422)](https://registry.modelcontextprotocol.io/?q=io.github.mikeldev0%2Fswiss-open-data-mcp)
 [![Astro](https://img.shields.io/badge/Astro-7-ff5d01?logo=astro&logoColor=white)](https://astro.build/)
 [![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/mikeldev0)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers/)
