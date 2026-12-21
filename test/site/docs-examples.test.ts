@@ -8,8 +8,6 @@ import { handleMcp } from '@/mcp/handler';
 import { feedbackTool, findActionsTool, queryTool } from '@/mcp/names';
 import { connect, noUpstream } from '@test/helpers';
 
-// Review new actions explicitly, including provider terms and a working public input.
-const copyOnly = new Set(['swiss_bitcoin_chf', 'swiss_crypto_quote']);
 const ids = (markdown: string) =>
   Array.from(markdown.matchAll(/```json\n([\s\S]*?)\n```/g), ([, code]) => exampleId(code ?? ''));
 
@@ -20,9 +18,7 @@ describe('docs examples', () => {
     for (const action of actionDocs) {
       const requests = ids(actionBody(action, locale));
       const expected = action.core ? [action.tool] : [action.tool, 'lite:' + action.tool];
-      expect(requests, action.tool).toEqual(
-        copyOnly.has(action.tool) ? expected.map(() => undefined) : expected,
-      );
+      expect(requests, action.tool).toEqual(expected);
     }
     expect(ids(jsonBlock(findCompany))).toEqual([findActionsTool]);
     expect(ids(jsonBlock(queryCompany))).toEqual(['lite:swiss_company_lookup']);
@@ -39,7 +35,6 @@ describe('docs examples', () => {
       .map((t) => t.name);
     expect(gateway).toEqual(expect.arrayContaining([queryTool, findActionsTool]));
     for (const action of actionDocs) {
-      if (copyOnly.has(action.tool)) continue;
       const direct = exampleById(action.tool);
       expect(direct?.profile).toBe('full');
       expect(readOnly).toContain(direct?.params.name);
@@ -96,15 +91,66 @@ describe('docs examples', () => {
     expect(provider).toHaveBeenCalledTimes(2);
   });
 
+  it('executes the CoinPaprika quote forms with a real MCP handler and deterministic provider', async () => {
+    const provider = vi.fn<typeof fetch>(async () =>
+      Response.json({
+        id: 'btc-bitcoin',
+        last_updated: '2026-12-21T10:00:00Z',
+        quotes: { CHF: { price: 87_500.5, percent_change_24h: 1.25 } },
+      }),
+    );
+    const handler = vi.fn<typeof fetch>((path, init) =>
+      handleMcp(new Request(new URL(String(path), 'https://swiss-mcp.test'), init), {
+        profile: path === '/mcp/full' ? 'full' : 'lite',
+        fetcher: provider,
+      }),
+    );
+    const crypto = await runExample('swiss_crypto_quote', handler);
+    const liteCrypto = await runExample('lite:swiss_crypto_quote', handler);
+    expect(liteCrypto).toEqual(crypto);
+    expect(crypto.status).toBe('live');
+    expect(JSON.parse(crypto.json)).toMatchObject({
+      source: 'https://coinpaprika.com/',
+      freshness: 'live',
+      data: { coin_id: 'btc-bitcoin', quote: 'CHF', price: 87_500.5, change_24h_percent: 1.25 },
+    });
+    const bitcoin = await runExample('swiss_bitcoin_chf', handler);
+    const liteBitcoin = await runExample('lite:swiss_bitcoin_chf', handler);
+    expect(liteBitcoin).toEqual(bitcoin);
+    expect(bitcoin.status).toBe('live');
+    expect(JSON.parse(bitcoin.json)).toMatchObject({
+      source: 'https://coinpaprika.com/',
+      freshness: 'live',
+      data: {
+        price_chf: 87_500.5,
+        change_24h_percent: 1.25,
+        updated: '2026-12-21T10:00:00Z',
+      },
+    });
+    expect(handler.mock.calls.map(([path]) => path)).toEqual([
+      '/mcp/full',
+      '/mcp',
+      '/mcp/full',
+      '/mcp',
+    ]);
+    expect(provider).toHaveBeenCalledTimes(4);
+  });
+
   it('never evaluates text, changed inputs, templates, or writes', async () => {
     const fetcher = vi.fn<typeof fetch>();
     const snippet = JSON.stringify(queryCompany, null, 2);
+    // What a page shows when an action has no reviewed example: never a runnable call.
+    const template = JSON.stringify(
+      { name: 'swiss_crypto_quote', arguments: { coin_id: '<string>' } },
+      null,
+      2,
+    );
     expect(exampleId(snippet)).toBe('lite:swiss_company_lookup');
     for (const code of [
       'npm install',
       feedbackTool,
       'swiss_query_source',
-      'swiss_crypto_quote',
+      template,
       snippet.replace('Swisscom AG', 'another name'),
     ]) {
       expect(exampleId(code)).toBeUndefined();
