@@ -352,9 +352,6 @@ body:has(dialog[open]) .to-top {
   color: var(--ink);
   text-decoration-color: var(--line-strong);
 }
-.prose a:hover {
-  text-decoration-color: var(--accent);
-}
 .prose .table-frame {
   overflow-x: auto;
   border: 1px solid var(--line);
