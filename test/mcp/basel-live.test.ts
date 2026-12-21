@@ -125,7 +125,7 @@ describe('Basel Rhine level', () => {
     expect(data.hourly.map((r) => r.gauge_cm)).toEqual([549.4, 548.7, 555.6]);
     expect(urls.map((u) => u.hostname)).toEqual(['data.bs.ch', 'data.bs.ch']);
     expect(urls[1]?.searchParams.get('where')).toBe(
-      "timestamp >= date'2026-12-21T16:20:00.000Z' and minute(timestamp) = 0",
+      "timestamp >= date'2026-12-21T16:00:00.000Z' and minute(timestamp) = 0",
     );
 
     const lite = await connect(provider);
