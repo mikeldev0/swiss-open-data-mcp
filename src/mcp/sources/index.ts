@@ -11,6 +11,8 @@ import { publicRegisters } from '@/mcp/sources/public-registers';
 import { society } from '@/mcp/sources/society';
 
 import { zefix } from '@/mcp/sources/zefix';
+import { zurichLakeWeather } from '@/mcp/sources/zurich-lake-weather';
+import { zurichParking } from '@/mcp/sources/zurich-parking';
 
 /** Live operations by catalogue source id: the single action catalogue for both MCP profiles. */
 export const adapters: Record<string, SourceOperations> = {
@@ -24,6 +26,8 @@ export const adapters: Record<string, SourceOperations> = {
   ...publicRegisters,
   zefix,
   ...officialData,
+  'zurich-parking': zurichParking,
+  'zurich-lake-weather': zurichLakeWeather,
 };
 
 /** One action with the source and operation names that reach it through swiss_query_source. */

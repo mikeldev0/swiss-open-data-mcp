@@ -85,6 +85,11 @@ const groups: Record<string, Row[]> = {
     ['earthquakes', 'Swiss Seismological Service', 'https://www.seismo.ethz.ch/'],
     ['rivers', 'Hydrology and river temperatures', 'https://api.existenz.ch/'],
     ['lakes', 'Swiss lake temperatures', 'https://alplakes.eawag.ch/'],
+    [
+      'zurich-lake-weather',
+      'Lake Zürich weather stations (Wasserschutzpolizei)',
+      'https://data.stadt-zuerich.ch/dataset/sid_wapo_wetterstationen',
+    ],
     ['glaciers', 'Swiss glacier monitoring', 'https://glamos.ch/'],
     [
       'gbif',

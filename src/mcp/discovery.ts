@@ -41,6 +41,8 @@ const aliases: Readonly<Record<string, string>> = {
 // from its description. Keep phrases intact: e.g. "change" is not "taux de change".
 const toiletTerms =
   'toilet|toilets|wc|toilette|toilettes|rollstuhlgängig|bagno|bagni|servizi igienici|baño|baños|aseo';
+const parkingTerms =
+  'parking|free parking|car park|car parks|parking garage|parking spaces|parkhaus|parkhäuser|parkplatz|parkplätze|freie parkplätze|stationnement|places de parc|parking libre|parcheggio|parcheggi|posti liberi|aparcamiento|aparcamientos|aparcar|plazas libres';
 const actionAliases: Readonly<Record<string, string>> = {
   swiss_trail_closures:
     'trail closure|hiking trail closed|hiking detour|wegsperrung|wanderweg gesperrt|fermeture sentier|chiusura sentiero|cierre senderos|cierre de senderos|desvío sendero',
@@ -75,8 +77,7 @@ const actionAliases: Readonly<Record<string, string>> = {
     'dog park|dog zone|dog area|dog areas|off leash|leash zone|hundezone|freilauf|leinenpflicht|zone canine|area cani|zona canina|pipican',
   swiss_basel_rhine_level:
     'rhine level|rhine water level|rhine flow|rhine discharge|level of the rhine|rhein pegel|rheinpegel|rhein wasserstand|rhein abfluss|niveau du rhin|débit du rhin|livello del reno|portata del reno|nivel del rin|caudal del rin',
-  swiss_basel_parking:
-    'parking|free parking|car park|car parks|parking garage|parkhaus|parkhäuser|parkplatz|parkplätze|freie parkplätze|stationnement|parking libre|parcheggio|parcheggi|posti liberi|aparcamiento|aparcamientos|plazas libres',
+  swiss_basel_parking: parkingTerms,
   swiss_exchange_rates:
     'exchange rate|exchange rates|currency conversion|how many francs|wie viele franken|combien de francs|quanti franchi|quants francs|cuántos francos|eur chf|eur to chf|usd to chf|euro to franc|wechselkurs|devisenkurs|taux de change|tasso di cambio|tipo de cambio|cambio euro franco',
   swiss_consumer_prices:
@@ -108,6 +109,9 @@ const actionAliases: Readonly<Record<string, string>> = {
   swiss_food_product: 'nutri score|allergens',
   swiss_alemannic_wikipedia: 'alemannic wikipedia|alemannische wikipedia',
   swiss_species_count: 'species count|species occurrences',
+  swiss_zurich_parking: parkingTerms,
+  swiss_zurich_lake_weather:
+    'lake zurich|how warm is lake zurich|wie warm ist der zürichsee|lake temperature|lake water temperature|zürichsee|seetemperatur|wassertemperatur see|wind on the lake|lac de zurich|température du lac|lago di zurigo|temperatura del lago|lago de zúrich',
 };
 
 // Source intents are only inherited when they describe this particular operation.
@@ -138,6 +142,8 @@ const localPlaces: Readonly<Record<string, string>> = {
 const localScopeBySource: Readonly<Record<string, string>> = {
   basel: 'basel',
   zurich: 'zurich',
+  'zurich-parking': 'zurich',
+  'zurich-lake-weather': 'zurich',
 };
 
 const stopwords = new Set(

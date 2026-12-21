@@ -362,6 +362,22 @@ export const actionPurposes: Record<string, Record<Locale, string>> = {
     rm: 'Finanziaziun da la sanadad',
     es: 'Gasto público en sanidad',
   },
+  swiss_zurich_parking: {
+    en: 'Free parking in Zürich',
+    de: 'Freie Parkplätze in Zürich',
+    fr: 'Places libres à Zurich',
+    it: 'Parcheggi liberi a Zurigo',
+    rm: 'Plazzas libras a Turitg',
+    es: 'Aparcamiento libre en Zúrich',
+  },
+  swiss_zurich_lake_weather: {
+    en: 'Lake Zürich weather',
+    de: 'Wetter am Zürichsee',
+    fr: 'Météo du lac de Zurich',
+    it: 'Meteo del lago di Zurigo',
+    rm: 'Aura al Lai da Turitg',
+    es: 'Tiempo en el lago de Zúrich',
+  },
 };
 
 export function actionTitle(tool: string, locale: Locale) {
@@ -678,6 +694,20 @@ const summaries: Translations = {
     rm: 'Finanziaziun publica annuala da la sanadad tenor l’UST e funtauna. Lascha davent l’onn per vesair ils filters e las unitads.',
     es: 'Financiación pública anual de la sanidad por fuente según la OFS. Omite el año para consultar los filtros y unidades.',
   },
+  swiss_zurich_parking: {
+    de: 'Freie Plätze in den Parkhäusern des Parkleitsystems der Stadt Zürich (PLS), mit Punkt die nächsten zuerst; Werte älter als drei Stunden sind als veraltet markiert.',
+    fr: 'Places libres dans les parkings du système de guidage de la ville de Zurich (PLS), les plus proches d’abord si un point est donné ; les valeurs de plus de trois heures sont signalées comme périmées.',
+    it: 'Posti liberi nei parcheggi del sistema di guida della città di Zurigo (PLS), i più vicini prima se si indica un punto; i valori più vecchi di tre ore sono segnalati come non aggiornati.',
+    rm: 'Plazzas libras en las chasas da parcar dal sistem da guida da la citad da Turitg (PLS), cun in punct las pli vischinas l’emprim; valurs pli veglias che trais uras èn marcadas sco betg actualas.',
+    es: 'Plazas libres en los aparcamientos del sistema de guiado de la ciudad de Zúrich (PLS), los más cercanos primero si se da un punto; las lecturas de más de tres horas se marcan como desactualizadas.',
+  },
+  swiss_zurich_lake_weather: {
+    de: 'Neueste Wasser- und Lufttemperatur, Wind, Luftdruck und Luftfeuchte am Zürichsee von den zwei Stationen der Wasserschutzpolizei (Mythenquai, Tiefenbrunnen); ein bis zwei Stunden verzögert veröffentlicht.',
+    fr: 'Dernières températures de l’eau et de l’air, vent, pression et humidité du lac de Zurich aux deux stations de la police du lac (Mythenquai, Tiefenbrunnen) ; publiées avec une à deux heures de retard.',
+    it: 'Ultime temperature dell’acqua e dell’aria, vento, pressione e umidità del lago di Zurigo dalle due stazioni della polizia lacuale (Mythenquai, Tiefenbrunnen); pubblicate con una o due ore di ritardo.',
+    rm: 'Ultimas temperaturas da l’aua e da l’aria, vent, pressiun ed umiditad al Lai da Turitg da las duas staziuns da la polizia dal lai (Mythenquai, Tiefenbrunnen); publitgadas cun ina fin duas uras retard.',
+    es: 'Últimas temperaturas del agua y del aire, viento, presión y humedad del lago de Zúrich en las dos estaciones de la policía lacustre (Mythenquai, Tiefenbrunnen); se publican con una o dos horas de retraso.',
+  },
 };
 
 // Shared labels, coverage and descriptions from the catalogue and its Zod schemas.
@@ -905,6 +935,34 @@ const terms: Translations = {
     it: 'Solo città di Zurigo',
     rm: 'Mo la citad da Turitg',
     es: 'Solo la ciudad de Zúrich',
+  },
+  'City of Zürich, car parks in the PLS guidance system': {
+    de: 'Stadt Zürich, Parkhäuser im Parkleitsystem',
+    fr: 'Ville de Zurich, parkings du système de guidage PLS',
+    it: 'Città di Zurigo, parcheggi del sistema di guida PLS',
+    rm: 'Citad da Turitg, chasas da parcar dal sistem da guida PLS',
+    es: 'Ciudad de Zúrich, aparcamientos del sistema de guiado PLS',
+  },
+  'Only open car parks with a current count': {
+    de: 'Nur offene Parkhäuser mit aktueller Zählung',
+    fr: 'Seulement les parkings ouverts avec un comptage actuel',
+    it: 'Solo parcheggi aperti con un conteggio attuale',
+    rm: 'Mo chasas da parcar avertas cun ina dumbraziun actuala',
+    es: 'Solo aparcamientos abiertos con un recuento actual',
+  },
+  'Lake Zürich, City of Zürich shore stations': {
+    de: 'Zürichsee, Uferstationen der Stadt Zürich',
+    fr: 'Lac de Zurich, stations riveraines de la ville de Zurich',
+    it: 'Lago di Zurigo, stazioni sulla riva della città di Zurigo',
+    rm: 'Lai da Turitg, staziuns a la riva da la citad da Turitg',
+    es: 'Lago de Zúrich, estaciones de la orilla de la ciudad de Zúrich',
+  },
+  'Mythenquai (west shore) or Tiefenbrunnen (east shore)': {
+    de: 'Mythenquai (Westufer) oder Tiefenbrunnen (Ostufer)',
+    fr: 'Mythenquai (rive ouest) ou Tiefenbrunnen (rive est)',
+    it: 'Mythenquai (riva ovest) o Tiefenbrunnen (riva est)',
+    rm: 'Mythenquai (riva vest) u Tiefenbrunnen (riva ost)',
+    es: 'Mythenquai (orilla oeste) o Tiefenbrunnen (orilla este)',
   },
   'Basel-Stadt only (Basel, Riehen, Bettingen)': {
     de: 'Nur Basel-Stadt (Basel, Riehen, Bettingen)',
