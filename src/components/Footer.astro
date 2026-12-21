@@ -1,7 +1,7 @@
 ---
 import BrandIcon from '@/icons/BrandIcon.astro';
 import { version } from '@root/package.json';
-import { repositoryUrl, supportUrl } from '@root/site.config';
+import { authorUrl, repositoryUrl, supportUrl } from '@root/site.config';
 import type { Messages } from '@/i18n/messages';
 import LucideIcon from '@/icons/LucideIcon.astro';
 import SwissCrossIcon from '@/icons/SwissCrossIcon.astro';
@@ -67,7 +67,9 @@ const columns = [
     ))}
   </div>
   <div class="wrap foot-base">
-    <span>© {year} Mikel Echeverria and contributors · MIT</span>
+    <span>
+      © {year} <a href={authorUrl}>Mikel Echeverria</a> and contributors · MIT
+    </span>
     <span class="made-for">
       <SwissCrossIcon />
       {text.footMadeFor}
