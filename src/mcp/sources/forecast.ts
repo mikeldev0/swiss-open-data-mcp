@@ -134,7 +134,10 @@ export const hourlyForecast = operation(
     );
     if (matches.length !== 1)
       return DataNotice.fromSource(
-        { status: 'choose_locality', options: options.map((p) => p.label).filter(Boolean) },
+        {
+          status: 'choose_locality',
+          options: options.flatMap(({ label }) => (label ? [label] : [])),
+        },
         geoSearchDocs,
         {
           coverage: 'Swiss municipalities',

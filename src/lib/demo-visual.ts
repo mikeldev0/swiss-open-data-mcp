@@ -38,7 +38,7 @@ export function voteBars(rows: readonly Vote[], labels: Labels, locale: string):
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
-  const names: Readonly<Record<number, string>> = labels.proposals;
+  const names: Readonly<Partial<Record<number, string>>> = labels;
   return rows.map(({ id, yes, accepted }) => ({
     label: names[id] ?? String(id),
     percent: yes,

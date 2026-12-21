@@ -1,3 +1,4 @@
+import { type JsonValue } from '@/lib/json';
 import { z } from 'zod';
 import { InputError, ProviderHttpError, SourceUnavailableError, type Api } from '@/mcp/http';
 import { operation } from '@/mcp/sources/operation';
@@ -24,7 +25,7 @@ function coinbaseUnavailable(message: string) {
 // Coinbase's public price history: five-minute reference prices over the last day, newest first.
 async function fetchPriceDay(api: Api, base: string, quote: string) {
   try {
-    return await api<unknown>(`https://api.coinbase.com/v2/prices/${base}-${quote}/historic`, {
+    return await api(`https://api.coinbase.com/v2/prices/${base}-${quote}/historic`, {
       period: 'day',
     });
   } catch (error) {
@@ -36,7 +37,7 @@ async function fetchPriceDay(api: Api, base: string, quote: string) {
 }
 
 /** Points of the requested pair only, newest first; none if the answer is malformed. */
-function pricePoints(raw: unknown, base: string, quote: string) {
+function pricePoints(raw: JsonValue, base: string, quote: string) {
   const history = priceDay.safeParse(raw).data?.data;
   if (history?.base !== base || history.currency !== quote) return [];
   return history.prices

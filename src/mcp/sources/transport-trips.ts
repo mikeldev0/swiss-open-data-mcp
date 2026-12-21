@@ -1,3 +1,4 @@
+import type { JsonValue } from '@/lib/json';
 import { z } from 'zod';
 import {
   InputError,
@@ -36,14 +37,14 @@ const tripParams = {
 };
 type TripParams = z.output<z.ZodObject<typeof tripParams>>;
 
-interface Stop {
+type Stop = {
   station?: { id?: string; name?: string };
   departure?: string;
   arrival?: string;
   platform?: string;
   delay?: number;
-}
-interface Connection {
+};
+type Connection = {
   from: Stop;
   to: Stop;
   duration: string;
@@ -61,7 +62,7 @@ interface Connection {
       operator?: string;
     } | null;
   }[];
-}
+};
 
 const stop = (x?: Stop) => ({
   station: { id: x?.station?.id, name: x?.station?.name },
@@ -161,7 +162,7 @@ const normalizeClass = (value: z.output<typeof faresByClass> | undefined | null)
   half_fare: value?.halfFare ?? null,
 });
 
-function summarizeFare(providerQuote: unknown) {
+function summarizeFare(providerQuote: JsonValue) {
   const quote = quotedFare.safeParse(providerQuote);
   if (!quote.success) return unavailableFare('price_unavailable');
   const { currency, product, fares } = quote.data;
@@ -191,7 +192,7 @@ function fareError(error: unknown): FareReason {
 async function fetchFare(api: Api, connection: Connection) {
   if (!connection.sections?.length) return unavailableFare('fare_not_offered');
   try {
-    return summarizeFare(await api.postJson<unknown>(`${transportBase}/fare`, connection));
+    return summarizeFare(await api.postJson(`${transportBase}/fare`, connection));
   } catch (error) {
     // A fare quota/network or provider error must not discard the itinerary.
     return unavailableFare(fareError(error));

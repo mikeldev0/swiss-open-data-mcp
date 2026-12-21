@@ -1,3 +1,4 @@
+import { parseJson, type JsonValue } from '@/lib/json';
 import { z } from 'zod';
 import { siteUrl } from '@root/site.config';
 import { isProviderTimeout, maxProviderBytes, readBoundedBody, type Api } from '@/mcp/http';
@@ -38,7 +39,7 @@ const collection = z.object({
   links: z.array(z.object({ rel: z.string() })).optional(),
 });
 
-function validated(data: unknown, accessible: boolean) {
+function validated(data: JsonValue, accessible: boolean) {
   const { features, totalFeatures, numberOfFeatures, numberMatched, numberReturned, links } =
     collection.parse(data);
   const incomplete = [totalFeatures, numberOfFeatures, numberMatched, numberReturned].some(
@@ -60,7 +61,7 @@ async function cachedFeed(cache: Cache, key: string, accessible: boolean) {
     return;
   const text = await readBoundedBody(hit.body.getReader(), maxProviderBytes);
   if (!text) return;
-  const feed = validated(JSON.parse(text), accessible);
+  const feed = validated(parseJson(text), accessible);
   return feed.features.length ? { feed, fetchedAt, expiresAt } : undefined;
 }
 

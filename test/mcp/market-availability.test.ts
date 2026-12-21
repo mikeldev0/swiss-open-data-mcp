@@ -5,7 +5,7 @@ const full = new URL('https://swiss-mcp.test/mcp/full');
 const lite = new URL('https://swiss-mcp.test/mcp');
 const now = () => Math.floor(Date.now() / 1000);
 const point = (price: string, ago: number) => ({ price, time: String(now() - ago) });
-const history = (prices: unknown[], base = 'BTC', currency = 'CHF') =>
+const history = (prices: ReturnType<typeof point>[], base = 'BTC', currency = 'CHF') =>
   Response.json({ data: { base, currency, prices } });
 
 describe('market data availability', () => {

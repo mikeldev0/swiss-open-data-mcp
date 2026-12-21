@@ -1,3 +1,4 @@
+import { type JsonValue } from '@/lib/json';
 import { z } from 'zod';
 import { InputError } from '@/mcp/http';
 import { coords } from '@/mcp/schema';
@@ -48,17 +49,23 @@ const qualifiers = {
   elevation: elevation.optional(),
   aspects: z.array(z.enum(['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW', 'n/a'])).optional(),
   customData: z
-    .looseObject({
-      CH: z.looseObject({ subdivision: z.enum(['minus', 'neutral', 'plus']).nullish() }).optional(),
+    .object({
+      CH: z
+        .object({ subdivision: z.enum(['minus', 'neutral', 'plus']).nullish() })
+        .catchall(z.json())
+        .optional(),
     })
+    .catchall(z.json())
     .nullish(),
 };
-const rating = z.looseObject({ mainValue: danger, ...qualifiers });
-const problem = z.looseObject({
-  problemType: z.string().min(1),
-  dangerRatingValue: danger.optional(),
-  ...qualifiers,
-});
+const rating = z.object({ mainValue: danger, ...qualifiers }).catchall(z.json());
+const problem = z
+  .object({
+    problemType: z.string().min(1),
+    dangerRatingValue: danger.optional(),
+    ...qualifiers,
+  })
+  .catchall(z.json());
 
 // An isolated earlier or later rating cannot stand in for the whole publication.
 function coversDay(ratings: z.infer<typeof rating>[]) {
@@ -78,7 +85,7 @@ const bulletin = z.object({
 });
 interface Collection {
   type: 'FeatureCollection';
-  features: { geometry: unknown; properties: unknown }[];
+  features: { geometry: JsonValue; properties: JsonValue }[];
 }
 
 // Horizontal ray crossing. On a shared boundary picking either region could hide a warning.
@@ -101,7 +108,7 @@ function insideRing([x, y]: Point, points: Point[]) {
   return inside;
 }
 
-function covers(point: Point, raw: unknown) {
+function covers(point: Point, raw: JsonValue) {
   const shape = geometry.parse(raw);
   const polygons = shape.type === 'Polygon' ? [shape.coordinates] : shape.coordinates;
   return polygons.some(

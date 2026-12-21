@@ -1,3 +1,4 @@
+import type { JsonObject } from '@/lib/json';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { maxProviderBytes, type Fetcher } from '@/mcp/http';
 import { call, connectHttp } from '@test/helpers';
@@ -10,7 +11,7 @@ const ordinary = {
   properties: { name: 'Ordinary', kategorie: 'WC (nicht rollstuhlgängig) Zusatz', gebuehren: null },
 };
 
-async function lookup(fetcher: Fetcher, args: Record<string, unknown> = {}) {
+async function lookup(fetcher: Fetcher, args: JsonObject = {}) {
   const client = await connectHttp(endpoint, { profile: 'claude', fetcher });
   return call(client, 'swiss_zurich_toilets', { ...here, ...args });
 }

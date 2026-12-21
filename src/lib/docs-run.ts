@@ -1,18 +1,15 @@
+import { isJsonArray, isJsonObject, type JsonObject, type JsonValue } from '@/lib/json';
 import { exampleById, exampleId } from '@/lib/docs-examples';
 import { DemoRateLimitError, ExampleToolError, invalid, readExample } from '@/lib/mcp-example';
 import { findActionsTool } from '@/mcp/names';
 
-function empty(data: unknown) {
-  if (Array.isArray(data)) return data.length === 0;
-  return (
-    data !== null &&
-    typeof data === 'object' &&
-    'status' in data &&
-    data.status === 'no_exact_forecast'
-  );
+function empty(data: JsonValue) {
+  return isJsonArray(data)
+    ? data.length === 0
+    : isJsonObject(data) && data['status'] === 'no_exact_forecast';
 }
 
-function statusFor(result: Record<string, unknown>, catalogue: boolean) {
+function statusFor(result: JsonObject, catalogue: boolean) {
   const { source, data, freshness, stale_reason } = result;
   if (typeof source !== 'string' || !source.trim() || data == null) invalid();
   if (catalogue) return 'catalogue';

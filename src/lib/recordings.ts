@@ -1,3 +1,4 @@
+import type { JsonObject } from '@/lib/json';
 import { company, departures } from '@/lib/docs-examples';
 import { commute, money, waste } from '@/lib/demo';
 
@@ -8,7 +9,7 @@ import { commute, money, waste } from '@/lib/demo';
  */
 export interface Recording {
   tool: string;
-  input: Record<string, unknown>;
+  input: JsonObject;
   /** Local time of the call, Europe/Zurich. */
   recordedAt: string;
   source: string;

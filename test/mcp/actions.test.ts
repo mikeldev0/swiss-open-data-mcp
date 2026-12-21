@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { locales } from '@/i18n/locales';
 import { actionTitle } from '@/i18n/reference';
@@ -7,14 +8,21 @@ import { messages } from '@/i18n/messages';
 import { monthsAgo } from '@/mcp/sources/economy';
 import { call, connect, connectHttp, noUpstream } from '@test/helpers';
 
-interface Card {
-  action: string;
-  purpose: string;
-  coverage: string;
-  freshness: string;
-  source: string;
-  call: { tool: string; source?: string; operation?: string };
-}
+const actionCards = z.array(
+  z.object({
+    action: z.string(),
+    purpose: z.string(),
+    coverage: z.string(),
+    freshness: z.string(),
+    source: z.string(),
+    call: z.object({
+      tool: z.string(),
+      source: z.string().optional(),
+      operation: z.string().optional(),
+      schema: z.string().optional(),
+    }),
+  }),
+);
 
 describe('action finder', () => {
   let client: Awaited<ReturnType<typeof connect>>;
@@ -22,7 +30,9 @@ describe('action finder', () => {
     client = await connect(noUpstream);
   });
   const find = async (query: string, limit?: number) =>
-    (await call(client, 'swiss_find_actions', { query, limit })).structuredContent?.data as Card[];
+    actionCards.parse(
+      (await call(client, 'swiss_find_actions', { query, limit })).structuredContent?.data,
+    );
 
   it.each([
     ['How much is the train from Bern to Basel?', 'swiss_transport_fare'],
@@ -155,7 +165,7 @@ describe('action finder', () => {
   it('calls actions directly on the full profile', async () => {
     const full = await connect(noUpstream, 'full');
     const res = await call(full, 'swiss_find_actions', { query: 'accessible toilet Basel' });
-    const card = (res.structuredContent!.data as Card[] | undefined)?.[0];
+    const card = actionCards.parse(res.structuredContent?.data)[0];
     expect(card?.call).toEqual({ tool: 'swiss_basel_toilets' });
   });
 });

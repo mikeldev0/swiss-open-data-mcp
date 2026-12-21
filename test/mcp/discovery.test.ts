@@ -1,3 +1,4 @@
+import type { JsonObject } from '@/lib/json';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sources } from '@/mcp/catalog';
 import { call, connect, noUpstream } from '@test/helpers';
@@ -7,7 +8,7 @@ describe('source discovery through the registered MCP tool', () => {
   beforeEach(async () => {
     client = await connect(noUpstream);
   });
-  async function find(args: Record<string, unknown> = {}) {
+  async function find(args: JsonObject = {}) {
     const res = await call(client, 'swiss_find_sources', args);
     expect(res.isError).not.toBe(true);
     return res.structuredContent?.data as {

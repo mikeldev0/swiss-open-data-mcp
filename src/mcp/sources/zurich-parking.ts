@@ -48,7 +48,7 @@ const positions: Readonly<Record<string, readonly [lat: number, lon: number]>> =
   zuerichhorn: [47.355402, 8.553073],
 };
 
-interface CarPark {
+type CarPark = {
   id: string;
   name: string;
   address: string;
@@ -59,7 +59,7 @@ interface CarPark {
   latitude?: number;
   longitude?: number;
   distance_m?: number;
-}
+};
 
 const entities: Readonly<Record<string, string>> = {
   amp: '&',

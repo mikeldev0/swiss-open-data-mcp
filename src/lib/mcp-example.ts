@@ -1,9 +1,10 @@
+import { isJsonArray, isJsonObject, parseJson, type JsonObject, type JsonValue } from '@/lib/json';
 import { readBoundedBody } from '@/mcp/http';
 import { endpointPath, type Profile } from '@/mcp/names';
 
 export type RequestExample = {
   profile: Profile;
-  params: { name: string; arguments: Readonly<Record<string, unknown>> };
+  params: { name: string; arguments: JsonObject };
 };
 
 /** Tools that can outlast the default 8 s because of how their provider answers. */
@@ -31,18 +32,18 @@ export function invalid(): never {
   throw new Error('Invalid demo response');
 }
 
-export function object(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) invalid();
-  return value as Record<string, unknown>;
+export function object(value: JsonValue | undefined): JsonObject {
+  if (!isJsonObject(value)) invalid();
+  return value;
 }
 
-function firstText(result: Record<string, unknown>) {
-  const [first] = Array.isArray(result.content) ? (result.content as unknown[]) : [];
-  const text = first && typeof first === 'object' && 'text' in first ? first.text : undefined;
+function firstText({ content }: JsonObject) {
+  const first = isJsonArray(content) ? content[0] : undefined;
+  const text = isJsonObject(first) ? first['text'] : undefined;
   return typeof text === 'string' ? text.slice(0, 1000) : '';
 }
 
-function unpack(message: unknown) {
+function unpack(message: JsonValue) {
   const rpc = object(message);
   if (rpc.jsonrpc !== '2.0' || rpc.id !== 1 || 'error' in rpc) invalid();
   const result = object(rpc.result);
@@ -74,5 +75,5 @@ export async function readExample({ profile, params }: RequestExample, fetcher: 
   if (!reader) invalid();
   const body = await readBoundedBody(reader, 100_000);
   if (body === null) invalid();
-  return unpack(JSON.parse(body));
+  return unpack(parseJson(body));
 }

@@ -1,3 +1,4 @@
+import type { JsonObject } from '@/lib/json';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { sources } from '@/mcp/catalog';
 import { adapters } from '@/mcp/sources';
@@ -54,11 +55,8 @@ describe('gateway tools', () => {
       urls.push(new URL(String(input)));
       return Response.json({ results: [{ attributes: { probability_prozent: 12 } }] });
     });
-    const query = (
-      params: Record<string, unknown>,
-      operation = 'at_point',
-      source = 'geo-layers',
-    ) => call(client, 'swiss_query_source', { source, operation, params });
+    const query = (params: JsonObject, operation = 'at_point', source = 'geo-layers') =>
+      call(client, 'swiss_query_source', { source, operation, params });
     const params = { layer: 'radon', latitude: 46.95, longitude: 7.44 };
     const ok = await query(params);
     expect(ok.structuredContent).toEqual({

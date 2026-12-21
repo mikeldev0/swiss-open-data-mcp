@@ -13,8 +13,12 @@ const config = {
 const telemetry = { intent: 'plan' };
 const report = { feedback: 'wrong_result', context: { tool: 'swiss_departures' }, telemetry };
 
-async function open(profile: Profile, exporter: Fetcher, env: unknown = config) {
-  const pending: Promise<unknown>[] = [];
+async function open(
+  profile: Profile,
+  exporter: Fetcher,
+  env: Parameters<typeof createTracer>[0] = config,
+) {
+  const pending: Promise<boolean | void>[] = [];
   const tracer = createTracer(env, (task) => pending.push(task), exporter);
   const urls: string[] = [];
   const fetcher: Fetcher = async (input) => {

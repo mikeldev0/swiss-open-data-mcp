@@ -1,3 +1,6 @@
+import type { JsonObject } from '@/lib/json';
+import { InitializeResultSchema } from '@modelcontextprotocol/sdk/types.js';
+import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
 import { handleMcp } from '@/mcp/handler';
 import { coreTools, endpointPath, gatewayTools, type Profile } from '@/mcp/names';
@@ -28,12 +31,7 @@ async function initialize(profile: Profile, protocolVersion: string) {
     }),
     { profile },
   );
-  return (await response.json()) as {
-    result: {
-      protocolVersion: string;
-      capabilities: Record<string, { listChanged?: boolean }>;
-    };
-  };
+  return z.object({ result: InitializeResultSchema }).parse(await response.json());
 }
 
 describe.each(['lite', 'full'] as const)('%s profile', (profile) => {
@@ -98,7 +96,7 @@ describe.each(['lite', 'full'] as const)('%s profile', (profile) => {
       };
       return Response.json({ results: { bindings: queries.length === 1 ? [act] : [] } });
     });
-    const fedlex = (operation: 'act' | 'versions', params: Record<string, unknown>) => {
+    const fedlex = (operation: 'act' | 'versions', params: JsonObject) => {
       if (profile === 'lite')
         return call(client, 'swiss_query_source', { source: 'fedlex', operation, params });
       const tool = operation === 'act' ? 'swiss_federal_act_lookup' : 'swiss_federal_act_versions';
@@ -106,9 +104,9 @@ describe.each(['lite', 'full'] as const)('%s profile', (profile) => {
     };
     const lookup = await fedlex('act', { identifier: '101' });
     const data = lookup.structuredContent?.data;
-    if (!Array.isArray(data)) throw new Error('Expected Fedlex acts');
-    expect(data[0]).toMatchObject({ eli });
-    const versions = await fedlex('versions', { eli: data[0].eli });
+    const [act] = z.array(z.object({ eli: z.string() })).parse(data);
+    expect(act?.eli).toBe(eli);
+    const versions = await fedlex('versions', { eli: act?.eli });
     expect(versions.structuredContent?.data).toEqual([]);
     expect(queries[1]).toContain(`j:isMemberOf <${eli}>`);
   });

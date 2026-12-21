@@ -46,7 +46,7 @@ it.each(['plugin', 'claude'] as const)(
     const aare = (await call(client, tool, { query: 'aare' })).structuredContent?.data as {
       total_matching_records: number;
       returned: number;
-      stations: unknown[];
+      stations: typeof snapshot.stations;
     };
     expect(aare.returned).toBe(5);
     expect(aare.stations).toHaveLength(5);

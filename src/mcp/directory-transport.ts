@@ -26,7 +26,7 @@ const stopResponse = z.union([
 
 async function publishedStops(api: Api, ids: string[]) {
   try {
-    const data = await api<unknown>(`${geoAdmin}/ech/MapServer/${stopLayer}/${ids.join(',')}`, {
+    const data = await api(`${geoAdmin}/ech/MapServer/${stopLayer}/${ids.join(',')}`, {
       returnGeometry: false,
       lang: 'en',
     });

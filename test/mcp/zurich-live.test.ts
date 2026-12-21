@@ -1,3 +1,4 @@
+import type { JsonObject } from '@/lib/json';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Fetcher } from '@/mcp/http';
 import { findActions } from '@/mcp/discovery';
@@ -28,7 +29,7 @@ function provider(requested: string[]): Fetcher {
   };
 }
 
-async function parking(args: Record<string, unknown>, fetcher = provider([])) {
+async function parking(args: JsonObject, fetcher = provider([])) {
   return call(await connect(fetcher, 'full'), 'swiss_zurich_parking', args);
 }
 
@@ -44,7 +45,7 @@ describe('Zürich car parks', () => {
     });
     const data = res.structuredContent?.data as {
       total_matching_records: number;
-      car_parks: Record<string, unknown>[];
+      car_parks: JsonObject[];
     };
     expect(data).toMatchObject({ total_matching_records: 4, current_car_parks: 3 });
     expect(data.car_parks.map((p) => p.id)).toEqual(['globus', 'hb', 'p_west', 'hafen_enge']);
@@ -120,7 +121,7 @@ describe('Lake Zürich weather', () => {
       freshness: 'live',
       attribution: expect.stringContaining('tecdottir'),
     });
-    const data = res.structuredContent?.data as { observations: Record<string, unknown>[] };
+    const data = res.structuredContent?.data as { observations: JsonObject[] };
     const { observations } = data;
     expect(observations[0]).toEqual({
       station: 'Mythenquai',
