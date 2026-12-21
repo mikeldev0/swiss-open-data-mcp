@@ -250,6 +250,17 @@ describe.each(locales)('docs in %s', (locale) => {
     if (locale !== defaultLocale) expect(note[locale]).not.toBe(note.en);
   });
 
+  it('warns that CoinPaprika can reject a quote with HTTP 402', () => {
+    for (const tool of ['swiss_crypto_quote', 'swiss_bitcoin_chf']) {
+      const action = doc(tool);
+      const { note } = actionGuidance[action.tool]!;
+      expect(actionBody(action, locale)).toContain(note[locale]);
+      expect(note[locale]).toContain('CoinPaprika');
+      expect(note[locale]).toContain('402');
+      if (locale !== defaultLocale) expect(note[locale]).not.toBe(note.en);
+    }
+  });
+
   it('leads with a localized purpose and keeps the complete tool ID before the brand', () => {
     for (const { tool } of actionDocs) {
       const title = actionTitle(tool, locale);

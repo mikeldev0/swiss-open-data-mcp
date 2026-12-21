@@ -1213,12 +1213,23 @@ export const observationGuide: Record<Locale, string> = {
   es: '`swiss_weather_now` consulta en línea la última observación disponible. `time_utc` indica cuándo se midió, no cuándo se consultó. Si la fecha es demasiado antigua o está demasiado adelantada, el resultado se marca como `published` con `stale_reason`; no lo presentes como el tiempo actual.',
 };
 
+export const coinPaprikaNote: Record<Locale, string> = {
+  en: 'CoinPaprika can answer with HTTP 402 when the quota is used up or the plan restricts the quote. In that case the tool returns a provider error instead of a price. Do not retry automatically or ask the user for credentials; report the error as it is.',
+  de: 'CoinPaprika kann mit HTTP 402 antworten, wenn das Kontingent erschöpft ist oder der Tarif die Kursabfrage einschränkt. Dann liefert das Tool einen Fehler des Anbieters statt eines Preises. Nicht automatisch erneut abfragen und keine Zugangsdaten beim Nutzer anfordern; den Fehler unverändert melden.',
+  fr: 'CoinPaprika peut répondre par HTTP 402 lorsque le quota est épuisé ou que l’offre restreint la cotation. Dans ce cas, l’outil renvoie une erreur du fournisseur au lieu d’un cours. Ne relancez pas automatiquement et ne demandez pas d’identifiants à l’utilisateur ; signalez l’erreur telle quelle.',
+  it: 'CoinPaprika può rispondere con HTTP 402 quando la quota è esaurita o il piano limita la quotazione. In quel caso lo strumento restituisce un errore del fornitore al posto di un prezzo. Non riprovare automaticamente e non chiedere credenziali all’utente: segnala l’errore così com’è.',
+  rm: 'CoinPaprika po respunder cun HTTP 402 cur che la quota è consumada u ch’il plan restrenscha la quotaziun. En quest cas returna l’instrument in sbagl dal purschider empè d’in pretsch. Na far betg ina nova empruvada automatica e na dumandar betg credenzials a l’utilisader; communitgescha l’sbagl uschè sco el è.',
+  es: 'CoinPaprika puede responder con HTTP 402 cuando se agota la cuota o el plan restringe la cotización. En ese caso la herramienta devuelve un error del proveedor en lugar de un precio. No reintentes automáticamente ni pidas credenciales al usuario; informa del error tal cual.',
+};
+
 // Use undated examples where a historical result would be misleading.
 export const actionGuidance: Record<
   string,
   { input?: Record<string, unknown>; note: Record<Locale, string> }
 > = {
   swiss_weather_now: { note: observationGuide },
+  swiss_crypto_quote: { note: coinPaprikaNote },
+  swiss_bitcoin_chf: { note: coinPaprikaNote },
   swiss_place_names: {
     note: {
       en: 'This is a name search, not a summit lookup. “Matterhorn” can match other named features, such as cableways. Check the returned label, kind and coordinates before choosing a result.',
