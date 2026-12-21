@@ -1,3 +1,4 @@
+import type { JsonObject } from '@/lib/json';
 import { ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { McpError, type CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
@@ -24,7 +25,9 @@ const sourceId = z.enum([...sourcesById.keys()]);
 const sourceCategory = z.enum([...new Set(sources.map((s) => s.category))]);
 const operationName = z.string().regex(/^[a-z_]{1,40}$/);
 
-function citation(action: Action, params?: Record<string, unknown>) {
+type ActionParams = z.output<Action['input']>;
+
+function citation(action: Action, params?: ActionParams) {
   // A selected dataset must not silently fall back to a different catalogue source.
   const link =
     params && action.citationFor
@@ -45,7 +48,8 @@ function withOperations(source: (typeof sources)[number]) {
       coverage: op.coverage,
       freshness: op.freshness,
       source_url: citation(op),
-      params: z.toJSONSchema(op.input, { io: 'input' }),
+      // Zod already JSON-serializes schema data; its extension keys are typed as unknown.
+      params: z.toJSONSchema(op.input, { io: 'input' }) as JsonObject,
     })),
   };
 }
@@ -99,7 +103,7 @@ type OnFailure = (error: unknown, source: string) => CallToolResult;
 async function runAction(
   action: Action,
   api: Registry['api'],
-  params: Record<string, unknown>,
+  params: ActionParams,
   onFailure?: OnFailure,
 ) {
   const source = citation(action, params);
@@ -211,6 +215,7 @@ export function registerGateway(registry: Registry): void {
     {
       source: sourceId,
       operation: operationName,
+      // The public gateway leaves parameter fields open until the selected schema parses them.
       params: z.record(z.string(), z.unknown()).default({}),
     },
     async ({ source, operation, params }) => {

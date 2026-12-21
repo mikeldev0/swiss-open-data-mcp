@@ -1,3 +1,4 @@
+import { parseJson } from '@/lib/json';
 import { CallToolRequestParamsSchema } from '@modelcontextprotocol/sdk/types.js';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
@@ -116,8 +117,10 @@ describe('action docs', () => {
 
 const blocks = (text: string) => text.match(/```\w+\n[\s\S]*?\n```/g);
 
-const exampleParams = CallToolRequestParamsSchema.required({ arguments: true });
-const readCall = (block: string) => exampleParams.parse(JSON.parse(block.slice(8, -4)));
+const exampleParams = CallToolRequestParamsSchema.extend({
+  arguments: z.record(z.string(), z.json()),
+});
+const readCall = (block: string) => exampleParams.parse(parseJson(block.slice(8, -4)));
 
 it.each([
   ['swiss_postal_codes', 'https://openplzapi.org/ch/Localities', Response.json([])],

@@ -1,3 +1,4 @@
+import { parseJson } from '@/lib/json';
 import { repositoryUrl } from '@root/site.config';
 import {
   discardBody,
@@ -21,7 +22,13 @@ type Entry = {
   modified?: string | null;
   warning?: 'non-authoritative';
 };
-type Storage = Pick<SyncKvStorage, 'get' | 'put'>;
+type StorageValue = Entry | number | number[];
+export interface ForecastStorage {
+  get(key: string): StorageValue | undefined;
+  put(key: string, value: StorageValue): void;
+}
+const isEntry = (value: StorageValue | undefined): value is Entry =>
+  !!value && typeof value === 'object' && !Array.isArray(value);
 
 function retryAt(value: string | null, now: number) {
   const time = value && /^\d+$/.test(value) ? now + Number(value) * 1000 : Date.parse(value ?? '');
@@ -57,7 +64,7 @@ async function parseForecast(response: Response, previous?: Entry): Promise<Fore
   if (!reader) throw new Error('Empty forecast body');
   const body = await readBoundedBody(reader, maxProviderBytes);
   if (!body) throw new Error('Invalid forecast body');
-  return forecastModel.parse(JSON.parse(body));
+  return forecastModel.parse(parseJson(body));
 }
 
 /** One named SQLite Durable Object serves every region and profile that exposes forecasts. */
@@ -65,7 +72,7 @@ export class ForecastCache {
   private readonly pending = new Map<string, Promise<ForecastRead>>();
 
   constructor(
-    private readonly storage: Storage,
+    private readonly storage: ForecastStorage,
     private readonly fetcher: Fetcher,
   ) {}
 
@@ -74,7 +81,8 @@ export class ForecastCache {
     const active = this.pending.get(key);
     if (active) return active;
 
-    const entry = this.storage.get<Entry>(key);
+    const stored = this.storage.get(key);
+    const entry = isEntry(stored) ? stored : undefined;
     const now = Date.now();
     // Entries stored before the 24 h cap must not stay poisoned forever.
     if (entry && entry.until > now + maxCacheMs) entry.until = now;
@@ -93,9 +101,10 @@ export class ForecastCache {
   }
 
   private reserve(now: number) {
-    const storedPause = this.storage.get<number>('paused') ?? 0;
+    const storedPause = this.pauseDeadline();
     const paused = storedPause > now + maxCacheMs ? 0 : storedPause;
-    const recent = (this.storage.get<number[]>('requests') ?? []).filter((t) => t > now - 1000);
+    const requests = this.storage.get('requests');
+    const recent = Array.isArray(requests) ? requests.filter((t) => t > now - 1000) : [];
     if (now < paused || recent.length >= 19) throw new ProviderHttpError(429);
     this.storage.put('requests', [...recent, now]);
   }
@@ -137,15 +146,21 @@ export class ForecastCache {
     return this.fetcher(next, init);
   }
 
+  private pauseDeadline() {
+    const paused = this.storage.get('paused');
+    return typeof paused === 'number' ? paused : 0;
+  }
+
   private recordLimits(key: string, response: Response) {
     const now = Date.now();
-    const storedUntil = this.storage.get<Entry>(key)?.until ?? 0;
+    const entry = this.storage.get(key);
+    const storedUntil = isEntry(entry) ? entry.until : 0;
     const recorded = storedUntil > now + maxCacheMs ? 0 : storedUntil;
     const expires = Date.parse(response.headers.get('Expires') ?? '');
     const until = Math.min(now + maxCacheMs, Math.max(now + threeHours, expires || 0, recorded));
     if (response.status === 429) {
       const pause = retryAt(response.headers.get('Retry-After'), now);
-      const stored = this.storage.get<number>('paused') ?? 0;
+      const stored = this.pauseDeadline();
       const existing = stored > now + maxCacheMs ? 0 : stored;
       this.storage.put('paused', Math.max(pause, existing));
     }

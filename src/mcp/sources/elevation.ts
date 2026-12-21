@@ -13,14 +13,14 @@ const lv95North = z.number().min(974_000, outsideSwitzerland).max(1_404_000, out
 const latitude = z.number().min(45.7, outsideSwitzerland).max(47.95, outsideSwitzerland);
 const longitude = z.number().min(5.85, outsideSwitzerland).max(10.55, outsideSwitzerland);
 // Keep the original value and units; the provider also returns heights as decimal strings.
-const height = z.looseObject({
-  height: z.union([z.number(), z.string().regex(/^[+-]?\d+(?:\.\d+)?$/)]),
-});
+const height = z
+  .object({ height: z.union([z.number(), z.string().regex(/^[+-]?\d+(?:\.\d+)?$/)]) })
+  .catchall(z.json());
 
-interface Lv95 {
+type Lv95 = {
   easting: number;
   northing: number;
-}
+};
 
 /**
  * swisstopo's approximate WGS84 → LV95 formula. Against REFRAME (geodesy.geo.admin.ch) it stayed
@@ -59,7 +59,7 @@ async function inHeightModel<T>(request: Promise<T>, message: string): Promise<T
 }
 
 function readHeight(api: Api, { easting, northing }: Lv95) {
-  const request = api<unknown>(`${geoAdmin}/height`, { easting, northing, sr: 2056 });
+  const request = api(`${geoAdmin}/height`, { easting, northing, sr: 2056 });
   return inHeightModel(request, `The point has no height data. ${outsideSwitzerland}`);
 }
 

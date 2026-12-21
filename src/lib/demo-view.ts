@@ -1,4 +1,5 @@
-import type { demoLabels } from '@/lib/demo';
+import { readDemoLabels, type demoLabels } from '@/lib/demo';
+import { readJsonAttribute } from '@/lib/json';
 import { DemoRateLimitError, queryDemo, type DemoKey, type DemoResult } from '@/lib/demo-query';
 import { parkingBars, profileFacts, voteBars, type Bar } from '@/lib/demo-visual';
 import { demoPresentation } from '@/lib/motion';
@@ -134,14 +135,15 @@ export function enableDemo(chat: HTMLElement): void {
   const strip = controls.querySelector<HTMLElement>('.topics')!;
   const run = controls.querySelector<HTMLButtonElement>('[data-demo-run]')!;
   const notice = controls.querySelector<HTMLElement>('[role="status"]')!;
-  const labels: Labels = JSON.parse(chat.dataset['labels']!);
+  const labels = readDemoLabels(readJsonAttribute(chat.dataset['labels']));
+  if (!labels) return;
   const locale = chat.dataset['locale']!;
   const presentation = demoPresentation(chat);
   let selected = 0;
   type State = 'idle' | 'loading' | 'limited';
   let state: State = 'idle';
 
-  function setState(next: State) {
+  const setState = (next: State) => {
     state = next;
     notice.textContent = next === 'idle' ? '' : labels[next];
     // The button itself shows that it is loading; the notice only announces it.
@@ -149,7 +151,7 @@ export function enableDemo(chat: HTMLElement): void {
     run.toggleAttribute('data-loading', next === 'loading');
     if (next !== 'idle') run.setAttribute('aria-disabled', 'true');
     else run.removeAttribute('aria-disabled');
-  }
+  };
 
   /** One indicator glides under the active topic instead of each topic toggling its own line. */
   function placeIndicator() {
@@ -181,7 +183,7 @@ export function enableDemo(chat: HTMLElement): void {
     const rest = strip.scrollWidth - strip.clientWidth - strip.scrollLeft;
     strip.toggleAttribute('data-more', rest > 1);
   }
-  async function check() {
+  const check = async () => {
     if (state !== 'idle') return;
     presentation.stop();
     const turn = turns[selected]!;
@@ -220,7 +222,7 @@ export function enableDemo(chat: HTMLElement): void {
       turn.querySelector('.answer')!.removeAttribute('aria-busy');
       setState(next);
     }
-  }
+  };
   for (const [i, button] of topics.entries()) {
     button.addEventListener('click', () => {
       select(i);

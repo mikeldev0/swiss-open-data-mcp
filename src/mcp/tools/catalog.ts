@@ -39,11 +39,13 @@ const odsPortals = Object.keys(ods) as [OdsPortal, ...OdsPortal[]];
 const ckanPortals = Object.keys(ckan) as [CkanPortal, ...CkanPortal[]];
 const isCkan = (portal: string): portal is CkanPortal => portal in ckan;
 
+// CKAN portals publish either a plain title or a dictionary of translations.
+type CkanTitle = string | Record<string, string> | null;
 interface CkanSearch {
   success: boolean;
   result: {
     count?: number;
-    results: { name: string; title: unknown; organization?: { title: unknown } }[];
+    results: { name: string; title?: CkanTitle; organization?: { title?: CkanTitle } }[];
   };
 }
 interface OdsSearch {

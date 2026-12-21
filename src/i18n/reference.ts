@@ -1,3 +1,4 @@
+import type { JsonObject } from '@/lib/json';
 import { docsText } from '@/i18n/docs';
 import { messages } from '@/i18n/messages';
 import { bulletin, forecast } from '@/lib/docs-examples';
@@ -1442,10 +1443,8 @@ const cryptoQuoteNote: Record<Locale, string> = {
 };
 
 // Use undated examples where a historical result would be misleading.
-export const actionGuidance: Record<
-  string,
-  { input?: Record<string, unknown>; note: Record<Locale, string> }
-> = {
+type Guidance = { input?: JsonObject; note: Record<Locale, string> };
+export const actionGuidance: Record<string, Guidance> = {
   swiss_weather_now: { note: observationGuide },
   swiss_crypto_quote: { note: cryptoQuoteNote },
   swiss_bitcoin_chf: { note: coinbaseNote },

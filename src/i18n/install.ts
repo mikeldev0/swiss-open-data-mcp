@@ -1,11 +1,12 @@
 import { localePath, type Locale } from '@/i18n/locales';
 import { setup, type AgentId } from '@/lib/agents';
+import { parseJson } from '@/lib/json';
 import { jsonBlock } from '@/lib/docs';
 
 const block = (language: string, value: string) => ['```' + language, value, '```'].join('\n');
 
 // The install prompt embeds an entry. Show it under the right root key as valid JSON.
-const config = (key: string, entry: string) => jsonBlock({ [key]: JSON.parse(`{${entry}}`) });
+const config = (key: string, entry: string) => jsonBlock({ [key]: parseJson(`{${entry}}`) });
 
 // Share commands and config across all locales. Each item is one Markdown paragraph or code block.
 const steps: Record<AgentId, (string | Record<Locale, string>)[]> = {

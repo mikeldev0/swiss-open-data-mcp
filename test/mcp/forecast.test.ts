@@ -1,6 +1,7 @@
+import type { JsonObject } from '@/lib/json';
 import observed from '@test/fixtures/zurich-forecast.json';
 import { afterEach, expect, it, vi } from 'vitest';
-import { ForecastCache, forecastUrl } from '@/mcp/forecast-cache';
+import { ForecastCache, forecastUrl, type ForecastStorage } from '@/mcp/forecast-cache';
 import { providerTimeoutMs } from '@/mcp/http';
 import { hourlyForecast, selectHours } from '@/mcp/sources/forecast';
 import { findActions } from '@/mcp/discovery';
@@ -11,13 +12,13 @@ afterEach(() => {
   vi.useRealTimers();
 });
 function memoryCache() {
-  const values = new Map<string, unknown>();
+  const values = new Map<string, Parameters<ForecastStorage['put']>[1]>();
   return {
-    get: <T = unknown>(key: string) => values.get(key) as T | undefined,
-    put: (key: string, value: unknown) => {
+    get: (key: string) => values.get(key),
+    put: (key, value) => {
       values.set(key, value);
     },
-  };
+  } satisfies ForecastStorage;
 }
 const place = {
   attrs: {
@@ -60,7 +61,7 @@ function open(profile: ForecastProfile, fetcher: typeof fetch) {
 function forecastCall(
   client: Awaited<ReturnType<typeof open>>,
   profile: ForecastProfile,
-  params: Record<string, unknown>,
+  params: JsonObject,
 ) {
   return profile === 'lite'
     ? call(client, 'swiss_query_source', {
@@ -378,7 +379,9 @@ it('sanitizes cache entries poisoned before the 24-hour cap', async () => {
   const upstream = vi.fn<typeof fetch>(async () => Response.json(observed.forecast_response));
   const seed = new ForecastCache(store, upstream);
   await seed.read(47, 8);
-  const entry = store.get('lat=47&lon=8') as { until: number };
+  const entry = store.get('lat=47&lon=8');
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry))
+    throw new Error('Missing forecast entry');
   store.put('lat=47&lon=8', { ...entry, until: start + 365 * 86400000 });
   store.put('paused', start + 365 * 86400000);
   vi.setSystemTime(start + 24 * 3600000);

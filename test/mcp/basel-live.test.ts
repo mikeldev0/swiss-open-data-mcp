@@ -1,3 +1,5 @@
+import type { baselLive } from '@/mcp/sources/basel-live';
+import type { DataNotice } from '@/mcp/http';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { findActions } from '@/mcp/discovery';
 import { call, connect, connectHttp, noUpstream } from '@test/helpers';
@@ -151,14 +153,14 @@ describe('Basel Rhine level', () => {
   });
 
   it.each([
-    { timestamp: '2026-12-22T01:00:00Z' },
-    { timestamp: null },
-    { abfluss: null, pegelhoehe: null, pegel: null },
-  ])('does not present an unusable observation as current: %j', async (overrides) => {
-    const row = { ...rhine.latest.results[0], ...overrides };
+    { results: [{ ...rhine.latest.results[0], timestamp: '2026-12-22T01:00:00Z' }] },
+    { results: [{ ...rhine.latest.results[0], timestamp: null }] },
+    { results: [{ ...rhine.latest.results[0], abfluss: null, pegelhoehe: null, pegel: null }] },
+    { results: 'not an array' },
+  ])('does not present an unusable observation as current: %j', async (payload) => {
     const client = await connectHttp(new URL('https://swiss-mcp.test/mcp/openai'), {
       profile: 'plugin',
-      fetcher: async () => Response.json({ results: [row] }),
+      fetcher: async () => Response.json(payload),
     });
     const result = await call(client, 'swiss_basel_rhine_level', {});
     expect(result.isError).toBe(true);
@@ -197,7 +199,10 @@ describe('Basel car parks', () => {
       attribution: expect.stringMatching(/Parkhäuser Basel-Stadt.*CC BY 4\.0/),
       data: { total_matching_records: 4, current_car_parks: 2, returned: 4 },
     });
-    const data = res.structuredContent?.data as { car_parks: Record<string, unknown>[] };
+    const data = res.structuredContent?.data as Exclude<
+      Awaited<ReturnType<typeof baselLive.parking.run>>,
+      DataNotice
+    >;
     const parks = data.car_parks;
     expect(parks.map(({ name, stale }) => [name, stale])).toEqual([
       ['Messe', true],

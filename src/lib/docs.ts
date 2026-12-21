@@ -1,3 +1,4 @@
+import type { JsonValue } from '@/lib/json';
 import { z } from 'zod';
 import { docsText, type DocsText } from '@/i18n/docs';
 import { defaultLocale, localePath, type Locale } from '@/i18n/locales';
@@ -181,7 +182,7 @@ function callArguments(doc: ActionDoc) {
   return { args, template: required.length > 0 };
 }
 
-export const jsonBlock = (value: unknown) =>
+export const jsonBlock = (value: JsonValue) =>
   ['```json', JSON.stringify(value, null, 2), '```'].join('\n');
 const cell = (value: string | number) => String(value).replaceAll('|', '\\|');
 const table = (columns: string[], rows: (string | number)[][]) =>

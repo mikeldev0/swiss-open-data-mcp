@@ -1,3 +1,4 @@
+import type { JsonValue } from '@/lib/json';
 import { describe, expect, it, vi } from 'vitest';
 import { call, connect, connectHttp } from '@test/helpers';
 import { endpointPath } from '@/mcp/names';
@@ -20,10 +21,10 @@ const quote = {
   fares: { '2nd': { full: 42, halfFare: 21 }, '1st': { full: 72, halfFare: 36 } },
 };
 
-const responseWith = (record: unknown) => Response.json({ connections: [record] });
+const responseWith = (record: JsonValue) => Response.json({ connections: [record] });
 const connections = tripOperations.connections;
 const fare = tripOperations.fare_for_itinerary;
-const run = (op: Operation, fetcher: typeof fetch, params: unknown) =>
+const run = (op: Operation, fetcher: typeof fetch, params: JsonValue) =>
   op.run(createApi(fetcher), op.input.parse(params));
 
 describe('public transport connections', () => {

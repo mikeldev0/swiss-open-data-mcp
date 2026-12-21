@@ -9,6 +9,7 @@ import { directoryStationEvents, directoryTransport } from '@/mcp/directory-tran
 import { directoryZurichWaste } from '@/mcp/directory-zurich-waste';
 
 type DirectoryPlatform = 'plugin' | 'claude';
+type DirectoryBindings = Cloudflare.Env | { readonly MCP_DIRECTORY_PREVIEW?: string };
 export type DirectoryProfile = keyof typeof directoryTools;
 
 export function isDirectoryProfile(profile: string): profile is DirectoryProfile {
@@ -19,9 +20,9 @@ export function isDirectoryProfile(profile: string): profile is DirectoryProfile
 export function directoryProfileForRequest(
   platform: DirectoryPlatform,
   url: string,
-  env: unknown,
+  env: DirectoryBindings,
 ): DirectoryProfile {
-  if (!env || typeof env !== 'object' || !('MCP_DIRECTORY_PREVIEW' in env)) return platform;
+  if (!('MCP_DIRECTORY_PREVIEW' in env)) return platform;
   const enabled = env.MCP_DIRECTORY_PREVIEW;
   if (enabled !== platform && enabled !== 'both') return platform;
   const { protocol, hostname } = new URL(url);

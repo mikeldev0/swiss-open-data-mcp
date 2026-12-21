@@ -102,7 +102,7 @@ function eventFor({ tool, profile, telemetry, outcome, start, report }: Trace) {
 /** No SDK auto-instrumentation: it would capture the very inputs and results we omit. */
 export function createTracer(
   env: unknown,
-  waitUntil: (task: Promise<unknown>) => void,
+  waitUntil: (task: Promise<boolean | void>) => void,
   fetcher: Fetcher = fetch,
 ): Tracer | undefined {
   const config = settings.safeParse(env);

@@ -1,3 +1,4 @@
+import { parseJson, type JsonObject } from '@/lib/json';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { handleMcp, type McpContext } from '@/mcp/handler';
 import { onTestFinished } from 'vitest';
@@ -38,7 +39,7 @@ const toolOutput = z.object({
   structuredContent: z
     .object({
       source: z.string(),
-      data: z.unknown(),
+      data: z.json(),
       attribution: z.string().optional(),
       coverage: z.string().optional(),
       freshness: z.enum(['live', 'published', 'estimated']).optional(),
@@ -46,6 +47,8 @@ const toolOutput = z.object({
     .optional(),
 });
 
-export async function call(client: Client, name: string, args: Record<string, unknown>) {
-  return toolOutput.parse(await client.callTool({ name, arguments: args }));
+export async function call(client: Client, name: string, args: JsonObject) {
+  const response = await client.callTool({ name, arguments: args });
+  // In-memory transport retains undefined optional fields; test the same JSON as HTTP clients.
+  return toolOutput.parse(parseJson(JSON.stringify(response)));
 }

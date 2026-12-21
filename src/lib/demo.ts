@@ -1,3 +1,4 @@
+import { isJsonObject, type JsonValue } from '@/lib/json';
 import type { Messages } from '@/i18n/messages';
 
 /**
@@ -151,32 +152,47 @@ export const votes = {
   ],
 } as const;
 
-export function demoLabels(text: Messages) {
-  return {
-    checked: text.demoChecked,
-    previous: text.demoPrevious,
-    loading: text.demoLoading,
-    empty: text.demoEmpty,
-    error: text.demoError,
-    limited: text.demoLimited,
-    bags: text.wasteBags,
-    cardboard: text.wasteCardboard,
-    organic: text.wasteOrganic,
-    month: text.thMonth,
-    by: text.thBy,
-    snb: text.snb,
-    free: text.parkFree,
-    distance: text.hikeDistance,
-    climb: text.hikeClimb,
-    elevation: text.hikeElevation,
-    slope: text.hikeSlope,
-    accepted: text.voteAccepted,
-    rejected: text.voteRejected,
-    proposals: {
-      6670: text.votePremiums,
-      6680: text.voteCostBrake,
-      6690: text.voteFreedom,
-      6700: text.voteElectricity,
-    },
-  };
+const labelKeys = {
+  checked: 'demoChecked',
+  previous: 'demoPrevious',
+  loading: 'demoLoading',
+  empty: 'demoEmpty',
+  error: 'demoError',
+  limited: 'demoLimited',
+  bags: 'wasteBags',
+  cardboard: 'wasteCardboard',
+  organic: 'wasteOrganic',
+  month: 'thMonth',
+  by: 'thBy',
+  snb: 'snb',
+  free: 'parkFree',
+  distance: 'hikeDistance',
+  climb: 'hikeClimb',
+  elevation: 'hikeElevation',
+  slope: 'hikeSlope',
+  accepted: 'voteAccepted',
+  rejected: 'voteRejected',
+  6670: 'votePremiums',
+  6680: 'voteCostBrake',
+  6690: 'voteFreedom',
+  6700: 'voteElectricity',
+} as const satisfies Record<string | number, keyof Messages>;
+
+type Labels = Record<keyof typeof labelKeys, string>;
+
+export function demoLabels(text: Messages): Labels {
+  // Object.fromEntries cannot infer that it preserves every key in the translation map.
+  return Object.fromEntries(
+    Object.entries(labelKeys).map(([id, key]) => [id, text[key]]),
+  ) as Labels;
+}
+
+function isDemoLabels(value: JsonValue | undefined): value is Labels {
+  return (
+    isJsonObject(value) && Object.keys(labelKeys).every((key) => typeof value[key] === 'string')
+  );
+}
+
+export function readDemoLabels(value: JsonValue | undefined): Labels | undefined {
+  return isDemoLabels(value) ? value : undefined;
 }

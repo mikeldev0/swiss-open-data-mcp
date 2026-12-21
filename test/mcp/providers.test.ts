@@ -8,10 +8,7 @@ import { call, connect, connectHttp } from '@test/helpers';
 // One real response per provider, recorded on 2026-12-11 and trimmed (see fixtures/providers.json).
 // Each action is replayed against it: the request goes to the recorded URL and the tool's output is
 // pinned by a snapshot. Then the same provider fails, and the tool must say so instead of answering.
-const fixtures = Object.entries(recorded) as [
-  string,
-  { args: Record<string, unknown>; url: string; body: string },
-][];
+const fixtures = Object.entries(recorded);
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date('2026-12-11T00:21:36+01:00'), toFake: ['Date'] });

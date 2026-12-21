@@ -85,7 +85,7 @@ interface HydroValue {
 const occurrenceSummary = z.object({ count: z.int().nonnegative() });
 const sunTimes = z.object({
   status: z.literal('OK'),
-  results: z.looseObject({ sunrise: z.string().min(1) }),
+  results: z.object({ sunrise: z.string().min(1) }).catchall(z.json()),
 });
 
 export const nature = {
@@ -188,7 +188,7 @@ export const nature = {
       async (api, { taxon_key, from, to }) => {
         if (Boolean(from) !== Boolean(to) || (from && to && from > to))
           throw new InputError('Use both from and to in chronological order.');
-        const response = await api<unknown>('https://api.gbif.org/v1/occurrence/search', {
+        const response = await api('https://api.gbif.org/v1/occurrence/search', {
           country: 'CH',
           taxonKey: taxon_key,
           eventDate: from && to ? [from, to].join(',') : undefined,
@@ -217,7 +217,7 @@ export const nature = {
         timezone: z.enum(['UTC', 'Europe/Zurich']).optional(),
       },
       async (api, { latitude, longitude, date, timezone }) => {
-        const response = await api<unknown>('https://api.sunrise-sunset.org/json', {
+        const response = await api('https://api.sunrise-sunset.org/json', {
           lat: latitude,
           lng: longitude,
           date,

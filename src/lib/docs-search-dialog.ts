@@ -1,4 +1,5 @@
 // The search dialog: loads /docs/search.json on first open and ranks it with searchDocs().
+import { isJsonArray, isJsonObject, parseJson, type JsonValue } from '@/lib/json';
 import { searchDocs, type SearchEntry } from '@/lib/docs-search';
 
 interface Parts {
@@ -10,27 +11,30 @@ interface Parts {
 
 let index: { url: string; pending: Promise<SearchEntry[] | undefined> } | undefined;
 
-function isSearchEntry(value: unknown): value is SearchEntry {
-  if (!value || typeof value !== 'object') return false;
-  const { title, section, description, path, terms } = value as Partial<SearchEntry>;
-  return (
-    typeof title === 'string' &&
-    typeof section === 'string' &&
-    typeof description === 'string' &&
-    typeof path === 'string' &&
-    /^\/(?:[a-z]{2}\/)?docs\//.test(path) &&
-    Array.isArray(terms) &&
-    terms.every((term: unknown) => typeof term === 'string')
-  );
+function searchEntry(value: JsonValue): SearchEntry | undefined {
+  if (!isJsonObject(value)) return;
+  const { title, section, description, path, terms, phrases } = value;
+  if (typeof title !== 'string' || typeof section !== 'string' || typeof description !== 'string')
+    return;
+  if (typeof path !== 'string' || !/^\/(?:[a-z]{2}\/)?docs\//.test(path)) return;
+  if (!isJsonArray(terms) || !terms.every((term) => typeof term === 'string')) return;
+  return {
+    title,
+    section,
+    description,
+    path,
+    terms: [...terms],
+    ...(typeof phrases === 'string' && { phrases }),
+  };
 }
 
 async function fetchIndex(url: string): Promise<SearchEntry[] | undefined> {
   const response = await fetch(url);
-  if (!response.ok) return undefined;
-  const entries: unknown = await response.json();
-  return Array.isArray(entries) && entries.length > 0 && entries.every(isSearchEntry)
-    ? entries
-    : undefined;
+  if (!response.ok) return;
+  const value = parseJson(await response.text());
+  if (!isJsonArray(value) || !value.length) return;
+  const entries = value.map(searchEntry);
+  return entries.every((entry) => entry !== undefined) ? entries : undefined;
 }
 
 /** Share one index per page, never replacing a newer language’s request on failure. */

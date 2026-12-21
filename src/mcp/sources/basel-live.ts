@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DataNotice, SourceUnavailableError, type Api } from '@/mcp/http';
+import { DataNotice, SourceUnavailableError, type Api, type Params } from '@/mcp/http';
 import { coords } from '@/mcp/schema';
 import { metresBetween, optionalPoint, type Point } from '@/mcp/sources/distance';
 import { operation } from '@/mcp/sources/operation';
@@ -21,6 +21,12 @@ const rhineReading = z.object({
   pegel: z.number().nullable(),
 });
 
+const rhineSeries = z.object({ results: z.array(rhineReading) });
+
+async function rhineRows(api: Api, params: Params) {
+  return rhineSeries.parse(await api(records('100089'), params)).results;
+}
+
 interface CarPark {
   title: string;
   name: string | null;
@@ -33,8 +39,7 @@ interface CarPark {
   geo_point_2d: Point | null;
 }
 
-function reading(raw: unknown) {
-  const { timestamp, abfluss, pegelhoehe, pegel } = rhineReading.parse(raw);
+function reading({ timestamp, abfluss, pegelhoehe, pegel }: z.infer<typeof rhineReading>) {
   if (Date.parse(timestamp) > Date.now())
     throw new SourceUnavailableError(
       'The provider returned a future measurement time.',
@@ -54,7 +59,7 @@ const ageOf = (time: string) => Date.now() - Date.parse(time);
 function hourlyReadings(api: Api, hours: number) {
   const hourMs = 60 * minuteMs;
   const since = new Date((Math.floor(Date.now() / hourMs) - hours) * hourMs).toISOString();
-  return api<{ results: unknown[] }>(records('100089'), {
+  return rhineRows(api, {
     where: `timestamp >= date'${since}' and minute(timestamp) = 0`,
     order_by: 'timestamp desc',
     limit: hours,
@@ -83,13 +88,13 @@ const rhineLevel = operation(
   },
   async (api, { hours }) => {
     const [latest, history] = await Promise.all([
-      api<{ results: unknown[] }>(records('100089'), {
+      rhineRows(api, {
         order_by: 'timestamp desc',
         limit: 1,
       }),
       hours === undefined ? undefined : hourlyReadings(api, hours),
     ]);
-    const [last] = latest.results;
+    const [last] = latest;
     if (last === undefined)
       throw new SourceUnavailableError('No Rhine reading is available.', rhineDataset);
     const measured = reading(last);
@@ -105,7 +110,7 @@ const rhineLevel = operation(
     const data = {
       station: 'Rhein - Basel, Rheinhalle',
       latest: measured,
-      ...(history && { hourly: history.results.map(reading) }),
+      ...(history && { hourly: history.map(reading) }),
     };
     const ageMs = ageOf(measured.time_utc);
     if (ageMs <= rhineStaleAfterMs) return data;
