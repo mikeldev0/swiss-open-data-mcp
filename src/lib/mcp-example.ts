@@ -12,7 +12,12 @@ export class DemoRateLimitError extends Error {
     this.name = 'DemoRateLimitError';
   }
 }
-export class ExampleToolError extends Error {}
+/** A tool error. `toolText` is the tool's own prewritten message: show it as text, never markup. */
+export class ExampleToolError extends Error {
+  constructor(readonly toolText = '') {
+    super('Invalid demo response');
+  }
+}
 
 export function invalid(): never {
   throw new Error('Invalid demo response');
@@ -23,11 +28,17 @@ export function object(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
+function firstText(result: Record<string, unknown>) {
+  const [first] = Array.isArray(result.content) ? (result.content as unknown[]) : [];
+  const text = first && typeof first === 'object' && 'text' in first ? first.text : undefined;
+  return typeof text === 'string' ? text.slice(0, 1000) : '';
+}
+
 function unpack(message: unknown) {
   const rpc = object(message);
   if (rpc.jsonrpc !== '2.0' || rpc.id !== 1 || 'error' in rpc) invalid();
   const result = object(rpc.result);
-  if (result.isError === true) throw new ExampleToolError('Invalid demo response');
+  if (result.isError === true) throw new ExampleToolError(firstText(result));
   if ('isError' in result && result.isError !== false) invalid();
   return object(result.structuredContent);
 }
