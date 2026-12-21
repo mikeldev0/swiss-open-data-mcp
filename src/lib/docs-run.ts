@@ -78,6 +78,10 @@ export function attachExample(block: HTMLElement, code: Element) {
       output.hidden = false;
     } catch (error) {
       status.textContent = text[failure(error)] ?? '';
+      if (error instanceof ExampleToolError && error.toolText) {
+        output.textContent = error.toolText;
+        output.hidden = false;
+      }
     } finally {
       run.removeAttribute('aria-disabled');
     }

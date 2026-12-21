@@ -168,7 +168,12 @@ describe('docs examples', () => {
     const fetcher = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(new Response(null, { status: 429 }))
-      .mockResolvedValueOnce(response({ isError: true }))
+      .mockResolvedValueOnce(
+        response({
+          isError: true,
+          content: [{ type: 'text', text: 'Provider HTTP 402: no quote.' }],
+        }),
+      )
       .mockResolvedValueOnce(response({ structuredContent: { ...data, data: [] } }))
       .mockResolvedValueOnce(
         response({
@@ -189,7 +194,10 @@ describe('docs examples', () => {
       .mockResolvedValueOnce(response({ structuredContent: data }));
     const query = () => runExample('swiss_weather_now', fetcher);
     await expect(query()).rejects.toBeInstanceOf(DemoRateLimitError);
-    await expect(query()).rejects.toBeInstanceOf(ExampleToolError);
+    // The tool's own message reaches the page, so visitors see why instead of "try later".
+    const toolError = await query().catch((error: unknown) => error);
+    expect(toolError).toBeInstanceOf(ExampleToolError);
+    expect(toolError).toMatchObject({ toolText: 'Provider HTTP 402: no quote.' });
     await expect(query()).resolves.toMatchObject({ status: 'empty' });
     const stale = await query();
     expect(stale.status).toBe('stale');
