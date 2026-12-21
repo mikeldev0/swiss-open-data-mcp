@@ -21,6 +21,7 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
+      filter: (page) => !page.endsWith('/not-found/'),
       i18n: { defaultLocale, locales: languageTags },
     }),
   ],
