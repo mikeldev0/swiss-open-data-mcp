@@ -3,17 +3,19 @@ import { coords, resultLimit } from '@/mcp/schema';
 import { metresBetween, type Point } from '@/mcp/sources/distance';
 import { operation } from '@/mcp/sources/operation';
 
-interface Station {
+/** A row of a MeteoSwiss OGD station metadata file (`ogd-*_meta_stations.csv`). */
+export interface StationMeta {
   station: string;
   name: string;
   canton: string;
-  distance_m: number;
+  point: Point;
 }
 export const meteoSwissCredit =
   'Source: MeteoSwiss (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).';
 const stationUrl = 'https://data.geo.admin.ch/ch.meteoschweiz.ogd-smn/ogd-smn_meta_stations.csv';
 
-function readStations(csv: string, location: Point): Station[] {
+/** Reads the semicolon metadata CSV shared by MeteoSwiss OGD networks; skips rows without a position. */
+export function readStationMeta(csv: string): StationMeta[] {
   const [header = '', ...rows] = csv.trim().split(/\r?\n/);
   const fields = [
     'station_abbr',
@@ -25,19 +27,14 @@ function readStations(csv: string, location: Point): Station[] {
   const names = header.split(';');
   const indices = fields.map((field) => names.indexOf(field));
   if (indices.includes(-1)) throw new Error('Station metadata columns unavailable');
-  const stations: Station[] = [];
+  const stations: StationMeta[] = [];
   for (const row of rows) {
     const cells = row.split(';');
     const [station, name, canton, lat = '', lon = ''] = indices.map((i) => cells[i]?.trim() ?? '');
     if (!(station && name && canton)) continue;
     const point = { lat: Number.parseFloat(lat), lon: Number.parseFloat(lon) };
     if (!Object.values(point).every(Number.isFinite)) continue;
-    stations.push({
-      station,
-      name,
-      canton,
-      distance_m: Math.round(metresBetween(location, point)),
-    });
+    stations.push({ station, name, canton, point });
   }
   return stations;
 }
@@ -60,8 +57,10 @@ export const nearestStations = operation(
   },
   async (api, { latitude, longitude, canton, limit }) => {
     const csv = await api(stationUrl, {}, 'text-latin1');
-    return readStations(csv, { lat: latitude, lon: longitude })
+    const location = { lat: latitude, lon: longitude };
+    return readStationMeta(csv)
       .filter((s) => !canton || s.canton === canton)
+      .map(({ point, ...s }) => ({ ...s, distance_m: Math.round(metresBetween(location, point)) }))
       .toSorted((a, b) => a.distance_m - b.distance_m)
       .slice(0, limit);
   },
