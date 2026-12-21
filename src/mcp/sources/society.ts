@@ -7,41 +7,71 @@ import { searchBusiness } from '@/mcp/sources/parliament';
 import { checkRange, dateRange, pageOffset } from '@/mcp/sources/society-filters';
 import { todayInZurich } from '@/mcp/sources/swiss-date';
 
-const tickerSchema = z.object({
-  id: z.string().optional(),
-  last_updated: z.iso.datetime({ offset: true }),
-  quotes: z.record(
-    z.string(),
-    z.object({
-      price: z.number().nonnegative(),
-      percent_change_24h: z.number().nullish(),
-    }),
-  ),
+const pricePoint = z.object({
+  price: z.string().regex(/^\d{1,20}(?:\.\d{1,40})?$/),
+  time: z.string().regex(/^\d{9,11}$/),
+});
+const priceDay = z.object({
+  data: z.object({
+    base: z.string(),
+    currency: z.string(),
+    prices: z.array(pricePoint).min(1).max(2000),
+  }),
 });
 
-async function readTicker(api: Api, id: string, quote: string) {
+const coinbase = 'https://www.coinbase.com/';
+const day = 86_400;
+
+function coinbaseUnavailable(message: string) {
+  return new SourceUnavailableError(message, coinbase, 'Provider');
+}
+
+// Coinbase's public price history: five-minute reference prices over the last day, newest first.
+async function fetchPriceDay(api: Api, base: string, quote: string) {
   try {
-    const raw = await api<unknown>(`https://api.coinpaprika.com/v1/tickers/${id}`, {
-      quotes: quote,
+    return await api<unknown>(`https://api.coinbase.com/v2/prices/${base}-${quote}/historic`, {
+      period: 'day',
     });
-    const ticker = tickerSchema.safeParse(raw).data;
-    const value = ticker?.quotes[quote];
-    if (!ticker || !value || (ticker.id !== undefined && ticker.id !== id))
-      throw new SourceUnavailableError(
-        'CoinPaprika returned an invalid or incomplete quote.',
-        'https://coinpaprika.com/api',
-        'Provider',
-      );
-    return { ...value, updated: ticker.last_updated };
   } catch (error) {
-    if (!(error instanceof ProviderHttpError) || error.status !== 402) throw error;
-    throw new SourceUnavailableError(
-      'CoinPaprika HTTP 402: quote unavailable. The provider may have reached a quota or restricted this data by plan. Do not retry automatically or ask the user for credentials.',
-      'https://coinpaprika.com/api',
-      'Provider',
+    if (!(error instanceof ProviderHttpError) || error.status !== 404) throw error;
+    throw new InputError(
+      `Coinbase has no ${base}-${quote} price. Start coin_id with the coin's ticker, such as btc-bitcoin.`,
     );
   }
 }
+
+/** Points of the requested pair only, newest first; none if the answer is malformed. */
+function pricePoints(raw: unknown, base: string, quote: string) {
+  const history = priceDay.safeParse(raw).data?.data;
+  if (history?.base !== base || history.currency !== quote) return [];
+  return history.prices
+    .map(({ price, time }) => ({ price: Number(price), time: Number(time) }))
+    .toSorted((a, b) => b.time - a.time);
+}
+
+type PricePoint = ReturnType<typeof pricePoints>[number];
+function dayChange(latest: PricePoint, baseline: PricePoint) {
+  if (latest.time - baseline.time < day - 3600 || baseline.price <= 0) return null;
+  return Math.round((latest.price / baseline.price - 1) * 10_000) / 100;
+}
+
+/** The newest point is the quote; the oldest, about a day earlier, is the 24-hour baseline. */
+async function readQuote(api: Api, base: string, quote: string) {
+  const points = pricePoints(await fetchPriceDay(api, base, quote), base, quote);
+  const latest = points[0];
+  const baseline = points.at(-1);
+  if (!latest || !baseline)
+    throw coinbaseUnavailable('Coinbase returned an invalid or incomplete price history.');
+  const age = Date.now() / 1000 - latest.time;
+  if (age > 3 * 3600 || age < -300) throw coinbaseUnavailable('Coinbase returned no recent price.');
+  return {
+    price: latest.price,
+    change_24h_percent: dayChange(latest, baseline),
+    updated: new Date(latest.time * 1000).toISOString(),
+  };
+}
+
+const coinbaseCredit = 'Reference prices from Coinbase, in five-minute steps.';
 
 interface FoodProduct {
   product: {
@@ -68,44 +98,37 @@ const nutrientNames = [
 export const society = {
   'energy-charts': { spot_price: spotPrice },
   parliament: { search_business: searchBusiness },
-  coinpaprika: {
+  coinbase: {
     ticker: operation(
       {
         tool: 'swiss_crypto_quote',
-        description: 'Get the latest cryptocurrency quote by CoinPaprika coin ID and currency.',
-        coverage: 'Global market',
+        description:
+          'Get the latest Coinbase reference price and 24-hour change of a cryptocurrency by coin ID (ticker first, such as btc-bitcoin) and currency.',
+        coverage: 'Global market, Coinbase reference price',
         freshness: 'live',
+        attribution: coinbaseCredit,
       },
       {
         coin_id: z.string().regex(/^[a-z0-9]{1,20}-[a-z0-9-]{1,60}$/),
         quote: z.enum(['CHF', 'EUR', 'USD']).default('CHF'),
       },
       async (api, { coin_id, quote }) => {
-        const { price, percent_change_24h, updated } = await readTicker(api, coin_id, quote);
-        return {
-          coin_id,
-          quote,
-          price,
-          change_24h_percent: percent_change_24h ?? null,
-          updated,
-        };
+        const symbol = coin_id.slice(0, coin_id.indexOf('-')).toUpperCase();
+        return { coin_id, symbol, quote, ...(await readQuote(api, symbol, quote)) };
       },
     ),
     bitcoin_chf: operation(
       {
         tool: 'swiss_bitcoin_chf',
         description: 'Bitcoin price in Swiss francs.',
-        coverage: 'Global market, quoted in CHF',
+        coverage: 'Global market, Coinbase reference price in CHF',
         freshness: 'live',
+        attribution: coinbaseCredit,
       },
       {},
       async (api) => {
-        const { price, percent_change_24h, updated } = await readTicker(api, 'btc-bitcoin', 'CHF');
-        return {
-          price_chf: price,
-          change_24h_percent: percent_change_24h,
-          updated,
-        };
+        const { price, change_24h_percent, updated } = await readQuote(api, 'BTC', 'CHF');
+        return { price_chf: price, change_24h_percent, updated };
       },
     ),
   },

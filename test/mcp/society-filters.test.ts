@@ -136,24 +136,24 @@ describe('bounded provider filters', () => {
     });
     expect(api.mock.calls[0]?.[1].fields).toContain('allergens_tags,traces_tags');
   });
-  it('pages Wikipedia and quotes a bounded currency on the specified CoinPaprika ID', async () => {
+  it('pages Wikipedia and prices the ticker of a bounded coin ID in the chosen currency', async () => {
+    const time = String(Math.floor(Date.now() / 1000) - 60);
     const api = vi
       .fn()
       .mockResolvedValueOnce({ query: { search: [] } })
       .mockResolvedValueOnce({
-        last_updated: '2026-12-16T17:10:05Z',
-        quotes: { EUR: { price: 12, percent_change_24h: 0 } },
+        data: { base: 'ETH', currency: 'EUR', prices: [{ price: '12', time }] },
       });
     await run(society['als-wikipedia'].search, { query: 'Stadt', offset: 3 }, api);
     expect(api.mock.calls[0]?.[1]).toMatchObject({ sroffset: 3 });
     expect(
-      await run(society.coinpaprika.ticker, { coin_id: 'eth-ethereum', quote: 'EUR' }, api),
-    ).toMatchObject({ quote: 'EUR', price: 12 });
+      await run(society.coinbase.ticker, { coin_id: 'eth-ethereum', quote: 'EUR' }, api),
+    ).toMatchObject({ symbol: 'ETH', quote: 'EUR', price: 12 });
     expect(api.mock.calls[1]).toEqual([
-      'https://api.coinpaprika.com/v1/tickers/eth-ethereum',
-      { quotes: 'EUR' },
+      'https://api.coinbase.com/v2/prices/ETH-EUR/historic',
+      { period: 'day' },
     ]);
-    expect(society.coinpaprika.ticker.input.safeParse({ coin_id: '../other-host' }).success).toBe(
+    expect(society.coinbase.ticker.input.safeParse({ coin_id: '../other-host' }).success).toBe(
       false,
     );
   });

@@ -19,9 +19,9 @@ exports[`swiss_alemannic_wikipedia > maps the recorded provider response 1`] = `
 
 exports[`swiss_bitcoin_chf > maps the recorded provider response 1`] = `
 {
-  "change_24h_percent": -4.83,
-  "price_chf": 40755.99176112819,
-  "updated": "2026-12-10T23:17:05Z",
+  "change_24h_percent": -4.53,
+  "price_chf": 38772.27475825,
+  "updated": "2026-12-10T23:06:36.000Z",
 }
 `;
 
