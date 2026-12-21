@@ -12,7 +12,7 @@ order: 6
 | Dumondas per IP                 | {rateLimit} per minuta, lura `429` cun `Retry-After: 60`                   |
 | Cuntegn da la dumonda           | {requestKiB} KiB, lura `413`                                               |
 | Temp da resposta dal purschider | {providerSeconds} s (dumondas da tabellas STAT-TAB: {tableQuerySeconds} s) |
-| Resposta dal purschider         | {providerMB} MB                                                            |
+| Resposta dal purschider         | {providerMB} MB (datotecas da votaziuns federalas: {voteFileMB} MB)        |
 | Grondezza dal resultat          | {resultChars} caracters                                                    |
 
 Il temp da spetga vala per mintga dumonda al purschider, betg per l’entira acziun. En cas da sbagls temporars po il server repeter la tschertga da colliaziuns, ma mai la dumonda dal pretsch.

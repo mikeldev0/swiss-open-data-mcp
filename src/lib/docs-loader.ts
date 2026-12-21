@@ -5,6 +5,7 @@ import { maxRequestBytes } from '@/mcp/handler';
 import {
   maxProviderBytes,
   maxResultChars,
+  maxVoteFileBytes,
   providerTimeoutMs,
   tableQueryTimeoutMs,
 } from '@/mcp/http';
@@ -113,6 +114,7 @@ async function facts(
     providerSeconds: String(providerTimeoutMs / 1000),
     tableQuerySeconds: String(tableQueryTimeoutMs / 1000),
     providerMB: String(maxProviderBytes / 1_000_000),
+    voteFileMB: String(maxVoteFileBytes / 1_000_000),
     resultChars: maxResultChars.toLocaleString(locale),
   };
 }

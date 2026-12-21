@@ -71,8 +71,9 @@ export const maxProviderBytes = 1_500_000;
  * Fixed publications that have no smaller variant; every other provider keeps maxProviderBytes.
  * FSO vote files list every municipality: up to 8.8 MB per voting day (18 May 2003).
  */
+export const maxVoteFileBytes = 12_000_000;
 const largePublicationBytes: readonly (readonly [prefix: string, maxBytes: number])[] = [
-  ['https://ogd-static.voteinfo-app.ch/v1/ogd/', 12_000_000],
+  ['https://ogd-static.voteinfo-app.ch/v1/ogd/', maxVoteFileBytes],
 ];
 export const maxResultChars = 100_000;
 /** How long a provider has to answer before the call fails. */
