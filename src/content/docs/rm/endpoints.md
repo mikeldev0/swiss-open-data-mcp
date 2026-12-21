@@ -17,7 +17,7 @@ Lite e Full dovran Streamable HTTP (`POST` cun respostas JSON). Els porschan las
 
 Omadus porschan `swiss_find_actions` per chattar in’acziun, `swiss_catalog_search` per tschertgar collecziuns da datas e `swiss_open_dataset_records` per leger las registraziuns dals portals sustegnids.
 
-**Feedback facultativ.** `swiss_send_feedback` agiunta in utensil a mintga glista: {toolsWithFeedback} per Lite e {fullToolsWithFeedback} per Full. El trametta in rapport e na quinta perquai ni sco acziun dal catalog ni sco utensil da lectura.
+**Feedback facultativ.** Omadus puncts d’access porschan ultra da quai `swiss_send_feedback`, che trametta in rapport e n’è betg da lectura. La tabella quinta mo ils utensils da lectura: cun il feedback activà mussa `tools/list` {fullToolsWithFeedback} utensils per Full ({fullTools} utensils da lectura plin il utensil da feedback) e {toolsWithFeedback} per Lite ({tools} utensils da lectura plin il utensil da feedback).
 
 **Funtaunas.** Ti pos consultar directamain {live} da las {sources} funtaunas registradas. Las autras èn mo enumeradas en il catalog.
 

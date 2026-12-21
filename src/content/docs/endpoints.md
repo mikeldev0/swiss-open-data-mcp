@@ -17,7 +17,7 @@ Lite and Full use Streamable HTTP (`POST`, JSON responses). They support the sam
 
 Both include `swiss_find_actions` to find an action, `swiss_catalog_search` to search for datasets and `swiss_open_dataset_records` to read records from supported portals.
 
-**Optional feedback.** `swiss_send_feedback` adds one tool to each list: {toolsWithFeedback} on Lite and {fullToolsWithFeedback} on Full. It sends a report, so it counts as neither a catalogue action nor a read-only tool.
+**Optional feedback.** Both endpoints also offer `swiss_send_feedback`, which sends a report and is not read-only. The table counts read-only tools only: with feedback enabled, `tools/list` returns {fullToolsWithFeedback} tools on Full ({fullTools} read-only plus the feedback tool) and {toolsWithFeedback} on Lite ({tools} read-only plus the feedback tool).
 
 **Sources.** You can query {live} of the {sources} indexed sources. The rest are listed for reference.
 
