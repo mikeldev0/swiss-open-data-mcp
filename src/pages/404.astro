@@ -73,8 +73,6 @@ const others = locales.filter((locale) => locale !== defaultLocale);
       })();
     </script>
     <script>
-      import { themeToggle } from '@/lib/theme';
-      themeToggle();
       // The board shows the visitor's own clock; without JavaScript it keeps its printed times.
       const now = Date.now();
       for (const time of document.querySelectorAll<HTMLElement>('.not-found-board [data-offset]')) {

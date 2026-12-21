@@ -3,8 +3,6 @@ import { siteUrl } from '@root/site.config';
 import { copyButtons } from '@/lib/copy';
 import { closeOnEscape } from '@/lib/details';
 import { enableDemo } from '@/lib/demo-view';
-import { foldingMenu } from '@/lib/menu';
-import { themeToggle } from '@/lib/theme';
 
 const siteOrigin = new URL(siteUrl).origin;
 
@@ -70,16 +68,7 @@ function agentPicker(): void {
   closeOnEscape(picker);
 }
 
-/** On phones the navigation and preferences fold behind the burger. */
-function topMenu(): void {
-  const button = document.querySelector<HTMLButtonElement>('.top-menu-toggle');
-  const panel = document.querySelector<HTMLElement>('.top-menu');
-  if (button && panel) foldingMenu(button, panel);
-}
-
 export function enhance(): void {
-  themeToggle();
-  topMenu();
   agentPicker();
   toTop();
   useCurrentOrigin();

@@ -58,3 +58,13 @@ const home = getRelativeLocaleUrl(locale);
     </nav>
   </div>
 </header>
+
+<script>
+  import { foldingMenu } from '@/lib/menu';
+  import { themeToggle } from '@/lib/theme';
+
+  themeToggle();
+  const button = document.querySelector<HTMLButtonElement>('.top-menu-toggle');
+  const panel = document.getElementById('top-menu');
+  if (button && panel) foldingMenu(button, panel);
+</script>
