@@ -3,6 +3,7 @@ import type { APIRoute } from 'astro';
 import { render } from 'astro:content';
 import { actionDocFor, docPages, indexDescription, pagePath, localePaths } from '@/lib/docs-pages';
 import type { SearchEntry } from '@/lib/docs-search';
+import { actionPhrases } from '@/mcp/discovery';
 
 /** /docs/search.json: every docs page, in reading order, for the search dialog. */
 export const getStaticPaths = localePaths;
@@ -10,6 +11,7 @@ export const GET: APIRoute<{ locale: Locale }> = async ({ props }) => {
   const entries: SearchEntry[] = await Promise.all(
     (await docPages(props.locale)).map(async (entry) => {
       const { headings } = await render(entry);
+      const action = actionDocFor(entry);
       return {
         title: entry.data.title,
         section: entry.data.section,
@@ -17,8 +19,9 @@ export const GET: APIRoute<{ locale: Locale }> = async ({ props }) => {
         path: pagePath(entry),
         terms: [
           ...headings.filter((h) => h.depth === 2 || h.depth === 3).map((h) => h.text),
-          ...(actionDocFor(entry)?.params ?? []).map((p) => p.name),
+          ...(action?.params ?? []).map((p) => p.name),
         ],
+        ...(action && { phrases: actionPhrases(action.tool) }),
       };
     }),
   );

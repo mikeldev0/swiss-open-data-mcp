@@ -7,7 +7,7 @@ import { actions, type Action } from '@/mcp/sources';
 const aliases: Readonly<Record<string, string>> = {
   transport:
     'train timetable|train departures|next train|bus schedule|zugabfahrten|fahrplan|horaire train|départs|orario treni|partenze treno|salidas de tren|horario autobús|traffic public|tren',
-  slf: 'avalanche|avalanches|avalanche danger|lawinenbulletin|lawinengefahr|danger d’avalanche|pericolo valanghe|valanghe|lavinas|privel da lavinas|aludes|avalanchas|alud',
+  slf: 'snow conditions|snowpack|schneelage|enneigement|avalanche|avalanches|avalanche danger|lawinenbulletin|lawinengefahr|danger d’avalanche|pericolo valanghe|valanghe|lavinas|privel da lavinas|aludes|avalanchas|alud',
   rivers:
     'river flow|river level|water temperature|abfluss|pegel|wassertemperatur|débit rivière|niveau rivière|portata fiume|livello fiume|caudal río|nivel río|Aare|Rhône|Rhine|Rhein',
   meteoswiss:
@@ -53,11 +53,11 @@ const actionAliases: Readonly<Record<string, string>> = {
   swiss_seismic_events:
     'earthquake|earthquakes|seismic events|erdbeben|séisme|séismes|terremoto|terremotos|terratrembel',
   swiss_federal_act_lookup:
-    'federal legislation|federal constitution|sr number|lei federale|ley federal|bundesgesetz|loi fédérale|lescha federala',
+    'law|laws|gesetz|gesetze|loi|lois|legge|leggi|ley|leyes|federal legislation|federal constitution|sr number|lei federale|ley federal|bundesgesetz|loi fédérale|lescha federala',
   swiss_federal_act_versions:
     'law versions|consolidated law|version de la ley|fassung des gesetzes|version consolidée|versione consolidata',
   swiss_household_electricity_tariff:
-    'household electricity tariff|domestic electricity tariff|tarifa eléctrica doméstica|tarif électrique résidentiel|haushaltsstromtarif|tariffa elettrica domestica',
+    'strom|household electricity tariff|domestic electricity tariff|tarifa eléctrica doméstica|tarif électrique résidentiel|haushaltsstromtarif|tariffa elettrica domestica',
   swiss_health_financing:
     'public health financing|health expenditure by government|financiación sanitaria pública|financement public de la santé|öffentliche gesundheitsfinanzierung|finanziamento sanitario pubblico',
   swiss_fso_find_table:
@@ -70,7 +70,7 @@ const actionAliases: Readonly<Record<string, string>> = {
   swiss_transport_locations:
     'station id|stop id|nearby stops|nearest station|nearest stop|gare la plus proche|nächste haltestelle|parada más cercana|stazione più vicina',
   swiss_departures:
-    'train|trains|timetable|departure|departures|bus schedule|zugabfahrten|fahrplan|abfahrten|nächster zug|wann fährt|abfahrtstafel|horaire train|départs|orario treni|partenze treno|prossime partenze|salidas de tren|horario autobús|próximas salidas|próximo tren|trenes salen|tren',
+    'train|trains|tram|trams|bus|buses|timetable|departure|departures|bus schedule|zugabfahrten|fahrplan|abfahrten|nächster zug|wann fährt|abfahrtstafel|horaire train|départs|orario treni|partenze treno|prossime partenze|salidas de tren|horario autobús|próximas salidas|próximo tren|trenes salen|tren',
   swiss_transport_connections:
     'connection|connections|train journey|route from|train from|train to|how do i get from|comment aller de|comment se rendre de|come arrivo da|wie komme ich von|verbindung|itinéraire|correspondance|collegamento|itinerario|conexión|cómo llego de|cómo voy de|come vado da|co vegn jau da|traffic public',
   swiss_basel_toilets: toiletTerms,
@@ -87,7 +87,7 @@ const actionAliases: Readonly<Record<string, string>> = {
   swiss_policy_rate:
     'interest rate|policy rate|saron|leitzins|taux directeur|tasso guida|tipo de interés|tipo oficial',
   swiss_weather_forecast:
-    'forecast|will it rain|weather tomorrow|previsión|va a llover|lloverá|temperatura hará|fera-t-il|wird es regnen|meteo domani',
+    'forecast|will it rain|will it snow|weather tomorrow|previsión|va a llover|lloverá|temperatura hará|fera-t-il|wird es regnen|meteo domani',
   swiss_weather_now:
     'weather|temperature now|how warm|wie warm|il fait combien|quanto fa caldo|qué temperatura|qué tiempo hace',
   swiss_pollen:
@@ -103,12 +103,13 @@ const actionAliases: Readonly<Record<string, string>> = {
     'elevation gain|elevation profile|ascent|descent|höhenprofil|höhenmeter|aufstieg|dénivelé|profil altimétrique|dislivello|profilo altimetrico|desnivel|perfil de elevación',
   swiss_place_names: 'place name|place names|gazetteer|ortsnamen',
   swiss_map_layer_at_point: 'map layer|building zone',
-  swiss_shared_mobility_nearby: 'shared scooters|shared cars|shared mobility',
+  swiss_shared_mobility_nearby:
+    'bike|bikes|velo|velos|bici|bicicleta|shared scooters|shared cars|shared mobility',
   swiss_parliament_search: 'parliament|parliamentary motions',
   swiss_federal_vote_results:
-    'popular vote|federal vote|referendum|vote result|vote results|votes in canton|votes in the canton|abstimmung|abstimmungen|volksabstimmung|votation|votations|votazione|votazioni|votación|votaciones|referéndum|referendum federal|votaziun',
+    'votes|popular vote|federal vote|referendum|vote result|vote results|votes in canton|votes in the canton|abstimmung|abstimmungen|volksabstimmung|votation|votations|votazione|votazioni|votación|votaciones|referéndum|referendum federal|votaziun',
   swiss_zurich_waste_calendar:
-    'waste calendar|garbage collection|rubbish collection|rubbish collected|trash pickup|abfall abgeholt|déchets|rifiuti|rument|recogen la basura',
+    'waste calendar|waste|rubbish|trash|garbage|abfall|poubelles|spazzatura|basura|garbage collection|rubbish collection|rubbish collected|trash pickup|abfall abgeholt|déchets|rifiuti|rument|recogen la basura',
   swiss_bitcoin_chf: 'bitcoin|btc',
   swiss_food_product: 'nutri score|allergens',
   swiss_alemannic_wikipedia: 'alemannic wikipedia|alemannische wikipedia',
@@ -241,11 +242,16 @@ const sourceIndex = sources.map((source) =>
   }),
 );
 
+/** Everyday phrases for an action in several languages, separated by "|". The docs search reads them too. */
+export function actionPhrases(tool: string): string {
+  const source = aliasSourceByAction[tool];
+  return [actionAliases[tool], source && aliases[source]].filter(Boolean).join('|');
+}
+
 const actionIndex = actions.map((action) => {
-  const hint = aliasSourceByAction[action.tool];
   // Even without curated synonyms, new actions are discoverable by their human-readable name.
   const name = action.tool.replace(/^swiss_/, '').replaceAll('_', ' ');
-  const hints = [name, actionAliases[action.tool], hint && aliases[hint]].filter(Boolean).join('|');
+  const hints = [name, actionPhrases(action.tool)].filter(Boolean).join('|');
   const indexed = entry({
     item: action,
     id: action.tool,
