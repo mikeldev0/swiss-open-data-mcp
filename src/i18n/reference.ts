@@ -250,6 +250,14 @@ export const actionPurposes: Record<string, Record<Locale, string>> = {
     rm: 'Fatschentas dal parlament',
     es: 'Asuntos parlamentarios',
   },
+  swiss_federal_vote_results: {
+    en: 'Federal vote results',
+    de: 'Abstimmungsresultate',
+    fr: 'Votations fédérales',
+    it: 'Votazioni federali',
+    rm: 'Votaziuns federalas',
+    es: 'Votaciones federales',
+  },
   swiss_crypto_quote: {
     en: 'Cryptocurrency quotes',
     de: 'Kryptowährungskurse',
@@ -595,6 +603,13 @@ const summaries: Translations = {
     it: 'Cerca gli oggetti del Parlamento federale per titolo o numero, ad esempio 19.050.',
     rm: 'Tschertga fatschentas dal parlament federal tenor titel u numer, per exempel 19.050.',
     es: 'Busca asuntos del Parlamento federal por título o por número de expediente, por ejemplo 19.050.',
+  },
+  swiss_federal_vote_results: {
+    de: 'Resultate eidgenössischer Volksabstimmungen seit 1981 für einen Abstimmungstag: Ja-Anteil, Stimmbeteiligung und Ergebnis jeder Vorlage, national und pro Kanton.',
+    fr: 'Résultats des votations populaires fédérales depuis 1981 pour un jour de scrutin : part de oui, participation et issue de chaque objet, au niveau national et par canton.',
+    it: 'Risultati delle votazioni popolari federali dal 1981 per un giorno di voto: quota di sì, partecipazione ed esito di ogni oggetto, a livello nazionale e per Cantone.',
+    rm: 'Resultats da las votaziuns dal pievel federalas dapi il 1981 per in di da votaziun: part da gea, participaziun e resultat da mintga project, naziunal e per chantun.',
+    es: 'Resultados de las votaciones populares federales desde 1981 para una jornada: porcentaje de sí, participación y resultado de cada objeto, a nivel nacional y por cantón.',
   },
   swiss_crypto_quote: {
     de: 'Neuesten Coinbase-Referenzkurs und die 24-Stunden-Änderung einer Kryptowährung nach Coin-ID und Währung abrufen.',

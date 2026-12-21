@@ -80,6 +80,12 @@ example(
   'parliament',
   'search_business',
 );
+example(
+  'swiss_federal_vote_results',
+  { date: '2024-06-09', canton: 'BE', language: 'en' },
+  'votes',
+  'federal_results',
+);
 example('swiss_municipality_lookup', { bfs_code: '261' }, 'municipalities', 'search');
 example('swiss_sun_times', { ...bern, timezone: 'Europe/Zurich' }, 'sun', 'times');
 example('swiss_place_names', { query: 'Matterhorn', limit: 2 }, 'ortsnamen', 'search');

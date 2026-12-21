@@ -158,21 +158,21 @@ On `/mcp/full` these are named tools. On `/mcp`, discover the extra actions with
 - **Environment:** choose measurement variables and dates where the source publishes them. Seismic events are observations, not forecasts or alerts.
 - **Zürich toilets:** `swiss_zurich_toilets` filters the [city’s published ZüriWC layers](https://data.stadt-zuerich.ch/dataset/geo_zueri_wc) (CC0) locally. The edge reuses validated layers for five minutes, never locations supplied by callers or filtered answers. If a refresh times out, a previous copy less than one hour old may be returned when the provider permits it. Preserve its `stale_reason` warning and check the [city map](https://www.stadt-zuerich.ch/zueriwc). Cache hits report `fetched_at` and `cache_age_seconds`, not live opening status.
 - **Avalanches:** `swiss_avalanche_bulletin` (`slf.bulletin`) accepts WGS84 coordinates, e.g. `{"latitude":46.802,"longitude":9.835,"language":"en"}`. The point stays local. The server extracts the active regional warning from [WSL Institute for Snow and Avalanche Research SLF](https://www.slf.ch/) [GeoJSON v3](https://aws.slf.ch/api/bulletin/caaml) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The public feed may be cached for one minute. Keep every rating, subdivision, time, aspect and elevation together. Check the returned language (German fallback), validity and [full bulletin](https://whiterisk.ch/en/conditions). Do not interpret missing data, missing ratings or errors as low danger. Not a route assessment. [Send observations to SLF](https://pro.slf.ch/reply/public/).
-- **Economy and public records:** query a published SNB time window, electricity spot prices, household tariffs separately, parliamentary business, or Fedlex act metadata and dated consolidations. A Fedlex result is not a finding that a law is in force. FSO health financing is a specific annual series, not a general statistics query.
+- **Economy and public records:** query a published SNB time window, electricity spot prices, household tariffs separately, parliamentary business, federal popular vote results by voting day, or Fedlex act metadata and dated consolidations. A Fedlex result is not a finding that a law is in force. FSO health financing is a specific annual series, not a general statistics query.
 
 Source coverage, terms and availability differ. An empty result is not proof that there are no services, hazards, or records outside the provider’s coverage.
 
 <details>
 <summary><b>Live sources reached through <code>swiss_query_source</code></b></summary>
 
-| Area            | Sources                                                                                                                               |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Places          | `ortsnamen` (gazetteer), `geo-layers` (radon, solar roofs, building zones)                                                            |
-| Mobility        | `shared-mobility` (bikes, scooters, cars nearby)                                                                                      |
-| Local services  | `basel` (accessible toilets, dog areas), `zurich` (toilets)                                                                           |
-| Economy         | `snb` (exchange rates, consumer prices, policy rate), `zefix` (active companies by exact legal name or UID)                           |
-| Weather, nature | `meteoswiss` (observations), `met-norway` (forecast), `rivers` (FOEN temperature and flow), `slf` (avalanche bulletin), `gbif`, `sun` |
-| Society         | `energy-charts` (spot price), `parliament` (Curia Vista), `openerz` (Zürich waste), `openfoodfacts`, `als-wikipedia`, `coinbase`      |
+| Area            | Sources                                                                                                                                                     |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Places          | `ortsnamen` (gazetteer), `geo-layers` (radon, solar roofs, building zones)                                                                                  |
+| Mobility        | `shared-mobility` (bikes, scooters, cars nearby)                                                                                                            |
+| Local services  | `basel` (accessible toilets, dog areas), `zurich` (toilets)                                                                                                 |
+| Economy         | `snb` (exchange rates, consumer prices, policy rate), `zefix` (active companies by exact legal name or UID)                                                 |
+| Weather, nature | `meteoswiss` (observations), `met-norway` (forecast), `rivers` (FOEN temperature and flow), `slf` (avalanche bulletin), `gbif`, `sun`                       |
+| Society         | `energy-charts` (spot price), `parliament` (Curia Vista), `votes` (federal results), `openerz` (Zürich waste), `openfoodfacts`, `als-wikipedia`, `coinbase` |
 
 </details>
 

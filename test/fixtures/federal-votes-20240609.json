@@ -1,0 +1,689 @@
+{
+  "abstimmtag": "20240609",
+  "timestamp": "2026-08-12T16:22:48",
+  "spatial_reference": [
+    {
+      "spatial_unit": "kant",
+      "spatial_date": "1979-01-01"
+    },
+    {
+      "spatial_unit": "bezk",
+      "spatial_date": "2026-01-01"
+    },
+    {
+      "spatial_unit": "voge",
+      "spatial_date": "2026-01-01"
+    }
+  ],
+  "schweiz": {
+    "geoLevelnummer": 0,
+    "geoLevelname": "Schweiz",
+    "nochKeineInformation": false,
+    "vorlagen": [
+      {
+        "vorlagenId": 6670,
+        "reihenfolgeAnzeige": 6670,
+        "vorlagenTitel": [
+          {
+            "langKey": "de",
+            "text": "Volksinitiative «Maximal 10% des Einkommens für die Krankenkassenprämien (Prämien-Entlastungs-Initiative)» "
+          },
+          {
+            "langKey": "fr",
+            "text": "Initiative populaire « Maximum 10% du revenu pour les primes d’assurance-maladie (initiative d’allègement des primes) »"
+          },
+          {
+            "langKey": "it",
+            "text": "Iniziativa popolare «Al massimo il 10 per cento del reddito per i premi delle casse malati (Iniziativa per premi meno onerosi)»"
+          },
+          {
+            "langKey": "rm",
+            "text": "Iniziativa dal pievel «Maximalmain 10 % da las entradas per las premias da las cassas da malsauns (Iniziativa da distgargia da las premias)»"
+          },
+          {
+            "langKey": "en",
+            "text": "Popular initiative ‘Keep health insurance premiums to no more than 10% of income (Premium Relief Initiative)’"
+          }
+        ],
+        "vorlageBeendet": true,
+        "provisorisch": false,
+        "vorlageAngenommen": false,
+        "vorlagenArtId": 3,
+        "hauptvorlagenId": null,
+        "reserveInfoText": null,
+        "doppeltesMehr": true,
+        "staende": {
+          "jaStaendeGanz": 7,
+          "neinStaendeGanz": 13,
+          "anzahlStaendeGanz": 20,
+          "jaStaendeHalb": 1,
+          "neinStaendeHalb": 5,
+          "anzahlStaendeHalb": 6
+        },
+        "resultat": {
+          "gebietAusgezaehlt": true,
+          "jaStimmenInProzent": 44.528129659,
+          "jaStimmenAbsolut": 1117095,
+          "neinStimmenAbsolut": 1391645,
+          "stimmbeteiligungInProzent": 45.453546982,
+          "eingelegteStimmzettel": 2545155,
+          "anzahlStimmberechtigte": 5599464,
+          "gueltigeStimmen": 2508740
+        },
+        "kantone": [
+          {
+            "geoLevelnummer": "1",
+            "geoLevelname": "Zürich",
+            "resultat": {
+              "vorlageBeendet": true,
+              "gebietAusgezaehlt": true,
+              "jaStimmenInProzent": 38.87501002,
+              "jaStimmenAbsolut": 174597,
+              "neinStimmenAbsolut": 274527,
+              "stimmbeteiligungInProzent": 46.733552805,
+              "eingelegteStimmzettel": 453272,
+              "anzahlStimmberechtigte": 969907,
+              "gueltigeStimmen": 449124
+            },
+            "bezirke": [
+              {
+                "geoLevelnummer": "101",
+                "geoLevelname": "Bezirk Affoltern",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 32.863676989,
+                  "jaStimmenAbsolut": 6251,
+                  "neinStimmenAbsolut": 12770,
+                  "stimmbeteiligungInProzent": 52.755970581,
+                  "eingelegteStimmzettel": 19152,
+                  "anzahlStimmberechtigte": 36303,
+                  "gueltigeStimmen": 19021
+                }
+              }
+            ],
+            "gemeinden": [
+              {
+                "geoLevelnummer": "1",
+                "geoLevelname": "Aeugst am Albis",
+                "geoLevelParentnummer": "101",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 29.232643118,
+                  "jaStimmenAbsolut": 240,
+                  "neinStimmenAbsolut": 581,
+                  "stimmbeteiligungInProzent": 60.320933625,
+                  "eingelegteStimmzettel": 827,
+                  "anzahlStimmberechtigte": 1371,
+                  "gueltigeStimmen": 821
+                }
+              }
+            ],
+            "zaehlkreise": [
+              {
+                "geoLevelnummer": "10230",
+                "geoLevelname": "Winterthur Altstadt",
+                "geoLevelParentnummer": "230",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 47.7046393,
+                  "jaStimmenAbsolut": 3928,
+                  "neinStimmenAbsolut": 4306,
+                  "stimmbeteiligungInProzent": 55.851881559,
+                  "eingelegteStimmzettel": 8356,
+                  "anzahlStimmberechtigte": 14961,
+                  "gueltigeStimmen": 8234
+                }
+              }
+            ]
+          },
+          {
+            "geoLevelnummer": "2",
+            "geoLevelname": "Bern / Berne",
+            "resultat": {
+              "vorlageBeendet": true,
+              "gebietAusgezaehlt": true,
+              "jaStimmenInProzent": 46.707669173,
+              "jaStimmenAbsolut": 155303,
+              "neinStimmenAbsolut": 177197,
+              "stimmbeteiligungInProzent": 44.970227554,
+              "eingelegteStimmzettel": 336456,
+              "anzahlStimmberechtigte": 748175,
+              "gueltigeStimmen": 332500
+            },
+            "bezirke": [
+              {
+                "geoLevelnummer": "241",
+                "geoLevelname": "Arrondissement administratif Jura bernois",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 65.076501155,
+                  "jaStimmenAbsolut": 9017,
+                  "neinStimmenAbsolut": 4839,
+                  "stimmbeteiligungInProzent": 43.367896372,
+                  "eingelegteStimmzettel": 14095,
+                  "anzahlStimmberechtigte": 32501,
+                  "gueltigeStimmen": 13856
+                }
+              }
+            ],
+            "gemeinden": [
+              {
+                "geoLevelnummer": "351",
+                "geoLevelname": "Bern",
+                "geoLevelParentnummer": "246",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 59.488002139,
+                  "jaStimmenAbsolut": 26700,
+                  "neinStimmenAbsolut": 18183,
+                  "stimmbeteiligungInProzent": 50.987430667,
+                  "eingelegteStimmzettel": 45595,
+                  "anzahlStimmberechtigte": 89424,
+                  "gueltigeStimmen": 44883
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "vorlagenId": 6680,
+        "reihenfolgeAnzeige": 6680,
+        "vorlagenTitel": [
+          {
+            "langKey": "de",
+            "text": "Volksinitiative «Für tiefere Prämien – Kostenbremse im Gesundheitswesen (Kostenbremse-Initiative)» "
+          },
+          {
+            "langKey": "fr",
+            "text": "Initiative populaire « Pour des primes plus basses. Frein aux coûts dans le système de santé (initiative pour un frein aux coûts) »"
+          },
+          {
+            "langKey": "it",
+            "text": "Iniziativa popolare «Per premi più bassi – Freno ai costi nel settore sanitario (Iniziativa per un freno ai costi)»"
+          },
+          {
+            "langKey": "rm",
+            "text": "Iniziativa dal pievel «Per premias pli bassas - Frain dals custs en la sanadad publica (Iniziativa dal frain dals custs)»"
+          },
+          {
+            "langKey": "en",
+            "text": "Popular initiative ‘For lower premiums – a cost brake in the health-care system (Cost-Brake Initiative)'"
+          }
+        ],
+        "vorlageBeendet": true,
+        "provisorisch": false,
+        "vorlageAngenommen": false,
+        "vorlagenArtId": 3,
+        "hauptvorlagenId": null,
+        "reserveInfoText": null,
+        "doppeltesMehr": true,
+        "staende": {
+          "jaStaendeGanz": 5,
+          "neinStaendeGanz": 15,
+          "anzahlStaendeGanz": 20,
+          "jaStaendeHalb": 0,
+          "neinStaendeHalb": 6,
+          "anzahlStaendeHalb": 6
+        },
+        "resultat": {
+          "gebietAusgezaehlt": true,
+          "jaStimmenInProzent": 37.227149655,
+          "jaStimmenAbsolut": 927386,
+          "neinStimmenAbsolut": 1563769,
+          "stimmbeteiligungInProzent": 45.404845892,
+          "eingelegteStimmzettel": 2542428,
+          "anzahlStimmberechtigte": 5599464,
+          "gueltigeStimmen": 2491155
+        },
+        "kantone": [
+          {
+            "geoLevelnummer": "1",
+            "geoLevelname": "Zürich",
+            "resultat": {
+              "vorlageBeendet": true,
+              "gebietAusgezaehlt": true,
+              "jaStimmenInProzent": 32.74968461,
+              "jaStimmenAbsolut": 146153,
+              "neinStimmenAbsolut": 300120,
+              "stimmbeteiligungInProzent": 46.650967567,
+              "eingelegteStimmzettel": 452471,
+              "anzahlStimmberechtigte": 969907,
+              "gueltigeStimmen": 446273
+            },
+            "bezirke": [
+              {
+                "geoLevelnummer": "101",
+                "geoLevelname": "Bezirk Affoltern",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 31.136363636,
+                  "jaStimmenAbsolut": 5891,
+                  "neinStimmenAbsolut": 13029,
+                  "stimmbeteiligungInProzent": 52.651296036,
+                  "eingelegteStimmzettel": 19114,
+                  "anzahlStimmberechtigte": 36303,
+                  "gueltigeStimmen": 18920
+                }
+              }
+            ],
+            "gemeinden": [
+              {
+                "geoLevelnummer": "1",
+                "geoLevelname": "Aeugst am Albis",
+                "geoLevelParentnummer": "101",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 31.097560976,
+                  "jaStimmenAbsolut": 255,
+                  "neinStimmenAbsolut": 565,
+                  "stimmbeteiligungInProzent": 60.175054705,
+                  "eingelegteStimmzettel": 825,
+                  "anzahlStimmberechtigte": 1371,
+                  "gueltigeStimmen": 820
+                }
+              }
+            ],
+            "zaehlkreise": [
+              {
+                "geoLevelnummer": "10230",
+                "geoLevelname": "Winterthur Altstadt",
+                "geoLevelParentnummer": "230",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 28.761602345,
+                  "jaStimmenAbsolut": 2355,
+                  "neinStimmenAbsolut": 5833,
+                  "stimmbeteiligungInProzent": 55.751620881,
+                  "eingelegteStimmzettel": 8341,
+                  "anzahlStimmberechtigte": 14961,
+                  "gueltigeStimmen": 8188
+                }
+              }
+            ]
+          },
+          {
+            "geoLevelnummer": "2",
+            "geoLevelname": "Bern / Berne",
+            "resultat": {
+              "vorlageBeendet": true,
+              "gebietAusgezaehlt": true,
+              "jaStimmenInProzent": 40.061353781,
+              "jaStimmenAbsolut": 132289,
+              "neinStimmenAbsolut": 197927,
+              "stimmbeteiligungInProzent": 44.970093895,
+              "eingelegteStimmzettel": 336455,
+              "anzahlStimmberechtigte": 748175,
+              "gueltigeStimmen": 330216
+            },
+            "bezirke": [
+              {
+                "geoLevelnummer": "241",
+                "geoLevelname": "Arrondissement administratif Jura bernois",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 57.030510449,
+                  "jaStimmenAbsolut": 7832,
+                  "neinStimmenAbsolut": 5901,
+                  "stimmbeteiligungInProzent": 43.367896372,
+                  "eingelegteStimmzettel": 14095,
+                  "anzahlStimmberechtigte": 32501,
+                  "gueltigeStimmen": 13733
+                }
+              }
+            ],
+            "gemeinden": [
+              {
+                "geoLevelnummer": "351",
+                "geoLevelname": "Bern",
+                "geoLevelParentnummer": "246",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 33.563765318,
+                  "jaStimmenAbsolut": 14954,
+                  "neinStimmenAbsolut": 29600,
+                  "stimmbeteiligungInProzent": 50.987430667,
+                  "eingelegteStimmzettel": 45595,
+                  "anzahlStimmberechtigte": 89424,
+                  "gueltigeStimmen": 44554
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "vorlagenId": 6690,
+        "reihenfolgeAnzeige": 6690,
+        "vorlagenTitel": [
+          {
+            "langKey": "de",
+            "text": "Volksinitiative «Für Freiheit und körperliche Unversehrtheit»"
+          },
+          {
+            "langKey": "fr",
+            "text": "Initiative populaire «Pour la liberté et l’intégrité physique»"
+          },
+          {
+            "langKey": "it",
+            "text": "Iniziativa popolare «Per la libertà e l’integrità fisica»"
+          },
+          {
+            "langKey": "rm",
+            "text": "Iniziativa dal pievel «Per la libertad e l'integritad corporala»"
+          },
+          {
+            "langKey": "en",
+            "text": "Popular initiative ‘For freedom and physical integrity’"
+          }
+        ],
+        "vorlageBeendet": true,
+        "provisorisch": false,
+        "vorlageAngenommen": false,
+        "vorlagenArtId": 3,
+        "hauptvorlagenId": null,
+        "reserveInfoText": null,
+        "doppeltesMehr": true,
+        "staende": {
+          "jaStaendeGanz": 0,
+          "neinStaendeGanz": 20,
+          "anzahlStaendeGanz": 20,
+          "jaStaendeHalb": 0,
+          "neinStaendeHalb": 6,
+          "anzahlStaendeHalb": 6
+        },
+        "resultat": {
+          "gebietAusgezaehlt": true,
+          "jaStimmenInProzent": 26.268903533,
+          "jaStimmenAbsolut": 655106,
+          "neinStimmenAbsolut": 1838740,
+          "stimmbeteiligungInProzent": 45.37377149,
+          "eingelegteStimmzettel": 2540688,
+          "anzahlStimmberechtigte": 5599464,
+          "gueltigeStimmen": 2493846
+        },
+        "kantone": [
+          {
+            "geoLevelnummer": "1",
+            "geoLevelname": "Zürich",
+            "resultat": {
+              "vorlageBeendet": true,
+              "gebietAusgezaehlt": true,
+              "jaStimmenInProzent": 22.773181081,
+              "jaStimmenAbsolut": 102030,
+              "neinStimmenAbsolut": 345997,
+              "stimmbeteiligungInProzent": 46.646224844,
+              "eingelegteStimmzettel": 452425,
+              "anzahlStimmberechtigte": 969907,
+              "gueltigeStimmen": 448027
+            },
+            "bezirke": [
+              {
+                "geoLevelnummer": "101",
+                "geoLevelname": "Bezirk Affoltern",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 24.458726229,
+                  "jaStimmenAbsolut": 4643,
+                  "neinStimmenAbsolut": 14340,
+                  "stimmbeteiligungInProzent": 52.706387902,
+                  "eingelegteStimmzettel": 19134,
+                  "anzahlStimmberechtigte": 36303,
+                  "gueltigeStimmen": 18983
+                }
+              }
+            ],
+            "gemeinden": [
+              {
+                "geoLevelnummer": "1",
+                "geoLevelname": "Aeugst am Albis",
+                "geoLevelParentnummer": "101",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 29.913473424,
+                  "jaStimmenAbsolut": 242,
+                  "neinStimmenAbsolut": 567,
+                  "stimmbeteiligungInProzent": 59.372720642,
+                  "eingelegteStimmzettel": 814,
+                  "anzahlStimmberechtigte": 1371,
+                  "gueltigeStimmen": 809
+                }
+              }
+            ],
+            "zaehlkreise": [
+              {
+                "geoLevelnummer": "10230",
+                "geoLevelname": "Winterthur Altstadt",
+                "geoLevelParentnummer": "230",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 13.300133609,
+                  "jaStimmenAbsolut": 1095,
+                  "neinStimmenAbsolut": 7138,
+                  "stimmbeteiligungInProzent": 55.791725152,
+                  "eingelegteStimmzettel": 8347,
+                  "anzahlStimmberechtigte": 14961,
+                  "gueltigeStimmen": 8233
+                }
+              }
+            ]
+          },
+          {
+            "geoLevelnummer": "2",
+            "geoLevelname": "Bern / Berne",
+            "resultat": {
+              "vorlageBeendet": true,
+              "gebietAusgezaehlt": true,
+              "jaStimmenInProzent": 25.601561394,
+              "jaStimmenAbsolut": 85000,
+              "neinStimmenAbsolut": 247011,
+              "stimmbeteiligungInProzent": 44.974771945,
+              "eingelegteStimmzettel": 336490,
+              "anzahlStimmberechtigte": 748175,
+              "gueltigeStimmen": 332011
+            },
+            "bezirke": [
+              {
+                "geoLevelnummer": "241",
+                "geoLevelname": "Arrondissement administratif Jura bernois",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 36.465340743,
+                  "jaStimmenAbsolut": 4987,
+                  "neinStimmenAbsolut": 8689,
+                  "stimmbeteiligungInProzent": 43.367896372,
+                  "eingelegteStimmzettel": 14095,
+                  "anzahlStimmberechtigte": 32501,
+                  "gueltigeStimmen": 13676
+                }
+              }
+            ],
+            "gemeinden": [
+              {
+                "geoLevelnummer": "351",
+                "geoLevelname": "Bern",
+                "geoLevelParentnummer": "246",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 14.680472055,
+                  "jaStimmenAbsolut": 6593,
+                  "neinStimmenAbsolut": 38317,
+                  "stimmbeteiligungInProzent": 50.987430667,
+                  "eingelegteStimmzettel": 45595,
+                  "anzahlStimmberechtigte": 89424,
+                  "gueltigeStimmen": 44910
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "vorlagenId": 6700,
+        "reihenfolgeAnzeige": 6700,
+        "vorlagenTitel": [
+          {
+            "langKey": "de",
+            "text": "Bundesgesetz über eine sichere Stromversorgung mit erneuerbaren Energien (Änderung des Energiegesetzes und des Stromversorgungsgesetzes)"
+          },
+          {
+            "langKey": "fr",
+            "text": "Loi fédérale relative à un approvisionnement en électricité sûr reposant sur des énergies renouvelables (modification de la loi sur l’énergie et de la loi sur l’approvisionnement en électricité)"
+          },
+          {
+            "langKey": "it",
+            "text": "Legge federale su un approvvigionamento elettrico sicuro con le energie rinnovabili (Modifica della legge federale sull’energia e della legge sull’approvvigionamento elettrico)"
+          },
+          {
+            "langKey": "rm",
+            "text": "Lescha federala davart in provediment d'electricitad segir cun energias regenerablas (midada da la Lescha d'energia e da la Lescha davart il provediment d'electricitad)"
+          },
+          {
+            "langKey": "en",
+            "text": "Federal Act on a Secure Electricity Supply from Renewable Energy Sources"
+          }
+        ],
+        "vorlageBeendet": true,
+        "provisorisch": false,
+        "vorlageAngenommen": true,
+        "vorlagenArtId": 2,
+        "hauptvorlagenId": null,
+        "reserveInfoText": null,
+        "doppeltesMehr": false,
+        "staende": {
+          "jaStaendeGanz": 20,
+          "neinStaendeGanz": 0,
+          "anzahlStaendeGanz": 20,
+          "jaStaendeHalb": 6,
+          "neinStaendeHalb": 0,
+          "anzahlStaendeHalb": 6
+        },
+        "resultat": {
+          "gebietAusgezaehlt": true,
+          "jaStimmenInProzent": 68.720278081,
+          "jaStimmenAbsolut": 1717607,
+          "neinStimmenAbsolut": 781811,
+          "stimmbeteiligungInProzent": 45.422669027,
+          "eingelegteStimmzettel": 2543426,
+          "anzahlStimmberechtigte": 5599464,
+          "gueltigeStimmen": 2499418
+        },
+        "kantone": [
+          {
+            "geoLevelnummer": "1",
+            "geoLevelname": "Zürich",
+            "resultat": {
+              "vorlageBeendet": true,
+              "gebietAusgezaehlt": true,
+              "jaStimmenInProzent": 72.167123019,
+              "jaStimmenAbsolut": 323658,
+              "neinStimmenAbsolut": 124826,
+              "stimmbeteiligungInProzent": 46.676949439,
+              "eingelegteStimmzettel": 452723,
+              "anzahlStimmberechtigte": 969907,
+              "gueltigeStimmen": 448484
+            },
+            "bezirke": [
+              {
+                "geoLevelnummer": "101",
+                "geoLevelname": "Bezirk Affoltern",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 67.670714398,
+                  "jaStimmenAbsolut": 12873,
+                  "neinStimmenAbsolut": 6150,
+                  "stimmbeteiligungInProzent": 52.791780294,
+                  "eingelegteStimmzettel": 19165,
+                  "anzahlStimmberechtigte": 36303,
+                  "gueltigeStimmen": 19023
+                }
+              }
+            ],
+            "gemeinden": [
+              {
+                "geoLevelnummer": "1",
+                "geoLevelname": "Aeugst am Albis",
+                "geoLevelParentnummer": "101",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 59.485924113,
+                  "jaStimmenAbsolut": 486,
+                  "neinStimmenAbsolut": 331,
+                  "stimmbeteiligungInProzent": 60.175054705,
+                  "eingelegteStimmzettel": 825,
+                  "anzahlStimmberechtigte": 1371,
+                  "gueltigeStimmen": 817
+                }
+              }
+            ],
+            "zaehlkreise": [
+              {
+                "geoLevelnummer": "10230",
+                "geoLevelname": "Winterthur Altstadt",
+                "geoLevelParentnummer": "230",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 84.88470361,
+                  "jaStimmenAbsolut": 7031,
+                  "neinStimmenAbsolut": 1252,
+                  "stimmbeteiligungInProzent": 55.831829423,
+                  "eingelegteStimmzettel": 8353,
+                  "anzahlStimmberechtigte": 14961,
+                  "gueltigeStimmen": 8283
+                }
+              }
+            ]
+          },
+          {
+            "geoLevelnummer": "2",
+            "geoLevelname": "Bern / Berne",
+            "resultat": {
+              "vorlageBeendet": true,
+              "gebietAusgezaehlt": true,
+              "jaStimmenInProzent": 70.828645855,
+              "jaStimmenAbsolut": 235467,
+              "neinStimmenAbsolut": 96979,
+              "stimmbeteiligungInProzent": 44.975440238,
+              "eingelegteStimmzettel": 336495,
+              "anzahlStimmberechtigte": 748175,
+              "gueltigeStimmen": 332446
+            },
+            "bezirke": [
+              {
+                "geoLevelnummer": "241",
+                "geoLevelname": "Arrondissement administratif Jura bernois",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 58.349691021,
+                  "jaStimmenAbsolut": 8026,
+                  "neinStimmenAbsolut": 5729,
+                  "stimmbeteiligungInProzent": 43.367896372,
+                  "eingelegteStimmzettel": 14095,
+                  "anzahlStimmberechtigte": 32501,
+                  "gueltigeStimmen": 13755
+                }
+              }
+            ],
+            "gemeinden": [
+              {
+                "geoLevelnummer": "351",
+                "geoLevelname": "Bern",
+                "geoLevelParentnummer": "246",
+                "resultat": {
+                  "gebietAusgezaehlt": true,
+                  "jaStimmenInProzent": 85.320139957,
+                  "jaStimmenAbsolut": 38284,
+                  "neinStimmenAbsolut": 6587,
+                  "stimmbeteiligungInProzent": 50.987430667,
+                  "eingelegteStimmzettel": 45595,
+                  "anzahlStimmberechtigte": 89424,
+                  "gueltigeStimmen": 44871
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
