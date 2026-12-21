@@ -41,9 +41,10 @@ const reading = (r: RhineReading) => ({
 
 const ageOf = (time: string) => Date.now() - Date.parse(time);
 
-/** Top-of-the-hour readings since a cutoff computed here, so the filter holds only a fixed date. */
+/** Top-of-the-hour readings. A whole-hour cutoff keeps the URL the same, so the edge can cache it. */
 function hourlyReadings(api: Api, hours: number) {
-  const since = new Date(Date.now() - hours * 60 * minuteMs).toISOString();
+  const hourMs = 60 * minuteMs;
+  const since = new Date((Math.floor(Date.now() / hourMs) - hours) * hourMs).toISOString();
   return api<{ results: RhineReading[] }>(records('100089'), {
     where: `timestamp >= date'${since}' and minute(timestamp) = 0`,
     order_by: 'timestamp desc',
