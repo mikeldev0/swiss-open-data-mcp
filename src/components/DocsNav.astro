@@ -61,7 +61,7 @@ const here = (path: string) => (path === current ? 'page' : undefined);
                     title={actionTitle(a.tool, locale)}
                     aria-current={here(actionPath(a.tool, locale))}
                   >
-                    <span set:html={a.tool.replace(/^swiss_/, '').replaceAll('_', '_<wbr>')} />
+                    <span>{a.tool.replace(/^swiss_/, '')}</span>
                   </a>
                 </li>
               ))}

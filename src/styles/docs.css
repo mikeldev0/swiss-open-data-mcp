@@ -149,8 +149,12 @@ body:has(dialog[open]) .to-top {
   border-left: 1px solid var(--line-strong);
   font: 12.5px var(--mono);
 }
-.docs-nav-tools a {
-  overflow-wrap: anywhere;
+/* One line per action; the tooltip has the full name. */
+.docs-nav-tools a > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* The current tool reads by tint and ink, like the guide links above it. */
 .docs-nav-tools a[aria-current='page'] {
