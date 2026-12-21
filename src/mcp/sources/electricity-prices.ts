@@ -1,4 +1,4 @@
-import { InputError, ProviderHttpError, SourceUnavailableError } from '@/mcp/http';
+import { InputError, ProviderHttpError, SourceUnavailableError, type Api } from '@/mcp/http';
 import { operation } from '@/mcp/sources/operation';
 import { checkRange, dateRange } from '@/mcp/sources/society-filters';
 
@@ -51,6 +51,37 @@ export function summarizePrices({ unix_seconds: times, price, unit }: Prices) {
   };
 }
 
+export const energyChartsSource = 'https://api.energy-charts.info/';
+
+export function energyChartsUnavailable(message: string) {
+  return new SourceUnavailableError(message, energyChartsSource, 'Provider');
+}
+
+export const waitAtLeast = (seconds: number) =>
+  `Wait at least ${seconds} ${seconds === 1 ? 'second' : 'seconds'} before retrying.`;
+
+export function energyChartsThrottled(seconds?: number) {
+  return energyChartsUnavailable(
+    `Energy-Charts HTTP 429: the provider rate limit was reached. ${
+      seconds ? waitAtLeast(seconds) : 'Retry later.'
+    }`,
+  );
+}
+
+/** Per isolate: after a 429 with Retry-After, answer locally instead of calling again early. */
+let retryAt = 0;
+async function readPrices(api: Api, start?: string, end?: string) {
+  const wait = Math.ceil((retryAt - Date.now()) / 1000);
+  if (wait > 0) throw energyChartsThrottled(wait);
+  try {
+    return await api<Prices>(energyChartsSource + 'price', { bzn: 'CH', start, end });
+  } catch (error) {
+    if (!(error instanceof ProviderHttpError) || error.status !== 429) throw error;
+    if (error.retryAfterSeconds) retryAt = Date.now() + error.retryAfterSeconds * 1000;
+    throw energyChartsThrottled(error.retryAfterSeconds);
+  }
+}
+
 export const spotPrice = operation(
   {
     tool: 'swiss_electricity_spot_price',
@@ -63,20 +94,6 @@ export const spotPrice = operation(
   async (api, { start, end }) => {
     if (!!start !== !!end) throw new InputError('Specify both start and end, or neither.');
     checkRange(start, end, 31);
-    try {
-      return summarizePrices(
-        await api<Prices>('https://api.energy-charts.info/price', { bzn: 'CH', start, end }),
-      );
-    } catch (error) {
-      if (!(error instanceof ProviderHttpError) || error.status !== 429) throw error;
-      const wait = error.retryAfterSeconds
-        ? `Wait at least ${error.retryAfterSeconds} seconds before retrying.`
-        : 'Retry later.';
-      throw new SourceUnavailableError(
-        `Energy-Charts HTTP 429: the provider rate limit was reached. ${wait}`,
-        'https://api.energy-charts.info/',
-        'Provider',
-      );
-    }
+    return summarizePrices(await readPrices(api, start, end));
   },
 );
