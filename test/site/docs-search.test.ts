@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { loadIndex } from '@/lib/docs-search-dialog';
 import { searchDocs, type SearchEntry } from '@/lib/docs-search';
+import { actionPhrases } from '@/mcp/discovery';
+import { actions } from '@/mcp/sources';
 import { GET as searchIndex } from '@/pages/[...locale]/docs/search.json';
 
 // The static content store is populated by Astro's build, not in Vitest.
@@ -81,6 +83,30 @@ describe('docs search', () => {
     ]);
     expect(searchDocs(pages, 'nothing here')).toEqual([]);
   });
+});
+
+it.each([
+  ['rubbish', 'swiss_zurich_waste_calendar'],
+  ['trash', 'swiss_zurich_waste_calendar'],
+  ['Abfall', 'swiss_zurich_waste_calendar'],
+  ['tram', 'swiss_departures'],
+  ['bus', 'swiss_departures'],
+  ['votes', 'swiss_federal_vote_results'],
+  ['law', 'swiss_federal_act_lookup'],
+  ['Gesetz', 'swiss_federal_act_lookup'],
+  ['loi', 'swiss_federal_act_lookup'],
+  ['earthquake', 'swiss_seismic_events'],
+  ['séisme', 'swiss_seismic_events'],
+  ['snow', 'swiss_avalanche_bulletin'],
+  ['Strom', 'swiss_household_electricity_tariff'],
+  ['Wechselkurs', 'swiss_exchange_rates'],
+  ['vélo', 'swiss_shared_mobility_nearby'],
+  ['tariffs', 'swiss_household_electricity_tariff'],
+])('finds an action from the everyday word %s', (word, tool) => {
+  const entries = actions.map((a) =>
+    page(a.tool, { description: a.description, phrases: actionPhrases(a.tool) }),
+  );
+  expect(searchDocs(entries, word).map((p) => p.title)).toContain(tool);
 });
 
 it('retries failed index loads and shares the successful request', async () => {

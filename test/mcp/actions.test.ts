@@ -65,6 +65,9 @@ describe('action finder', () => {
     ['Population of Lausanne in 2024', 'swiss_fso_find_table'],
     ['Wohnbevölkerung der Gemeinde Lausanne', 'swiss_fso_find_table'],
     ['Einwohnerzahl Lausanne', 'swiss_fso_find_table'],
+    ['Will it snow tomorrow in Davos?', 'swiss_weather_forecast'],
+    ['When is the trash collected in Zürich 8004?', 'swiss_zurich_waste_calendar'],
+    ['Next tram from Bellevue', 'swiss_departures'],
     ['How many people live in Lausanne?', 'swiss_fso_find_table'],
   ])('routes %s to %s', async (query, expected) => {
     expect((await find(query))[0]?.action).toBe(expected);

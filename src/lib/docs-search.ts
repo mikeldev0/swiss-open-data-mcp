@@ -8,6 +8,8 @@ export interface SearchEntry {
   path: string;
   /** Section headings, and for actions their parameter names. */
   terms: string[];
+  /** For actions, everyday phrases that lead to them, in any language. */
+  phrases?: string;
 }
 
 // Let "Zürich" and "Zurich" match, including keyboards without accents.
@@ -32,6 +34,7 @@ function haystack(entry: SearchEntry): { bareTitle: string; fields: [string[], n
       [tokens(normalize(entry.terms.join(' '))), 4],
       [tokens(normalize(entry.description)), 2],
       [tokens(normalize(entry.section)), 1],
+      [tokens(normalize(entry.phrases ?? '')), 1],
     ],
   };
 }
@@ -40,7 +43,9 @@ const haystacks = new WeakMap<SearchEntry, ReturnType<typeof haystack>>();
 
 function matchWord(field: string[], word: string, weight: number): number {
   if (field.includes(word)) return 2 * weight;
-  return field.some((token) => token.startsWith(word)) ? weight : 0;
+  if (field.some((token) => token.startsWith(word))) return weight;
+  // "tariffs" also finds "tariff"; a prefix already covers the opposite.
+  return word.length > 4 && word.endsWith('s') && field.includes(word.slice(0, -1)) ? weight : 0;
 }
 
 /** The sum of field weights for every word, or 0 when one word is missing from the page. */
