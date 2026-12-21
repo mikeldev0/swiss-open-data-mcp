@@ -118,11 +118,18 @@ export function enableDemo(chat: HTMLElement): void {
     else run.removeAttribute('aria-disabled');
   }
 
+  /** One indicator glides under the active topic instead of each topic toggling its own line. */
+  function placeIndicator() {
+    const active = topics[selected]!;
+    controls.style.setProperty('--topic-x', `${active.offsetLeft}px`);
+    controls.style.setProperty('--topic-w', `${active.offsetWidth}px`);
+  }
   function select(index: number) {
     selected = index;
     for (const [i, turn] of turns.entries()) turn.hidden = i !== index;
     for (const [i, button] of topics.entries())
       button.setAttribute('aria-pressed', String(i === index));
+    placeIndicator();
   }
   async function check() {
     if (state !== 'idle') return;
@@ -172,6 +179,9 @@ export function enableDemo(chat: HTMLElement): void {
     });
   }
   run.addEventListener('click', () => void check());
-  select(0);
   controls.hidden = false;
+  select(0);
+  // Fonts and wrapping move the topics; follow them without animating the correction.
+  new ResizeObserver(placeIndicator).observe(controls);
+  controls.dataset['indicator'] = '';
 }

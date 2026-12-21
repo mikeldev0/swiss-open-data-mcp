@@ -85,7 +85,11 @@ export function demoPresentation(chat: HTMLElement) {
   function stop() {
     controller?.abort();
     controller = undefined;
-    for (const animation of chat.getAnimations({ subtree: true })) animation.cancel();
+    for (const animation of chat.getAnimations({ subtree: true })) {
+      // The topic indicator glides on its own; cancelling it would make it jump.
+      const target = (animation.effect as KeyframeEffect | null)?.target;
+      if (!target?.classList.contains('topic-indicator')) animation.cancel();
+    }
   }
   const observer = new IntersectionObserver(
     (entries) => {

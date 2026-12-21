@@ -37,7 +37,6 @@ const say = {
 <SectionContainer id="demo" title={text.demoTitle} intro={text.demoP}>
   <div class="chat" data-demo data-labels={JSON.stringify(labels)} data-locale={intl}>
     <div class="chat-head">
-      <span>{text.chatTitle}</span>
       <div class="prompts" hidden>
         {[text.topicTrains, text.topicWaste, text.topicMoney].map((topic, i) => (
           <button type="button" data-turn={i} aria-pressed={i === 0 ? 'true' : 'false'}>
@@ -49,11 +48,12 @@ const say = {
           <span>{text.demoRun}</span>
         </button>
         <span class="demo-status" role="status"></span>
+        <span class="topic-indicator" aria-hidden="true"></span>
       </div>
     </div>
     <DemoItem call={say.commute} text={text}>
       <table>
-        <thead>
+        <thead class="visually-hidden">
           <tr>
             <th scope="col">{text.thDeparts}</th>
             <th scope="col">{text.thArrives}</th>
@@ -110,4 +110,13 @@ const say = {
       </table>
     </DemoItem>
   </div>
+  <script is:inline>
+    // Before first paint: one example and its controls, so a reload never flashes all three.
+    // The module script wires the controls; without JavaScript the three examples stay visible.
+    {
+      const chat = document.currentScript.previousElementSibling;
+      chat.querySelectorAll('.turn').forEach((turn, i) => (turn.hidden = i > 0));
+      chat.querySelector('.prompts').hidden = false;
+    }
+  </script>
 </SectionContainer>

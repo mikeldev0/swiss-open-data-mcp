@@ -22,14 +22,9 @@ const { call, text } = Astro.props;
   <p class="q">{call.question}</p>
   <details class="reasoning">
     <summary>
-      <LucideIcon name="wrench" />
-      <span>{text.demoTool}</span>
+      <code>{call.tool}</code>
       <LucideIcon name="chevron-down" />
     </summary>
-    <div class="call">
-      <LucideIcon name="wrench" />
-      <code>{call.tool}</code>
-    </div>
     <pre class="params" lang="en">{JSON.stringify(call.input, null, 2)}</pre>
   </details>
   <div class="answer">
