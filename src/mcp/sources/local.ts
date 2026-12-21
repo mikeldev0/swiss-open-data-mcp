@@ -1,3 +1,4 @@
+import { baselLive } from '@/mcp/sources/basel-live';
 import { metresBetween, type Point } from '@/mcp/sources/distance';
 import { z } from 'zod';
 import { zurichFeed, type ZurichToilet } from '@/mcp/sources/zurich-wc';
@@ -222,5 +223,6 @@ export const local = {
         return { total_matching_records: total, returned: dog_areas.length, dog_areas };
       },
     ),
+    ...baselLive,
   },
 } satisfies Record<string, SourceOperations>;

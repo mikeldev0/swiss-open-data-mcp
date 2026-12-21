@@ -181,7 +181,7 @@ const groups: Record<string, Row[]> = {
     ],
     [
       'basel',
-      'Basel datasets: dogs, WCs, roadworks and markets',
+      'Basel datasets: dogs, WCs, Rhine level, car parks, roadworks and markets',
       'https://data.bs.ch/',
       'swiss_catalog_search, swiss_open_dataset_records',
     ],
