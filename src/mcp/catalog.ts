@@ -177,7 +177,7 @@ const groups: Record<string, Row[]> = {
       'zurich',
       'Zürich datasets: dogs, fountains, benches, trees, WCs and pools',
       'https://data.stadt-zuerich.ch/',
-      'swiss_catalog_search',
+      'swiss_catalog_search, swiss_open_dataset_records',
     ],
     [
       'basel',
