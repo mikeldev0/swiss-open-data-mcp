@@ -4,6 +4,7 @@ import { repositoryUrl } from '@root/site.config';
 import type { Messages } from '@/i18n/messages';
 import { languageTags, locales, ogLocales, type Locale } from '@/i18n/locales';
 import { faq, tools } from '@/lib/facts';
+import KeepPlace from '@/components/KeepPlace.astro';
 import HeadBase from '@/components/HeadBase.astro';
 import Header from '@/components/Header.astro';
 import PageTransitions from '@/components/PageTransitions.astro';
@@ -104,5 +105,6 @@ const structuredData = {
   <body>
     <Header locale={locale} text={text} />
     <slot />
+    <KeepPlace />
   </body>
 </html>
