@@ -70,14 +70,6 @@ function agentPicker(): void {
   closeOnEscape(picker);
 }
 
-/** A little scrolling inside an install prompt softens its fade, as a click does (CSS). */
-function readablePrompts(): void {
-  for (const prompt of document.querySelectorAll<HTMLTextAreaElement>('[data-agent-prompt]')) {
-    const read = () => prompt.setAttribute('data-read', '');
-    prompt.addEventListener('scroll', read, { passive: true, once: true });
-  }
-}
-
 /** On phones the navigation and preferences fold behind the burger. */
 function topMenu(): void {
   const button = document.querySelector<HTMLButtonElement>('.top-menu-toggle');
@@ -92,6 +84,5 @@ export function enhance(): void {
   toTop();
   useCurrentOrigin();
   copyButtons();
-  readablePrompts();
   for (const chat of document.querySelectorAll<HTMLElement>('[data-demo]')) enableDemo(chat);
 }
