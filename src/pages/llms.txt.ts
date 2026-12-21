@@ -20,7 +20,7 @@ export const GET: APIRoute = async ({ site }) => {
 - MCP endpoint: ${new URL(endpointPath.lite, site).href} (Streamable HTTP, POST, no API key): core read-only tools plus a gateway to the full action catalogue.
 - Full endpoint: ${new URL(endpointPath.full, site).href}: each action is a separate read-only tool for clients that load MCP tools on demand. Connect one of the two, never both.
 - Lite and Full also support optional feedback (a write). Never send it during setup.
-- [Chat app setup](${new URL('/docs/install.md', site).href}): Claude and ChatGPT use read-only subsets without a gateway or feedback. The tested Meta Muse custom connection uses Lite. Endpoint discovery is not evidence of directory approval.
+- [Install in your agent](${new URL('/docs/install.md', site).href}): per-client steps for coding agents and chat apps. Claude and ChatGPT use read-only subsets without a gateway or feedback. The tested Meta Muse custom connection uses Lite. Endpoint discovery is not evidence of directory approval.
 - Source code: ${repositoryUrl} (MIT)
 - Complete source catalogue (includes catalogue-only entries): ${repositoryUrl}/blob/main/src/mcp/catalog.ts
 - Requests are rate-limited per IP; results are capped and include a source link.
