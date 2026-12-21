@@ -219,4 +219,12 @@ const switching = options
   .compatibility p {
     margin: 0 0 4px;
   }
+
+  /* On phones the prompt is a card of its own, so space separates it instead of a second line. */
+  @media (max-width: 560px) {
+    .http-access {
+      margin-top: 12px;
+      border-top: 0;
+    }
+  }
 </style>
