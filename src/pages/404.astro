@@ -1,6 +1,86 @@
 ---
+import HeadBase from '@/components/HeadBase.astro';
 import NotFound from '@/components/NotFound.astro';
-// Served for every unknown address; src/worker.ts swaps in the translated page under /<locale>/.
+import PageTransitions from '@/components/PageTransitions.astro';
+import ThemeScript from '@/components/ThemeScript.astro';
+import { defaultLocale, languageTags, locales } from '@/i18n/locales';
+import { notFoundText } from '@/i18n/not-found';
+import '@/styles/global.css';
+
+// Served for every unknown address, so one file carries every language. It is kept out of search
+// results and the sitemap. Without JavaScript it stays in English.
+const title = (locale: (typeof locales)[number]) =>
+  `${notFoundText[locale].docTitle} · Swiss Open Data MCP`;
+const others = locales.filter((locale) => locale !== defaultLocale);
 ---
 
-<NotFound locale="en" />
+<!doctype html>
+<html lang={languageTags[defaultLocale]}>
+  <head>
+    <HeadBase />
+    <meta name="robots" content="noindex" />
+    <title>{title(defaultLocale)}</title>
+    <meta name="description" content={notFoundText[defaultLocale].description} />
+    <ThemeScript />
+    <PageTransitions />
+  </head>
+  <body>
+    <div data-page>
+      <NotFound locale={defaultLocale} />
+    </div>
+    {others.map((locale) => (
+      <template data-locale={locale} data-lang={languageTags[locale]} data-title={title(locale)}>
+        <NotFound locale={locale} />
+      </template>
+    ))}
+    <script is:inline>
+      // Before first paint: the language of the address, or else the last one read on this site.
+      (() => {
+        const [, first, ...rest] = location.pathname.split('/');
+        const templates = new Map(
+          Array.from(document.querySelectorAll('template[data-locale]'), (template) => [
+            template.dataset.locale,
+            template,
+          ]),
+        );
+        const prefixed = templates.has(first);
+        let locale = prefixed ? first : 'en';
+        try {
+          if (prefixed) localStorage.setItem('language', first);
+          else locale = localStorage.getItem('language') ?? locale;
+        } catch {
+          // Without storage only the address decides.
+        }
+        const chosen = templates.get(locale);
+        if (chosen) {
+          document.querySelector('[data-page]').replaceChildren(chosen.content);
+          document.documentElement.lang = chosen.dataset.lang;
+          document.title = chosen.dataset.title;
+        }
+        // Another language is this same address in that language, not its home page.
+        const address = prefixed ? `/${rest.join('/')}` : location.pathname;
+        for (const link of document.querySelectorAll('.langs a')) {
+          const code = link.lang;
+          link.href = (code === 'en' ? address : `/${code}${address}`) + location.search;
+          link.addEventListener('click', () => {
+            try {
+              localStorage.setItem('language', code);
+            } catch {
+              // The address still carries every language but English.
+            }
+          });
+        }
+      })();
+    </script>
+    <script>
+      import { themeToggle } from '@/lib/theme';
+      themeToggle();
+      // The board shows the visitor's own clock; without JavaScript it keeps its printed times.
+      const now = Date.now();
+      for (const time of document.querySelectorAll<HTMLElement>('.not-found-board [data-offset]')) {
+        const at = new Date(now + Number(time.dataset['offset']) * 60_000);
+        time.textContent = at.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+      }
+    </script>
+  </body>
+</html>

@@ -6,6 +6,12 @@
 <script is:inline>
   (() => {
     const key = 'language-place';
+    try {
+      // The error page has one address for every language, so it reads the last one from here.
+      localStorage.setItem('language', document.documentElement.lang.slice(0, 2));
+    } catch {
+      // Without storage that page follows its address only.
+    }
     const outline =
       'main :is(section, h1, h2, h3, dt), .actions > li, .doc > *, .prose > *, .prose tr';
     try {
