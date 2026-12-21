@@ -63,6 +63,9 @@ export function datastoreParams(options: z.infer<typeof recordOptions>, fields: 
       throw new InputError('Unsupported comparison or value type for ' + name);
     return [name, value] as const;
   });
+  // CKAN takes one value per field, so a second filter would silently replace the first.
+  if (new Set(filters?.map(([name]) => name)).size !== (filters?.length ?? 0))
+    throw new InputError('Zürich DataStore accepts one filter per field; call once per value');
   return {
     fields: options.fields?.map(field).join(','),
     filters: filters && JSON.stringify(Object.fromEntries(filters)),
@@ -91,20 +94,23 @@ function pickResource(resources: CkanResource[], requested: string | undefined) 
   return resource;
 }
 
-function datasetDetails(dataset: CkanPackage['result']) {
+const resourceDetails = (r: CkanResource) => ({
+  id: r.id,
+  name: r.name,
+  format: r.format,
+  datastore_active: r.datastore_active === true,
+  url: r.url,
+  last_modified: r.last_modified ?? undefined,
+});
+
+/** Lists the resources to choose from; a caller that already chose one is spared the list. */
+function datasetDetails(dataset: CkanPackage['result'], chosen: boolean) {
   return {
     id: dataset.name,
     title: dataset.title,
     licence: dataset.license_title ?? dataset.license_id,
     modified: dataset.metadata_modified,
-    resources: (dataset.resources ?? []).map((r) => ({
-      id: r.id,
-      name: r.name,
-      format: r.format,
-      datastore_active: r.datastore_active === true,
-      url: r.url,
-      last_modified: r.last_modified ?? undefined,
-    })),
+    ...(chosen ? {} : { resources: (dataset.resources ?? []).map(resourceDetails) }),
   };
 }
 
@@ -121,7 +127,7 @@ async function search(api: Api, params: Record<string, string | number | undefin
 /** Dataset details plus rows of one DataStore resource (default: the first one with a table). */
 export async function readZurichDataset(api: Api, request: ReadRequest) {
   const dataset = await packageShow(api, request.dataset);
-  const details = datasetDetails(dataset);
+  const details = datasetDetails(dataset, request.resource !== undefined);
   const resource = pickResource(dataset.resources ?? [], request.resource);
   if (!resource) return { dataset: details, note: 'No DataStore table; use a resource url' };
   const { fields, filters, sort } = request.options;

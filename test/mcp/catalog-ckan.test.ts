@@ -85,6 +85,15 @@ describe('Zürich CKAN dataset records', () => {
     [{ resource: '00000000-0000-4000-8000-000000000000' }, 'not part of this dataset'],
     [{ filters: [{ field: 'Wert', op: 'gt', value: '30' }] }, 'only support eq'],
     [{ filters: [{ field: 'Wert', op: 'eq', value: 30 }] }, 'value type for Wert'],
+    [
+      {
+        filters: [
+          { field: 'Standort', op: 'eq', value: 'Zch_Schimmelstrasse' },
+          { field: 'Standort', op: 'eq', value: 'Zch_Stampfenbachstrasse' },
+        ],
+      },
+      'one filter per field',
+    ],
     [{ fields: ['_id'] }, 'Unknown dataset field: _id'],
     [{ dataset: 'missing_dataset' }, 'Unknown Zürich dataset'],
   ])('rejects %o with a clear input error', async (args, message) => {
@@ -103,6 +112,20 @@ describe('Zürich CKAN dataset records', () => {
           url.searchParams.get('limit') !== '0' && url.pathname.endsWith('/datastore_search'),
       ),
     ).toBe(false);
+  });
+
+  it('leaves the resource list out once the caller has chosen a resource', async () => {
+    const client = await connect(zurich([]));
+    const res = await call(client, 'swiss_open_dataset_records', {
+      portal: 'zurich',
+      dataset,
+      resource: air2026,
+    });
+    expect(res.structuredContent?.data).toMatchObject({
+      dataset: { id: dataset, licence: 'Creative Commons CCZero' },
+      resource: { id: air2026 },
+    });
+    expect(res.structuredContent?.data).not.toHaveProperty('dataset.resources');
   });
 
   it('returns dataset details without rows when no resource has a DataStore table', async () => {
