@@ -1,0 +1,43 @@
+---
+// Changing the language keeps the reader's place. Every language has the same outline but not the
+// same height, so the place is a block of the page and its distance from the top of the window.
+---
+
+<script is:inline>
+  (() => {
+    const key = 'language-place';
+    const outline =
+      'main :is(section, h1, h2, h3, dt), .actions > li, .doc > *, .prose > *, .prose tr';
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key) ?? 'null');
+      sessionStorage.removeItem(key);
+      const block =
+        saved?.path === location.pathname && document.querySelectorAll(outline)[saved.index];
+      if (block && Date.now() - saved.time < 10_000)
+        scrollTo({
+          top: scrollY + block.getBoundingClientRect().top - saved.top,
+          behavior: 'instant',
+        });
+    } catch {
+      // Without storage the page opens at the top, as any link does.
+    }
+    addEventListener('click', (event) => {
+      const link = event.target.closest?.('.langs a');
+      const newTab = event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
+      if (!link || newTab || scrollY === 0) return;
+      const tops = Array.from(
+        document.querySelectorAll(outline),
+        (block) => block.getBoundingClientRect().top,
+      );
+      // The last block that starts in the upper part of the window is the one being read.
+      const index = tops.findLastIndex((top) => top < innerHeight / 3);
+      if (index < 0) return;
+      const place = { path: link.pathname, index, top: tops[index], time: Date.now() };
+      try {
+        sessionStorage.setItem(key, JSON.stringify(place));
+      } catch {
+        // Storage can be read-only or full.
+      }
+    });
+  })();
+</script>

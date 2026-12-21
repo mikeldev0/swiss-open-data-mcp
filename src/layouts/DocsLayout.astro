@@ -9,6 +9,7 @@ import DocsContents from '@/components/DocsContents.astro';
 import ExampleRunner from '@/components/ExampleRunner.astro';
 import DocsHeader from '@/components/DocsHeader.astro';
 import DocsNav from '@/components/DocsNav.astro';
+import KeepPlace from '@/components/KeepPlace.astro';
 import HeadBase from '@/components/HeadBase.astro';
 import PageTransitions from '@/components/PageTransitions.astro';
 import ThemeScript from '@/components/ThemeScript.astro';
@@ -154,5 +155,6 @@ const structuredData = {
       import { docsEnhance } from '@/lib/docs-enhance';
       docsEnhance();
     </script>
+    <KeepPlace />
   </body>
 </html>
