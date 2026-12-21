@@ -1,6 +1,16 @@
 export const release = {
-  startedAt: '2026-12-13T22:36:34Z',
-  tools: ['swiss_company_lookup', 'swiss_avalanche_bulletin', 'swiss_weather_forecast'],
+  startedAt: '2026-12-21T20:17:00Z',
+  tools: [
+    'swiss_basel_rhine_level',
+    'swiss_basel_parking',
+    'swiss_zurich_parking',
+    'swiss_zurich_lake_weather',
+    'swiss_elevation_profile',
+    'swiss_pollen',
+    'swiss_federal_vote_results',
+    'swiss_fso_find_table',
+    'swiss_fso_read_table',
+  ],
 };
 
 /** Later additions share the first tool's cutoff, even across daylight saving changes. */
