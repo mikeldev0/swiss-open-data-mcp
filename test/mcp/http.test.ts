@@ -31,6 +31,28 @@ describe('provider requests', () => {
     ).resolves.toEqual({ results: { bindings: [] } });
   });
 
+  it('caches only shared public feeds at the edge, and never their errors', async () => {
+    const seen = new Map<string, unknown>();
+    const api = createApi(async (url, init) => {
+      seen.set(String(url), (init as { cf?: unknown } | undefined)?.cf);
+      return Response.json({});
+    });
+    await api('https://aws.slf.ch/api/bulletin/caaml/en/json');
+    await api('https://api.energy-charts.info/price', { bzn: 'CH' });
+    await api('https://api3.geo.admin.ch/rest/services/height', { easting: 2600000 });
+    expect(Object.fromEntries(seen)).toEqual({
+      'https://aws.slf.ch/api/bulletin/caaml/en/json': {
+        cacheEverything: true,
+        cacheTtlByStatus: { '200': 60, '400-599': -1 },
+      },
+      'https://api.energy-charts.info/price?bzn=CH': {
+        cacheEverything: true,
+        cacheTtlByStatus: { '200': 300, '400-599': -1 },
+      },
+      'https://api3.geo.admin.ch/rest/services/height?easting=2600000': undefined,
+    });
+  });
+
   it('decodes an explicitly requested Latin-1 provider feed without changing the UTF-8 default', async () => {
     const api = createApi(
       async () => new Response(Uint8Array.from([0x5a, 0xfc, 0x72, 0x69, 0x63, 0x68])),

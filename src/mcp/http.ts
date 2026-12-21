@@ -118,14 +118,28 @@ function zurichDownloadRedirect(url: string, response: Response): string | null 
   return allowed ? target.href : null;
 }
 
+/**
+ * Public feeds that every caller shares, keyed by fixed URL prefixes. Workers share egress IPs,
+ * so per-IP provider quotas are spent by other tenants too; caching successful answers at the
+ * edge keeps our share small. Never cache a caller's location or an error.
+ */
+const edgeCacheSeconds: readonly (readonly [prefix: string, seconds: number])[] = [
+  ['https://aws.slf.ch/api/bulletin/caaml/', 60],
+  ['https://api.energy-charts.info/price?', 300],
+  ['https://api.coinbase.com/v2/prices/', 60],
+];
+
+function edgeCache(url: string): RequestInit {
+  const seconds = edgeCacheSeconds.find(([prefix]) => url.startsWith(prefix))?.[1];
+  if (!seconds) return {};
+  return { cf: { cacheEverything: true, cacheTtlByStatus: { '200': seconds, '400-599': -1 } } };
+}
+
 export function createApi(fetcher: Fetcher, forecast?: Api['forecast'], client?: AbortSignal): Api {
   async function request(url: string, format: Format, body?: string, followed = 0) {
     const response = await fetcher(url, {
       redirect: 'manual',
-      // Share the public SLF feed at the edge, never cache a location or an error.
-      ...(url.startsWith('https://aws.slf.ch/api/bulletin/caaml/')
-        ? { cf: { cacheEverything: true, cacheTtlByStatus: { '200': 60, '400-599': -1 } } }
-        : {}),
+      ...edgeCache(url),
       signal: client
         ? AbortSignal.any([AbortSignal.timeout(providerTimeoutMs), client])
         : AbortSignal.timeout(providerTimeoutMs),
