@@ -386,6 +386,22 @@ export const actionPurposes: Record<string, Record<Locale, string>> = {
     rm: 'Aura al Lai da Turitg',
     es: 'Tiempo en el lago de Zúrich',
   },
+  swiss_fso_find_table: {
+    en: 'Find FSO statistics tables',
+    de: 'BFS-Statistiktabellen finden',
+    fr: 'Trouver des tableaux de l’OFS',
+    it: 'Trovare tabelle dell’UST',
+    rm: 'Chattar tabellas da l’UST',
+    es: 'Buscar tablas de la OFS',
+  },
+  swiss_fso_read_table: {
+    en: 'Read FSO statistics tables',
+    de: 'BFS-Statistiktabellen lesen',
+    fr: 'Lire des tableaux de l’OFS',
+    it: 'Leggere tabelle dell’UST',
+    rm: 'Leger tabellas da l’UST',
+    es: 'Leer tablas de la OFS',
+  },
 };
 
 export function actionTitle(tool: string, locale: Locale) {
@@ -722,6 +738,20 @@ const summaries: Translations = {
     it: 'Ultime temperature dell’acqua e dell’aria, vento, pressione e umidità del lago di Zurigo dalle due stazioni della polizia lacuale (Mythenquai, Tiefenbrunnen); pubblicate con una o due ore di ritardo.',
     rm: 'Ultimas temperaturas da l’aua e da l’aria, vent, pressiun ed umiditad al Lai da Turitg da las duas staziuns da la polizia dal lai (Mythenquai, Tiefenbrunnen); publitgadas cun ina fin duas uras retard.',
     es: 'Últimas temperaturas del agua y del aire, viento, presión y humedad del lago de Zúrich en las dos estaciones de la policía lacustre (Mythenquai, Tiefenbrunnen); se publican con una o dos horas de retraso.',
+  },
+  swiss_fso_find_table: {
+    de: 'BFS-Tabellen aus STAT-TAB nach Themenwörtern suchen (ohne Orte und Jahre) oder mit einer Tabellen-ID ihre Dimensionen und Wertcodes für read_table auflisten.',
+    fr: 'Chercher des tableaux STAT-TAB de l’OFS par mots du thème (sans lieu ni année), ou lister avec un ID de tableau ses dimensions et codes de valeurs pour read_table.',
+    it: 'Cerca tabelle STAT-TAB dell’UST per parole del tema (senza luoghi né anni), o elenca con un ID tabella le dimensioni e i codici dei valori per read_table.',
+    rm: 'Tschertgar tabellas STAT-TAB da l’UST tenor pleds dal tema (senza lieus ed onns), u mussar cun in ID da tabella sias dimensiuns e ses codes da valur per read_table.',
+    es: 'Busca tablas STAT-TAB de la OFS por palabras del tema (sin lugares ni años), o lista con un ID de tabla sus dimensiones y códigos de valores para read_table.',
+  },
+  swiss_fso_read_table: {
+    de: 'Beschriftete Werte einer BFS-Tabelle aus STAT-TAB für Wertcodes aus find_table lesen, höchstens 200 Zellen.',
+    fr: 'Lire les valeurs étiquetées d’un tableau STAT-TAB de l’OFS pour des codes de valeurs issus de find_table, 200 cellules au plus.',
+    it: 'Legge i valori etichettati di una tabella STAT-TAB dell’UST per codici di valori da find_table, al massimo 200 celle.',
+    rm: 'Leger las valurs cun etichetta d’ina tabella STAT-TAB da l’UST per codes da valur da find_table, maximalmain 200 cellas.',
+    es: 'Lee valores etiquetados de una tabla STAT-TAB de la OFS para códigos de valores de find_table, hasta 200 celdas.',
   },
 };
 
@@ -1111,6 +1141,13 @@ const terms: Translations = {
     it: 'Svizzera, gestori di rete dichiaranti',
     rm: 'Svizra, gesturs da la rait che furneschan datas',
     es: 'Suiza, distribuidores que comunican datos',
+  },
+  'Switzerland, cantons, districts and communes as published per table': {
+    de: 'Schweiz, Kantone, Bezirke und Gemeinden, je nach Tabelle',
+    fr: 'Suisse, cantons, districts et communes selon le tableau',
+    it: 'Svizzera, cantoni, distretti e comuni secondo la tabella',
+    rm: 'Svizra, chantuns, districts e vischnancas tenor la tabella',
+    es: 'Suiza, cantones, distritos y municipios según la tabla',
   },
   'Switzerland, state financing scheme': {
     de: 'Schweiz, staatliche Finanzierung',

@@ -62,6 +62,8 @@ describe('action finder', () => {
     ['¿Cuál es el caudal del río Rin?', 'swiss_river_latest'],
     ['radon at my house', 'swiss_map_layer_at_point'],
     ['código postal de Bellinzona', 'swiss_postal_codes'],
+    ['Population of Lausanne in 2024', 'swiss_fso_find_table'],
+    ['Wohnbevölkerung der Gemeinde Lausanne', 'swiss_fso_find_table'],
   ])('routes %s to %s', async (query, expected) => {
     expect((await find(query))[0]?.action).toBe(expected);
   });

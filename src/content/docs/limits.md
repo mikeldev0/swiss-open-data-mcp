@@ -7,13 +7,13 @@ order: 6
 
 ## Limits
 
-| Limit                | Value                                                     |
-| -------------------- | --------------------------------------------------------- |
-| Requests per IP      | {rateLimit} per minute, then `429` with `Retry-After: 60` |
-| Request body         | {requestKiB} KiB, then `413`                              |
-| Provider answer time | {providerSeconds} s                                       |
-| Provider response    | {providerMB} MB                                           |
-| Result size          | {resultChars} characters                                  |
+| Limit                | Value                                                               |
+| -------------------- | ------------------------------------------------------------------- |
+| Requests per IP      | {rateLimit} per minute, then `429` with `Retry-After: 60`           |
+| Request body         | {requestKiB} KiB, then `413`                                        |
+| Provider answer time | {providerSeconds} s (STAT-TAB table queries: {tableQuerySeconds} s) |
+| Provider response    | {providerMB} MB                                                     |
+| Result size          | {resultChars} characters                                            |
 
 The timeout applies to each provider request, not the whole tool call. Journey searches may retry transient failures; the fare quote itself is never retried.
 

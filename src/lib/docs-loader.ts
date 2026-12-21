@@ -2,7 +2,12 @@ import { readdir, readFile } from 'node:fs/promises';
 import type { Loader, LoaderContext } from 'astro/loaders';
 import { claudeListing } from '@root/site.config';
 import { maxRequestBytes } from '@/mcp/handler';
-import { maxProviderBytes, maxResultChars, providerTimeoutMs } from '@/mcp/http';
+import {
+  maxProviderBytes,
+  maxResultChars,
+  providerTimeoutMs,
+  tableQueryTimeoutMs,
+} from '@/mcp/http';
 import { endpointPath } from '@/mcp/names';
 import { findCompany, queryCompany } from '@/lib/docs-examples';
 import { docsText } from '@/i18n/docs';
@@ -106,6 +111,7 @@ async function facts(
     rateLimit: await rateLimit(root),
     requestKiB: String(maxRequestBytes / 1024),
     providerSeconds: String(providerTimeoutMs / 1000),
+    tableQuerySeconds: String(tableQueryTimeoutMs / 1000),
     providerMB: String(maxProviderBytes / 1_000_000),
     resultChars: maxResultChars.toLocaleString(locale),
   };

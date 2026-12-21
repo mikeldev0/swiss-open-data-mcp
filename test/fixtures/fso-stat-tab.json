@@ -1,0 +1,252 @@
+{
+  "_note": "Trimmed real responses recorded 2026-12-21 from dam-api.bfs.admin.ch (extendedSearch=population commune, en) and www.pxweb.bfs.admin.ch/api/v1/en/px-x-0102010000_101 (metadata and a json-stat2 query).",
+  "search": {
+    "total": 27,
+    "data": [
+      {
+        "shop": {
+          "orderNr": "px-x-0102020000_201"
+        },
+        "bfs": {
+          "embargo": "2026-08-20T06:30:00Z"
+        },
+        "description": {
+          "titles": {
+            "main": "Demographic balance by institutional units"
+          },
+          "bibliography": {
+            "period": "1981-2025"
+          },
+          "shortSummary": {
+            "raw": "This dataset presents annual data on the population, the live births, the deaths, the natural changes, the migrations, the inter-cantonal departures and arrivals, the acquisitions of Swiss citizenship by canton, district and commune, citizenship (Switzerland, foreign country) and sex, since 1981."
+          },
+          "language": "DE/EN/FR/IT",
+          "discontinued": false
+        },
+        "links": [
+          {
+            "href": "https://www.pxweb.bfs.admin.ch/pxweb/en/px-x-0102020000_201/px-x-0102020000_201/px-x-0102020000_201.px",
+            "rel": "related",
+            "text": "Demographic balance by institutional units"
+          },
+          {
+            "href": "https://dam-api.bfs.admin.ch/hub/api/dam/assets/36735050",
+            "rel": "self"
+          }
+        ]
+      },
+      {
+        "shop": {
+          "orderNr": "px-x-1506030200_302"
+        },
+        "bfs": {
+          "embargo": "2026-08-28T06:30:00Z"
+        },
+        "description": {
+          "titles": {
+            "main": "Betriebserlöse der Fachhochschulen nach Fachbereich, Leistung, Geldgeber und Hochschule"
+          },
+          "bibliography": {
+            "period": "2006-2025"
+          },
+          "shortSummary": {
+            "html": "Dieses Dataset präsentiert die jährlichen Daten der Betriebserlöse der Fachhochschulen nach Hochschule, Fachbereich, Leistung und Geldgeber, seit 2006.",
+            "raw": "Dieses Dataset präsentiert die jährlichen Daten der Betriebserlöse der Fachhochschulen nach Hochschule, Fachbereich, Leistung und Geldgeber, seit 2006."
+          },
+          "language": "DE/FR",
+          "discontinued": true
+        },
+        "links": [
+          {
+            "href": "https://dam-api.bfs.admin.ch/hub/api/dam/assets/36777542",
+            "rel": "self"
+          }
+        ]
+      },
+      {
+        "shop": {
+          "orderNr": "px-x-0103010200_121"
+        },
+        "bfs": {
+          "embargo": "2026-08-20T06:30:00Z"
+        },
+        "description": {
+          "titles": {
+            "main": "Migration of the permanent resident population by institutional units, citizenship (selection), sex and type of migration"
+          },
+          "bibliography": {
+            "period": "2011-2025"
+          },
+          "shortSummary": {
+            "raw": "This dataset presents annual data on migration of the permanent resident population by canton, district and commune, citizenship (Switzerland, EU, continent), sex and type of migration, since 2011."
+          },
+          "language": "DE/EN/FR/IT",
+          "discontinued": false
+        },
+        "links": [
+          {
+            "href": "https://www.pxweb.bfs.admin.ch/pxweb/en/px-x-0103010200_121/px-x-0103010200_121/px-x-0103010200_121.px",
+            "rel": "related",
+            "text": "Migration of the permanent resident population by institutional units, citizenship (selection), sex and type of migration"
+          },
+          {
+            "href": "https://dam-api.bfs.admin.ch/hub/api/dam/assets/36735086",
+            "rel": "self"
+          }
+        ]
+      },
+      {
+        "shop": {
+          "orderNr": "px-x-0103010000_202"
+        },
+        "bfs": {
+          "embargo": "2026-08-20T06:30:00Z"
+        },
+        "description": {
+          "titles": {
+            "main": "Permanent and non-permanent resident population by institutional units, citizenship (category), place of birth, sex and age class, 2010-2019"
+          },
+          "bibliography": {
+            "period": "2010-2019"
+          },
+          "shortSummary": {
+            "raw": "This dataset presents annual data about the permanent and non-permanent resident population by canton, district and commune, citizenship (Switzerland, foreign country), place of birth (Switzerland, abroad), sex and age class, 2010-2019."
+          },
+          "language": "DE/EN/FR/IT",
+          "discontinued": false
+        },
+        "links": [
+          {
+            "href": "https://www.pxweb.bfs.admin.ch/pxweb/en/px-x-0103010000_202/px-x-0103010000_202/px-x-0103010000_202.px",
+            "rel": "related",
+            "text": "Permanent and non-permanent resident population by institutional units, citizenship (category), place of birth, sex and age class, 2010-2019"
+          },
+          {
+            "href": "https://dam-api.bfs.admin.ch/hub/api/dam/assets/36734022",
+            "rel": "self"
+          }
+        ]
+      }
+    ]
+  },
+  "metadata": {
+    "title": "Permanent and non permanent resident population by Year, Canton (-) / District (>>) / Commune (......), Population type, Citizenship (category), Sex and Age",
+    "variables": [
+      {
+        "code": "Jahr",
+        "text": "Year",
+        "values": ["2023", "2024"],
+        "valueTexts": ["2023", "2024"],
+        "time": true
+      },
+      {
+        "code": "Kanton (-) / Bezirk (>>) / Gemeinde (......)",
+        "text": "Canton (-) / District (>>) / Commune (......)",
+        "values": ["8100", "VD", "002225", "5582", "5586"],
+        "valueTexts": [
+          "Switzerland",
+          "- Vaud",
+          ">> District de Lausanne",
+          "......5582 Cheseaux-sur-Lausanne",
+          "......5586 Lausanne"
+        ],
+        "elimination": true
+      },
+      {
+        "code": "Bevölkerungstyp",
+        "text": "Population type",
+        "values": ["1", "2"],
+        "valueTexts": ["Permanent resident population", "Non permanent resident population"]
+      },
+      {
+        "code": "Staatsangehörigkeit (Kategorie)",
+        "text": "Citizenship (category)",
+        "values": ["-99999", "1", "2"],
+        "valueTexts": ["Citizenship (category) - total", "Switzerland", "Foreign country"],
+        "elimination": true
+      },
+      {
+        "code": "Geschlecht",
+        "text": "Sex",
+        "values": ["-99999", "1", "2"],
+        "valueTexts": ["Sex - total", "Male", "Female"],
+        "elimination": true
+      },
+      {
+        "code": "Alter",
+        "text": "Age",
+        "values": ["-99999", "0", "1"],
+        "valueTexts": ["Age - total", "0 years", "1 year"],
+        "elimination": true
+      }
+    ]
+  },
+  "answer": {
+    "class": "dataset",
+    "label": "Permanent and non permanent resident population by Year, Canton (-) / District (>>) / Commune (......), Population type and Sex",
+    "source": "FSO - Population and Households Statistics - © FSO",
+    "updated": "2011-08-22T12:26:00Z",
+    "id": ["Jahr", "Kanton (-) / Bezirk (>>) / Gemeinde (......)", "Bevölkerungstyp", "Geschlecht"],
+    "size": [2, 1, 1, 2],
+    "dimension": {
+      "Jahr": {
+        "label": "Year",
+        "category": {
+          "index": {
+            "2023": 0,
+            "2024": 1
+          },
+          "label": {
+            "2023": "2023",
+            "2024": "2024"
+          }
+        }
+      },
+      "Kanton (-) / Bezirk (>>) / Gemeinde (......)": {
+        "label": "Canton (-) / District (>>) / Commune (......)",
+        "category": {
+          "index": {
+            "5586": 0
+          },
+          "label": {
+            "5586": "......5586 Lausanne"
+          }
+        }
+      },
+      "Bevölkerungstyp": {
+        "label": "Population type",
+        "category": {
+          "index": {
+            "1": 0
+          },
+          "label": {
+            "1": "Permanent resident population"
+          }
+        }
+      },
+      "Geschlecht": {
+        "label": "Sex",
+        "category": {
+          "index": {
+            "1": 0,
+            "2": 1
+          },
+          "label": {
+            "1": "Male",
+            "2": "Female"
+          }
+        }
+      }
+    },
+    "value": [69890, 74270, 70480, 74393],
+    "role": {
+      "time": ["Jahr"]
+    },
+    "version": "2.0",
+    "extension": {
+      "px": {
+        "decimals": 0
+      }
+    }
+  }
+}

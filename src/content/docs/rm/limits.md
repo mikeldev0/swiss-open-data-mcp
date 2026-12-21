@@ -7,13 +7,13 @@ order: 6
 
 ## Limitas
 
-| Limita                          | Valur                                                    |
-| ------------------------------- | -------------------------------------------------------- |
-| Dumondas per IP                 | {rateLimit} per minuta, lura `429` cun `Retry-After: 60` |
-| Cuntegn da la dumonda           | {requestKiB} KiB, lura `413`                             |
-| Temp da resposta dal purschider | {providerSeconds} s                                      |
-| Resposta dal purschider         | {providerMB} MB                                          |
-| Grondezza dal resultat          | {resultChars} caracters                                  |
+| Limita                          | Valur                                                                      |
+| ------------------------------- | -------------------------------------------------------------------------- |
+| Dumondas per IP                 | {rateLimit} per minuta, lura `429` cun `Retry-After: 60`                   |
+| Cuntegn da la dumonda           | {requestKiB} KiB, lura `413`                                               |
+| Temp da resposta dal purschider | {providerSeconds} s (dumondas da tabellas STAT-TAB: {tableQuerySeconds} s) |
+| Resposta dal purschider         | {providerMB} MB                                                            |
+| Grondezza dal resultat          | {resultChars} caracters                                                    |
 
 Il temp da spetga vala per mintga dumonda al purschider, betg per l’entira acziun. En cas da sbagls temporars po il server repeter la tschertga da colliaziuns, ma mai la dumonda dal pretsch.
 

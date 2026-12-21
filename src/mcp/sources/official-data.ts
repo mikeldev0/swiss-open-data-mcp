@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isoDate, resultLimit } from '@/mcp/schema';
+import { fsoTables } from '@/mcp/sources/fso-tables';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
 interface SparqlRows<K extends string> {
@@ -199,5 +200,6 @@ export const officialData = {
         };
       },
     ),
+    ...fsoTables,
   },
 } satisfies Record<string, SourceOperations>;

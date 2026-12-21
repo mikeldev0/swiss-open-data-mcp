@@ -61,7 +61,7 @@ export interface Api {
     format: 'publication',
   ): Promise<{ data: unknown; headers: Headers }>;
   (base: string, params: Params, format: TextFormat): Promise<string>;
-  /** Only fixed, read-only quote providers, never a caller-supplied URL or itinerary. */
+  /** Only fixed, read-only quote and table-query endpoints, never a caller-supplied URL. */
   postJson<T>(url: string, data: unknown): Promise<T>;
 }
 
@@ -101,6 +101,12 @@ function providerAccept(url: string, format: Format) {
     return 'application/sparql-results+json';
   }
   return 'application/json';
+}
+
+/** The FSO catalogue ignores its `language` filter for titles; only the header translates them. */
+function providerLanguage(url: string) {
+  const { hostname, searchParams } = new URL(url);
+  return hostname === 'dam-api.bfs.admin.ch' ? (searchParams.get('language') ?? 'en') : 'en';
 }
 
 function providerUserAgent(url: string) {
@@ -145,6 +151,7 @@ const edgeCacheSeconds: readonly (readonly [prefix: string, seconds: number])[] 
   ['https://tecdottir.metaodi.ch/weather/', 300],
   // Closed votes never change; on a voting day the counts update every few minutes.
   ['https://ogd-static.voteinfo-app.ch/v1/ogd/', 300],
+  ['https://www.pxweb.bfs.admin.ch/api/v1/', 3600],
 ];
 
 function edgeCache(url: string): RequestInit {
@@ -153,26 +160,45 @@ function edgeCache(url: string): RequestInit {
   return { cf: { cacheEverything: true, cacheTtlByStatus: { '200': seconds, '400-599': -1 } } };
 }
 
+/**
+ * STAT-TAB computes an uncached table query in 7–36 s (measured December 2026). It finishes and
+ * caches the query even after we hang up, so a retry is quick.
+ */
+export const tableQueryTimeoutMs = 25_000;
+
+/** The only endpoints that accept a POST, with the time each has to answer. */
+const postTimeouts: readonly (readonly [allowed: RegExp, timeoutMs: number])[] = [
+  [/^https:\/\/transport\.opendata\.ch\/v1\/fare$/, providerTimeoutMs],
+  [
+    /^https:\/\/www\.pxweb\.bfs\.admin\.ch\/api\/v1\/(?:de|fr|it|en)\/(px-x-\d{10}_\d{3})\/\1\.px$/,
+    tableQueryTimeoutMs,
+  ],
+];
+
 export function createApi(fetcher: Fetcher, forecast?: Api['forecast'], client?: AbortSignal): Api {
-  async function request(url: string, format: Format, body?: string, followed = 0) {
+  async function request(
+    url: string,
+    format: Format,
+    post?: { body: string; timeoutMs: number },
+    followed = 0,
+  ) {
+    const timeout = AbortSignal.timeout(post?.timeoutMs ?? providerTimeoutMs);
     const response = await fetcher(url, {
       redirect: 'manual',
-      ...edgeCache(url),
-      signal: client
-        ? AbortSignal.any([AbortSignal.timeout(providerTimeoutMs), client])
-        : AbortSignal.timeout(providerTimeoutMs),
-      ...(body === undefined ? {} : { method: 'POST', body }),
+      ...(post ? {} : edgeCache(url)),
+      signal: client ? AbortSignal.any([timeout, client]) : timeout,
+      ...(post ? { method: 'POST', body: post.body } : {}),
       headers: {
         Accept: providerAccept(url, format),
-        'Accept-Language': 'en',
+        'Accept-Language': providerLanguage(url),
         'User-Agent': providerUserAgent(url),
-        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(post ? { 'Content-Type': 'application/json' } : {}),
       },
     });
     const redirect = followed < 3 ? zurichDownloadRedirect(url, response) : null;
     if (redirect) {
       discardBody(response.body);
-      return request(redirect, format, body, followed + 1);
+      return request(redirect, format, post, followed + 1);
     }
     return readProvider(response, format, bodyLimit(url));
   }
@@ -187,12 +213,12 @@ export function createApi(fetcher: Fetcher, forecast?: Api['forecast'], client?:
           throw new Error('Forecast cache unavailable');
         }),
       async postJson<T>(url: string, data: unknown): Promise<T> {
-        if (url !== 'https://transport.opendata.ch/v1/fare')
-          throw new Error('Unexpected quote provider');
+        const timeoutMs = postTimeouts.find(([allowed]) => allowed.test(url))?.[1];
+        if (!timeoutMs) throw new Error('Unexpected POST endpoint');
         const body = JSON.stringify(data);
         if (!body || new TextEncoder().encode(body).byteLength > 262_144)
-          throw new Error('Quote request exceeds size limit');
-        return request(url, 'json', body);
+          throw new Error('POST request exceeds size limit');
+        return request(url, 'json', { body, timeoutMs });
       },
     },
   );
