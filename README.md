@@ -165,14 +165,14 @@ Source coverage, terms and availability differ. An empty result is not proof tha
 <details>
 <summary><b>Live sources reached through <code>swiss_query_source</code></b></summary>
 
-| Area            | Sources                                                                                                                                                     |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Places          | `ortsnamen` (gazetteer), `geo-layers` (radon, solar roofs, building zones)                                                                                  |
-| Mobility        | `shared-mobility` (bikes, scooters, cars nearby)                                                                                                            |
-| Local services  | `basel` (accessible toilets, dog areas), `zurich` (toilets)                                                                                                 |
-| Economy         | `snb` (exchange rates, consumer prices, policy rate), `zefix` (active companies by exact legal name or UID), `bfs` (FSO tables)                             |
-| Weather, nature | `meteoswiss` (observations), `met-norway` (forecast), `rivers` (FOEN temperature and flow), `slf` (avalanche bulletin), `gbif`, `sun`                       |
-| Society         | `energy-charts` (spot price), `parliament` (Curia Vista), `votes` (federal results), `openerz` (Zürich waste), `openfoodfacts`, `als-wikipedia`, `coinbase` |
+| Area            | Sources                                                                                                                                                              |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Places          | `geo-admin` (elevation profile), `ortsnamen` (gazetteer), `geo-layers` (radon, solar roofs, building zones)                                                          |
+| Mobility        | `shared-mobility` (bikes, scooters, cars nearby), `zurich-parking` (free spaces)                                                                                     |
+| Local services  | `basel` (accessible toilets, dog areas, car parks, Rhine level), `zurich` (toilets)                                                                                  |
+| Economy         | `snb` (exchange rates, consumer prices, policy rate), `zefix` (active companies by exact legal name or UID), `bfs` (FSO tables)                                      |
+| Weather, nature | `meteoswiss` (observations, pollen), `zurich-lake-weather`, `met-norway` (forecast), `rivers` (FOEN temperature and flow), `slf` (avalanche bulletin), `gbif`, `sun` |
+| Society         | `energy-charts` (spot price), `parliament` (Curia Vista), `votes` (federal results), `openerz` (Zürich waste), `openfoodfacts`, `als-wikipedia`, `coinbase`          |
 
 </details>
 
