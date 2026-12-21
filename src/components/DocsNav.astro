@@ -3,8 +3,9 @@ import NewActions from '@/components/NewActions.astro';
 import { docsText } from '@/i18n/docs';
 import { messages } from '@/i18n/messages';
 import type { Locale } from '@/i18n/locales';
-import { referenceLabel } from '@/i18n/reference';
+import { actionTitle, referenceLabel } from '@/i18n/reference';
 import LanguageSelector from '@/components/LanguageSelector.astro';
+import LucideIcon from '@/icons/LucideIcon.astro';
 import { actionGroups, actionPath, docsPath } from '@/lib/docs';
 import { guideSections, pagePath } from '@/lib/docs-pages';
 
@@ -46,20 +47,21 @@ const here = (path: string) => (path === current ? 'page' : undefined);
       </li>
       {actionGroups.map((group) => (
         <li>
-          <details open>
+          <details open={group.actions.some((a) => actionPath(a.tool, locale) === current)}>
             <summary>
               {referenceLabel(group.label, locale)}
               <span data-action-count>{group.actions.length}</span>
+              <LucideIcon name="chevron-down" />
             </summary>
             <ul class="docs-nav-tools" data-action-list>
               {group.actions.map((a) => (
                 <li>
                   <a
                     href={actionPath(a.tool, locale)}
-                    title={a.tool}
+                    title={actionTitle(a.tool, locale)}
                     aria-current={here(actionPath(a.tool, locale))}
                   >
-                    {a.tool.replace(/^swiss_/, '')}
+                    <span set:html={a.tool.replace(/^swiss_/, '').replaceAll('_', '_<wbr>')} />
                   </a>
                 </li>
               ))}
