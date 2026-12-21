@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { findActions } from '@/mcp/discovery';
-import { call, connect, noUpstream } from '@test/helpers';
+import { call, connect, connectHttp, noUpstream } from '@test/helpers';
 
 // Trimmed real data.bs.ch responses recorded on 2026-12-21 at about 19:20 UTC.
 const rhine = {
@@ -128,6 +128,18 @@ describe('Basel Rhine level', () => {
       "timestamp >= date'2026-12-21T16:00:00.000Z' and minute(timestamp) = 0",
     );
 
+    for (const [path, profile] of [
+      ['openai', 'plugin'],
+      ['claude', 'claude'],
+    ] as const) {
+      const client = await connectHttp(new URL(`https://swiss-mcp.test/mcp/${path}`), {
+        profile,
+        fetcher: provider,
+      });
+      const result = await call(client, 'swiss_basel_rhine_level', { hours: 3 });
+      expect(result.structuredContent).toEqual(res.structuredContent);
+    }
+
     const lite = await connect(provider);
     const gateway = await call(lite, 'swiss_query_source', {
       source: 'basel',
@@ -136,6 +148,21 @@ describe('Basel Rhine level', () => {
     });
     expect(gateway.structuredContent?.data).not.toHaveProperty('hourly');
     expect(gateway.structuredContent?.data).toMatchObject({ latest: { gauge_cm: 549.4 } });
+  });
+
+  it.each([
+    { timestamp: '2026-12-22T01:00:00Z' },
+    { timestamp: null },
+    { abfluss: null, pegelhoehe: null, pegel: null },
+  ])('does not present an unusable observation as current: %j', async (overrides) => {
+    const row = { ...rhine.latest.results[0], ...overrides };
+    const client = await connectHttp(new URL('https://swiss-mcp.test/mcp/openai'), {
+      profile: 'plugin',
+      fetcher: async () => Response.json({ results: [row] }),
+    });
+    const result = await call(client, 'swiss_basel_rhine_level', {});
+    expect(result.isError).toBe(true);
+    expect(result.content[0]?.text).toContain('https://data.bs.ch/explore/dataset/100089/');
   });
 
   it('downgrades an old reading, rejects out-of-range hours and reports provider errors', async () => {

@@ -25,6 +25,7 @@ it('lists only reviewed actions with stable read-only metadata and isolates them
     'swiss_alemannic_wikipedia',
     'swiss_avalanche_bulletin',
     'swiss_basel_dog_areas',
+    'swiss_basel_rhine_level',
     'swiss_basel_toilets',
     'swiss_company_lookup',
     'swiss_departures',
@@ -50,6 +51,7 @@ it('lists only reviewed actions with stable read-only metadata and isolates them
     'swiss_weather_forecast',
     'swiss_weather_now',
     'swiss_weather_stations_nearby',
+    'swiss_zurich_lake_weather',
     'swiss_zurich_toilets',
     'swiss_zurich_waste_calendar',
   ]);

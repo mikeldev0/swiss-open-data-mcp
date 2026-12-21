@@ -159,6 +159,30 @@ describe('Lake Zürich weather', () => {
   it.each([
     ['an HTTP error', () => new Response('down', { status: 502 }), '502'],
     ['an empty result', () => Response.json({ ok: true, result: [] }), 'could not be retrieved'],
+    [
+      'a station with no usable measurements',
+      () =>
+        Response.json({
+          ok: true,
+          result: [
+            {
+              station: 'mythenquai',
+              timestamp: recorded.recorded_at,
+              values: { water_temperature: { value: 7, status: 'invalid' } },
+            },
+          ],
+        }),
+      'No valid measurements',
+    ],
+    [
+      'a future observation',
+      () =>
+        Response.json({
+          ok: true,
+          result: [{ ...recorded.mythenquai.result[0], timestamp: '2026-12-22T00:00:00Z' }],
+        }),
+      'future measurement time',
+    ],
   ])('reports %s instead of answering', async (_, respond, message) => {
     const client = await connect(async () => respond(), 'full');
     const res = await call(client, 'swiss_zurich_lake_weather', { station: 'mythenquai' });
@@ -168,7 +192,7 @@ describe('Lake Zürich weather', () => {
 });
 
 describe('Zürich live actions across profiles', () => {
-  it('reach Lite through the gateway and stay out of the directories', async () => {
+  it('keeps parking on Lite and Full but exposes the two lake stations to directories', async () => {
     const lite = await connect(provider([]));
     const res = await call(lite, 'swiss_query_source', {
       source: 'zurich-parking',
@@ -186,7 +210,13 @@ describe('Zürich live actions across profiles', () => {
       });
       const names = (await client.listTools()).tools.map((t) => t.name);
       expect(names).not.toContain('swiss_zurich_parking');
-      expect(names).not.toContain('swiss_zurich_lake_weather');
+      expect(names).toContain('swiss_zurich_lake_weather');
+      const lake = await call(client, 'swiss_zurich_lake_weather', { station: 'mythenquai' });
+      expect(lake.structuredContent).toMatchObject({
+        source: 'https://data.stadt-zuerich.ch/dataset/sid_wapo_wetterstationen',
+        attribution: expect.stringMatching(/Stadtpolizei Zürich.*CC0.*tecdottir/),
+        data: { observations: [{ station: 'Mythenquai', water_temperature_c: 7.4 }] },
+      });
     }
   });
 

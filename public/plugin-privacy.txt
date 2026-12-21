@@ -25,7 +25,10 @@ federal LINDAS service receives the business name or UID and result
 limit for Zefix and the municipality ID, year and tariff category for
 ElCom. Shared mobility receives coordinates, radius, offset and any
 provider or vehicle filters. Basel-Stadt receives coordinates, radius
-and filters for toilets and dog areas.
+and filters for toilets and dog areas. It receives only a fixed gauge query
+and optional hourly window for Rhine observations at Basel-Rheinhalle.
+For Lake Zürich observations, Tecdottir receives only the selected public
+station IDs (Mythenquai or Tiefenbrunnen), never user locations.
 
 The City of Zürich calendar file is selected by waste type and year;
 the postcode and exact date range are filtered locally. WSL SLF

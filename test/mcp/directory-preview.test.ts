@@ -11,6 +11,7 @@ const shared = [
   'alemannic_wikipedia',
   'avalanche_bulletin',
   'basel_dog_areas',
+  'basel_rhine_level',
   'basel_toilets',
   'company_lookup',
   'departures',
@@ -35,6 +36,7 @@ const shared = [
   'transport_connections',
   'weather_now',
   'weather_stations_nearby',
+  'zurich_lake_weather',
   'zurich_toilets',
   'zurich_waste_calendar',
 ].map((action) => `swiss_${action}`);
@@ -51,6 +53,8 @@ it('limits Muse discovery to the reviewed reads without the Zürich toilet feed 
     shared.filter(
       (name) =>
         ![
+          'swiss_basel_rhine_level',
+          'swiss_zurich_lake_weather',
           'swiss_zurich_toilets',
           'swiss_emsc_seismic_events',
           'swiss_river_stations',

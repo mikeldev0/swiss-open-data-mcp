@@ -29,7 +29,10 @@ window. Only the arguments needed to query each source are sent onward:
 - Swiss Federal Office of Energy shared mobility receives coordinates,
   radius, offset and optional provider or vehicle filters.
 - Basel-Stadt receives coordinates, radius and accessibility filters
-  to locate public toilet facilities.
+  to locate public toilet facilities. Rhine readings use the fixed
+  Rheinhalle gauge; only the optional hourly history window is sent.
+- For Lake Zürich observations, Tecdottir receives only the selected
+  public station IDs (Mythenquai or Tiefenbrunnen), never user locations.
 - Sunrise-Sunset.org receives coordinates, date and timezone.
 - Fedlex receives the federal act number or ELI, and version or language
   filters. ElCom through LINDAS receives the official municipality ID,

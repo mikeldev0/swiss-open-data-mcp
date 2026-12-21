@@ -14,9 +14,10 @@ Measurements are station observations; forecasts are estimates. Timetable
 results are scheduled and reported data, not a booking or a fare quote.
 Avalanche bulletins are regional and trail notices are reports; neither
 is a safety clearance. EMSC seismic events are a published catalogue, not
-an alert service or the Swiss SED catalogue. Gauging-station results come
-from a dated FOEN metadata snapshot, not live measurements or current
-operational status. Legal, company and tariff records are published
+an alert service or the Swiss SED catalogue. FOEN station searches use
+a dated index, not live measurements. The separate Basel-Rheinhalle tool
+returns observations, not flood warnings. Lake Zürich observations are
+often one to two hours behind; they are not forecasts. Legal, company and tariff records are published
 extracts, not certificates, legal advice or a bill.
 Data may be incomplete, delayed or unavailable. Check timestamps and consult
 the original provider for authoritative information and official warnings.

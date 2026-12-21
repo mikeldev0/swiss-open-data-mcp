@@ -133,6 +133,8 @@ const auditedEntries = new Map<string, Entry>([
 // provider behaviour stay out; see docs/directories.md.
 const expandedEntries = new Map<string, Entry>([
   ...auditedEntries,
+  ['swiss_basel_rhine_level', { title: 'Get observed Rhine levels at Basel-Rheinhalle' }],
+  ['swiss_zurich_lake_weather', { title: 'Get station observations on Lake Zürich' }],
   [
     'swiss_basel_dog_areas',
     {

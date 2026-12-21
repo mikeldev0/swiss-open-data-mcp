@@ -1,8 +1,9 @@
 import { z } from 'zod';
-import { DataNotice } from '@/mcp/http';
+import { DataNotice, SourceUnavailableError } from '@/mcp/http';
 import { operation } from '@/mcp/sources/operation';
 
 const api = 'https://tecdottir.metaodi.ch/weather';
+const dataset = 'https://data.stadt-zuerich.ch/dataset/sid_wapo_wetterstationen';
 /** The 10-minute values arrive in batches; the newest was 62 to 95 minutes old on 2026-12-21. */
 const staleAfterMs = 3 * 60 * 60_000;
 
@@ -61,6 +62,8 @@ async function latest(
   const [row] = measurements.parse(await call(`${api}/${station}`)).result;
   if (row?.station !== station) throw new Error('Unexpected station');
   const measured = Date.parse(row.timestamp);
+  if (measured > Date.now())
+    throw new SourceUnavailableError('The provider returned a future measurement time.', dataset);
   const observation: Observation = {
     station: stations[station].name,
     location: stations[station].shore,
@@ -82,7 +85,7 @@ export const zurichLakeWeather = {
         'Latest Lake Zürich water and air temperature, wind and pressure at Mythenquai and Tiefenbrunnen, published one to two hours late.',
       coverage: 'Lake Zürich, City of Zürich shore stations',
       freshness: 'live',
-      citation: 'https://data.stadt-zuerich.ch/dataset/sid_wapo_wetterstationen',
+      citation: dataset,
       attribution:
         'Stadtpolizei Zürich, Wasserschutzpolizei weather stations, via Open Data Zürich (CC0) and the tecdottir API by metaodi. Fields selected and renamed by this server. Pressure is at station level (QFE).',
     },
@@ -97,6 +100,11 @@ export const zurichLakeWeather = {
       const call = (url: string) => callApi<unknown>(url, { sort: 'timestamp_cet desc', limit: 1 });
       const observations = await Promise.all(selected.map((s) => latest(call, s)));
       const data = { observations };
+      if (!observations.some((o) => Object.values(fields).some((field) => field in o)))
+        throw new SourceUnavailableError(
+          'No valid measurements were reported by the selected stations.',
+          dataset,
+        );
       return observations.some((o) => o.stale)
         ? new DataNotice(
             data,
