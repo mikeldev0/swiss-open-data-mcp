@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DataNotice, type Api } from '@/mcp/http';
+import { DataNotice, SourceUnavailableError, type Api, type Params } from '@/mcp/http';
 import { coords } from '@/mcp/schema';
 import { metresBetween, optionalPoint, type Point } from '@/mcp/sources/distance';
 import { operation } from '@/mcp/sources/operation';
@@ -13,11 +13,18 @@ const rhineStaleAfterMs = 60 * minuteMs;
 // The car park guidance system updates every minute.
 const parkingStaleAfterMs = 30 * minuteMs;
 
-interface RhineReading {
-  timestamp: string;
-  abfluss: number | null;
-  pegelhoehe: number | null;
-  pegel: number | null;
+const rhineDataset = 'https://data.bs.ch/explore/dataset/100089/';
+const rhineReading = z.object({
+  timestamp: z.iso.datetime({ offset: true }),
+  abfluss: z.number().nullable(),
+  pegelhoehe: z.number().nullable(),
+  pegel: z.number().nullable(),
+});
+
+const rhineSeries = z.object({ results: z.array(rhineReading) });
+
+async function rhineRows(api: Api, params: Params) {
+  return rhineSeries.parse(await api(records('100089'), params)).results;
 }
 
 interface CarPark {
@@ -32,12 +39,19 @@ interface CarPark {
   geo_point_2d: Point | null;
 }
 
-const reading = (r: RhineReading) => ({
-  time_utc: new Date(r.timestamp).toISOString(),
-  discharge_m3_s: r.abfluss,
-  gauge_cm: r.pegelhoehe === null ? null : Math.round(r.pegelhoehe * 10) / 10,
-  water_level_m_asl: r.pegel,
-});
+function reading({ timestamp, abfluss, pegelhoehe, pegel }: z.infer<typeof rhineReading>) {
+  if (Date.parse(timestamp) > Date.now())
+    throw new SourceUnavailableError(
+      'The provider returned a future measurement time.',
+      rhineDataset,
+    );
+  return {
+    time_utc: new Date(timestamp).toISOString(),
+    discharge_m3_s: abfluss,
+    gauge_cm: pegelhoehe === null ? null : Math.round(pegelhoehe * 10) / 10,
+    water_level_m_asl: pegel,
+  };
+}
 
 const ageOf = (time: string) => Date.now() - Date.parse(time);
 
@@ -45,7 +59,7 @@ const ageOf = (time: string) => Date.now() - Date.parse(time);
 function hourlyReadings(api: Api, hours: number) {
   const hourMs = 60 * minuteMs;
   const since = new Date((Math.floor(Date.now() / hourMs) - hours) * hourMs).toISOString();
-  return api<{ results: RhineReading[] }>(records('100089'), {
+  return rhineRows(api, {
     where: `timestamp >= date'${since}' and minute(timestamp) = 0`,
     order_by: 'timestamp desc',
     limit: hours,
@@ -59,7 +73,7 @@ const rhineLevel = operation(
       'Latest Rhine discharge, gauge and water level at Basel (5-minute BAFU readings), optionally with hourly readings for the last hours.',
     coverage: 'Rhine at Basel, Rheinhalle gauging station (BAFU 2289)',
     freshness: 'live',
-    citation: 'https://data.bs.ch/explore/dataset/100089/',
+    citation: rhineDataset,
     attribution:
       'Bundesamt für Umwelt BAFU, Hydrologische Daten und Vorhersagen, via Open Data Basel-Stadt (CC0 1.0). Fields renamed; gauge_cm is the water level above 240 m a.s.l.',
   },
@@ -74,20 +88,31 @@ const rhineLevel = operation(
   },
   async (api, { hours }) => {
     const [latest, history] = await Promise.all([
-      api<{ results: RhineReading[] }>(records('100089'), {
+      rhineRows(api, {
         order_by: 'timestamp desc',
         limit: 1,
       }),
       hours === undefined ? undefined : hourlyReadings(api, hours),
     ]);
-    const [last] = latest.results;
-    if (!last) throw new Error('No Rhine reading published for Basel');
+    const [last] = latest;
+    if (last === undefined)
+      throw new SourceUnavailableError('No Rhine reading is available.', rhineDataset);
+    const measured = reading(last);
+    if (
+      measured.discharge_m3_s === null &&
+      measured.gauge_cm === null &&
+      measured.water_level_m_asl === null
+    )
+      throw new SourceUnavailableError(
+        'No Rhine measurements are available in the latest reading.',
+        rhineDataset,
+      );
     const data = {
       station: 'Rhein - Basel, Rheinhalle',
-      latest: reading(last),
-      ...(history && { hourly: history.results.map(reading) }),
+      latest: measured,
+      ...(history && { hourly: history.map(reading) }),
     };
-    const ageMs = ageOf(last.timestamp);
+    const ageMs = ageOf(measured.time_utc);
     if (ageMs <= rhineStaleAfterMs) return data;
     return new DataNotice(
       data,

@@ -6,9 +6,9 @@ published.
 
 | Profile     | Endpoint             | Tools | Notes                                                             |
 | ----------- | -------------------- | ----: | ----------------------------------------------------------------- |
-| Claude      | `/mcp/claude`        |    30 | Includes `swiss_zurich_toilets` with its labelled stale fallback. |
-| OpenAI      | `/mcp/openai`        |    29 | Same set without Zürich toilets; package version 2.1.0.           |
-| Preview     | preview Worker only  |    30 | Claude set without MET forecast, plus spot price. Not a listing.  |
+| Claude      | `/mcp/claude`        |    32 | Includes `swiss_zurich_toilets` with its labelled stale fallback. |
+| OpenAI      | `/mcp/openai`        |    31 | Same set without Zürich toilets; package version 2.2.0.           |
+| Preview     | preview Worker only  |    32 | Claude set without MET forecast, plus spot price. Not a listing.  |
 | Muse review | isolated Worker only |    25 | Off by default; see below.                                        |
 
 No directory profile exposes feedback, telemetry, a generic gateway or a
@@ -16,6 +16,17 @@ write. New Full tools do not enter a directory profile by default.
 
 ## Source notes for the latest additions
 
+- **Rhine at Basel** (`swiss_basel_rhine_level`) uses Basel-Stadt's
+  [CC0 dataset 100089](https://data.bs.ch/explore/dataset/100089/):
+  FOEN readings at Basel-Rheinhalle, not flood forecasts. The tool links
+  the dataset, reports measurement times, and flags readings older than
+  an hour. It does not expose a generic hydrology query.
+- **Lake Zürich weather** (`swiss_zurich_lake_weather`) reads Mythenquai
+  and Tiefenbrunnen. The [city's CC0 dataset](https://data.stadt-zuerich.ch/dataset/sid_wapo_wetterstationen)
+  names [Tecdottir](https://tecdottir.metaodi.ch/swagger) as its JSON
+  interface. Only the fixed public station path and a one-row query are
+  sent. These are water police observations, not forecasts; report
+  the measurement time, not the request time.
 - **Station boards** (`swiss_station_events`) accept only an exact published
   Swiss passenger-stop ID and `arrival` or `departure`. The ID is checked
   against the Federal Office of Transport stop layer before the timetable
@@ -74,7 +85,8 @@ update `retrieved` only after that check.
 2. Exercise every exposed read-only tool with a realistic example. Check
    source attribution, freshness and error behaviour in the native client.
 3. Update the privacy notice, terms, manifest, review cases and listing
-   copy in the same change as the tool set.
+   copy in the same change as the tool set. The OpenAI manifest includes
+   [five positive and three negative review cases](https://developers.openai.com/plugins/deploy/submission).
 4. Notify Anthropic of material Claude changes and submit the new OpenAI
    package version for review. Submitted, in review and published are
    different states; verify each listing separately.

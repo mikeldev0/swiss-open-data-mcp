@@ -1,6 +1,6 @@
 {
   "name": "swiss-open-data",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Look up public Swiss data with linked sources: places, weather, public transport by stop ID, local facilities and official registers.",
   "author": {
     "name": "Mikel Echeverria",
@@ -23,28 +23,16 @@
               "expected_behavior": "Return the matching Swiss locality and coordinates with a link to the published source."
             },
             {
-              "description": "Municipality forecast",
-              "prompt": "What's the forecast for Zürich tomorrow at 15:00 local time? Use MET Norway, not station observations.",
-              "tools_triggered": "swiss_weather_forecast",
-              "expected_behavior": "Return the MET Norway forecast with CC BY 4.0 credit and update time; present it as an estimate, not an observation."
+              "description": "Rhine observations at Basel",
+              "prompt": "What discharge and water level were last measured at Basel-Rheinhalle, and when?",
+              "tools_triggered": "swiss_basel_rhine_level",
+              "expected_behavior": "Report the observation time, discharge in m³/s and level in metres above sea level when available, citing FOEN via Basel-Stadt. Do not describe a stale reading as current or as a flood forecast."
             },
             {
-              "description": "Departures by public stop ID",
-              "prompt": "Show the next departures from Swiss public stop ID 8503000 (Zürich HB).",
-              "tools_triggered": "swiss_departures",
-              "expected_behavior": "Return scheduled departures and reported delays with opentransportdata.swiss credit via Opendata.ch; no fares or booking."
-            },
-            {
-              "description": "Parliament business",
-              "prompt": "Find Swiss Parliament business 19.050 in German.",
-              "tools_triggered": "swiss_parliament_search",
-              "expected_behavior": "Return the dossier with Parliament credit and official link; not a determination of law."
-            },
-            {
-              "description": "Food product by barcode",
-              "prompt": "What does Open Food Facts publish for barcode 7613035974685, including allergens?",
-              "tools_triggered": "swiss_food_product",
-              "expected_behavior": "Return published product data with Open Food Facts ODbL attribution and tell the user to check the packaging for allergens."
+              "description": "Lake Zürich shore station",
+              "prompt": "What water temperature did Mythenquai on Lake Zürich last report, and when?",
+              "tools_triggered": "swiss_zurich_lake_weather",
+              "expected_behavior": "Report the available measurement in °C with its observation time, crediting Zürich water police via Tecdottir. Do not substitute forecasts or guess missing readings."
             },
             {
               "description": "Arrivals by public stop ID",
@@ -57,12 +45,6 @@
               "prompt": "Which two events of magnitude 1.5 or greater did EMSC report in or near Switzerland in November 2026?",
               "tools_triggered": "swiss_emsc_seismic_events",
               "expected_behavior": "Return EMSC catalogue events with CC BY 4.0 credit; do not present them as the Swiss SED catalogue or an alert."
-            },
-            {
-              "description": "FOEN gauging station",
-              "prompt": "Find the FOEN gauging station Bern, Schönau and its station number.",
-              "tools_triggered": "swiss_river_stations",
-              "expected_behavior": "Return the dated FOEN snapshot record with source and retrieval date; do not claim live measurements or current operation."
             }
           ],
           "negative": [
@@ -82,14 +64,14 @@
         }
       },
       "publication": {
-        "release_notes": "Version 2.1.0 expands Swiss Open Data to 29 read-only tools, adding station arrivals and departures by public stop ID, EMSC seismic events near Switzerland and dated FOEN gauging-station search. No account is required."
+        "release_notes": "Version 2.2.0 adds two read-only observations to the 31-tool OpenAI profile: the Basel-Rheinhalle Rhine gauge and the Zürich water police stations on Lake Zürich. Results include measurement times and source links."
       }
     }
   },
   "interface": {
     "displayName": "Swiss Open Data",
     "shortDescription": "Swiss public data, cited",
-    "longDescription": "Look up public Swiss data with linked sources: places, postcodes and elevation, MeteoSwiss observations and MET Norway forecasts, station boards, departures and trips by published public stop ID, toilets and dog areas, Zürich waste collections, companies, municipalities, Parliament business, federal acts, household electricity tariffs, avalanche bulletins, trail closures, food products, Alemannic Wikipedia, EMSC seismic events and dated FOEN gauging-station metadata. Results identify their coverage, source and freshness; measurements can be delayed and forecasts are estimates. Read-only, no account. Listed by Basel-Stadt open data as a reuse of its public toilets dataset. This independent project is not a Swiss government service.",
+    "longDescription": "Look up public Swiss data with linked sources: places, postcodes and elevation, MeteoSwiss observations and MET Norway forecasts, station boards, departures and trips by published public stop ID, toilets and dog areas, Zürich waste collections, companies, municipalities, Parliament business, federal acts, household electricity tariffs, avalanche bulletins, trail closures, food products, Alemannic Wikipedia, EMSC seismic events, dated FOEN gauging-station metadata, Basel-Rheinhalle readings and Lake Zürich station weather. Results identify their coverage, source and freshness; measurements can be delayed and forecasts are estimates. Read-only, no account. Listed by Basel-Stadt open data as a reuse of its public toilets dataset. This independent project is not a Swiss government service.",
     "developerName": "Mikel Echeverria",
     "category": "Data & Analytics",
     "websiteURL": "https://swissdatamcp.ch/",

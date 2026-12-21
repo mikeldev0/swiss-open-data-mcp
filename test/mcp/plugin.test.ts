@@ -15,9 +15,9 @@ it('only exposes the reviewed read-only tools, even with a tracer configured', a
   const fetcher = vi.fn(async () => new Response(recorded.swiss_weather_now.body));
   const client = await connectHttp(new URL(remote.url), { profile: 'plugin', fetcher, tracer });
   const { tools } = await client.listTools();
-  expect(cases.positive).toHaveLength(8);
+  expect(cases.positive).toHaveLength(5);
   expect(cases.negative).toHaveLength(3);
-  expect(tools).toHaveLength(29);
+  expect(tools).toHaveLength(31);
   expect(tools.map((tool) => tool.name)).toEqual(
     expect.arrayContaining(cases.positive.map((c) => c.tools_triggered)),
   );
