@@ -87,6 +87,8 @@ const actionAliases: Readonly<Record<string, string>> = {
     'forecast|will it rain|weather tomorrow|previsión|va a llover|lloverá|temperatura hará|fera-t-il|wird es regnen|meteo domani',
   swiss_weather_now:
     'weather|temperature now|how warm|wie warm|il fait combien|quanto fa caldo|qué temperatura|qué tiempo hace',
+  swiss_pollen:
+    'pollen|hay fever|pollenflug|heuschnupfen|pollens|rhume des foins|pollini|febbre da fieno|polen|alergia al polen',
   swiss_river_stations: 'gauging station|gauging stations|river station|river stations',
   swiss_river_latest:
     'how warm is the aare|aare temperature|wie warm ist die aare|temperatura del río|water temperature|river temperature|river flow|river level|abfluss|pegel|wassertemperatur|débit rivière|niveau rivière|portata fiume|livello fiume|caudal río|caudal del río|nivel río|nivel del río',
