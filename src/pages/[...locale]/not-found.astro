@@ -1,0 +1,19 @@
+---
+import type { GetStaticPaths } from 'astro';
+import NotFound from '@/components/NotFound.astro';
+import { defaultLocale, locales, type Locale } from '@/i18n/locales';
+
+// English is /404 itself.
+export const getStaticPaths = (() =>
+  locales
+    .filter((locale) => locale !== defaultLocale)
+    .map((locale) => ({ params: { locale }, props: { locale } }))) satisfies GetStaticPaths;
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<NotFound locale={locale} />
