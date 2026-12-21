@@ -19,10 +19,27 @@ const { text, locale } = Astro.props;
 const guide = docsPath('install', locale);
 const endpoint = new URL(endpointPath.lite, Astro.site).href;
 const manual = manualConfig(Astro.site!);
-const claudeChat = { id: 'claude-chat', name: text.claudeChat } as const;
+// Chat apps set up on their own pages, so the panel links there instead of showing a prompt.
+const linked = [
+  {
+    id: 'claude-chat',
+    name: text.claudeChat,
+    logo: '/agents/claude.svg',
+    label: text.connectClaude,
+    href: claudeListing,
+  },
+  {
+    id: 'chatgpt',
+    name: 'ChatGPT',
+    // OpenAI's mark, as Codex uses.
+    logo: '/agents/codex.svg',
+    label: text.setupChatgpt,
+    href: `${guide}#chatgpt`,
+  },
+] as const;
 const groups: [string, Pick<Agent, 'id' | 'name' | 'logo'>[]][] = [
   [text.groupCode, agents.filter((a) => !isChatApp(a))],
-  [text.groupChat, [claudeChat, ...agents.filter(isChatApp)]],
+  [text.groupChat, [...linked, ...agents.filter(isChatApp)]],
 ];
 const options = groups.flatMap(([, list]) => list);
 // Radios switch prompts and the directory link without JavaScript.
@@ -40,11 +57,7 @@ const switching = options
       <summary>
         {options.map((agent) => (
           <span class="current" data-agent={agent.id}>
-            {agent.logo ? (
-              <img src={agent.logo} alt="" width="20" height="20" />
-            ) : (
-              <LucideIcon name="brain" class="agent-mark" />
-            )}
+            <img src={agent.logo} alt="" width="20" height="20" />
             {agent.name}
           </span>
         ))}
@@ -69,11 +82,7 @@ const switching = options
                       value={agent.id}
                       checked={agent === agents[0]}
                     />
-                    {agent.logo ? (
-                      <img src={agent.logo} alt="" width="20" height="20" loading="lazy" />
-                    ) : (
-                      <LucideIcon name="brain" class="agent-mark" />
-                    )}
+                    <img src={agent.logo} alt="" width="20" height="20" loading="lazy" />
                     <span>{agent.name}</span>
                   </label>
                 ))}
@@ -83,10 +92,12 @@ const switching = options
       </div>
     </details>
   </fieldset>
-  <a class="prompt claude-link" data-agent={claudeChat.id} href={claudeListing}>
-    {text.connectClaude}
-    <LucideIcon name="arrow-up-right" />
-  </a>
+  {linked.map(({ id, label, href }) => (
+    <a class="prompt app-link" data-agent={id} href={href}>
+      {label}
+      <LucideIcon name="arrow-up-right" />
+    </a>
+  ))}
   {agents.map((agent) => (
     <InstallItem agent={agent} text={text} />
   ))}
@@ -108,7 +119,7 @@ const switching = options
       <textarea
         id="http-prompt"
         readonly
-        rows="12"
+        rows="9"
         spellcheck="false"
         lang="en"
         aria-label={text.httpPromptLabel}
@@ -137,14 +148,14 @@ const switching = options
     <label for="endpoint">{text.urlLabel}</label>
     <div class="copyrow">
       <input id="endpoint" readonly value={endpoint} spellcheck="false" />
-      <CopyButton target="endpoint" label={text.copy} copiedMessage={text.copiedMsg} text={text} />
+      <CopyButton target="endpoint" label={text.copy} copiedMessage={text.copied} text={text} />
     </div>
     <div class="code">
       <pre id="manual-json">{manual}</pre>
       <CopyButton
         target="manual-json"
         label={text.copy}
-        copiedMessage={text.copiedMsg}
+        copiedMessage={text.copied}
         text={text}
         iconOnly
       />
@@ -153,7 +164,7 @@ const switching = options
 </div>
 
 <style>
-  .claude-link {
+  .app-link {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -163,7 +174,7 @@ const switching = options
   }
 
   @supports not selector(:has(*)) {
-    .claude-link {
+    .app-link {
       display: none;
     }
   }

@@ -49,6 +49,8 @@ describe.each(locales)('installer compatibility (%s)', (locale) => {
     expect(chatGroup).toContain('id="agent-claude-chat"');
     expect(chatGroup).toContain(text.claudeChat);
     expect(chatGroup).toContain('src="/agents/meta-muse.png"');
+    expect(chatGroup).toContain('id="agent-chatgpt"');
+    expect(html).toContain(text.setupChatgpt);
     for (const agent of agents) {
       const prompt = html
         .split('data-agent="')

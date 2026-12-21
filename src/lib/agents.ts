@@ -9,7 +9,7 @@ export interface Agent {
   id: Lowercase<string>;
   name: string;
   /** Publisher’s mark, served locally as a client identifier. */
-  logo?: string;
+  logo: string;
   /** The client's official MCP documentation. */
   docs: `https://${string}`;
   /** Whether this repo tested setup in a real client, not every tool or account. */
