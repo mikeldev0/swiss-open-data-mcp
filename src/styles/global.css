@@ -1136,8 +1136,26 @@ h1 span::selection {
   .actions li {
     grid-template-columns: 1fr;
   }
-  /* Keep Docs and language links available if the menu script never loads. */
-  .top-menu:not([data-collapsible]) > :is(a:not(.docs-link), .theme) {
+  /* Without the menu script, wrap the full navigation instead of hiding links behind the
+     unavailable button. */
+  .top:has(.top-menu:not([data-collapsible])) .wrap {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding-block: 10px;
+  }
+  .top:has(.top-menu:not([data-collapsible])) nav {
+    max-width: 100%;
+    margin-left: auto;
+  }
+  .top-menu:not([data-collapsible]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px 14px;
+    max-width: 100%;
+  }
+  .top-menu:not([data-collapsible]) .theme {
     display: none;
   }
   .menu-pending .top-menu,
