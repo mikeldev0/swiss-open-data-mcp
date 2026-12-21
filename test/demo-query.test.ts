@@ -7,6 +7,7 @@ const envelope = (data: unknown) =>
 const callback = (data: unknown) => vi.fn<typeof fetch>(async () => envelope(data));
 const from = { departure: '2026-12-10T23:46:00+0100', platform: '43/44', delay: 0 };
 const to = { arrival: '2026-12-11T00:08:00+01:00' };
+const point = (distance_m: number, elevation_m: number) => ({ distance_m, elevation_m });
 const connection = { from, to, products: ['S 12'] };
 
 describe('homepage demo queries', () => {
@@ -108,6 +109,42 @@ describe('homepage demo queries', () => {
     expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body)).params).toEqual({
       name: 'swiss_exchange_rates',
       arguments: { currency: 'EUR', months: 1 },
+    });
+  });
+
+  it('reads free spaces, keeping an unknown size unknown', async () => {
+    const data = { car_parks: [{ name: 'Post Basel', free: 77, total: null }] };
+    expect(await queryDemo('parking', callback(data))).toEqual({
+      kind: 'parking',
+      rows: [{ name: 'Post Basel', free: 77, total: null }],
+    });
+  });
+
+  it('reads vote shares and outcomes', async () => {
+    const proposal = { id: 6700, accepted: true, national: { yes_percent: 68.7 } };
+    const data = { proposals: [proposal] };
+    expect(await queryDemo('votes', callback(data))).toEqual({
+      kind: 'votes',
+      rows: [{ id: 6700, yes: 68.7, accepted: true }],
+    });
+    const impossible = { proposals: [{ ...proposal, national: { yes_percent: 168 } }] };
+    await expect(queryDemo('votes', callback(impossible))).rejects.toThrow('Invalid demo response');
+  });
+
+  it('needs at least two points to draw a profile', async () => {
+    const data = { distance_m: 100, ascent_m: 50, descent_m: 0, points: [point(0, 1000)] };
+    await expect(queryDemo('hike', callback(data))).rejects.toThrow('Invalid demo response');
+    data.points.push(point(100, 1050));
+    expect(await queryDemo('hike', callback(data))).toMatchObject({
+      rows: [
+        {
+          ascent: 50,
+          points: [
+            [0, 1000],
+            [100, 1050],
+          ],
+        },
+      ],
     });
   });
 

@@ -7,15 +7,18 @@ interface Props {
   call: {
     question: string;
     tool: string;
-    input: Record<string, string | number>;
+    input: Readonly<Record<string, unknown>>;
     source: string;
     coverage: string;
     freshness: Freshness;
+    recordedAt: string;
   };
   text: Messages;
+  locale: string;
 }
 
-const { call, text } = Astro.props;
+const { call, text, locale } = Astro.props;
+const recorded = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
 ---
 
 <article class="turn">
@@ -25,7 +28,7 @@ const { call, text } = Astro.props;
       <code>{call.tool}</code>
       <LucideIcon name="chevron-down" />
     </summary>
-    <pre class="params" lang="en">{JSON.stringify(call.input, null, 2)}</pre>
+    <pre class="params" lang="en" tabindex="0">{JSON.stringify(call.input, null, 2)}</pre>
   </details>
   <div class="answer">
     <slot />
@@ -39,7 +42,7 @@ const { call, text } = Astro.props;
     </span>
     <a href={call.source}>{new URL(call.source).host}</a>
     <span>{call.coverage}</span>
-    <span data-demo-stamp>{text.demoRecordedDate}</span>
+    <span data-demo-stamp>{recorded.format(new Date(call.recordedAt))}</span>
   </p>
   <span class="demo-status" role="status" aria-atomic="true"></span>
 </article>

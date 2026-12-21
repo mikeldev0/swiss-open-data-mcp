@@ -1,24 +1,48 @@
 // Copy buttons: progressive enhancement, hidden until this runs.
 
+function relabel(label: Element | null, text: string): void {
+  if (!label || label.textContent.trim() === text) return;
+  label.textContent = text;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  label.animate(
+    { opacity: [0, 1], filter: ['blur(3px)', 'none'] },
+    { duration: 250, easing: 'ease-out' },
+  );
+}
+
+/** Where there is room beside the button, the next step is visible too. */
+function showHint(head: Element, message: string): void {
+  const hint = head.querySelector('[data-copy-hint]');
+  if (!hint) return;
+  hint.textContent = message;
+  head.setAttribute('data-hint', '');
+}
+
 /** Shows the outcome on the button and announces it to screen readers. */
 function report(button: HTMLButtonElement, feedback: HTMLElement | null, copied: boolean): void {
   const { dataset } = button;
   const label = button.querySelector('[data-copy-label]');
-  if (label) label.textContent = (copied ? dataset['copied'] : dataset['selected']) ?? '';
+  const head = button.closest('.prompt-head');
+  // The button keeps its size while the shorter outcome is shown.
+  button.style.minWidth ||= `${button.offsetWidth}px`;
+  const outcome = copied
+    ? { label: dataset['copied'], message: dataset['copiedMsg'] }
+    : { label: dataset['selected'], message: dataset['selectedMsg'] };
+  relabel(label, outcome.label ?? '');
   button.toggleAttribute('data-copy-success', copied);
   // Back to the resting label and icon, so the next copy shows its feedback again.
   clearTimeout(Number(dataset['reset']));
   dataset['reset'] = String(
     setTimeout(() => {
-      if (label) label.textContent = dataset['label'] ?? '';
+      relabel(label, dataset['label'] ?? '');
       button.removeAttribute('data-copy-success');
-    }, 2000),
+      button.style.minWidth = '';
+      head?.removeAttribute('data-hint');
+    }, 3000),
   );
-  const message = (copied ? dataset['copiedMsg'] : dataset['selectedMsg']) ?? '';
+  const message = outcome.message ?? '';
   if (feedback) feedback.textContent = message;
-  // Where the page has a hint beside the button, the next step stays readable there.
-  const hint = button.parentElement?.querySelector('[data-copy-hint]');
-  if (hint) hint.textContent = message;
+  if (head) showHint(head, message);
 }
 
 type CopyField = HTMLInputElement | HTMLTextAreaElement;

@@ -25,8 +25,10 @@ const { target, label, copiedMessage, text, iconOnly = false } = Astro.props;
   data-selected={text.selected}
   data-selected-msg={text.selectedMsg}
 >
-  <LucideIcon name="copy" />
-  <LucideIcon name="check" />
+  <span class="copy-mark">
+    <LucideIcon name="copy" />
+    <LucideIcon name="check" />
+  </span>
   <span data-copy-label class:list={{ tip: iconOnly }}>
     {label}
   </span>

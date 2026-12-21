@@ -1,0 +1,89 @@
+---
+import {
+  kilometres,
+  metres,
+  plotProfile,
+  profileArea,
+  profileFacts,
+  profileLine,
+  profileReading,
+  type Profile,
+} from '@/lib/demo-visual';
+import type { demoLabels } from '@/lib/demo';
+
+interface Props {
+  profile: Profile;
+  labels: ReturnType<typeof demoLabels>;
+  locale: string;
+  note: string;
+}
+
+const { profile, labels, locale, note } = Astro.props;
+const plot = plotProfile(profile);
+const line = profileLine(plot);
+const reading = profileReading(profile, 0, locale);
+const { ends, rows } = profileFacts(profile, labels, locale);
+---
+
+<figure class="profile" data-profile={JSON.stringify(profile)}>
+  <div class="plot">
+    <div data-elevations aria-hidden="true">
+      {plot.elevations.map(({ value, at }) => (
+        <span style={`top:${at}%`}>{metres(value, locale)}</span>
+      ))}
+    </div>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="profile-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="5%" stop-opacity="0.45"></stop>
+          <stop offset="95%" stop-opacity="0.04"></stop>
+        </linearGradient>
+      </defs>
+      <path data-area d={profileArea(line)}></path>
+      <path data-line d={line}></path>
+    </svg>
+    <div class="cursor" hidden aria-hidden="true">
+      <span class="dot"></span>
+      <dl>
+        {[labels.elevation, labels.distance, labels.slope].map((name, i) => (
+          <div>
+            <dt>{name}</dt>
+            <dd>{reading[i]}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    <input
+      type="range"
+      min="0"
+      max={profile.points.length - 1}
+      value="0"
+      aria-label={labels.elevation}
+      hidden
+    />
+    <div data-distances aria-hidden="true">
+      {plot.distances.map(({ value, at }) => (
+        <span style={`left:${at}%`}>{kilometres(value, locale)}</span>
+      ))}
+    </div>
+  </div>
+  <figcaption>
+    <span>
+      Grindelwald <b data-start>{ends[0]}</b>
+    </span>
+    <span>
+      Kleine Scheidegg <b data-end>{ends[1]}</b>
+    </span>
+  </figcaption>
+</figure>
+<table>
+  <tbody>
+    {rows.map(([name, value]) => (
+      <tr>
+        <th scope="row">{name}</th>
+        <td>{value}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+<p class="demo-note">{note}</p>

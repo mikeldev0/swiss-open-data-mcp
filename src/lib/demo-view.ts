@@ -1,9 +1,11 @@
 import type { demoLabels } from '@/lib/demo';
 import { DemoRateLimitError, queryDemo, type DemoKey, type DemoResult } from '@/lib/demo-query';
+import { parkingBars, profileFacts, voteBars, type Bar } from '@/lib/demo-visual';
 import { demoPresentation } from '@/lib/motion';
+import { drawProfile, readProfile } from '@/lib/profile-chart';
 
 type Labels = ReturnType<typeof demoLabels>;
-const keys: DemoKey[] = ['commute', 'waste', 'money'];
+const keys: DemoKey[] = ['commute', 'parking', 'hike', 'waste', 'votes', 'money'];
 
 function formatted(value: Date, locale: string, options: Intl.DateTimeFormatOptions): string {
   return new Intl.DateTimeFormat(locale, { timeZone: 'Europe/Zurich', ...options }).format(value);
@@ -17,6 +19,22 @@ function row(values: string[], label = false): HTMLTableRowElement {
     cell.textContent = value;
     tr.appendChild(cell);
   }
+  return tr;
+}
+
+function barRow({ label, percent, value, tone }: Bar): HTMLTableRowElement {
+  const tr = row([label, ''], true);
+  const bar = document.createElement('span');
+  bar.className = 'bar';
+  bar.dataset['tone'] = tone;
+  bar.setAttribute('aria-hidden', 'true');
+  bar.hidden = percent === null;
+  const fill = document.createElement('span');
+  fill.style.width = `${percent ?? 0}%`;
+  bar.appendChild(fill);
+  const text = document.createElement('span');
+  text.textContent = value;
+  for (const part of [bar, text]) tr.cells[1]?.appendChild(part);
   return tr;
 }
 
@@ -34,6 +52,10 @@ function tableRows(result: DemoResult, locale: string, labels: Labels): HTMLTabl
       return tr;
     });
   }
+  if (result.kind === 'parking') return parkingBars(result.rows, labels).map(barRow);
+  if (result.kind === 'votes') return voteBars(result.rows, labels, locale).map(barRow);
+  if (result.kind === 'hike')
+    return profileFacts(result.rows[0]!, labels, locale).rows.map((pair) => row([...pair], true));
   if (result.kind === 'waste') {
     const words = new Map([
       ['waste', labels.bags],
@@ -80,6 +102,13 @@ function showResult(turn: HTMLElement, result: DemoResult, labels: Labels, local
   const rows = tableRows(result, locale, labels);
   const empty = turn.querySelector<HTMLElement>('[data-empty]')!;
   body.replaceChildren(...rows);
+  if (result.kind === 'hike') {
+    const [profile] = result.rows;
+    const { ends } = profileFacts(profile, labels, locale);
+    drawProfile(turn.querySelector('.profile')!, profile, locale);
+    for (const [i, end] of ['start', 'end'].entries())
+      turn.querySelector(`[data-${end}]`)!.textContent = ends[i] ?? '';
+  }
   empty.hidden = rows.length > 0;
   turn.querySelector('table')!.hidden = rows.length === 0;
   const stamp = turn.querySelector<HTMLElement>('[data-demo-stamp]')!;
@@ -97,11 +126,12 @@ function showResult(turn: HTMLElement, result: DemoResult, labels: Labels, local
   return rows.length ? stamp.textContent : labels.empty;
 }
 
-/** HTML keeps the three dated examples if JavaScript is unavailable. Requests are click-only. */
+/** HTML keeps the dated examples if JavaScript is unavailable. Requests are click-only. */
 export function enableDemo(chat: HTMLElement): void {
   const turns = [...chat.querySelectorAll<HTMLElement>('.turn')];
   const topics = [...chat.querySelectorAll<HTMLButtonElement>('[data-turn]')];
   const controls = chat.querySelector<HTMLElement>('.prompts')!;
+  const strip = controls.querySelector<HTMLElement>('.topics')!;
   const run = controls.querySelector<HTMLButtonElement>('[data-demo-run]')!;
   const notice = controls.querySelector<HTMLElement>('[role="status"]')!;
   const labels: Labels = JSON.parse(chat.dataset['labels']!);
@@ -114,6 +144,9 @@ export function enableDemo(chat: HTMLElement): void {
   function setState(next: State) {
     state = next;
     notice.textContent = next === 'idle' ? '' : labels[next];
+    // The button itself shows that it is loading; the notice only announces it.
+    notice.classList.toggle('sr', next === 'loading');
+    run.toggleAttribute('data-loading', next === 'loading');
     if (next !== 'idle') run.setAttribute('aria-disabled', 'true');
     else run.removeAttribute('aria-disabled');
   }
@@ -123,7 +156,6 @@ export function enableDemo(chat: HTMLElement): void {
     const active = topics[selected]!;
     controls.style.setProperty('--topic-x', `${active.offsetLeft}px`);
     controls.style.setProperty('--topic-w', `${active.offsetWidth}px`);
-    // Below the topic itself: on narrow phones the run button wraps to a second row.
     controls.style.setProperty('--topic-y', `${active.offsetTop + active.offsetHeight}px`);
   }
   /** A new layout moves the line at once; only choosing a topic glides. */
@@ -132,6 +164,7 @@ export function enableDemo(chat: HTMLElement): void {
     placeIndicator();
     void controls.offsetWidth;
     controls.dataset['indicator'] = '';
+    hintMore();
   }
   function select(index: number) {
     selected = index;
@@ -139,6 +172,14 @@ export function enableDemo(chat: HTMLElement): void {
     for (const [i, button] of topics.entries())
       button.setAttribute('aria-pressed', String(i === index));
     placeIndicator();
+    // Bring a topic that is partly out of the strip into view, without moving the page.
+    const { offsetLeft, offsetWidth } = topics[index]!;
+    strip.scrollTo({ left: offsetLeft - (strip.clientWidth - offsetWidth) / 2 });
+  }
+  /** On phones the topics scroll sideways; the fade says there are more to the right. */
+  function hintMore() {
+    const rest = strip.scrollWidth - strip.clientWidth - strip.scrollLeft;
+    strip.toggleAttribute('data-more', rest > 1);
   }
   async function check() {
     if (state !== 'idle') return;
@@ -187,8 +228,10 @@ export function enableDemo(chat: HTMLElement): void {
       else presentation.replay(turns[i]!);
     });
   }
+  for (const figure of chat.querySelectorAll<HTMLElement>('.profile')) readProfile(figure, locale);
   run.addEventListener('click', () => void check());
   controls.hidden = false;
+  strip.addEventListener('scroll', hintMore, { passive: true });
   select(0);
   // A late font resizes the topics, not the full-width row, so watch both.
   const layout = new ResizeObserver(followLayout);

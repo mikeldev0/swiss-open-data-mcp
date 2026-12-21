@@ -1,8 +1,8 @@
 import { invalid, object, readExample } from '@/lib/mcp-example';
 export { DemoRateLimitError } from '@/lib/mcp-example';
-import { commute, money, waste } from '@/lib/demo';
+import { commute, hike, money, parking, votes, waste } from '@/lib/demo';
 
-const demos = { commute, waste, money };
+const demos = { commute, parking, hike, waste, votes, money };
 export type DemoKey = keyof typeof demos;
 
 export type DemoResult = ReturnType<typeof project>;
@@ -72,14 +72,63 @@ function moneyRow(value: unknown) {
   return { month, chf: String(chf), per: `EUR ${per}` };
 }
 
-function project(key: DemoKey, data: unknown[]) {
+function amount(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) invalid();
+  return value;
+}
+
+function parkingRow(value: unknown) {
+  const { name, free, total } = object(value);
+  // A car park can report its free spaces without its size, or neither.
+  return {
+    name: label(name),
+    free: free == null ? null : amount(free),
+    total: total == null ? null : amount(total),
+  };
+}
+
+function profile(value: unknown) {
+  const { distance_m, ascent_m, descent_m, points } = object(value);
+  if (!Array.isArray(points) || points.length < 2 || points.length > 50) invalid();
+  return {
+    distance: amount(distance_m),
+    ascent: amount(ascent_m),
+    descent: amount(descent_m),
+    points: points.map((point): [number, number] => {
+      const { distance_m: along, elevation_m } = object(point);
+      return [amount(along), amount(elevation_m)];
+    }),
+  };
+}
+
+function voteRow(value: unknown) {
+  const { id, accepted, national } = object(value);
+  const { yes_percent } = object(national);
+  if (typeof accepted !== 'boolean') invalid();
+  const yes = amount(yes_percent);
+  if (yes > 100) invalid();
+  return { id: amount(id), yes, accepted };
+}
+
+function list(value: unknown): unknown[] {
+  if (!Array.isArray(value)) invalid();
+  return value;
+}
+
+function project(key: DemoKey, data: unknown) {
   switch (key) {
+    case 'parking':
+      return { kind: key, rows: list(object(data).car_parks).map(parkingRow) } as const;
+    case 'hike':
+      return { kind: key, rows: [profile(data)] } as const;
+    case 'votes':
+      return { kind: key, rows: list(object(data).proposals).map(voteRow) } as const;
     case 'commute':
-      return { kind: key, rows: data.map(commuteRow).slice(0, commute.rows.length) } as const;
+      return { kind: key, rows: list(data).map(commuteRow).slice(0, commute.rows.length) } as const;
     case 'waste':
-      return { kind: key, rows: wasteRows(data) } as const;
+      return { kind: key, rows: wasteRows(list(data)) } as const;
     case 'money':
-      return { kind: key, rows: data.map(moneyRow).slice(-1) } as const;
+      return { kind: key, rows: list(data).map(moneyRow).slice(-1) } as const;
   }
 }
 
@@ -90,6 +139,5 @@ export async function queryDemo(key: DemoKey, fetcher: typeof fetch = fetch): Pr
     { profile: 'full', params: { name: tool, arguments: input } },
     fetcher,
   );
-  if (!Array.isArray(data)) invalid();
   return project(key, data);
 }

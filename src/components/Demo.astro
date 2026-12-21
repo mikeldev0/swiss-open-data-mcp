@@ -1,8 +1,11 @@
 ---
 import type { Locale } from '@/i18n/locales';
 import type { Messages } from '@/i18n/messages';
-import { commute, demoLabels, money, waste } from '@/lib/demo';
+import { commute, demoLabels, hike, money, parking, votes, waste } from '@/lib/demo';
+import { parkingBars, voteBars } from '@/lib/demo-visual';
 import LucideIcon from '@/icons/LucideIcon.astro';
+import DemoBars from '@/components/DemoBars.astro';
+import DemoProfile from '@/components/DemoProfile.astro';
 import DemoItem from '@/components/DemoItem.astro';
 import SectionContainer from '@/components/SectionContainer.astro';
 
@@ -27,8 +30,20 @@ const wasteKind = {
   organic: text.wasteOrganic,
 };
 const labels = demoLabels(text);
+// In the order of the answers below and of the keys in src/lib/demo-view.ts.
+const topics = [
+  text.topicTrains,
+  text.topicParking,
+  text.topicHike,
+  text.topicWaste,
+  text.topicVotes,
+  text.topicMoney,
+];
 const say = {
   commute: { ...commute, question: text.qCommute, coverage: text.covSwitzerland },
+  parking: { ...parking, question: text.qParking, coverage: text.covBasel },
+  hike: { ...hike, question: text.qHike, coverage: text.covSwitzerland },
+  votes: { ...votes, question: text.qVotes, coverage: text.covSwitzerland },
   waste: { ...waste, question: text.qWaste, coverage: text.covZurich },
   money: { ...money, question: text.qMoney, coverage: text.covSwitzerland },
 };
@@ -38,20 +53,25 @@ const say = {
   <div class="chat" data-demo data-labels={JSON.stringify(labels)} data-locale={intl}>
     <div class="chat-head">
       <div class="prompts" hidden>
-        {[text.topicTrains, text.topicWaste, text.topicMoney].map((topic, i) => (
-          <button type="button" data-turn={i} aria-pressed={i === 0 ? 'true' : 'false'}>
-            {topic}
-          </button>
-        ))}
+        <div class="topics">
+          {topics.map((topic, i) => (
+            <button type="button" data-turn={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {topic}
+            </button>
+          ))}
+          <span class="topic-indicator" aria-hidden="true"></span>
+        </div>
         <button class="demo-run" type="button" data-demo-run>
           <LucideIcon name="rotate-ccw" />
-          <span>{text.demoRun}</span>
+          <span class="labels">
+            <span>{text.demoRun}</span>
+            <span>{text.demoLoading}</span>
+          </span>
         </button>
         <span class="demo-status" role="status"></span>
-        <span class="topic-indicator" aria-hidden="true"></span>
       </div>
     </div>
-    <DemoItem call={say.commute} text={text}>
+    <DemoItem call={say.commute} text={text} locale={intl}>
       <table>
         <thead class="visually-hidden">
           <tr>
@@ -79,7 +99,13 @@ const say = {
         {text.demoTrainError} <a href="https://www.sbb.ch/en">{text.demoSbb}</a>
       </template>
     </DemoItem>
-    <DemoItem call={say.waste} text={text}>
+    <DemoItem call={say.parking} text={text} locale={intl}>
+      <DemoBars bars={parkingBars(parking.rows, labels)} />
+    </DemoItem>
+    <DemoItem call={say.hike} text={text} locale={intl}>
+      <DemoProfile profile={hike.answer} labels={labels} locale={intl} note={text.hikeNote} />
+    </DemoItem>
+    <DemoItem call={say.waste} text={text} locale={intl}>
       <table>
         <tbody>
           {waste.rows.map((row) => (
@@ -91,7 +117,10 @@ const say = {
         </tbody>
       </table>
     </DemoItem>
-    <DemoItem call={say.money} text={text}>
+    <DemoItem call={say.votes} text={text} locale={intl}>
+      <DemoBars bars={voteBars(votes.rows, labels, intl)} half />
+    </DemoItem>
+    <DemoItem call={say.money} text={text} locale={intl}>
       <table>
         <tbody>
           <tr>
@@ -111,8 +140,8 @@ const say = {
     </DemoItem>
   </div>
   <script is:inline>
-    // Before first paint: one example and its controls, so a reload never flashes all three.
-    // The module script wires the controls; without JavaScript the three examples stay visible.
+    // Before first paint: one example and its controls, so a reload never flashes them all.
+    // The module script wires the controls; without JavaScript every example stays visible.
     {
       const chat = document.currentScript.previousElementSibling;
       chat.querySelectorAll('.turn').forEach((turn, i) => (turn.hidden = i > 0));
