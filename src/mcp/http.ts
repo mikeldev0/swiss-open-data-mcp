@@ -130,6 +130,8 @@ const edgeCacheSeconds: readonly (readonly [prefix: string, seconds: number])[] 
   ['https://data.bs.ch/api/explore/v2.1/catalog/datasets/100088/records?', 60],
   ['https://data.bs.ch/api/explore/v2.1/catalog/datasets/100089/records?', 120],
   ['https://data.geo.admin.ch/ch.meteoschweiz.ogd-pollen/', 600],
+  ['https://www.pls-zh.ch/plsFeed/rss', 60],
+  ['https://tecdottir.metaodi.ch/weather/', 300],
 ];
 
 function edgeCache(url: string): RequestInit {

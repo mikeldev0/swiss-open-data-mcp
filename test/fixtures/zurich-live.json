@@ -1,0 +1,172 @@
+{
+  "recorded_at": "2026-12-21T19:22:42Z",
+  "parking": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss xmlns:dc=\"http://purl.org/dc/elements/1.1/\" version=\"2.0\">\n  <channel>\n    <title>FEED Parkleitsystem Stadt Zürich</title>\n    <link>https://www.pls-zh.ch/plsFeed/rss/</link>\n    <description>https://www.pls-zh.ch/plsFeed/rss/?type=rss_0.92 | rss_0.93 | rss_0.94 | rss_1.0 | rss_2.0 (=default) | atom_0.3 | atom_1.0</description>\n    <copyright>Nutzungsbedingungen entsprechen der Creative-Commons-Null-Lizenz (CC-0)</copyright>\n    <dc:rights>Nutzungsbedingungen entsprechen der Creative-Commons-Null-Lizenz (CC-0)</dc:rights>\n    <item>\n      <title>Parkhaus Globus / Löwenstrasse 50</title>\n      <link>https://www.pls-zh.ch/parkhaus/globus.jsp?pid=globus</link>\n      <description>open /   47</description>\n      <pubDate>Mon, 21 Dec 2026 19:21:20 GMT</pubDate>\n      <guid>https://www.pls-zh.ch/parkhaus/globus.jsp?pid=globus</guid>\n      <dc:date>2026-12-21T19:21:20Z</dc:date>\n    </item>\n    <item>\n      <title>Parkhaus Hafen Enge / Mythenquai 21</title>\n      <link>https://www.pls-zh.ch/parkhaus/hafen_enge.jsp?pid=hafen_enge</link>\n      <description>open /  114</description>\n      <pubDate>Mon, 21 Dec 2026 16:43:21 GMT</pubDate>\n      <guid>https://www.pls-zh.ch/parkhaus/hafen_enge.jsp?pid=hafen_enge</guid>\n      <dc:date>2026-12-21T16:43:21Z</dc:date>\n    </item>\n    <item>\n      <title>Parkhaus Hauptbahnhof / Sihlquai 41</title>\n      <link>https://www.pls-zh.ch/parkhaus/hb.jsp?pid=hb</link>\n      <description>open /   55</description>\n      <pubDate>Mon, 21 Dec 2026 19:21:21 GMT</pubDate>\n      <guid>https://www.pls-zh.ch/parkhaus/hb.jsp?pid=hb</guid>\n      <dc:date>2026-12-21T19:21:21Z</dc:date>\n    </item>\n    <item>\n      <title>Parkhaus P West / Förrlibuckstrasse 151</title>\n      <link>https://www.pls-zh.ch/parkhaus/p_west.jsp?pid=p_west</link>\n      <description>???? / ???</description>\n      <pubDate>Mon, 23 Nov 2026 23:28:20 GMT</pubDate>\n      <guid>https://www.pls-zh.ch/parkhaus/p_west.jsp?pid=p_west</guid>\n      <dc:date>2026-11-23T23:28:20Z</dc:date>\n    </item>\n  </channel>\n</rss>\n",
+  "mythenquai": {
+    "ok": true,
+    "total_count": 1009780,
+    "row_count": 1,
+    "result": [
+      {
+        "station": "mythenquai",
+        "type": "weather",
+        "timestamp": "2026-12-21T18:20:00.000Z",
+        "values": {
+          "timestamp_cet": {
+            "value": "2026-12-21T19:20:00+01:00",
+            "unit": "",
+            "status": "ok"
+          },
+          "air_temperature": {
+            "value": 7,
+            "unit": "°C",
+            "status": "ok"
+          },
+          "water_temperature": {
+            "value": 7.4,
+            "unit": "°C",
+            "status": "ok"
+          },
+          "wind_gust_max_10min": {
+            "value": 5.8,
+            "unit": "m/s",
+            "status": "ok"
+          },
+          "wind_speed_avg_10min": {
+            "value": 2.1,
+            "unit": "m/s",
+            "status": "ok"
+          },
+          "wind_force_avg_10min": {
+            "value": 2,
+            "unit": "bft",
+            "status": "ok"
+          },
+          "wind_direction": {
+            "value": 124,
+            "unit": "°",
+            "status": "ok"
+          },
+          "windchill": {
+            "value": 5.7,
+            "unit": "°C",
+            "status": "ok"
+          },
+          "barometric_pressure_qfe": {
+            "value": 962.3,
+            "unit": "hPa",
+            "status": "ok"
+          },
+          "precipitation": {
+            "value": 0,
+            "unit": "mm",
+            "status": "ok"
+          },
+          "dew_point": {
+            "value": 3.6,
+            "unit": "°C",
+            "status": "ok"
+          },
+          "global_radiation": {
+            "value": 0,
+            "unit": "W/m²",
+            "status": "ok"
+          },
+          "humidity": {
+            "value": 79,
+            "unit": "%",
+            "status": "ok"
+          },
+          "water_level": {
+            "value": 405.86,
+            "unit": "m",
+            "status": "ok"
+          }
+        }
+      }
+    ]
+  },
+  "tiefenbrunnen": {
+    "ok": true,
+    "total_count": 1008823,
+    "row_count": 1,
+    "result": [
+      {
+        "station": "tiefenbrunnen",
+        "type": "weather",
+        "timestamp": "2026-12-21T18:20:00.000Z",
+        "values": {
+          "timestamp_cet": {
+            "value": "2026-12-21T19:20:00+01:00",
+            "unit": "",
+            "status": "ok"
+          },
+          "air_temperature": {
+            "value": 7.1,
+            "unit": "°C",
+            "status": "ok"
+          },
+          "water_temperature": {
+            "value": 7.9,
+            "unit": "°C",
+            "status": "ok"
+          },
+          "wind_gust_max_10min": {
+            "value": 2.2,
+            "unit": "m/s",
+            "status": "ok"
+          },
+          "wind_speed_avg_10min": {
+            "value": 0.9,
+            "unit": "m/s",
+            "status": "ok"
+          },
+          "wind_force_avg_10min": {
+            "value": 1,
+            "unit": "bft",
+            "status": "ok"
+          },
+          "wind_direction": {
+            "value": 101,
+            "unit": "°",
+            "status": "ok"
+          },
+          "windchill": {
+            "value": 7.1,
+            "unit": "°C",
+            "status": "ok"
+          },
+          "barometric_pressure_qfe": {
+            "value": 961,
+            "unit": "hPa",
+            "status": "ok"
+          },
+          "precipitation": {
+            "value": null,
+            "unit": "mm",
+            "status": "ok"
+          },
+          "dew_point": {
+            "value": 3.7,
+            "unit": "°C",
+            "status": "ok"
+          },
+          "global_radiation": {
+            "value": null,
+            "unit": "W/m²",
+            "status": "ok"
+          },
+          "humidity": {
+            "value": 79,
+            "unit": "%",
+            "status": "ok"
+          },
+          "water_level": {
+            "value": null,
+            "unit": "m",
+            "status": "ok"
+          }
+        }
+      }
+    ]
+  }
+}

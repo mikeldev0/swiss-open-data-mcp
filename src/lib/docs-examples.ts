@@ -142,6 +142,13 @@ example(
 );
 example('swiss_river_stations', { query: 'Aare', limit: 2 }, 'rivers', 'stations');
 example('swiss_river_latest', { station: '2091' }, 'rivers', 'latest');
+example(
+  'swiss_zurich_parking',
+  { latitude: 47.3779, longitude: 8.5403, only_open: true, limit: 3 },
+  'zurich-parking',
+  'free_spaces',
+);
+example('swiss_zurich_lake_weather', {}, 'zurich-lake-weather', 'latest');
 example('swiss_species_count', { taxon_key: 212 }, 'gbif', 'species_count');
 example('swiss_electricity_spot_price', {}, 'energy-charts', 'spot_price');
 example('swiss_exchange_rates', { currency: 'EUR', months: 2 }, 'snb', 'exchange_rates');
