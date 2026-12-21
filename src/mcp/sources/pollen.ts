@@ -45,7 +45,7 @@ function findStation(stations: StationMeta[], query: string): StationMeta {
     stations.find((s) => s.station.toLowerCase() === wanted) ??
     stations.find((s) => fold(s.name) === wanted) ??
     stations.find((s) => fold(s.name).split(' ').includes(wanted)) ??
-    stations.find((s) => fold(s.name).startsWith(wanted));
+    (wanted ? stations.find((s) => fold(s.name).startsWith(wanted)) : undefined);
   if (match) return match;
   const known = stations.map((s) => `${s.station} (${s.name})`).join(', ');
   throw new InputError(`No MeteoSwiss pollen station matches this name. Stations: ${known}.`);

@@ -86,6 +86,8 @@ describe('swiss_pollen', () => {
     [{ station: 'PZH', latitude: 47.4, longitude: 8.5 }, 'either station'],
     [{ latitude: 47.4 }, 'either station'],
     [{ station: 'Atlantis' }, 'PZH (Zürich)'],
+    // Folds to nothing, which must not match the first station.
+    [{ station: '苏黎世' }, 'PZH (Zürich)'],
   ])('rejects %j without reading hourly data', async (args, message) => {
     const { fetcher, requested } = provider();
     const res = await call(await connect(fetcher, 'full'), 'swiss_pollen', args);
