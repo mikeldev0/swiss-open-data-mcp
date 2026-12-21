@@ -117,6 +117,11 @@ const groups: Record<string, Row[]> = {
     ['parliament', 'Federal Parliament', 'https://www.parlament.ch/'],
     ['openparldata', 'Cantonal and local parliaments', 'https://openparldata.ch/'],
     ['swissvotes', 'Swiss votes since 1848', 'https://swissvotes.ch/'],
+    [
+      'votes',
+      'Federal popular vote results (FSO)',
+      'https://opendata.swiss/en/dataset/echtzeitdaten-am-abstimmungstag-zu-eidgenoessischen-abstimmungsvorlagen',
+    ],
     ['lobbywatch', 'Lobbying transparency', 'https://lobbywatch.ch/'],
     ['entscheidsuche', 'Court decisions', 'https://entscheidsuche.ch/'],
     ['opencaselaw', 'Court decisions and legislation', 'https://opencaselaw.ch/'],

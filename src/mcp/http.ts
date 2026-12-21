@@ -67,6 +67,13 @@ export interface Api {
 
 export const providerAgent = `SwissOpenDataMCP/${version}`;
 export const maxProviderBytes = 1_500_000;
+/**
+ * Fixed publications that have no smaller variant; every other provider keeps maxProviderBytes.
+ * FSO vote files list every municipality: up to 8.8 MB per voting day (18 May 2003).
+ */
+const largePublicationBytes: readonly (readonly [prefix: string, maxBytes: number])[] = [
+  ['https://ogd-static.voteinfo-app.ch/v1/ogd/', 12_000_000],
+];
 export const maxResultChars = 100_000;
 /** How long a provider has to answer before the call fails. */
 export const providerTimeoutMs = 6000;
@@ -82,6 +89,10 @@ function endpoint(base: string, params: Params = {}): URL {
     }
   }
   return url;
+}
+
+function bodyLimit(url: string) {
+  return largePublicationBytes.find(([prefix]) => url.startsWith(prefix))?.[1] ?? maxProviderBytes;
 }
 
 function providerAccept(url: string, format: Format) {
@@ -132,6 +143,8 @@ const edgeCacheSeconds: readonly (readonly [prefix: string, seconds: number])[] 
   ['https://data.geo.admin.ch/ch.meteoschweiz.ogd-pollen/', 600],
   ['https://www.pls-zh.ch/plsFeed/rss', 60],
   ['https://tecdottir.metaodi.ch/weather/', 300],
+  // Closed votes never change; on a voting day the counts update every few minutes.
+  ['https://ogd-static.voteinfo-app.ch/v1/ogd/', 300],
 ];
 
 function edgeCache(url: string): RequestInit {
@@ -161,7 +174,7 @@ export function createApi(fetcher: Fetcher, forecast?: Api['forecast'], client?:
       discardBody(response.body);
       return request(redirect, format, body, followed + 1);
     }
-    return readProvider(response, format);
+    return readProvider(response, format, bodyLimit(url));
   }
 
   return Object.assign(
@@ -190,7 +203,7 @@ export function discardBody(body: Pick<ReadableStream<Uint8Array>, 'cancel'> | n
   void body?.cancel().catch(() => undefined);
 }
 
-async function readProvider(response: Response, format: Format) {
+async function readProvider(response: Response, format: Format, maxBytes: number) {
   if (!response.ok || (format === 'publication' && response.status !== 200)) {
     discardBody(response.body);
     throw new ProviderHttpError(response.status, response.headers.get('Retry-After'));
@@ -199,7 +212,7 @@ async function readProvider(response: Response, format: Format) {
   if (!reader) throw new ProviderBodyError('empty');
   const text = await readBoundedBody(
     reader,
-    maxProviderBytes,
+    maxBytes,
     format === 'text-latin1' ? 'windows-1252' : undefined,
   );
   if (text === null) throw new ProviderBodyError('too_large');

@@ -56,6 +56,18 @@ describe('source discovery through the registered MCP tool', () => {
     expect(actions.structuredContent?.data).toMatchObject([{ action: 'swiss_company_lookup' }]);
   });
 
+  it.each([
+    'Result of the 9 June 2024 votes in canton Bern',
+    'Resultat der Volksabstimmung vom 9. Juni 2024 im Kanton Bern',
+    'Résultats de la votation du 9 juin 2024 dans le canton de Berne',
+    'Resultados de la votación del 9 de junio de 2024 en Berna',
+  ])('discovers federal vote results for %s', async (query) => {
+    const actions = await call(client, 'swiss_find_actions', { query });
+    expect(actions.structuredContent?.data).toMatchObject([
+      { action: 'swiss_federal_vote_results' },
+    ]);
+  });
+
   it('returns five by default; browse lists all; filters stay active', async () => {
     expect(await find()).toHaveLength(5);
     const live = await find({ live_only: true });

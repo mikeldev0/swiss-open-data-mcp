@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { InputError, ProviderHttpError, SourceUnavailableError, type Api } from '@/mcp/http';
 import { resultLimit, term } from '@/mcp/schema';
 import { spotPrice } from '@/mcp/sources/electricity-prices';
+import { federalResults } from '@/mcp/sources/federal-votes';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
 import { searchBusiness } from '@/mcp/sources/parliament';
 import { checkRange, dateRange, pageOffset } from '@/mcp/sources/society-filters';
@@ -98,6 +99,7 @@ const nutrientNames = [
 export const society = {
   'energy-charts': { spot_price: spotPrice },
   parliament: { search_business: searchBusiness },
+  votes: { federal_results: federalResults },
   coinbase: {
     ticker: operation(
       {

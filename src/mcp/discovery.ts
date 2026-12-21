@@ -103,6 +103,8 @@ const actionAliases: Readonly<Record<string, string>> = {
   swiss_map_layer_at_point: 'map layer|building zone',
   swiss_shared_mobility_nearby: 'shared scooters|shared cars|shared mobility',
   swiss_parliament_search: 'parliament|parliamentary motions',
+  swiss_federal_vote_results:
+    'popular vote|federal vote|referendum|vote result|vote results|votes in canton|votes in the canton|abstimmung|abstimmungen|volksabstimmung|votation|votations|votazione|votazioni|votación|votaciones|referéndum|referendum federal|votaziun',
   swiss_zurich_waste_calendar:
     'waste calendar|garbage collection|rubbish collection|rubbish collected|trash pickup|abfall abgeholt|déchets|rifiuti|rument|recogen la basura',
   swiss_bitcoin_chf: 'bitcoin|btc',

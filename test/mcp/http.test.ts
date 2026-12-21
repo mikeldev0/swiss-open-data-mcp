@@ -40,6 +40,7 @@ describe('provider requests', () => {
     await api('https://aws.slf.ch/api/bulletin/caaml/en/json');
     await api('https://api.energy-charts.info/price', { bzn: 'CH' });
     await api('https://api3.geo.admin.ch/rest/services/height', { easting: 2600000 });
+    await api('https://ogd-static.voteinfo-app.ch/v1/ogd/day.json');
     expect(Object.fromEntries(seen)).toEqual({
       'https://aws.slf.ch/api/bulletin/caaml/en/json': {
         cacheEverything: true,
@@ -50,6 +51,10 @@ describe('provider requests', () => {
         cacheTtlByStatus: { '200': 300, '400-599': -1 },
       },
       'https://api3.geo.admin.ch/rest/services/height?easting=2600000': undefined,
+      'https://ogd-static.voteinfo-app.ch/v1/ogd/day.json': {
+        cacheEverything: true,
+        cacheTtlByStatus: { '200': 300, '400-599': -1 },
+      },
     });
   });
 
@@ -82,18 +87,26 @@ describe('provider requests', () => {
     expect(seen).toHaveLength(2);
   });
 
-  it('cancels the unread provider stream as soon as the byte limit is exceeded', async () => {
+  it.each([
+    ['https://example.test/', 1_500_000],
+    // Same provider outside the fixed publication path, then a lookalike host.
+    ['https://ogd-static.voteinfo-app.ch/other.json', 1_500_000],
+    ['https://ogd-static.voteinfo-app.ch.example.test/v1/ogd/day.json', 1_500_000],
+    ['https://ogd-static.voteinfo-app.ch/v1/ogd/day.json', 12_000_000],
+  ])('accepts %s up to its byte limit and cancels the stream beyond it', async (url, limit) => {
+    const full = createApi(async () => new Response(new Uint8Array(limit).fill(32)));
+    await expect(full(url, {}, 'text')).resolves.toHaveLength(limit);
     let cancelled = false;
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
-        controller.enqueue(new Uint8Array(1_500_001));
+        controller.enqueue(new Uint8Array(limit + 1));
       },
       cancel() {
         cancelled = true;
       },
     });
     const api = createApi(async () => new Response(body));
-    await expect(api('https://example.test/')).rejects.toThrow(/exceeds size limit/);
+    await expect(api(url)).rejects.toThrow(/exceeds size limit/);
     expect(cancelled).toBe(true);
     expect(body.locked).toBe(false);
   });
