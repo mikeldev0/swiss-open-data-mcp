@@ -5,6 +5,7 @@ import { geoAdmin, geoSearchDocs } from '@/mcp/geo';
 import { InputError } from '@/mcp/http';
 import { coords, resultLimit, term } from '@/mcp/schema';
 import { pointLayerOperation } from '@/mcp/sources/point-layer';
+import { elevationProfile, pointElevation } from '@/mcp/sources/elevation';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
 const swisstopo = 'Federal Office of Topography swisstopo';
@@ -26,10 +27,6 @@ function searchCredit(kind: keyof typeof origins): string {
 
 const lv95East = z.number().min(2_385_000).max(2_935_000);
 const lv95North = z.number().min(974_000).max(1_404_000);
-// Keep the original value and units; the provider also returns heights as decimal strings.
-const elevation = z.looseObject({
-  height: z.union([z.number(), z.string().regex(/^[+-]?\d+(?:\.\d+)?$/)]),
-});
 const searchBounds = z
   .tuple([lv95East, lv95North, lv95East, lv95North])
   .refine(([w, s, e, n]) => w < e && s < n, 'Use west,south,east,north in Swiss LV95 metres.');
@@ -103,25 +100,8 @@ export const places = {
       },
       searchLocations,
     ),
-    elevation: operation(
-      {
-        tool: 'swiss_elevation',
-        attribution: `Height service: ${swisstopo}. Outside Switzerland, the service uses a combined model from neighbouring mapping agencies.`,
-        description:
-          'Get ground elevation in metres at Swiss LV95 (EPSG:2056) coordinates from the federal geoportal.',
-        coverage: 'Switzerland',
-        freshness: 'published',
-        citation: 'https://docs.geo.admin.ch/access-data/get-point-height.html',
-      },
-      {
-        easting: lv95East,
-        northing: lv95North,
-      },
-      async (api, { easting, northing }) => {
-        const response = await api<unknown>(`${geoAdmin}/height`, { easting, northing, sr: 2056 });
-        return elevation.parse(response);
-      },
-    ),
+    elevation: pointElevation,
+    elevation_profile: elevationProfile,
   },
   ortsnamen: {
     search: operation(

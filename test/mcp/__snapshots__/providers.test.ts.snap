@@ -38,6 +38,52 @@ exports[`swiss_electricity_spot_price > maps the recorded provider response 1`] 
 }
 `;
 
+exports[`swiss_elevation_profile > maps the recorded provider response 1`] = `
+{
+  "ascent_m": 1076,
+  "descent_m": 21,
+  "distance_m": 6864,
+  "end_m": 2054.8,
+  "max_m": 2054.8,
+  "min_m": 979.2,
+  "notice": "Heights come from 11 samples along straight lines between the given points. Ascent and descent describe that line, not a trail, unless the points follow it.",
+  "points": [
+    {
+      "distance_m": 0,
+      "easting": 2645202.3,
+      "elevation_m": 999.8,
+      "northing": 1163892.9,
+    },
+    {
+      "distance_m": 2070,
+      "easting": 2643637.295,
+      "elevation_m": 1235.9,
+      "northing": 1162538.739,
+    },
+    {
+      "distance_m": 3449,
+      "easting": 2642593.958,
+      "elevation_m": 1475.4,
+      "northing": 1161635.965,
+    },
+    {
+      "distance_m": 5519,
+      "easting": 2641028.953,
+      "elevation_m": 1844.4,
+      "northing": 1160281.805,
+    },
+    {
+      "distance_m": 6864,
+      "easting": 2640011.7,
+      "elevation_m": 2054.8,
+      "northing": 1159401.6,
+    },
+  ],
+  "sampled": 11,
+  "start_m": 999.8,
+}
+`;
+
 exports[`swiss_food_product > maps the recorded provider response 1`] = `
 {
   "barcode": "7613035974685",

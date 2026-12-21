@@ -27,7 +27,7 @@ const groups: Record<string, Row[]> = {
       'geo-admin',
       'Federal geoportal search and elevation',
       'https://api3.geo.admin.ch/',
-      'swiss_geo_search, swiss_elevation',
+      'swiss_geo_search, swiss_elevation, swiss_elevation_profile',
     ],
     [
       'nominatim',

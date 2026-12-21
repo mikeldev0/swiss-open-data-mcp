@@ -94,6 +94,8 @@ const actionAliases: Readonly<Record<string, string>> = {
   swiss_geo_search: 'geocode|geocoding|address lookup|find address|find an address|street address',
   swiss_elevation:
     'elevation|altitude|height above sea level|höhe über meer|altitud|altitudine|autezza',
+  swiss_elevation_profile:
+    'elevation gain|elevation profile|ascent|descent|höhenprofil|höhenmeter|aufstieg|dénivelé|profil altimétrique|dislivello|profilo altimetrico|desnivel|perfil de elevación',
   swiss_place_names: 'place name|place names|gazetteer|ortsnamen',
   swiss_map_layer_at_point: 'map layer|building zone',
   swiss_shared_mobility_nearby: 'shared scooters|shared cars|shared mobility',
