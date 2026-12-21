@@ -1796,12 +1796,29 @@ h1 span::selection {
   gap: 4px 18px;
   width: 100%;
 }
+/* Topics on the left, the button on the right, always one row. Topics that do not fit scroll
+   sideways and fade out towards the button. */
 .topics {
   position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 18px;
+  flex: 1 1 0;
+  gap: 18px;
   min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.topics button {
+  flex: none;
+}
+.topics[data-more] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+}
+.topics button:focus-visible {
+  outline-offset: -2px;
+}
+.prompts > .demo-status:not(.sr) {
+  flex: 1 0 100%;
 }
 .prompts button {
   min-height: 32px;
@@ -1891,22 +1908,19 @@ h1 span::selection {
   .prompts button {
     min-height: 44px;
   }
-  /* One row that scrolls sideways; it fades out while there are more topics to the right. */
-  .topics {
-    flex: 1 0 100%;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
+}
+/* The narrowest phones keep the icon; its label stays for screen readers. */
+@media (max-width: 359px) {
+  .demo-run .labels {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
-  .topics button {
-    flex: none;
-  }
-  .topics[data-more] {
-    mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
-  }
-  .topics button:focus-visible {
-    outline-offset: -2px;
+  .prompts .demo-run {
+    justify-content: center;
+    min-width: 44px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
