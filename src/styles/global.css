@@ -738,7 +738,7 @@ h1 span::selection {
   }
 }
 /* Beside a block of text the button is part of its header, not the main action of the page. */
-.prompt-head [data-copy] {
+:is(.prompt-head, .copyrow) [data-copy] {
   justify-content: center;
   gap: 6px;
   padding: 6px 10px;
@@ -747,10 +747,10 @@ h1 span::selection {
   background: transparent;
   font: 500 13px var(--sans);
 }
-.prompt-head [data-copy]:hover {
+:is(.prompt-head, .copyrow) [data-copy]:hover {
   background: var(--raised);
 }
-.prompt-head [data-copy] .lucide-icon {
+:is(.prompt-head, .copyrow) [data-copy] .lucide-icon {
   width: 15px;
   height: 15px;
 }
@@ -1551,10 +1551,6 @@ h1 span::selection {
     min-width: 28px;
     min-height: 28px;
     padding: 0 4px;
-  }
-  .prompt-head {
-    flex-direction: column;
-    align-items: stretch;
   }
   /* Phone: the copy button is the action, so the prompt is a short preview that fades out; a tap
      opens the whole text in place for anyone who wants to read it before pasting. */
