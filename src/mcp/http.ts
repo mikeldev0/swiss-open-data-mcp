@@ -127,6 +127,8 @@ const edgeCacheSeconds: readonly (readonly [prefix: string, seconds: number])[] 
   ['https://aws.slf.ch/api/bulletin/caaml/', 60],
   ['https://api.energy-charts.info/price?', 300],
   ['https://api.coinbase.com/v2/prices/', 60],
+  ['https://data.bs.ch/api/explore/v2.1/catalog/datasets/100088/records?', 60],
+  ['https://data.bs.ch/api/explore/v2.1/catalog/datasets/100089/records?', 120],
 ];
 
 function edgeCache(url: string): RequestInit {

@@ -73,6 +73,10 @@ const actionAliases: Readonly<Record<string, string>> = {
   swiss_zurich_toilets: toiletTerms,
   swiss_basel_dog_areas:
     'dog park|dog zone|dog area|dog areas|off leash|leash zone|hundezone|freilauf|leinenpflicht|zone canine|area cani|zona canina|pipican',
+  swiss_basel_rhine_level:
+    'rhine level|rhine water level|rhine flow|rhine discharge|level of the rhine|rhein pegel|rheinpegel|rhein wasserstand|rhein abfluss|niveau du rhin|débit du rhin|livello del reno|portata del reno|nivel del rin|caudal del rin',
+  swiss_basel_parking:
+    'parking|free parking|car park|car parks|parking garage|parkhaus|parkhäuser|parkplatz|parkplätze|freie parkplätze|stationnement|parking libre|parcheggio|parcheggi|posti liberi|aparcamiento|aparcamientos|plazas libres',
   swiss_exchange_rates:
     'exchange rate|exchange rates|currency conversion|how many francs|wie viele franken|combien de francs|quanti franchi|quants francs|cuántos francos|eur chf|eur to chf|usd to chf|euro to franc|wechselkurs|devisenkurs|taux de change|tasso di cambio|tipo de cambio|cambio euro franco',
   swiss_consumer_prices:

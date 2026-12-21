@@ -105,6 +105,8 @@ example(
 example('swiss_map_layer_at_point', { layer: 'solar_roof', ...bern }, 'geo-layers', 'at_point');
 example('swiss_avalanche_bulletin', bulletin, 'slf', 'bulletin');
 example('swiss_basel_toilets', { ...basel, radius_m: 1500, limit: 2 }, 'basel', 'toilets_nearby');
+example('swiss_basel_rhine_level', { hours: 3 }, 'basel', 'rhine_level');
+example('swiss_basel_parking', { ...basel, limit: 3 }, 'basel', 'parking');
 example(
   'swiss_station_events',
   { station: 'Bern', type: 'arrival', transportations: ['train'], limit: 2 },
