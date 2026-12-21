@@ -74,6 +74,9 @@ describe('provider requests', () => {
     await api('https://example.test/connections', { 'via[]': ['Biel', 'Bern'] });
     expect(new URL(seen[0]!.url).searchParams.getAll('via[]')).toEqual(['Biel', 'Bern']);
     const url = 'https://transport.opendata.ch/v1/fare';
+    const table = 'https://www.pxweb.bfs.admin.ch/api/v1/en/px-x-0102010000_101/';
+    for (const other of [`${table}px-x-0102010000_102.px`, `${table}px-x-0102010000_101.px?x=1`])
+      await expect(api.postJson(other, {})).rejects.toThrow('Unexpected POST endpoint');
     await expect(api.postJson(url, { sections: ['fixture'] })).resolves.toEqual({ ok: true });
     expect(seen[1]?.init).toMatchObject({
       method: 'POST',

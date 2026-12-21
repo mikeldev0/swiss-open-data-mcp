@@ -7,13 +7,13 @@ order: 6
 
 ## Limites
 
-| Limite                          | Valeur                                                    |
-| ------------------------------- | --------------------------------------------------------- |
-| Requêtes par IP                 | {rateLimit} par minute, puis `429` avec `Retry-After: 60` |
-| Corps de la requête             | {requestKiB} Kio, puis `413`                              |
-| Délai de réponse du fournisseur | {providerSeconds} s                                       |
-| Réponse du fournisseur          | {providerMB} Mo                                           |
-| Taille du résultat              | {resultChars} caractères                                  |
+| Limite                          | Valeur                                                                      |
+| ------------------------------- | --------------------------------------------------------------------------- |
+| Requêtes par IP                 | {rateLimit} par minute, puis `429` avec `Retry-After: 60`                   |
+| Corps de la requête             | {requestKiB} Kio, puis `413`                                                |
+| Délai de réponse du fournisseur | {providerSeconds} s (requêtes de tableaux STAT-TAB : {tableQuerySeconds} s) |
+| Réponse du fournisseur          | {providerMB} Mo                                                             |
+| Taille du résultat              | {resultChars} caractères                                                    |
 
 Le délai s’applique à chaque requête au fournisseur, pas à l’appel complet. En cas d’échec temporaire, la recherche d’itinéraires peut être relancée, mais jamais la demande de tarif.
 

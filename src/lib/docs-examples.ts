@@ -62,6 +62,26 @@ example(
   'health_financing',
 );
 example(
+  'swiss_fso_find_table',
+  { query: 'population commune', language: 'en', limit: 3 },
+  'bfs',
+  'find_table',
+);
+example(
+  'swiss_fso_read_table',
+  {
+    table: 'px-x-0102020000_201',
+    language: 'en',
+    selection: {
+      Jahr: ['2024'],
+      'Kanton (-) / Bezirk (>>) / Gemeinde (......)': ['0'],
+      'Demografische Komponente': ['16'],
+    },
+  },
+  'bfs',
+  'read_table',
+);
+example(
   'swiss_household_electricity_tariff',
   { municipality_id: 261, year: 2025, category: 'H4' },
   'elcom',
