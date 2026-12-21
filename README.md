@@ -135,7 +135,7 @@ Tools on Lite. Full exposes the individual actions instead of the source gateway
 | `swiss_elevation`                                 | Terrain altitude at LV95 coordinates                                                           |
 | `swiss_departures`, `swiss_transport_connections` | Departures, trip planning, via stops and arrival-time search                                   |
 | `swiss_catalog_search`                            | Search opendata.swiss, Zürich, Basel, St. Gallen, Basel-Landschaft, Thurgau and SBB catalogues |
-| `swiss_open_dataset_records`                      | Read records from an Opendatasoft portal                                                       |
+| `swiss_open_dataset_records`                      | Read records from an Opendatasoft portal or the Zürich CKAN DataStore                          |
 | `swiss_find_actions`                              | Find the right action; returns up to 3 short cards                                             |
 | `swiss_find_sources`                              | Search the source directory                                                                    |
 | `swiss_describe_source`                           | One source's link, terms, operations and JSON Schemas                                          |

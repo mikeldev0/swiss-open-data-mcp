@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { InputError, result } from '@/mcp/http';
 import type { Registry } from '@/mcp/server';
 import { datasetId, resultLimit, term } from '@/mcp/schema';
+import { datastoreBase, readZurichDataset } from '@/mcp/tools/catalog-ckan';
 import { recordOptions, recordParams, type Field } from '@/mcp/tools/catalog-query';
 import {
   exportLink,
@@ -11,6 +12,7 @@ import {
 } from '@/mcp/tools/catalog-summary';
 
 const offsetParam = z.number().int().min(0).max(9990).optional();
+const recordLimit = z.number().int().min(1).max(50).default(5);
 const facet = z
   .string()
   .trim()
@@ -26,10 +28,10 @@ const ods = {
   'basel-landschaft': 'https://data.bl.ch',
   thurgau: 'https://data.tg.ch',
 };
-/** CKAN portals: catalogue search only. */
+/** CKAN portals: catalogue search; Zürich also serves dataset details and DataStore rows. */
 const ckan = {
   swiss: 'https://opendata.swiss',
-  zurich: 'https://data.stadt-zuerich.ch',
+  zurich: datastoreBase,
 };
 type OdsPortal = keyof typeof ods;
 type CkanPortal = keyof typeof ckan;
@@ -136,16 +138,28 @@ export function registerCatalog({ tool, api }: Registry): void {
   );
   tool(
     'swiss_open_dataset_records',
-    'Read, filter, count, group or export records of a Basel, St. Gallen, Basel-Landschaft, Thurgau or SBB dataset by its ID.',
+    'Read, filter, count, group or export Basel, St. Gallen, Basel-Landschaft, Thurgau or SBB records; read Zürich rows and resources.',
     {
-      portal: z.enum(odsPortals),
+      portal: z.enum([...odsPortals, 'zurich']),
       dataset: datasetId,
-      limit: resultLimit,
+      resource: z
+        .guid()
+        .optional()
+        .describe('Zürich resource ID; default: first DataStore one. Zürich filters: eq only'),
+      limit: recordLimit,
       offset: offsetParam,
       ...recordOptions.shape,
       ...summaryOptions.shape,
     },
-    async ({ portal, dataset, limit, offset, ...query }) => {
+    async ({ portal, dataset, resource, limit, offset, ...query }) => {
+      if (portal === 'zurich') {
+        const { group_by, aggregate, export: format, ...options } = query;
+        if (group_by || aggregate || format)
+          throw new InputError('Group, aggregate and export are only available on Opendatasoft');
+        const data = await readZurichDataset(api, { dataset, resource, limit, offset, options });
+        return result(`${datastoreBase}/dataset/${dataset}`, data);
+      }
+      if (resource) throw new InputError('Resource is only available on Zürich');
       const base = ods[portal];
       const page = `${base}/explore/dataset/${dataset}`;
       const endpoint = `${base}/api/explore/v2.1/catalog/datasets/${dataset}`;

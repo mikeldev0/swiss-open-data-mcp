@@ -1,0 +1,158 @@
+{
+  "package_show": {
+    "success": true,
+    "result": {
+      "name": "ugz_luftschadstoffmessung_stundenwerte",
+      "title": "Stündlich aktualisierte Luftqualitätsmessungen, seit 1983",
+      "license_id": "cc-zero",
+      "license_title": "Creative Commons CCZero",
+      "metadata_modified": "2026-12-21T18:39:17.917235",
+      "resources": [
+        {
+          "id": "676dc3f6-6bd6-4308-88e1-35e3ac20fbd7",
+          "name": "uzg_ogd_metadaten.json",
+          "format": "JSON",
+          "datastore_active": false,
+          "url": "https://data.stadt-zuerich.ch/dataset/ugz_luftschadstoffmessung_stundenwerte/download/uzg_ogd_metadaten.json",
+          "last_modified": "2026-12-21T18:38:27.742876"
+        },
+        {
+          "id": "90410203-4b4f-4a65-9015-1fca2792e04d",
+          "name": "ugz_ogd_air_h1_2026.csv",
+          "format": "CSV",
+          "datastore_active": true,
+          "url": "https://data.stadt-zuerich.ch/dataset/ugz_luftschadstoffmessung_stundenwerte/download/ugz_ogd_air_h1_2026.csv",
+          "last_modified": "2026-12-21T18:38:24.354872"
+        },
+        {
+          "id": "bb3f50e9-4e7f-4501-b46a-fb348786df04",
+          "name": "ugz_ogd_air_h1_2025.csv",
+          "format": "CSV",
+          "datastore_active": true,
+          "url": "https://data.stadt-zuerich.ch/dataset/ugz_luftschadstoffmessung_stundenwerte/download/ugz_ogd_air_h1_2025.csv",
+          "last_modified": "2026-12-21T18:38:20.233998"
+        }
+      ]
+    }
+  },
+  "datastore_fields": {
+    "success": true,
+    "result": {
+      "include_total": true,
+      "limit": 0,
+      "records_format": "objects",
+      "resource_id": "90410203-4b4f-4a65-9015-1fca2792e04d",
+      "total_estimation_threshold": null,
+      "records": [],
+      "fields": [
+        {
+          "id": "_id",
+          "type": "int"
+        },
+        {
+          "id": "Datum",
+          "type": "text"
+        },
+        {
+          "id": "Standort",
+          "type": "text"
+        },
+        {
+          "id": "Parameter",
+          "type": "text"
+        },
+        {
+          "id": "Intervall",
+          "type": "text"
+        },
+        {
+          "id": "Einheit",
+          "type": "text"
+        },
+        {
+          "id": "Wert",
+          "type": "text"
+        },
+        {
+          "id": "Status",
+          "type": "text"
+        }
+      ],
+      "total": 204360,
+      "total_was_estimated": false
+    }
+  },
+  "datastore_search": {
+    "success": true,
+    "result": {
+      "filters": {
+        "Standort": "Zch_Schimmelstrasse",
+        "Parameter": "NO2"
+      },
+      "include_total": true,
+      "limit": 2,
+      "records_format": "objects",
+      "resource_id": "90410203-4b4f-4a65-9015-1fca2792e04d",
+      "sort": "Datum desc",
+      "total_estimation_threshold": null,
+      "records": [
+        {
+          "_id": 204350,
+          "Datum": "2026-12-21T18:00+0100",
+          "Standort": "Zch_Schimmelstrasse",
+          "Parameter": "NO2",
+          "Intervall": "h1",
+          "Einheit": "µg/m3",
+          "Wert": "28.21",
+          "Status": "provisorisch"
+        },
+        {
+          "_id": 204326,
+          "Datum": "2026-12-21T17:00+0100",
+          "Standort": "Zch_Schimmelstrasse",
+          "Parameter": "NO2",
+          "Intervall": "h1",
+          "Einheit": "µg/m3",
+          "Wert": "31.59",
+          "Status": "provisorisch"
+        }
+      ],
+      "fields": [
+        {
+          "id": "_id",
+          "type": "int"
+        },
+        {
+          "id": "Datum",
+          "type": "text"
+        },
+        {
+          "id": "Standort",
+          "type": "text"
+        },
+        {
+          "id": "Parameter",
+          "type": "text"
+        },
+        {
+          "id": "Intervall",
+          "type": "text"
+        },
+        {
+          "id": "Einheit",
+          "type": "text"
+        },
+        {
+          "id": "Wert",
+          "type": "text"
+        },
+        {
+          "id": "Status",
+          "type": "text"
+        }
+      ],
+      "total": 8515,
+      "total_was_estimated": false
+    }
+  }
+}
