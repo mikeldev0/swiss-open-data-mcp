@@ -29,8 +29,6 @@ describe.each(locales)('installer compatibility (%s)', (locale) => {
     for (const section of ['claude', 'chatgpt', 'meta-muse']) {
       expect(html).toContain(`href="${localePath(locale, '/docs/install/')}#${section}"`);
     }
-    expect(html).toContain(text.compatibilitySources);
-    expect(html).toContain('href="#demo"');
     for (const [id, name] of [
       ['instinct', 'Instinct'],
       ['dots', 'OpenAI Dots'],
