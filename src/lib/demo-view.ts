@@ -123,6 +123,15 @@ export function enableDemo(chat: HTMLElement): void {
     const active = topics[selected]!;
     controls.style.setProperty('--topic-x', `${active.offsetLeft}px`);
     controls.style.setProperty('--topic-w', `${active.offsetWidth}px`);
+    // Below the topic itself: on narrow phones the run button wraps to a second row.
+    controls.style.setProperty('--topic-y', `${active.offsetTop + active.offsetHeight}px`);
+  }
+  /** A new layout moves the line at once; only choosing a topic glides. */
+  function followLayout() {
+    delete controls.dataset['indicator'];
+    placeIndicator();
+    void controls.offsetWidth;
+    controls.dataset['indicator'] = '';
   }
   function select(index: number) {
     selected = index;
@@ -181,7 +190,7 @@ export function enableDemo(chat: HTMLElement): void {
   run.addEventListener('click', () => void check());
   controls.hidden = false;
   select(0);
-  // Fonts and wrapping move the topics; follow them without animating the correction.
-  new ResizeObserver(placeIndicator).observe(controls);
-  controls.dataset['indicator'] = '';
+  // A late font resizes the topics, not the full-width row, so watch both.
+  const layout = new ResizeObserver(followLayout);
+  for (const element of [controls, ...topics]) layout.observe(element);
 }
