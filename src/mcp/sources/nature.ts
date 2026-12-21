@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { avalancheBulletin } from '@/mcp/sources/avalanche';
+import { pollen } from '@/mcp/sources/pollen';
 import { meteoSwissCredit, nearestStations } from '@/mcp/sources/weather-stations';
 import { DataNotice, InputError } from '@/mcp/http';
 import { coords, isoDate, resultLimit, term } from '@/mcp/schema';
@@ -90,6 +91,7 @@ const sunTimes = z.object({
 export const nature = {
   meteoswiss: {
     nearest_stations: nearestStations,
+    pollen,
     current: operation(
       {
         tool: 'swiss_weather_now',

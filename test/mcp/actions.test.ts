@@ -56,6 +56,8 @@ describe('action finder', () => {
     ['Höhenmeter Wanderung Grindelwald', 'swiss_elevation_profile'],
     ['desnivel de la ruta', 'swiss_elevation_profile'],
     ['¿Qué tiempo hace en Zúrich?', 'swiss_weather_now'],
+    ['¿Hay mucho polen de abedul en Zúrich?', 'swiss_pollen'],
+    ['Pollenflug heute in Basel', 'swiss_pollen'],
     ['how warm is the Aare', 'swiss_river_latest'],
     ['¿Cuál es el caudal del río Rin?', 'swiss_river_latest'],
     ['radon at my house', 'swiss_map_layer_at_point'],

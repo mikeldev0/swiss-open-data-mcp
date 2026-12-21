@@ -194,6 +194,14 @@ export const actionPurposes: Record<string, Record<Locale, string>> = {
     rm: 'Ultimas mesiraziuns meteo',
     es: 'Últimas mediciones del tiempo',
   },
+  swiss_pollen: {
+    en: 'Pollen counts by station',
+    de: 'Pollenmessungen nach Station',
+    fr: 'Mesures de pollen par station',
+    it: 'Misure dei pollini per stazione',
+    rm: 'Mesiraziuns da pollen per staziun',
+    es: 'Polen medido por estación',
+  },
   swiss_river_stations: {
     en: 'Water monitoring stations',
     de: 'Hydrologische Messstationen',
@@ -522,6 +530,13 @@ const summaries: Translations = {
     it: 'Consulta l’ultima osservazione su dieci minuti disponibile per una stazione di MeteoSvizzera.',
     rm: 'Consultescha l’ultima observaziun da diesch minutas disponibla per ina staziun da MeteoSvizra.',
     es: 'Consulta la última observación disponible de diez minutos de una estación de MeteoSwiss.',
+  },
+  swiss_pollen: {
+    de: 'Letzte stündliche Pollenkonzentration nach Art (Birke, Gräser, Esche …) an einer Pollenstation von MeteoSchweiz, nach Name oder nächstgelegen zu einem Punkt.',
+    fr: 'Dernières concentrations horaires de pollen par espèce (bouleau, graminées, frêne…) à une station pollinique de MétéoSuisse, par nom ou la plus proche d’un point.',
+    it: 'Ultime concentrazioni orarie di pollini per specie (betulla, graminacee, frassino…) in una stazione pollinica di MeteoSvizzera, per nome o la più vicina a un punto.',
+    rm: 'Ultimas concentraziuns da pollen per ura tenor spezia (badugn, graminaceas, fraissen …) ad ina staziun da pollen da MeteoSvizra, tenor num u la pli vischina d’in punct.',
+    es: 'Últimas concentraciones horarias de polen por especie (abedul, gramíneas, fresno…) en una estación de polen de MeteoSwiss, por nombre o la más cercana a un punto.',
   },
   swiss_river_stations: {
     de: 'Messstationen des BAFU an Flüssen und Seen nach Name oder Gewässer suchen.',
@@ -933,6 +948,13 @@ const terms: Translations = {
     rm: 'Svizra, staziuns automaticas da MeteoSvizra',
     es: 'Suiza, estaciones automáticas de MeteoSwiss',
   },
+  'Switzerland, 15 MeteoSwiss automatic pollen stations': {
+    de: 'Schweiz, 15 automatische Pollenstationen von MeteoSchweiz',
+    fr: 'Suisse, 15 stations polliniques automatiques de MétéoSuisse',
+    it: 'Svizzera, 15 stazioni polliniche automatiche di MeteoSvizzera',
+    rm: 'Svizra, 15 staziuns da pollen automaticas da MeteoSvizra',
+    es: 'Suiza, 15 estaciones automáticas de polen de MeteoSwiss',
+  },
   'Switzerland, FOEN gauging stations': {
     de: 'Schweiz, BAFU-Messstationen',
     fr: 'Suisse, stations de mesure de l’OFEV',
@@ -1170,6 +1192,13 @@ const terms: Translations = {
     it: 'Codice stazione MeteoSvizzera, ad es. SMA (Zurigo), BER (Berna), GVE (Ginevra), LUG (Lugano)',
     rm: 'Code da staziun MeteoSvizra, p.ex. SMA (Turitg), BER (Berna), GVE (Genevra), LUG (Lugano)',
     es: 'Código de estación de MeteoSwiss, p. ej. SMA (Zúrich), BER (Berna), GVE (Ginebra), LUG (Lugano)',
+  },
+  'Pollen station code or name, e.g. PZH, Zürich, Lugano, Davos': {
+    de: 'Code oder Name der Pollenstation, z. B. PZH, Zürich, Lugano, Davos',
+    fr: 'Code ou nom de la station pollinique, p. ex. PZH, Zurich, Lugano, Davos',
+    it: 'Codice o nome della stazione pollinica, ad es. PZH, Zurigo, Lugano, Davos',
+    rm: 'Code u num da la staziun da pollen, p.ex. PZH, Turitg, Lugano, Tavau',
+    es: 'Código o nombre de la estación de polen, p. ej. PZH, Zúrich, Lugano, Davos',
   },
   'Station id from rivers.stations': {
     de: 'Stations-ID aus rivers.stations',

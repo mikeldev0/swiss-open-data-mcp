@@ -102,6 +102,7 @@ example(
   'current',
 );
 example('swiss_weather_forecast', forecast, 'met-norway', 'hourly_forecast');
+example('swiss_pollen', { station: 'Zürich' }, 'meteoswiss', 'pollen');
 example(
   'swiss_trail_closures',
   { bbox: [7.6, 46.4, 8.05, 46.76], language: 'en', limit: 2 },
