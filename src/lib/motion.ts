@@ -9,12 +9,28 @@ function show(node: Element, delay = 0): void {
   );
 }
 
+/** Bars grow from the left and the profile is drawn along its route. */
+function drawVisuals(turn: HTMLElement, delay: number): void {
+  for (const [i, bar] of [...turn.querySelectorAll('.bar > span')].entries())
+    bar.animate(
+      { transform: ['scaleX(0)', 'none'] },
+      { duration: 700, delay: delay + i * 110, easing: ease, fill: 'backwards' },
+    );
+  turn
+    .querySelector('.profile svg')
+    ?.animate(
+      { clipPath: ['inset(0 100% 0 0)', 'inset(0)'] },
+      { duration: 1100, delay, easing: ease, fill: 'backwards' },
+    );
+}
+
 /** Each row fades in by its cells so the line below travels with the row. */
 function revealAnswer(turn: HTMLElement, delay = 0): void {
   const rows = [...turn.querySelectorAll('.answer tr')];
   for (const [i, row] of rows.entries()) {
     for (const cell of row.children) show(cell, delay + i * 110);
   }
+  drawVisuals(turn, delay);
   const source = turn.querySelector('.src');
   if (source) show(source, delay + rows.length * 110);
 }

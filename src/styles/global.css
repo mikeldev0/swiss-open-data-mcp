@@ -89,6 +89,15 @@ html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: 80px;
 }
+/* No blue flash on touch; pressed controls dim instead. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+button:active:not([aria-disabled='true']),
+a:active,
+summary:active {
+  opacity: 0.7;
+}
 body {
   margin: 0;
   background: var(--bg);
@@ -704,12 +713,46 @@ h1 span::selection {
 [data-copy]:hover {
   background: var(--primary-hover);
 }
+/* Both icons share one spot, so the change is a crossfade and nothing moves. */
+.copy-mark {
+  display: inline-grid;
+  flex: none;
+}
+.copy-mark > .lucide-icon {
+  grid-area: 1 / 1;
+}
 [data-copy] [data-icon='check'],
 [data-copy-success] [data-icon='copy'] {
-  display: none;
+  opacity: 0;
+  scale: 0.6;
 }
 [data-copy-success] [data-icon='check'] {
-  display: inline-block;
+  opacity: 1;
+  scale: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .copy-mark > .lucide-icon {
+    transition:
+      opacity 0.25s var(--ease-out),
+      scale 0.25s var(--ease-out);
+  }
+}
+/* Beside a block of text the button is part of its header, not the main action of the page. */
+.prompt-head [data-copy] {
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  background: transparent;
+  font: 500 13px var(--sans);
+}
+.prompt-head [data-copy]:hover {
+  background: var(--raised);
+}
+.prompt-head [data-copy] .lucide-icon {
+  width: 15px;
+  height: 15px;
 }
 .manual {
   border-top: 1px solid var(--line);
@@ -900,7 +943,11 @@ h1 span::selection {
   background: var(--soft);
   font: 12px/1.5 var(--mono);
   color: var(--muted);
-  overflow-x: auto;
+  /* A long call scrolls inside its block, so the answer stays close to the question. */
+  max-height: 8.5rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 .actions code {
   background: var(--raised);
@@ -941,6 +988,224 @@ h1 span::selection {
   font: 500 13px var(--mono);
   width: 5.5rem;
 }
+.answer .bars th {
+  width: 9.5rem;
+  padding-right: 12px;
+}
+.answer .bars td {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 400 13px var(--sans);
+  width: auto;
+}
+.bars td > span:last-child {
+  flex: none;
+  /* One width for every figure keeps the bars, and the majority line, aligned. */
+  min-width: 9.5rem;
+  margin-left: auto;
+  text-align: right;
+}
+.bar {
+  position: relative;
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--raised);
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--faint);
+  transform-origin: left;
+}
+.bar[data-tone='good'] > span {
+  background: var(--ok);
+}
+/* Half the votes: past this line a proposal has the majority. */
+.half .bar::after {
+  content: '';
+  position: absolute;
+  inset: -3px auto -3px 50%;
+  border-left: 1px solid var(--ink);
+}
+.profile {
+  margin: 0 0 8px;
+}
+.plot {
+  position: relative;
+  height: 180px;
+  margin: 8px 0 30px 52px;
+}
+.profile svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.profile stop {
+  stop-color: var(--accent);
+}
+.profile [data-area] {
+  fill: url('#profile-fill');
+}
+.profile [data-line] {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+/* Axes: quiet labels, and a hairline across the plot at each elevation. */
+.plot :is([data-elevations], [data-distances]) {
+  font-size: 11px;
+  line-height: 1;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.plot [data-elevations] {
+  position: absolute;
+  inset: 0;
+}
+.plot [data-elevations] span {
+  position: absolute;
+  right: calc(100% + 8px);
+  translate: 0 -50%;
+}
+.plot [data-elevations] span::after {
+  content: '';
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  width: min(640px, 100cqi - 52px);
+  border-top: 1px solid var(--line);
+}
+.plot [data-distances] {
+  position: absolute;
+  inset: calc(100% + 10px) 0 auto;
+}
+.plot [data-distances] span {
+  position: absolute;
+  translate: -50% 0;
+}
+.plot [data-distances] span:first-child {
+  translate: 0 0;
+}
+.cursor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cursor::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 var(--x);
+  border-left: 1px dashed var(--line-strong);
+}
+.cursor .dot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 10px;
+  height: 10px;
+  translate: -50% -50%;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--accent);
+}
+.cursor dl {
+  position: absolute;
+  left: var(--x);
+  top: 0;
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+  min-width: 9rem;
+  margin: 0 0 0 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+  font-size: 12px;
+}
+.cursor[data-side='left'] dl {
+  translate: calc(-100% - 24px) 0;
+}
+.cursor dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.cursor dt {
+  color: var(--muted);
+}
+.cursor dd {
+  margin: 0;
+  color: var(--ink);
+  font: 500 12px var(--mono);
+}
+/* The input is the control; the chart under it is what people see. */
+.plot input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.plot:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.profile figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--faint);
+}
+.profile figcaption span:last-child {
+  text-align: right;
+}
+.profile b {
+  font-weight: 500;
+  color: var(--ink);
+}
+.chat .demo-note {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--faint);
+}
+/* A narrow card gives the bar its own line above the figure. */
+@container (max-width: 420px) {
+  .answer .bars td {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .bar {
+    flex: none;
+  }
+  .answer .bars th {
+    width: 45%;
+  }
+}
+@media (forced-colors: active) {
+  .bar {
+    outline: 1px solid CanvasText;
+  }
+  .bar[data-tone] > span {
+    background: CanvasText;
+  }
+}
 .answer small {
   margin-left: 4px;
   color: var(--accent-ink);
@@ -949,15 +1214,21 @@ h1 span::selection {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  row-gap: 2px;
   margin-top: auto;
+  translate: -20px;
+  width: calc(100% + 20px);
+  clip-path: inset(-6px -6px -6px 18px);
   font-size: 12px;
   color: var(--faint);
 }
-/* Inline-block so a link's underline stops before the separator. */
-.src > :not(:first-child)::before {
+/* Every part starts with a separator, and the ones that open a line are clipped off, so a wrapped
+   line never begins with a dot. Inline-block keeps them out of a link's underline. */
+.src > ::before {
   content: '·';
   display: inline-block;
-  margin: 0 8px;
+  width: 20px;
+  text-align: center;
 }
 /* Only a refreshed answer is coloured, by how fresh it is. */
 .tag {
@@ -1525,6 +1796,13 @@ h1 span::selection {
   gap: 4px 18px;
   width: 100%;
 }
+.topics {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  min-width: 0;
+}
 .prompts button {
   min-height: 32px;
   padding: 0;
@@ -1587,7 +1865,20 @@ h1 span::selection {
 }
 .demo-run[aria-disabled='true'] {
   color: var(--faint);
-  cursor: wait;
+  cursor: default;
+}
+/* Both labels share one spot, so the button is as wide as the longer one and never moves. */
+.demo-run .labels {
+  display: grid;
+  text-align: left;
+}
+.demo-run .labels > span {
+  grid-area: 1 / 1;
+}
+.demo-run:not([data-loading]) .labels > :last-child,
+.demo-run[data-loading] .labels > :first-child {
+  visibility: hidden;
+  opacity: 0;
 }
 .demo-status {
   font: 500 13px var(--sans);
@@ -1600,9 +1891,36 @@ h1 span::selection {
   .prompts button {
     min-height: 44px;
   }
+  /* One row that scrolls sideways; it fades out while there are more topics to the right. */
+  .topics {
+    flex: 1 0 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .topics button {
+    flex: none;
+  }
+  .topics[data-more] {
+    mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+  }
+  .topics button:focus-visible {
+    outline-offset: -2px;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .demo-run:is(:hover, :focus-visible) .la-spin {
+  /* The old label leaves at once and the new one fades in, so they never overlap. */
+  .demo-run:not([data-loading]) .labels > :first-child,
+  .demo-run[data-loading] .labels > :last-child {
+    transition: opacity 0.25s var(--ease-out);
+  }
+  .demo-run[data-loading] .la-spin {
+    animation: spin 0.9s linear infinite;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  .demo-run:not([data-loading]):is(:hover, :focus-visible) .la-spin {
     animation: spin 0.8s var(--ease-out);
     transform-origin: center;
     transform-box: fill-box;

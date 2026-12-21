@@ -1,0 +1,27 @@
+---
+import type { Bar } from '@/lib/demo-visual';
+
+interface Props {
+  bars: Bar[];
+  /** Mark the middle, where a majority starts. */
+  half?: boolean;
+}
+
+const { bars, half = false } = Astro.props;
+---
+
+<table class:list={['bars', { half }]}>
+  <tbody>
+    {bars.map(({ label, percent, value, tone }) => (
+      <tr>
+        <th scope="row">{label}</th>
+        <td>
+          <span class="bar" data-tone={tone} aria-hidden="true" hidden={percent === null}>
+            <span style={`width:${percent ?? 0}%`} />
+          </span>
+          <span>{value}</span>
+        </td>
+      </tr>
+    ))}
+  </tbody>
+</table>

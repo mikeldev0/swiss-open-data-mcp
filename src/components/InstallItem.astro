@@ -13,20 +13,17 @@ const id = `prompt-${agent.id}`;
 ---
 
 <div class="prompt" data-agent={agent.id}>
-  <div class="prompt-head">
-    <div>
+  <div class="prompt-head compact">
+    <div class="prompt-status">
       <p class="prompt-support">
-        <strong>{agent.tested ? text.supportTested : text.supportDocumented}</strong>
+        <span>{agent.tested ? text.supportTested : text.supportDocumented}</span>
         <a href={agent.docs}>{text.supportDocs}</a>
       </p>
-      <p data-copy-hint>{text.promptHint}</p>
+      <p data-copy-hint aria-hidden="true">
+        {text.copiedMsg}
+      </p>
     </div>
-    <CopyButton
-      target={id}
-      label={text.copyPrompt}
-      copiedMessage={`${text.copiedMsg} ${text.qCommute}`}
-      text={text}
-    />
+    <CopyButton target={id} label={text.copyPrompt} copiedMessage={text.copiedMsg} text={text} />
   </div>
   <textarea
     id={id}
@@ -40,14 +37,65 @@ const id = `prompt-${agent.id}`;
 </div>
 
 <style>
-  .prompt-support {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 10px;
-    margin-bottom: 4px;
+  /* One line, like the header of a code block. The hint takes the same place for a moment. */
+  .compact {
+    flex-direction: row;
+    align-items: center;
+    min-height: 44px;
+    padding-block: 6px;
   }
 
-  .prompt-support strong {
+  .prompt-status {
+    display: grid;
+    min-width: 0;
+  }
+
+  .prompt-status > p {
+    grid-area: 1 / 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .prompt-support {
+    display: flex;
+    gap: 12px;
+  }
+
+  [data-copy-hint] {
     color: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .compact[data-hint] [data-copy-hint] {
+    opacity: 1;
+  }
+
+  .compact[data-hint] .prompt-support {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  /* Phones: the taller button leaves room for two lines, so nothing is cut off. */
+  @media (max-width: 560px) {
+    .prompt-status {
+      align-items: center;
+    }
+
+    .prompt-status > p {
+      flex-wrap: wrap;
+      gap: 0 12px;
+      line-height: 1.3;
+      white-space: normal;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .prompt-status > p {
+      transition:
+        opacity 0.25s var(--ease-out),
+        visibility 0.25s;
+    }
   }
 </style>
