@@ -1,9 +1,10 @@
+import type { JsonValue } from '@/lib/json';
 import { describe, expect, it, vi } from 'vitest';
 import { createApi } from '@/mcp/http';
 import { call, connect } from '@test/helpers';
 import { officialData } from '@/mcp/sources/official-data';
 
-function provider(data: unknown) {
+function provider(data: JsonValue) {
   const calls = vi.fn(
     async (_url: RequestInfo | URL) =>
       new Response(typeof data === 'string' ? data : JSON.stringify(data)),

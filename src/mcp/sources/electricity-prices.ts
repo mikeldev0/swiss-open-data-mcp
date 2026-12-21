@@ -3,12 +3,12 @@ import { operation } from '@/mcp/sources/operation';
 import { checkRange, dateRange } from '@/mcp/sources/society-filters';
 
 interface Prices {
-  unix_seconds: number[];
+  unix_seconds: (number | null)[];
   price: (number | null)[];
   unit: string;
 }
 
-const isFiniteNumber = (value: unknown): value is number =>
+const isFiniteNumber = (value: number | null | undefined): value is number =>
   typeof value === 'number' && Number.isFinite(value);
 
 type PricePoint = { time: Date; price: number };

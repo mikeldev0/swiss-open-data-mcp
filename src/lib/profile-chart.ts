@@ -1,3 +1,4 @@
+import { isJsonArray, isJsonObject, readJsonAttribute, type JsonValue } from '@/lib/json';
 import {
   kilometres,
   metres,
@@ -7,6 +8,27 @@ import {
   profileReading,
   type Profile,
 } from '@/lib/demo-visual';
+
+// The prerendered chart is decoded once; refreshes replace its typed value directly.
+const profiles = new WeakMap<HTMLElement, Profile>();
+
+function profilePoint(value: JsonValue): value is readonly [number, number] {
+  return (
+    isJsonArray(value) &&
+    value.length === 2 &&
+    value.every((part) => typeof part === 'number' && Number.isFinite(part))
+  );
+}
+
+function initialProfile(figure: HTMLElement): Profile | undefined {
+  const value = readJsonAttribute(figure.dataset['profile']);
+  if (!isJsonObject(value)) return;
+  const { distance, ascent, descent, points } = value;
+  if (typeof distance !== 'number' || typeof ascent !== 'number' || typeof descent !== 'number')
+    return;
+  if (!isJsonArray(points) || points.length < 2 || !points.every(profilePoint)) return;
+  return { distance, ascent, descent, points };
+}
 
 type Tick = { value: number; at: number };
 
@@ -25,7 +47,7 @@ function drawTicks(axis: HTMLElement, side: 'top' | 'left', ticks: Tick[], text:
 export function drawProfile(figure: HTMLElement, profile: Profile, locale: string): void {
   const plot = plotProfile(profile);
   const line = profileLine(plot);
-  figure.dataset['profile'] = JSON.stringify(profile);
+  profiles.set(figure, profile);
   figure.querySelector('[data-line]')?.setAttribute('d', line);
   figure.querySelector('[data-area]')?.setAttribute('d', profileArea(line));
   figure.querySelector<HTMLInputElement>('input')!.max = String(profile.points.length - 1);
@@ -48,12 +70,16 @@ export function drawProfile(figure: HTMLElement, profile: Profile, locale: strin
  * and screen readers; the mouse only needs to pass over it.
  */
 export function readProfile(figure: HTMLElement, locale: string): void {
+  const initial = initialProfile(figure);
+  if (!initial) return;
+  profiles.set(figure, initial);
   const range = figure.querySelector<HTMLInputElement>('input')!;
   const cursor = figure.querySelector<HTMLElement>('.cursor')!;
   const values = cursor.querySelectorAll('dd');
 
   function show() {
-    const profile: Profile = JSON.parse(figure.dataset['profile']!);
+    const profile = profiles.get(figure);
+    if (!profile) return;
     const index = Number(range.value);
     const point = plotProfile(profile).points[index];
     if (!point) return;

@@ -32,9 +32,9 @@ describe('provider requests', () => {
   });
 
   it('caches only shared public feeds at the edge, and never their errors', async () => {
-    const seen = new Map<string, unknown>();
+    const seen = new Map<string, RequestInit['cf']>();
     const api = createApi(async (url, init) => {
-      seen.set(String(url), (init as { cf?: unknown } | undefined)?.cf);
+      seen.set(String(url), init?.cf);
       return Response.json({});
     });
     await api('https://aws.slf.ch/api/bulletin/caaml/en/json');

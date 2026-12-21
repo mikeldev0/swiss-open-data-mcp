@@ -1,3 +1,4 @@
+import type { JsonObject } from '@/lib/json';
 import type { z } from 'zod';
 import { InputError, ProviderHttpError, type Api } from '@/mcp/http';
 import type { recordOptions } from '@/mcp/tools/catalog-query';
@@ -24,13 +25,13 @@ interface CkanPackage {
     resources?: CkanResource[];
   };
 }
-interface DatastoreField {
+type DatastoreField = {
   id: string;
   type: string;
-}
+};
 interface DatastoreSearch {
   success: boolean;
-  result: { total?: number; fields?: DatastoreField[]; records?: Record<string, unknown>[] };
+  result: { total?: number; fields?: DatastoreField[]; records?: JsonObject[] };
 }
 interface ReadRequest {
   dataset: string;
@@ -114,7 +115,7 @@ function datasetDetails(dataset: CkanPackage['result'], chosen: boolean) {
   };
 }
 
-function withoutInternal(record: Record<string, unknown>) {
+function withoutInternal(record: JsonObject) {
   return Object.fromEntries(Object.entries(record).filter(([key]) => !internalField(key)));
 }
 

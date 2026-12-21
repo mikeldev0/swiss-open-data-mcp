@@ -1,10 +1,11 @@
+import type { JsonValue } from '@/lib/json';
 import { describe, expect, it, vi } from 'vitest';
 import { DemoRateLimitError, queryDemo } from '@/lib/demo-query';
 import { handleMcp } from '@/mcp/handler';
 
-const envelope = (data: unknown) =>
+const envelope = (data: JsonValue) =>
   Response.json({ jsonrpc: '2.0', id: 1, result: { structuredContent: { data } } });
-const callback = (data: unknown) => vi.fn<typeof fetch>(async () => envelope(data));
+const callback = (data: JsonValue) => vi.fn<typeof fetch>(async () => envelope(data));
 const from = { departure: '2026-12-10T23:46:00+0100', platform: '43/44', delay: 0 };
 const to = { arrival: '2026-12-11T00:08:00+01:00' };
 const point = (distance_m: number, elevation_m: number) => ({ distance_m, elevation_m });

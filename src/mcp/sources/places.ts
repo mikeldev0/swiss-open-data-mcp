@@ -37,10 +37,10 @@ const bounds = z
     'Use west,south,east,north in Swiss WGS84 coordinates.',
   );
 
-interface Locality {
+type Locality = {
   postalCode: string;
   name: string;
-}
+};
 interface GazetteerHit {
   attrs: { label: string; objectclass: string; lat: number; lon: number };
 }

@@ -1,3 +1,5 @@
+import type { baselLive } from '@/mcp/sources/basel-live';
+import type { DataNotice } from '@/mcp/http';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { findActions } from '@/mcp/discovery';
 import { call, connect, noUpstream } from '@test/helpers';
@@ -170,7 +172,10 @@ describe('Basel car parks', () => {
       attribution: expect.stringMatching(/Parkhäuser Basel-Stadt.*CC BY 4\.0/),
       data: { total_matching_records: 4, current_car_parks: 2, returned: 4 },
     });
-    const data = res.structuredContent?.data as { car_parks: Record<string, unknown>[] };
+    const data = res.structuredContent?.data as Exclude<
+      Awaited<ReturnType<typeof baselLive.parking.run>>,
+      DataNotice
+    >;
     const parks = data.car_parks;
     expect(parks.map(({ name, stale }) => [name, stale])).toEqual([
       ['Messe', true],

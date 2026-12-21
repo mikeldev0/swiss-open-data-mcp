@@ -1,3 +1,4 @@
+import type { JsonObject, JsonValue } from '@/lib/json';
 import { z } from 'zod';
 import { geoAdmin } from '@/mcp/geo';
 import { coords } from '@/mcp/schema';
@@ -16,9 +17,9 @@ interface LayerSource {
 function mapLayer<Schema extends z.ZodType>(
   source: LayerSource,
   attributes: Schema,
-  pick: (a: z.output<Schema>) => object,
+  pick: (a: z.output<Schema>) => JsonObject,
 ) {
-  return { ...source, read: (raw: unknown) => pick(attributes.parse(raw)) };
+  return { ...source, read: (raw: JsonValue) => pick(attributes.parse(raw)) };
 }
 
 const layers = {
@@ -84,7 +85,7 @@ export const pointLayerOperation = operation(
   async (api, { layer, latitude, longitude }) => {
     const halfExtent = 0.002;
     const selected = layers[layer];
-    const { results } = await api<{ results: { attributes: unknown }[] }>(
+    const { results } = await api<{ results: { attributes: JsonValue }[] }>(
       `${geoAdmin}/ech/MapServer/identify`,
       {
         geometry: `${longitude},${latitude}`,

@@ -1,13 +1,15 @@
 import { z } from 'zod';
-import type { Api } from '@/mcp/http';
+import type { JsonValue } from '@/lib/json';
+import type { Api, ResultData } from '@/mcp/http';
 
 /** How current the data is: queried in real time, an official publication, or a model estimate. */
 export type Freshness = 'live' | 'published' | 'estimated';
 
-type Params<Shape extends z.ZodRawShape> = z.output<z.ZodObject<Shape>>;
+type InputShape = Readonly<Record<string, z.ZodType<JsonValue | undefined>>>;
+type Params<Shape extends InputShape> = z.output<z.ZodObject<Shape>>;
 
 /** What an agent needs to choose an action before it loads the schema. */
-export interface ActionInfo<Shape extends z.ZodRawShape = z.ZodRawShape> {
+export interface ActionInfo<Shape extends InputShape = InputShape> {
   /** MCP tool name on /mcp/full (and on /mcp for core tools). Uses the swiss_ prefix. */
   tool: string;
   /** One sentence: what the action answers. */
@@ -25,18 +27,21 @@ export interface ActionInfo<Shape extends z.ZodRawShape = z.ZodRawShape> {
 }
 
 /** One callable action of a source: its card, a strict input schema and a provider call. */
-export interface Operation<Shape extends z.ZodRawShape = z.ZodRawShape> extends ActionInfo<Shape> {
+export interface Operation<
+  Shape extends InputShape = InputShape,
+  Data extends ResultData = ResultData,
+> extends ActionInfo<Shape> {
   input: z.ZodObject<Shape>;
   /** Receives params already validated against `input`. */
-  run(api: Api, params: Params<Shape>): Promise<unknown>;
+  run(api: Api, params: Params<Shape>): Promise<Data>;
 }
 
 export type SourceOperations = Record<string, Operation>;
 
-export function operation<Shape extends z.ZodRawShape>(
+export function operation<Shape extends InputShape, Data extends ResultData>(
   info: ActionInfo<Shape>,
   shape: Shape,
-  run: (api: Api, params: Params<Shape>) => Promise<unknown>,
-): Operation<Shape> {
+  run: (api: Api, params: Params<Shape>) => Promise<Data>,
+): Operation<Shape, Data> {
   return { ...info, input: z.object(shape).strict(), run };
 }

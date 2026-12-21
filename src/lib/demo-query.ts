@@ -1,3 +1,4 @@
+import { isJsonArray, type JsonValue } from '@/lib/json';
 import { invalid, object, readExample } from '@/lib/mcp-example';
 export { DemoRateLimitError } from '@/lib/mcp-example';
 import { commute, hike, money, parking, votes, waste } from '@/lib/demo';
@@ -7,21 +8,21 @@ export type DemoKey = keyof typeof demos;
 
 export type DemoResult = ReturnType<typeof project>;
 
-function label(value: unknown): string {
+function label(value: JsonValue | undefined): string {
   if (typeof value !== 'string' || value.length > 100 || !value.trim()) {
     invalid();
   }
   return value;
 }
 
-function day(value: unknown): string {
+function day(value: JsonValue | undefined): string {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) invalid();
   const time = new Date(value);
   if (!Number.isFinite(time.getTime()) || time.toISOString().slice(0, 10) !== value) invalid();
   return value;
 }
 
-function timestamp(value: unknown): string {
+function timestamp(value: JsonValue | undefined): string {
   if (
     typeof value !== 'string' ||
     !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:?\d{2})$/.test(value) ||
@@ -33,10 +34,10 @@ function timestamp(value: unknown): string {
   return value;
 }
 
-function commuteRow(value: unknown) {
+function commuteRow(value: JsonValue | undefined) {
   const { from, to, products } = object(value);
   const { departure, platform, delay } = object(from);
-  if (!Array.isArray(products) || !products.length || products.length > 6) invalid();
+  if (!isJsonArray(products) || !products.length || products.length > 6) invalid();
   if (delay != null && (typeof delay !== 'number' || !Number.isFinite(delay))) invalid();
   return {
     departs: timestamp(departure),
@@ -47,7 +48,7 @@ function commuteRow(value: unknown) {
   };
 }
 
-function wasteRows(values: unknown[]) {
+function wasteRows(values: readonly JsonValue[]) {
   const dates = new Map<string, Set<string>>();
   for (const value of values) {
     const { date, waste: kind } = object(value);
@@ -63,7 +64,7 @@ function wasteRows(values: unknown[]) {
     .map(([date, kinds]) => ({ date, waste: [...kinds] }));
 }
 
-function moneyRow(value: unknown) {
+function moneyRow(value: JsonValue | undefined) {
   const { month, chf, per } = object(value);
   if (typeof month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) invalid();
   if (typeof chf !== 'number' || !Number.isFinite(chf) || chf <= 0) invalid();
@@ -72,12 +73,12 @@ function moneyRow(value: unknown) {
   return { month, chf: String(chf), per: `EUR ${per}` };
 }
 
-function amount(value: unknown): number {
+function amount(value: JsonValue | undefined): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) invalid();
   return value;
 }
 
-function parkingRow(value: unknown) {
+function parkingRow(value: JsonValue | undefined) {
   const { name, free, total } = object(value);
   // A car park can report its free spaces without its size, or neither.
   return {
@@ -87,9 +88,9 @@ function parkingRow(value: unknown) {
   };
 }
 
-function profile(value: unknown) {
+function profile(value: JsonValue | undefined) {
   const { distance_m, ascent_m, descent_m, points } = object(value);
-  if (!Array.isArray(points) || points.length < 2 || points.length > 50) invalid();
+  if (!isJsonArray(points) || points.length < 2 || points.length > 50) invalid();
   return {
     distance: amount(distance_m),
     ascent: amount(ascent_m),
@@ -101,7 +102,7 @@ function profile(value: unknown) {
   };
 }
 
-function voteRow(value: unknown) {
+function voteRow(value: JsonValue | undefined) {
   const { id, accepted, national } = object(value);
   const { yes_percent } = object(national);
   if (typeof accepted !== 'boolean') invalid();
@@ -110,12 +111,12 @@ function voteRow(value: unknown) {
   return { id: amount(id), yes, accepted };
 }
 
-function list(value: unknown): unknown[] {
-  if (!Array.isArray(value)) invalid();
+function list(value: JsonValue | undefined): readonly JsonValue[] {
+  if (!isJsonArray(value)) invalid();
   return value;
 }
 
-function project(key: DemoKey, data: unknown) {
+function project(key: DemoKey, data: JsonValue | undefined) {
   switch (key) {
     case 'parking':
       return { kind: key, rows: list(object(data).car_parks).map(parkingRow) } as const;

@@ -1,3 +1,4 @@
+import type { JsonObject, JsonValue } from '@/lib/json';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { findActions } from '@/mcp/discovery';
 import { call, connect } from '@test/helpers';
@@ -7,7 +8,7 @@ const point = { latitude: 46.802, longitude: 9.835 };
 const tool = 'swiss_avalanche_bulletin';
 const feature = fixture.body.features[0]!;
 const { properties, geometry } = feature;
-const feed = (...features: unknown[]) => ({ type: 'FeatureCollection', features });
+const feed = (...features: JsonObject[]) => ({ type: 'FeatureCollection', features });
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] }).setSystemTime(new Date('2026-12-13T21:00:00Z'));
@@ -16,7 +17,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function full(body: unknown, params = point) {
+async function full(body: JsonValue, params = point) {
   const client = await connect(async () => Response.json(body), 'full');
   return call(client, tool, params);
 }

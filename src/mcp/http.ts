@@ -1,3 +1,4 @@
+import { parseJson, type JsonValue } from '@/lib/json';
 import { version } from '@root/package.json';
 import { repositoryUrl } from '@root/site.config';
 import type { ForecastRead } from '@/mcp/sources/forecast';
@@ -50,19 +51,20 @@ export class SourceUnavailableError extends Error {
   }
 }
 
+type ProviderFormats = {
+  json: JsonValue;
+  publication: { data: JsonValue; headers: Headers };
+} & Record<TextFormat, string>;
+
 /** Calls one fixed provider URL. Pass the expected JSON shape, or 'text' for CSV feeds. */
 export interface Api {
   forecast: (lat: number, lon: number) => Promise<ForecastRead>;
-  <T>(base: string, params?: Params): Promise<T>;
+  <T = JsonValue>(base: string, params?: Params): Promise<T>;
   /** Full JSON publication with provider headers for cache policy, never HTTP partial content. */
-  (
-    base: string,
-    params: Params,
-    format: 'publication',
-  ): Promise<{ data: unknown; headers: Headers }>;
+  (base: string, params: Params, format: 'publication'): Promise<ProviderFormats['publication']>;
   (base: string, params: Params, format: TextFormat): Promise<string>;
   /** Only fixed, read-only quote and table-query endpoints, never a caller-supplied URL. */
-  postJson<T>(url: string, data: unknown): Promise<T>;
+  postJson<T = JsonValue>(url: string, data: JsonValue): Promise<T>;
 }
 
 export const providerAgent = `SwissOpenDataMCP/${version}`;
@@ -177,12 +179,12 @@ const postTimeouts: readonly (readonly [allowed: RegExp, timeoutMs: number])[] =
 ];
 
 export function createApi(fetcher: Fetcher, forecast?: Api['forecast'], client?: AbortSignal): Api {
-  async function request(
+  async function request<F extends Format>(
     url: string,
-    format: Format,
+    format: F,
     post?: { body: string; timeoutMs: number },
     followed = 0,
-  ) {
+  ): Promise<ProviderFormats[F]> {
     const timeout = AbortSignal.timeout(post?.timeoutMs ?? providerTimeoutMs);
     const response = await fetcher(url, {
       redirect: 'manual',
@@ -204,25 +206,34 @@ export function createApi(fetcher: Fetcher, forecast?: Api['forecast'], client?:
     return readProvider(response, format, bodyLimit(url));
   }
 
-  return Object.assign(
-    (base: string, params?: Params, format: Format = 'json') =>
-      request(endpoint(base, params).href, format),
-    {
-      forecast:
-        forecast ??
-        (async () => {
-          throw new Error('Forecast cache unavailable');
-        }),
-      async postJson<T>(url: string, data: unknown): Promise<T> {
-        const timeoutMs = postTimeouts.find(([allowed]) => allowed.test(url))?.[1];
-        if (!timeoutMs) throw new Error('Unexpected POST endpoint');
-        const body = JSON.stringify(data);
-        if (!body || new TextEncoder().encode(body).byteLength > 262_144)
-          throw new Error('POST request exceeds size limit');
-        return request(url, 'json', { body, timeoutMs });
-      },
-    },
-  );
+  function get<T = JsonValue>(base: string, params?: Params): Promise<T>;
+  function get<F extends Format>(
+    base: string,
+    params: Params,
+    format: F,
+  ): Promise<ProviderFormats[F]>;
+  function get(base: string, params?: Params, format: Format = 'json') {
+    return request(endpoint(base, params).href, format);
+  }
+
+  function postJson<T = JsonValue>(url: string, data: JsonValue): Promise<T>;
+  async function postJson(url: string, data: JsonValue) {
+    const timeoutMs = postTimeouts.find(([allowed]) => allowed.test(url))?.[1];
+    if (!timeoutMs) throw new Error('Unexpected POST endpoint');
+    const body = JSON.stringify(data);
+    if (!body || new TextEncoder().encode(body).byteLength > 262_144)
+      throw new Error('POST request exceeds size limit');
+    return request(url, 'json', { body, timeoutMs });
+  }
+
+  return Object.assign(get, {
+    forecast:
+      forecast ??
+      (async () => {
+        throw new Error('Forecast cache unavailable');
+      }),
+    postJson,
+  });
 }
 
 /** Discard unread bytes without allowing cleanup to mask the HTTP status or trigger a retry. */
@@ -230,6 +241,11 @@ export function discardBody(body: Pick<ReadableStream<Uint8Array>, 'cancel'> | n
   void body?.cancel().catch(() => undefined);
 }
 
+async function readProvider<F extends Format>(
+  response: Response,
+  format: F,
+  maxBytes: number,
+): Promise<ProviderFormats[F]>;
 async function readProvider(response: Response, format: Format, maxBytes: number) {
   if (!response.ok || (format === 'publication' && response.status !== 200)) {
     discardBody(response.body);
@@ -243,8 +259,8 @@ async function readProvider(response: Response, format: Format, maxBytes: number
     format === 'text-latin1' ? 'windows-1252' : undefined,
   );
   if (text === null) throw new ProviderBodyError('too_large');
-  if (format === 'publication') return { data: JSON.parse(text), headers: response.headers };
-  return format === 'json' ? JSON.parse(text) : text;
+  if (format === 'publication') return { data: parseJson(text), headers: response.headers };
+  return format === 'json' ? parseJson(text) : text;
 }
 
 /** Coverage, freshness and any required source credit sent with an action result. */
@@ -262,11 +278,11 @@ export function publicCitation(link: string | undefined) {
   return link;
 }
 
-export class DataNotice {
+export class DataNotice<Data extends JsonValue = JsonValue> {
   // Private so the metadata cannot become part of the serialized notice.
   #origin?: { source: string; provenance: Provenance };
 
-  static fromSource(data: unknown, source: string, provenance: Provenance) {
+  static fromSource<Data extends JsonValue>(data: Data, source: string, provenance: Provenance) {
     const notice = new DataNotice(data);
     notice.#origin = { source: publicCitation(source), provenance };
     return notice;
@@ -277,17 +293,17 @@ export class DataNotice {
   }
 
   constructor(
-    readonly data: unknown,
+    readonly data: Data,
     readonly stale_reason?: string,
     readonly observation_age_ms?: number,
   ) {}
 }
 
 /** Retrieval time is not the publication date and does not imply real-time availability. */
-export class CachedData extends DataNotice {
+export class CachedData<Data extends JsonValue> extends DataNotice<Data> {
   readonly fetched_at: string;
   readonly cache_age_seconds: number;
-  constructor(data: unknown, fetchedAt: number, staleReason?: string) {
+  constructor(data: Data, fetchedAt: number, staleReason?: string) {
     super(data, staleReason);
     this.fetched_at = new Date(fetchedAt).toISOString();
     this.cache_age_seconds = Math.floor((Date.now() - fetchedAt) / 1000);
@@ -295,7 +311,9 @@ export class CachedData extends DataNotice {
 }
 
 /** Wraps provider data with its citation link (and provenance), as text and structured content. */
-export function result(source: string, data: unknown, provenance?: Provenance): CallToolResult {
+export type ResultData = JsonValue | DataNotice;
+
+export function result(source: string, data: ResultData, provenance?: Provenance): CallToolResult {
   const notice = data instanceof DataNotice ? data : undefined;
   if (notice?.origin) {
     source = notice.origin.source;

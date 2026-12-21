@@ -1,3 +1,4 @@
+import { type JsonValue } from '@/lib/json';
 import { z } from 'zod';
 import { DataNotice } from '@/mcp/http';
 import { operation } from '@/mcp/sources/operation';
@@ -30,7 +31,7 @@ const fields = {
 } as const;
 
 const reading = z.object({
-  value: z.unknown(),
+  value: z.json().optional(),
   status: z.string().optional(),
 });
 const measurements = z.object({
@@ -55,7 +56,7 @@ interface Observation {
 }
 
 async function latest(
-  call: (url: string) => Promise<unknown>,
+  call: (url: string) => Promise<JsonValue>,
   station: Station,
 ): Promise<Observation> {
   const [row] = measurements.parse(await call(`${api}/${station}`)).result;
@@ -94,7 +95,7 @@ export const zurichLakeWeather = {
     },
     async (callApi, { station }) => {
       const selected: Station[] = station === 'both' ? ['mythenquai', 'tiefenbrunnen'] : [station];
-      const call = (url: string) => callApi<unknown>(url, { sort: 'timestamp_cet desc', limit: 1 });
+      const call = (url: string) => callApi(url, { sort: 'timestamp_cet desc', limit: 1 });
       const observations = await Promise.all(selected.map((s) => latest(call, s)));
       const data = { observations };
       return observations.some((o) => o.stale)

@@ -1,12 +1,18 @@
+import type { JsonObject, JsonValue } from '@/lib/json';
 import { describe, expect, it, vi } from 'vitest';
 import { createApi } from '@/mcp/http';
 import { local } from '@/mcp/sources/local';
 import { nature, meteoRow } from '@/mcp/sources/nature';
 import { places } from '@/mcp/sources/places';
+import type { ResultData } from '@/mcp/http';
 import type { Operation } from '@/mcp/sources/operation';
 import { call, connectHttp } from '@test/helpers';
 
-async function run(op: Operation, input: object, payload: unknown) {
+async function run<Data extends ResultData>(
+  op: Operation<Operation['input']['shape'], Data>,
+  input: JsonObject,
+  payload: JsonValue,
+) {
   const fetcher = vi.fn(async (_url: RequestInfo | URL) => Response.json(payload));
   const data = await op.run(createApi(fetcher), op.input.parse(input));
   return { data, query: new URL(String(fetcher.mock.calls[0]?.[0])).searchParams };
@@ -65,7 +71,7 @@ describe('optional filters keep upstream requests narrow', () => {
     );
     expect(query.get('where')).toMatch(/within_distance.*rollstuhlgängig.*eurokey = true/);
     expect(data).toMatchObject({ total_matching_records: 9, returned: 1 });
-    expect((data as { toilets: unknown[] }).toilets).toHaveLength(1);
+    expect(data.toilets).toHaveLength(1);
   });
   it('returns only requested weather variables, retaining station, timestamp and real zeros', () => {
     expect(

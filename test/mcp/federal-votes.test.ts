@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { federalVotesDataset } from '@/mcp/sources/federal-votes';
+import { federalResults, federalVotesDataset } from '@/mcp/sources/federal-votes';
 import { call, connect } from '@test/helpers';
 // Trimmed from the FSO file for 9 June 2024: four proposals, ZH and BE, one district, the
 // municipalities Aeugst am Albis (1) and Bern (351) and one Zürich counting circle.
@@ -37,10 +37,7 @@ describe('federal popular vote results', () => {
         freshness: 'published',
         attribution: expect.stringContaining('Federal Statistical Office (FSO)'),
       });
-      const data = result.structuredContent?.data as {
-        vote_date: string;
-        proposals: Record<string, unknown>[];
-      };
+      const data = result.structuredContent?.data as Awaited<ReturnType<typeof federalResults.run>>;
       expect(data.vote_date).toBe('2024-06-09');
       expect(data.proposals.map((p) => [p['id'], p['accepted']])).toEqual([
         [6670, false],
@@ -95,10 +92,7 @@ describe('federal popular vote results', () => {
       municipality_id: 351,
       language: 'de',
     });
-    const data = result.structuredContent?.data as {
-      municipality_boundaries: string;
-      proposals: { title: string; cantons: unknown[]; municipality: unknown }[];
-    };
+    const data = result.structuredContent?.data as Awaited<ReturnType<typeof federalResults.run>>;
     expect(data.municipality_boundaries).toBe('2026-01-01');
     expect(data.proposals[3]?.title).toMatch(/^Bundesgesetz über eine sichere Stromversorgung/);
     expect(data.proposals[3]?.cantons).toHaveLength(2);

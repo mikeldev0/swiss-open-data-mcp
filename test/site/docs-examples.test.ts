@@ -1,3 +1,4 @@
+import type { JsonValue } from '@/lib/json';
 import { describe, expect, it, vi } from 'vitest';
 import { locales } from '@/i18n/locales';
 import { actionBody, actionDocs, jsonBlock } from '@/lib/docs';
@@ -11,7 +12,7 @@ import { connect, noUpstream } from '@test/helpers';
 const ids = (markdown: string) =>
   Array.from(markdown.matchAll(/```json\n([\s\S]*?)\n```/g), ([, code]) => exampleId(code ?? ''));
 
-const response = (result: unknown) => Response.json({ jsonrpc: '2.0', id: 1, result });
+const response = (result: JsonValue) => Response.json({ jsonrpc: '2.0', id: 1, result });
 
 describe('docs examples', () => {
   it.each(locales)('matches only reviewed calls in the generated %s reference', (locale) => {
@@ -198,9 +199,10 @@ describe('docs examples', () => {
     const query = () => runExample('swiss_weather_now', fetcher);
     await expect(query()).rejects.toBeInstanceOf(DemoRateLimitError);
     // The tool's own message reaches the page, so visitors see why instead of "try later".
-    const toolError = await query().catch((error: unknown) => error);
-    expect(toolError).toBeInstanceOf(ExampleToolError);
-    expect(toolError).toMatchObject({ toolText: 'Provider HTTP 402: no quote.' });
+    await expect(query()).rejects.toMatchObject({
+      constructor: ExampleToolError,
+      toolText: 'Provider HTTP 402: no quote.',
+    });
     await expect(query()).resolves.toMatchObject({ status: 'empty' });
     const stale = await query();
     expect(stale.status).toBe('stale');

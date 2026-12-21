@@ -1,6 +1,7 @@
+import { readJsonAttribute } from '@/lib/json';
 import { describe, expect, it } from 'vitest';
 import { messages } from '@/i18n/messages';
-import { demoLabels, hike, votes } from '@/lib/demo';
+import { demoLabels, hike, readDemoLabels, votes } from '@/lib/demo';
 import { parkingBars, plotProfile, profileReading, voteBars } from '@/lib/demo-visual';
 
 const labels = demoLabels(messages.en);
@@ -68,4 +69,10 @@ describe('visual demo answers', () => {
     } as const;
     for (const { y } of plotProfile(level).points) expect(Number.isFinite(y)).toBe(true);
   });
+});
+
+it('decodes the prerendered labels without failing if their attribute is malformed', () => {
+  expect(readDemoLabels(readJsonAttribute(JSON.stringify(labels)))).toEqual(labels);
+  expect(readDemoLabels(readJsonAttribute('{'))).toBeUndefined();
+  expect(readDemoLabels(readJsonAttribute('{"checked":"Checked"}'))).toBeUndefined();
 });
