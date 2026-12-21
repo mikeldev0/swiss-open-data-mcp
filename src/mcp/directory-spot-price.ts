@@ -1,10 +1,16 @@
 import { z } from 'zod';
-import { CachedData, ProviderHttpError, SourceUnavailableError, type Api } from '@/mcp/http';
-import { spotPrice, summarizePrices } from '@/mcp/sources/electricity-prices';
+import { CachedData, ProviderHttpError, type Api } from '@/mcp/http';
+import {
+  energyChartsSource as source,
+  energyChartsThrottled,
+  energyChartsUnavailable as unavailable,
+  spotPrice,
+  summarizePrices,
+  waitAtLeast,
+} from '@/mcp/sources/electricity-prices';
 import { operation } from '@/mcp/sources/operation';
 import { todayInZurich } from '@/mcp/sources/swiss-date';
 
-const source = 'https://api.energy-charts.info/';
 const endpoint = source + 'price';
 const license = 'CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de';
 const publication = z.strictObject({
@@ -34,10 +40,6 @@ function coversDay({ price, unix_seconds: times }: Curve, day: string) {
   );
 }
 
-function unavailable(message: string) {
-  return new SourceUnavailableError(message, source, 'Provider');
-}
-
 async function verifiedDay(api: Api, day: string) {
   const { data } = await api(endpoint, { bzn: 'CH', start: day, end: day }, 'publication');
   const parsed = publication.safeParse(data);
@@ -56,7 +58,7 @@ async function readDay(api: Api, day: string) {
     return cached;
   if (now < nextRequest) {
     throw unavailable(
-      `Wait at least ${Math.ceil((nextRequest - now) / 1000)} seconds before retrying.`,
+      `Energy-Charts is read at most once a minute. ${waitAtLeast(Math.ceil((nextRequest - now) / 1000))}`,
     );
   }
   nextRequest = now + 60_000;
@@ -67,7 +69,7 @@ async function readDay(api: Api, day: string) {
     if (!(error instanceof ProviderHttpError) || error.status !== 429) throw error;
     const wait = Math.max(error.retryAfterSeconds ?? 60, 60);
     nextRequest = Date.now() + wait * 1000;
-    throw unavailable(`Energy-Charts HTTP 429: wait at least ${wait} seconds before retrying.`);
+    throw energyChartsThrottled(wait);
   }
 }
 

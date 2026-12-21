@@ -64,10 +64,14 @@ describe('market data availability', () => {
   });
 
   it.each([
-    ['37', 'at least 37 seconds'],
-    ['private provider header', 'later'],
-    [null, 'later'],
-  ])('explains Energy-Charts throttling and respects Retry-After %s', async (value, wait) => {
+    ['37', 'at least 37 seconds before'],
+    ['1', 'at least 1 second before'],
+    ['private provider header', 'Retry later.'],
+    [null, 'Retry later.'],
+  ])('explains Energy-Charts throttling and honours Retry-After %s', async (value, wait) => {
+    // A fresh module graph, so no earlier case's Retry-After is still pending.
+    vi.resetModules();
+    const { connectHttp: connect } = await import('@test/helpers');
     const fetcher = vi.fn(
       async () =>
         new Response('private provider details', {
@@ -75,20 +79,21 @@ describe('market data availability', () => {
           headers: value ? { 'Retry-After': value } : {},
         }),
     );
-    const client = await connectHttp(full, { profile: 'full', fetcher });
+    const client = await connect(full, { profile: 'full', fetcher });
     const error = await call(client, 'swiss_electricity_spot_price', {});
     expect(error.isError).toBe(true);
     expect(error.structuredContent).toBeUndefined();
     expect(error.content[0]?.text).toMatch(/Energy-Charts.*429/);
     expect(error.content[0]?.text).toContain(wait);
     expect(error.content[0]?.text).not.toContain('private');
-    const gateway = await connectHttp(lite, { profile: 'lite', fetcher });
+    const gateway = await connect(lite, { profile: 'lite', fetcher });
     expect(
       await call(gateway, 'swiss_query_source', {
         source: 'energy-charts',
         operation: 'spot_price',
       }),
     ).toEqual(error);
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    // A numeric Retry-After is honoured locally: the gateway call never reaches the provider.
+    expect(fetcher).toHaveBeenCalledTimes(Number(value) ? 1 : 2);
   });
 });
