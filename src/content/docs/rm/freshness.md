@@ -25,6 +25,8 @@ Las funtaunas localas valan mo per lur territori, per exempel Basilea-Citad u la
 
 Il portal uffizial da datas avertas da Basilea-Citad [preschenta Swiss Open Data MCP](https://data.bs.ch/explore/assets/swiss-open-data-mcp/) sco exempel da reutilisaziun da sias datas davart las tualettas publicas. Il project è independent dal chantun.
 
+Open Data Zürich enumerescha Swiss Open Data MCP sin sia [pagina davart ils servers MCP per il catalog da datas avertas da la citad](https://www.stadt-zuerich.ch/de/politik-und-verwaltung/statistik-und-daten/open-government-data/anwendungen/anwendungen-2026/ckan-mcp-server.html). Il project è independent da la citad.
+
 ## Citar las funtaunas
 
 Inditgescha `source` e l’actualitad da las datas en mintga resposta. Las licenzas e las cundiziuns dals purschiders restan valaivlas. Controlla las partenzas directamain a la funtauna avant il viadi.
