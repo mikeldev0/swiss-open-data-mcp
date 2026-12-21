@@ -60,8 +60,8 @@
   },
   "swiss_bitcoin_chf": {
     "args": {},
-    "url": "https://api.coinpaprika.com/v1/tickers/btc-bitcoin?quotes=CHF",
-    "body": "{\"id\":\"btc-bitcoin\",\"name\":\"Bitcoin\",\"symbol\":\"BTC\",\"rank\":1,\"total_supply\":20123081,\"max_supply\":21000000,\"beta_value\":1.11056,\"first_data_at\":\"2010-07-17T00:00:00Z\",\"last_updated\":\"2026-12-10T23:17:05Z\",\"quotes\":{\"CHF\":{\"price\":40755.99176112819,\"volume_24h\":18067456797.32174,\"volume_24h_change_24h\":-26.28,\"market_cap\":820136123443.8026,\"market_cap_change_24h\":-4.83,\"percent_change_15m\":0.38,\"percent_change_30m\":0.07,\"percent_change_1h\":-0.61,\"percent_change_6h\":-1.11,\"percent_change_12h\":-2.29,\"percent_change_24h\":-4.83,\"percent_change_7d\":-8.96,\"percent_change_30d\":-33.31,\"percent_change_1y\":-45.08,\"ath_price\":109185.97848563365,\"ath_date\":\"2025-10-06T19:00:40Z\",\"percent_from_price_ath\":-62.64}}}\n"
+    "url": "https://api.coinbase.com/v2/prices/BTC-CHF/historic?period=day",
+    "body": "{\"data\":{\"base\":\"BTC\",\"currency\":\"CHF\",\"prices\":[{\"price\":\"38772.274758250001491725\",\"time\":\"1796943996\"},{\"price\":\"38799.7862988\",\"time\":\"1796943696\"},{\"price\":\"40610.104655680001557284\",\"time\":\"1796857896\"}]}}\n"
   },
   "swiss_food_product": {
     "args": {

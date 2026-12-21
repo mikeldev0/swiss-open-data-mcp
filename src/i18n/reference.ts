@@ -521,11 +521,11 @@ const summaries: Translations = {
     es: 'Busca asuntos del Parlamento federal por título o por número de expediente, por ejemplo 19.050.',
   },
   swiss_crypto_quote: {
-    de: 'Neuesten Kryptokurs nach CoinPaprika-ID und Währung abrufen.',
-    fr: 'Consulter le dernier cours d’une cryptomonnaie par identifiant CoinPaprika et devise.',
-    it: 'Consulta l’ultima quotazione di una criptovaluta per ID CoinPaprika e valuta.',
-    rm: 'Consultescha l’ultim curs d’ina criptovaluta tenor ID da CoinPaprika e valuta.',
-    es: 'Consulta la última cotización de una criptomoneda por ID de CoinPaprika y divisa.',
+    de: 'Neuesten Coinbase-Referenzkurs und die 24-Stunden-Änderung einer Kryptowährung nach Coin-ID und Währung abrufen.',
+    fr: 'Consulter le dernier cours de référence Coinbase d’une cryptomonnaie et sa variation sur 24 heures, par identifiant et devise.',
+    it: 'Consulta l’ultimo prezzo di riferimento Coinbase di una criptovaluta e la variazione in 24 ore, per ID e valuta.',
+    rm: 'Consultescha l’ultim pretsch da referenza da Coinbase d’ina criptovaluta e la midada en 24 uras, tenor ID e valuta.',
+    es: 'Consulta el último precio de referencia de Coinbase de una criptomoneda y su variación en 24 horas, por ID y divisa.',
   },
   swiss_bitcoin_chf: {
     de: 'Bitcoin-Preis in Schweizer Franken.',
@@ -1213,13 +1213,34 @@ export const observationGuide: Record<Locale, string> = {
   es: '`swiss_weather_now` consulta en línea la última observación disponible. `time_utc` indica cuándo se midió, no cuándo se consultó. Si la fecha es demasiado antigua o está demasiado adelantada, el resultado se marca como `published` con `stale_reason`; no lo presentes como el tiempo actual.',
 };
 
-export const coinPaprikaNote: Record<Locale, string> = {
-  en: 'CoinPaprika can answer with HTTP 402 when the quota is used up or the plan restricts the quote. In that case the tool returns a provider error instead of a price. Do not retry automatically or ask the user for credentials; report the error as it is.',
-  de: 'CoinPaprika kann mit HTTP 402 antworten, wenn das Kontingent erschöpft ist oder der Tarif die Kursabfrage einschränkt. Dann liefert das Tool einen Fehler des Anbieters statt eines Preises. Nicht automatisch erneut abfragen und keine Zugangsdaten beim Nutzer anfordern; den Fehler unverändert melden.',
-  fr: 'CoinPaprika peut répondre par HTTP 402 lorsque le quota est épuisé ou que l’offre restreint la cotation. Dans ce cas, l’outil renvoie une erreur du fournisseur au lieu d’un cours. Ne relancez pas automatiquement et ne demandez pas d’identifiants à l’utilisateur ; signalez l’erreur telle quelle.',
-  it: 'CoinPaprika può rispondere con HTTP 402 quando la quota è esaurita o il piano limita la quotazione. In quel caso lo strumento restituisce un errore del fornitore al posto di un prezzo. Non riprovare automaticamente e non chiedere credenziali all’utente: segnala l’errore così com’è.',
-  rm: 'CoinPaprika po respunder cun HTTP 402 cur che la quota è consumada u ch’il plan restrenscha la quotaziun. En quest cas returna l’instrument in sbagl dal purschider empè d’in pretsch. Na far betg ina nova empruvada automatica e na dumandar betg credenzials a l’utilisader; communitgescha l’sbagl uschè sco el è.',
-  es: 'CoinPaprika puede responder con HTTP 402 cuando se agota la cuota o el plan restringe la cotización. En ese caso la herramienta devuelve un error del proveedor en lugar de un precio. No reintentes automáticamente ni pidas credenciales al usuario; informa del error tal cual.',
+export const coinbaseNote: Record<Locale, string> = {
+  en: 'Prices are Coinbase reference prices in five-minute steps. `updated` is the time of the newest point, which can be several minutes old, and the 24-hour change compares it with the point about a day earlier.',
+  de: 'Die Preise sind Coinbase-Referenzkurse in Fünf-Minuten-Schritten. `updated` ist der Zeitpunkt des neuesten Werts, der einige Minuten alt sein kann. Die 24-Stunden-Änderung vergleicht ihn mit dem Wert von etwa einem Tag zuvor.',
+  fr: 'Les prix sont des cours de référence Coinbase par pas de cinq minutes. `updated` indique l’heure du point le plus récent, qui peut dater de quelques minutes, et la variation sur 24 heures le compare au point d’environ un jour plus tôt.',
+  it: 'I prezzi sono quotazioni di riferimento Coinbase a intervalli di cinque minuti. `updated` è l’ora del punto più recente, che può risalire a qualche minuto fa; la variazione in 24 ore lo confronta con il punto di circa un giorno prima.',
+  rm: 'Ils pretschs èn quotaziuns da referenza da Coinbase en pass da tschintg minutas. `updated` è l’ura dal punct il pli nov, che po esser intgins minutas vegl, e la midada en 24 uras al cumpareglia cun il punct da var in di pli baud.',
+  es: 'Los precios son cotizaciones de referencia de Coinbase en pasos de cinco minutos. `updated` es la hora del punto más reciente, que puede tener unos minutos, y la variación en 24 horas lo compara con el punto de aproximadamente un día antes.',
+};
+
+const cryptoQuoteNote: Record<Locale, string> = {
+  en:
+    coinbaseNote.en +
+    ' The first part of `coin_id` is the ticker Coinbase prices, such as `btc` in `btc-bitcoin`; check `symbol` in the result.',
+  de:
+    coinbaseNote.de +
+    ' Der erste Teil von `coin_id` ist das Kürzel, das Coinbase bewertet, etwa `btc` in `btc-bitcoin`; prüfe `symbol` im Ergebnis.',
+  fr:
+    coinbaseNote.fr +
+    ' La première partie de `coin_id` est le symbole coté par Coinbase, par exemple `btc` dans `btc-bitcoin` ; vérifiez `symbol` dans le résultat.',
+  it:
+    coinbaseNote.it +
+    ' La prima parte di `coin_id` è il simbolo quotato da Coinbase, per esempio `btc` in `btc-bitcoin`; controlla `symbol` nel risultato.',
+  rm:
+    coinbaseNote.rm +
+    ' La emprima part da `coin_id` è il simbol che Coinbase quotescha, per exempel `btc` en `btc-bitcoin`; controllescha `symbol` en il resultat.',
+  es:
+    coinbaseNote.es +
+    ' La primera parte de `coin_id` es el símbolo que cotiza Coinbase, por ejemplo `btc` en `btc-bitcoin`; comprueba `symbol` en el resultado.',
 };
 
 // Use undated examples where a historical result would be misleading.
@@ -1228,8 +1249,8 @@ export const actionGuidance: Record<
   { input?: Record<string, unknown>; note: Record<Locale, string> }
 > = {
   swiss_weather_now: { note: observationGuide },
-  swiss_crypto_quote: { note: coinPaprikaNote },
-  swiss_bitcoin_chf: { note: coinPaprikaNote },
+  swiss_crypto_quote: { note: cryptoQuoteNote },
+  swiss_bitcoin_chf: { note: coinbaseNote },
   swiss_place_names: {
     note: {
       en: 'This is a name search, not a summit lookup. “Matterhorn” can match other named features, such as cableways. Check the returned label, kind and coordinates before choosing a result.',

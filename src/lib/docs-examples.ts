@@ -132,8 +132,8 @@ example('swiss_electricity_spot_price', {}, 'energy-charts', 'spot_price');
 example('swiss_exchange_rates', { currency: 'EUR', months: 2 }, 'snb', 'exchange_rates');
 example('swiss_consumer_prices', { months: 2 }, 'snb', 'consumer_prices');
 example('swiss_policy_rate', {}, 'snb', 'policy_rate');
-example('swiss_crypto_quote', { coin_id: 'btc-bitcoin' }, 'coinpaprika', 'ticker');
-example('swiss_bitcoin_chf', {}, 'coinpaprika', 'bitcoin_chf');
+example('swiss_crypto_quote', { coin_id: 'btc-bitcoin' }, 'coinbase', 'ticker');
+example('swiss_bitcoin_chf', {}, 'coinbase', 'bitcoin_chf');
 example('swiss_seismic_events', { min_magnitude: 1, limit: 2 }, 'earthquakes', 'events');
 example(
   'swiss_transport_fare',

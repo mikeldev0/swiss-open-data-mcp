@@ -172,7 +172,7 @@ Source coverage, terms and availability differ. An empty result is not proof tha
 | Local services  | `basel` (accessible toilets, dog areas), `zurich` (toilets)                                                                           |
 | Economy         | `snb` (exchange rates, consumer prices, policy rate), `zefix` (active companies by exact legal name or UID)                           |
 | Weather, nature | `meteoswiss` (observations), `met-norway` (forecast), `rivers` (FOEN temperature and flow), `slf` (avalanche bulletin), `gbif`, `sun` |
-| Society         | `energy-charts` (spot price), `parliament` (Curia Vista), `openerz` (Zürich waste), `openfoodfacts`, `als-wikipedia`, `coinpaprika`   |
+| Society         | `energy-charts` (spot price), `parliament` (Curia Vista), `openerz` (Zürich waste), `openfoodfacts`, `als-wikipedia`, `coinbase`      |
 
 </details>
 

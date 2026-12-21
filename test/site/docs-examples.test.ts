@@ -91,12 +91,18 @@ describe('docs examples', () => {
     expect(provider).toHaveBeenCalledTimes(2);
   });
 
-  it('executes the CoinPaprika quote forms with a real MCP handler and deterministic provider', async () => {
+  it('executes the Coinbase quote forms with a real MCP handler and deterministic provider', async () => {
+    const time = Math.floor(Date.now() / 1000);
     const provider = vi.fn<typeof fetch>(async () =>
       Response.json({
-        id: 'btc-bitcoin',
-        last_updated: '2026-12-21T10:00:00Z',
-        quotes: { CHF: { price: 87_500.5, percent_change_24h: 1.25 } },
+        data: {
+          base: 'BTC',
+          currency: 'CHF',
+          prices: [
+            { price: '38772.27', time: String(time - 300) },
+            { price: '40610.10', time: String(time - 86_400) },
+          ],
+        },
       }),
     );
     const handler = vi.fn<typeof fetch>((path, init) =>
@@ -105,27 +111,24 @@ describe('docs examples', () => {
         fetcher: provider,
       }),
     );
+    const updated = new Date((time - 300) * 1000).toISOString();
     const crypto = await runExample('swiss_crypto_quote', handler);
     const liteCrypto = await runExample('lite:swiss_crypto_quote', handler);
     expect(liteCrypto).toEqual(crypto);
     expect(crypto.status).toBe('live');
     expect(JSON.parse(crypto.json)).toMatchObject({
-      source: 'https://coinpaprika.com/',
+      source: 'https://www.coinbase.com/',
       freshness: 'live',
-      data: { coin_id: 'btc-bitcoin', quote: 'CHF', price: 87_500.5, change_24h_percent: 1.25 },
+      data: { coin_id: 'btc-bitcoin', symbol: 'BTC', quote: 'CHF', price: 38772.27, updated },
     });
     const bitcoin = await runExample('swiss_bitcoin_chf', handler);
     const liteBitcoin = await runExample('lite:swiss_bitcoin_chf', handler);
     expect(liteBitcoin).toEqual(bitcoin);
     expect(bitcoin.status).toBe('live');
     expect(JSON.parse(bitcoin.json)).toMatchObject({
-      source: 'https://coinpaprika.com/',
+      source: 'https://www.coinbase.com/',
       freshness: 'live',
-      data: {
-        price_chf: 87_500.5,
-        change_24h_percent: 1.25,
-        updated: '2026-12-21T10:00:00Z',
-      },
+      data: { price_chf: 38772.27, change_24h_percent: -4.53, updated },
     });
     expect(handler.mock.calls.map(([path]) => path)).toEqual([
       '/mcp/full',

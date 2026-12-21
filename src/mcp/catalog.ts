@@ -129,7 +129,7 @@ const groups: Record<string, Row[]> = {
       'Active-entity extract from the Federal Commercial Registry Office via LINDAS; not a certified extract.',
     ],
     ['snb', 'National Bank statistics', 'https://data.snb.ch/'],
-    ['coinpaprika', 'Cryptocurrency market data', 'https://coinpaprika.com/'],
+    ['coinbase', 'Cryptocurrency reference prices (Coinbase)', 'https://www.coinbase.com/'],
   ],
   everyday: [
     ['openerz', 'Municipal waste calendars (OpenERZ)', 'https://openerz.metaodi.ch/'],
