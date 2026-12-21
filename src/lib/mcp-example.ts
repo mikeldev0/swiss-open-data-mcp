@@ -6,6 +6,14 @@ export type RequestExample = {
   params: { name: string; arguments: Readonly<Record<string, unknown>> };
 };
 
+/** Tools that can outlast the default 8 s because of how their provider answers. */
+const slowTools: Readonly<Record<string, number>> = {
+  // Three 6 s provider attempts plus 600 ms of backoff.
+  swiss_transport_connections: 20_000,
+  // Table metadata (6 s), then a query STAT-TAB may compute for 25 s.
+  swiss_fso_read_table: 32_000,
+};
+
 export class DemoRateLimitError extends Error {
   constructor() {
     super('Demo request rate limited');
@@ -52,8 +60,7 @@ export async function readExample({ profile, params }: RequestExample, fetcher: 
     referrerPolicy: 'origin',
     redirect: 'error',
     cache: 'no-store',
-    // Trains can take three 6 s provider attempts plus 600 ms of backoff.
-    signal: AbortSignal.timeout(params.name === 'swiss_transport_connections' ? 20_000 : 8000),
+    signal: AbortSignal.timeout(slowTools[params.name] ?? 8000),
     headers: {
       'Content-Type': 'application/json',
       Accept: 'application/json, text/event-stream',
