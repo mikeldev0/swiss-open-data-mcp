@@ -72,6 +72,8 @@
   --sans: 'Hanken Grotesk', system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --mark: rgb(229 72 77 / 0.35);
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -94,7 +96,7 @@ body {
   font: 16px/1.6 var(--sans);
 }
 ::selection {
-  background: rgb(229 72 77 / 0.35);
+  background: var(--mark);
   color: var(--ink);
 }
 a {
@@ -105,6 +107,24 @@ a {
 a:hover {
   color: var(--accent-ink);
   text-decoration-color: var(--accent);
+}
+/* Links in running text: on hover a selection-coloured mark is drawn under them from left to right,
+   like a pen, and leaves to the right. Navigation and buttons keep their own styles. */
+:where(p, td, dd, blockquote, .prose li, .foot-base) a:not([class]) {
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat right bottom / 0% 0.42em;
+}
+:where(p, td, dd, blockquote, .prose li, .foot-base) a:not([class]):is(:hover, :focus-visible) {
+  background-position: left bottom;
+  background-size: 100% 0.42em;
+  /* The thin underline gives way to the mark instead of doubling it. */
+  text-decoration-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(p, td, dd, blockquote, .prose li, .foot-base) a:not([class]) {
+    transition:
+      background-size 0.6s var(--ease-in-out),
+      text-decoration-color 0.3s;
+  }
 }
 :focus-visible {
   outline: 2px solid var(--accent);
