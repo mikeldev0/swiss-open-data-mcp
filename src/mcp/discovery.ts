@@ -61,7 +61,7 @@ const actionAliases: Readonly<Record<string, string>> = {
   swiss_health_financing:
     'public health financing|health expenditure by government|financiación sanitaria pública|financement public de la santé|öffentliche gesundheitsfinanzierung|finanziamento sanitario pubblico',
   swiss_fso_find_table:
-    'population|inhabitants|resident population|statistics table|official statistics|stat-tab|einwohner|bevölkerung|wohnbevölkerung|statistiktabelle|habitants|population résidante|tableau statistique|popolazione|abitanti|tabella statistica|población|habitantes|tabla estadística|populaziun|abitants',
+    'population|inhabitants|resident population|statistics table|official statistics|stat-tab|how many people live|einwohner|einwohnerzahl|bevölkerung|bevölkerungszahl|wohnbevölkerung|statistiktabelle|habitants|population résidante|tableau statistique|popolazione|abitanti|tabella statistica|población|habitantes|tabla estadística|populaziun|abitants',
   swiss_crypto_quote: 'cryptocurrency quote|precio criptomoneda|kriptokurs|cours cryptomonnaie',
   swiss_transport_fare:
     'train fare|train ticket price|how much is the train|prix du billet|prix du train|fahrpreis|ticketpreis|biglietto del treno|prezzo del biglietto|precio del tren|cuánto cuesta el tren|cuánto cuesta el billete',

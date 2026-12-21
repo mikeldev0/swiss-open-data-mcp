@@ -64,6 +64,8 @@ describe('action finder', () => {
     ['código postal de Bellinzona', 'swiss_postal_codes'],
     ['Population of Lausanne in 2024', 'swiss_fso_find_table'],
     ['Wohnbevölkerung der Gemeinde Lausanne', 'swiss_fso_find_table'],
+    ['Einwohnerzahl Lausanne', 'swiss_fso_find_table'],
+    ['How many people live in Lausanne?', 'swiss_fso_find_table'],
   ])('routes %s to %s', async (query, expected) => {
     expect((await find(query))[0]?.action).toBe(expected);
   });
