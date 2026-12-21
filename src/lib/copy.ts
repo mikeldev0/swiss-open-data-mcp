@@ -14,8 +14,11 @@ function report(button: HTMLButtonElement, feedback: HTMLElement | null, copied:
       button.removeAttribute('data-copy-success');
     }, 2000),
   );
-  if (feedback)
-    feedback.textContent = (copied ? dataset['copiedMsg'] : dataset['selectedMsg']) ?? '';
+  const message = (copied ? dataset['copiedMsg'] : dataset['selectedMsg']) ?? '';
+  if (feedback) feedback.textContent = message;
+  // Where the page has a hint beside the button, the next step stays readable there.
+  const hint = button.parentElement?.querySelector('[data-copy-hint]');
+  if (hint) hint.textContent = message;
 }
 
 type CopyField = HTMLInputElement | HTMLTextAreaElement;

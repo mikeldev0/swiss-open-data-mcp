@@ -19,14 +19,19 @@ const id = `prompt-${agent.id}`;
         <strong>{agent.tested ? text.supportTested : text.supportDocumented}</strong>
         <a href={agent.docs}>{text.supportDocs}</a>
       </p>
-      <p>{text.promptHint}</p>
+      <p data-copy-hint>{text.promptHint}</p>
     </div>
-    <CopyButton target={id} label={text.copyPrompt} copiedMessage={text.copiedMsg} text={text} />
+    <CopyButton
+      target={id}
+      label={text.copyPrompt}
+      copiedMessage={`${text.copiedMsg} ${text.qCommute}`}
+      text={text}
+    />
   </div>
   <textarea
     id={id}
     readonly
-    rows="12"
+    rows="9"
     spellcheck="false"
     lang="en"
     aria-label={`${text.promptFor} ${agent.name}`}

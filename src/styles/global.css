@@ -528,7 +528,7 @@ h1 span::selection {
   rotate: 180deg;
 }
 /* Logos sit on a white tile in both themes: vendor marks are drawn for light backgrounds. */
-.picker :is(img, .agent-mark) {
+.picker img {
   pointer-events: none;
   -webkit-user-drag: none;
   flex: none;
@@ -543,9 +543,6 @@ h1 span::selection {
 /* Keep the Muse image at 20px inside the shared 28px tile. */
 .picker img[src='/agents/meta-muse.png'] {
   padding: 4px;
-}
-.picker .agent-mark {
-  color: #111827;
 }
 .picker-panel {
   display: grid;
@@ -653,7 +650,8 @@ h1 span::selection {
   border: 0;
   resize: vertical;
   background: transparent;
-  padding: 16px 20px;
+  /* Room below the text, so its last lines scroll clear of the fade. */
+  padding: 16px 20px 76px;
   font-size: 12.5px;
   line-height: 1.65;
   color: var(--prompt-ink);
@@ -1160,8 +1158,13 @@ h1 span::selection {
     order: 1;
     margin-top: 28px;
   }
+  /* The install panel comes before the supporting facts, so its button is on the first screen. */
+  .facts,
   .metrics {
     order: 2;
+  }
+  .facts {
+    margin-top: 28px;
   }
   .bottom > .wrap:first-child {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1299,6 +1302,7 @@ h1 span::selection {
   }
   .prompt textarea:focus {
     height: 26rem;
+    padding-bottom: 7rem;
     overflow: auto;
     outline: none;
   }
