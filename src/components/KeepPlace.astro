@@ -13,17 +13,24 @@
       // Without storage that page follows its address only.
     }
     const outline =
-      'main :is(section, h1, h2, h3, dt), .actions > li, .doc > *, .prose > *, .prose tr';
+      'main :is(section, h1, h2, h3, dt), .actions > li, .doc > *, .prose > *, .prose tbody tr';
     try {
       const saved = JSON.parse(sessionStorage.getItem(key) ?? 'null');
       sessionStorage.removeItem(key);
       const block =
         saved?.path === location.pathname && document.querySelectorAll(outline)[saved.index];
-      if (block && Date.now() - saved.time < 10_000)
-        scrollTo({
-          top: scrollY + block.getBoundingClientRect().top - saved.top,
-          behavior: 'instant',
-        });
+      if (block && Date.now() - saved.time < 10_000) {
+        let reading = false;
+        const settle = () => {
+          const shift = block.getBoundingClientRect().top - saved.top;
+          if (!reading) scrollTo({ top: scrollY + shift, behavior: 'instant' });
+        };
+        for (const type of ['wheel', 'touchstart', 'keydown'])
+          addEventListener(type, () => (reading = true), { once: true, passive: true });
+        settle();
+        // Fonts can still move the block, unless the reader has already taken over.
+        addEventListener('load', settle, { once: true });
+      }
     } catch {
       // Without storage the page opens at the top, as any link does.
     }
@@ -31,10 +38,11 @@
       const link = event.target.closest?.('.langs a');
       const newTab = event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
       if (!link || newTab || scrollY === 0) return;
-      const tops = Array.from(
-        document.querySelectorAll(outline),
-        (block) => block.getBoundingClientRect().top,
-      );
+      // Hidden blocks report the top of the window, so they must not count as being read.
+      const tops = Array.from(document.querySelectorAll(outline), (block) => {
+        const { top, height } = block.getBoundingClientRect();
+        return height > 0 && block.checkVisibility?.() !== false ? top : Infinity;
+      });
       // The last block that starts in the upper part of the window is the one being read.
       const index = tops.findLastIndex((top) => top < innerHeight / 3);
       if (index < 0) return;
