@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { DataNotice, InputError, type Api } from '@/mcp/http';
+import { DataNotice, type Api } from '@/mcp/http';
 import { coords } from '@/mcp/schema';
-import { metresBetween, type Point } from '@/mcp/sources/distance';
+import { metresBetween, optionalPoint, type Point } from '@/mcp/sources/distance';
 import { operation } from '@/mcp/sources/operation';
 
 const records = (dataset: string) =>
@@ -155,12 +155,7 @@ const parking = operation(
     limit: z.number().int().min(1).max(20).default(20),
   },
   async (api, { latitude, longitude, limit }) => {
-    if ((latitude === undefined) !== (longitude === undefined))
-      throw new InputError('Give both latitude and longitude, or neither.');
-    const here =
-      latitude === undefined || longitude === undefined
-        ? undefined
-        : { lat: latitude, lon: longitude };
+    const here = optionalPoint(latitude, longitude);
     const { results } = await api<{ results: CarPark[] }>(records('100088'), {
       order_by: 'title',
       limit: 100,
