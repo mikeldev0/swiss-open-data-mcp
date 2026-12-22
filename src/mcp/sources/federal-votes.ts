@@ -135,19 +135,33 @@ interface Filters {
   municipality_id?: number | undefined;
 }
 
+const cantonCode = (canton: Canton) => cantonCodes[Number(canton.geoLevelnummer) - 1];
+
+function municipalityResult(cantons: Canton[], id?: number) {
+  if (id === undefined) return undefined;
+  const number = String(id);
+  for (const canton of cantons) {
+    const municipality = canton.gemeinden.find((g) => g.geoLevelnummer === number);
+    if (municipality) {
+      // Use the parent canton in the voting file, not a current municipality register.
+      const code = cantonCode(canton);
+      return {
+        ...areaResult(municipality),
+        municipality_id: number,
+        ...(code && { canton: code }),
+      };
+    }
+  }
+  return undefined;
+}
+
 function cantonResults(proposal: Proposal, { canton, municipality_id }: Filters) {
   const number = canton ? String(cantonCodes.indexOf(canton) + 1) : undefined;
   const selected = proposal.kantone.filter((k) => !number || k.geoLevelnummer === number);
-  const municipality = proposal.kantone
-    .flatMap((k) => k.gemeinden)
-    .find((g) => g.geoLevelnummer === String(municipality_id));
+  const municipality = municipalityResult(selected, municipality_id);
   return {
-    cantons: selected.map((k) =>
-      areaResult(k, { canton: cantonCodes[Number(k.geoLevelnummer) - 1] ?? k.geoLevelnummer }),
-    ),
-    ...(municipality && {
-      municipality: areaResult(municipality, { municipality_id: municipality.geoLevelnummer }),
-    }),
+    cantons: selected.map((k) => areaResult(k, { canton: cantonCode(k) ?? k.geoLevelnummer })),
+    ...(municipality && { municipality }),
   };
 }
 
@@ -184,7 +198,7 @@ export const federalResults = operation(
   {
     tool: 'swiss_federal_vote_results',
     description:
-      'Federal popular vote results for one voting day since 1981: yes share, turnout and outcome per proposal, nationally and per canton.',
+      'Federal votes since 1981: national, cantonal and municipal results by proposal; a municipality must match the requested canton.',
     coverage: 'Switzerland, federal popular votes since 1981',
     freshness: 'published',
     citation: federalVotesDataset,
@@ -194,7 +208,15 @@ export const federalResults = operation(
   {
     date: isoDate.refine((date) => date >= '1981-01-01', 'Federal vote data starts in 1981.'),
     canton: z.enum(cantonCodes).optional(),
-    municipality_id: z.number().int().min(1).max(9999).optional(),
+    municipality_id: z
+      .number()
+      .int()
+      .min(1)
+      .max(9999)
+      .optional()
+      .describe(
+        'FSO municipality number; the municipality must be listed under the selected canton, if any.',
+      ),
     language: z.enum(['de', 'fr', 'it', 'rm', 'en']).default('en'),
   },
   async (api, filters) => {
@@ -204,10 +226,15 @@ export const federalResults = operation(
       return { vote_date: filters.date, updated: day.timestamp, proposals };
     // The FSO maps past results onto current municipalities ("voge" is the municipality level).
     const boundaries = day.spatial_reference.find((s) => s.spatial_unit === 'voge')?.spatial_date;
-    if (!proposals.some((p) => p.municipality))
+    if (!proposals.some((p) => p.municipality)) {
+      if (filters.canton)
+        throw new InputError(
+          `Municipality ${filters.municipality_id} has no result in canton ${filters.canton} on ${filters.date}. Omit canton to search all cantons in the published voting file.`,
+        );
       throw new InputError(
         `Municipality ${filters.municipality_id} has no result on ${filters.date}. Use an FSO municipality number valid on ${boundaries ?? 'the current date'}.`,
       );
+    }
     return {
       vote_date: filters.date,
       updated: day.timestamp,
