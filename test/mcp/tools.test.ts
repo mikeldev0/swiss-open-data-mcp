@@ -69,7 +69,6 @@ describe('core tools', () => {
       'latitude',
       'longitude',
       'northing',
-      'telemetry',
     ]);
     for (const profile of ['plugin', 'claude'] as const) {
       const directory = await connectHttp(url, { profile, fetcher: noUpstream });
