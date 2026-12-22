@@ -2,7 +2,12 @@ import { z } from 'zod';
 import { InputError } from '@/mcp/http';
 import { coords, isoDate, resultLimit, term } from '@/mcp/schema';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
-import { transportBase, transportModes } from '@/mcp/sources/transport-options';
+import {
+  transportBase,
+  transportJourneyNotice,
+  transportLogNotice,
+  transportModes,
+} from '@/mcp/sources/transport-options';
 
 const localDatetime = z
   .string()
@@ -93,11 +98,11 @@ export const stopOperations = {
   departures: operation(
     {
       tool: 'swiss_departures',
-      description: 'Get upcoming public transport departures from a Swiss station.',
+      description: `Get upcoming public transport departures from a Swiss station. ${transportJourneyNotice}`,
       coverage: 'Switzerland',
       freshness: 'live',
     },
-    { station: term, ...boardOptions },
+    { station: term.describe('Public station name or ID'), ...boardOptions },
     async (api, { station: name, limit, datetime, transportations }) => {
       const result = board.parse(
         await api(`${transportBase}/stationboard`, {
@@ -126,7 +131,7 @@ export const stopOperations = {
   station_events: operation(
     {
       tool: 'swiss_station_events',
-      description: 'Get the arrival or departure board for a Swiss public transport stop.',
+      description: `Get the arrival or departure board for a Swiss public transport stop. ${transportJourneyNotice}`,
       coverage: 'Switzerland',
       freshness: 'live',
     },
@@ -162,8 +167,7 @@ export const stopOperations = {
   locations: operation(
     {
       tool: 'swiss_transport_locations',
-      description:
-        'Find Swiss public transport stops, addresses or points of interest by name or location.',
+      description: `Find Swiss public transport stops, addresses or points of interest by name or location. ${transportLogNotice} Search for public places, not private addresses or coordinates.`,
       coverage: 'Switzerland',
       freshness: 'published',
     },

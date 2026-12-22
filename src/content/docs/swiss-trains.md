@@ -23,6 +23,8 @@ If you already connected the server, skip this step. Otherwise, run the command 
 
 For a trip between two stations, use [`swiss_transport_connections`]({docs}/actions/swiss_transport_connections/). For a departure board at one station, use [`swiss_departures`]({docs}/actions/swiss_departures/).
 
+Use public stop names or IDs instead of private addresses or coordinates. [Opendata.ch](https://transport.opendata.ch/privacy.html) keeps complete request URLs, including their parameters, for 30 days. It publishes the requested station boards and connections for 35 days without linking them to callers. The train demo always queries the same public stops: Zürich HB and Winterthur.
+
 {trainRecording}
 
 An arrival shortly after midnight can fall on the following day. Check the date as well as the time. A missing delay means the provider gave no update, not that the train is on time.

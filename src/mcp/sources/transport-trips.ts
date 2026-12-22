@@ -9,14 +9,22 @@ import {
 } from '@/mcp/http';
 import { isoDate, term } from '@/mcp/schema';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
-import { transportBase, transportModes } from '@/mcp/sources/transport-options';
+import {
+  transportBase,
+  transportJourneyNotice,
+  transportModes,
+} from '@/mcp/sources/transport-options';
 
 const itineraryNumber = z.number().int().min(1).max(6);
 const defaultSearchLimit = 3;
 const tripParams = {
-  from: term.describe('Origin: stop name or ID, address, or WGS84 latitude,longitude'),
-  to: term.describe('Destination: stop name or ID, address, or WGS84 latitude,longitude'),
-  via: z.array(term).max(2).optional().describe('Up to two intermediate stops, in order'),
+  from: term.describe(
+    'Origin: prefer a public stop name or ID. Also accepts an address or WGS84 latitude,longitude.',
+  ),
+  to: term.describe(
+    'Destination: prefer a public stop name or ID. Also accepts an address or WGS84 latitude,longitude.',
+  ),
+  via: z.array(term).max(2).optional().describe('Up to two intermediate public stops, in order'),
   date: isoDate.optional().describe('Swiss local date (YYYY-MM-DD); supply with time'),
   time: z
     .string()
@@ -203,7 +211,7 @@ export const tripOperations = {
   connections: operation(
     {
       tool: 'swiss_transport_connections',
-      description: 'Plan Swiss public transport trips by departure or arrival time.',
+      description: `Plan Swiss public transport trips by departure or arrival time. ${transportJourneyNotice}`,
       coverage: 'Switzerland',
       freshness: 'live',
     },
@@ -214,8 +222,7 @@ export const tripOperations = {
   fare_for_itinerary: operation(
     {
       tool: 'swiss_transport_fare',
-      description:
-        'Look up a non-binding Swiss adult point-to-point fare for one itinerary; no saver fares or seat availability.',
+      description: `Look up a non-binding Swiss adult point-to-point fare for one itinerary; no saver fares or seat availability. ${transportJourneyNotice}`,
       coverage: 'Switzerland',
       freshness: 'estimated',
       citation: 'https://transport.opendata.ch/docs.html#fare',
