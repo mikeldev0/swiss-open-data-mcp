@@ -22,19 +22,26 @@ export function parkingFreshness({ stale, publishedAt }: ParkingReading, now = D
   return stale === false && publishedAt && Date.parse(publishedAt) <= now ? 'live' : 'unverified';
 }
 
+/** One freshness for the car parks on screen, which can each be in a different state. */
+function selectionFreshness(
+  rows: readonly ParkingReading[],
+  reported: Exclude<DemoResult['provenance']['freshness'], null> | 'unverified',
+  now: number,
+) {
+  const states = new Set(rows.map((row) => parkingFreshness(row, now)));
+  if (states.size === 1 && states.has('stale')) return 'stale';
+  if (reported !== 'live') return reported;
+  if (!states.has('live')) return 'unverified';
+  return states.size === 1 ? 'live' : 'mixed';
+}
+
 /** The freshness of what the visitor can see, not of records outside the selection. */
 export function demoFreshness(result: DemoResult, now = Date.now()) {
   const { freshness, staleReason } = result.provenance;
   if (staleReason) return 'stale';
   if (!result.rows.length) return 'unverified';
   const reported = freshness ?? 'unverified';
-  if (result.kind !== 'parking') return reported;
-  if (result.rows.every((row) => row.stale === true)) return 'stale';
-  if (reported !== 'live') return reported;
-
-  const current = result.rows.filter((row) => parkingFreshness(row, now) === 'live').length;
-  if (current === result.rows.length) return 'live';
-  return current ? 'mixed' : 'unverified';
+  return result.kind === 'parking' ? selectionFreshness(result.rows, reported, now) : reported;
 }
 
 function label(value: JsonValue | undefined): string {
