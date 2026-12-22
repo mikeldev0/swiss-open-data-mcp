@@ -10,6 +10,9 @@
   max-width: 1440px;
   margin-inline: auto;
 }
+.docs-bar .brand-home-label {
+  display: none;
+}
 .docs-sep {
   color: var(--faint);
 }
@@ -956,9 +959,12 @@ body:has(dialog[open]) .to-top {
     height: 36px;
   }
   .docs-bar nav,
-  .docs-sep,
   .brand span {
     display: none;
+  }
+  .docs-bar .brand-home-label {
+    display: inline;
+    font-size: 14px;
   }
   .docs-shell {
     grid-template-columns: minmax(0, 1fr);
