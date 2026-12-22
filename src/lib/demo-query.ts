@@ -25,7 +25,7 @@ export function parkingFreshness({ stale, publishedAt }: ParkingReading, now = D
 /** One freshness for the car parks on screen, which can each be in a different state. */
 function selectionFreshness(
   rows: readonly ParkingReading[],
-  reported: Exclude<DemoResult['provenance']['freshness'], null> | 'unverified',
+  reported: Freshness | 'unverified',
   now: number,
 ) {
   const states = new Set(rows.map((row) => parkingFreshness(row, now)));
