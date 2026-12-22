@@ -1,10 +1,10 @@
 import { CallToolResultSchema, ListToolsResultSchema } from '@modelcontextprotocol/sdk/types.js';
 import { expect } from 'vitest';
-import { exampleIds } from '@/lib/docs-examples';
+import { exampleById, exampleIds } from '@/lib/docs-examples';
 import { runExample } from '@/lib/docs-run';
 import { isJsonObject, parseJson, type JsonObject } from '@/lib/json';
 import { ExampleToolError } from '@/lib/mcp-example';
-import { feedbackTool, queryTool } from '@/mcp/names';
+import { endpointPath, feedbackTool, queryTool } from '@/mcp/names';
 
 const postalTool = 'swiss_postal_codes';
 const catalogueTool = 'swiss_catalog_search';
@@ -85,17 +85,30 @@ export const smokeIds = [
   ...exampleIds().filter((id) => id !== postalTool),
 ];
 
+function caseLabel(id: string) {
+  const example = exampleById(id);
+  return example ? `${endpointPath[example.profile]} ${id}` : id;
+}
+
 /** Keep provider diagnostics, and don't classify legitimate empty/stale docs examples as outages. */
-export async function smokeFailures(ids: string[], fetcher: typeof fetch, pause: Pause) {
+export async function smokeFailures(
+  ids: string[],
+  fetcher: typeof fetch,
+  pause: Pause,
+  log?: (message: string) => void,
+) {
   const failures = new Map<string, string>();
   for (const id of ids) {
+    log?.(`start ${caseLabel(id)}`);
     try {
       const profile = profiles.find(({ path }) => path === id);
       if (profile) await checkProfile(profile, fetcher, pause);
       else await runExample(id, fetcher);
     } catch (error) {
       const detail = error instanceof ExampleToolError && error.toolText;
-      failures.set(id, detail || (error instanceof Error ? error.message : String(error)));
+      const reason = detail || (error instanceof Error ? error.message : String(error));
+      failures.set(id, reason);
+      log?.(`fail ${caseLabel(id)}: ${JSON.stringify(reason)}`);
     }
     await pause();
   }
