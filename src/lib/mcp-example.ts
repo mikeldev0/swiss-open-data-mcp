@@ -1,6 +1,6 @@
 import { isJsonArray, isJsonObject, parseJson, type JsonObject, type JsonValue } from '@/lib/json';
 import { readBoundedBody } from '@/mcp/http';
-import { endpointPath, type Profile } from '@/mcp/names';
+import { endpointPath, queryTool, type Profile } from '@/mcp/names';
 
 export type RequestExample = {
   profile: Profile;
@@ -14,6 +14,15 @@ const slowTools: Readonly<Record<string, number>> = {
   // Table metadata (6 s), then a query STAT-TAB may compute for 25 s.
   swiss_fso_read_table: 32_000,
 };
+
+function exampleTimeout({ name, arguments: args }: RequestExample['params']) {
+  // Lite routes the same STAT-TAB operation through the generic gateway.
+  const action =
+    name === queryTool && args['source'] === 'bfs' && args['operation'] === 'read_table'
+      ? 'swiss_fso_read_table'
+      : name;
+  return slowTools[action] ?? 8000;
+}
 
 export class DemoRateLimitError extends Error {
   constructor() {
@@ -61,7 +70,7 @@ export async function readExample({ profile, params }: RequestExample, fetcher: 
     referrerPolicy: 'origin',
     redirect: 'error',
     cache: 'no-store',
-    signal: AbortSignal.timeout(slowTools[params.name] ?? 8000),
+    signal: AbortSignal.timeout(exampleTimeout(params)),
     headers: {
       'Content-Type': 'application/json',
       Accept: 'application/json, text/event-stream',
