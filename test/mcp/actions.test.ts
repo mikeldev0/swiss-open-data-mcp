@@ -170,6 +170,9 @@ describe('action finder', () => {
   });
 });
 
+const sign = (lat: number) => ({ geo_point_2d: { lat, lon: 7.5845 }, distance_m: 987 });
+const page = (rows: number) => Array.from({ length: rows }, (_, i) => sign(47.5 + i / 1000));
+
 describe('Basel nearby actions', () => {
   it('filter by distance with validated numbers and report an empty result as such', async () => {
     const urls: URL[] = [];
@@ -205,30 +208,42 @@ describe('Basel nearby actions', () => {
     expect(urls).toHaveLength(1);
   });
 
-  it('does not present a limited Basel result as the total without a provider count', async () => {
-    const client = await connect(
-      async () =>
-        Response.json({
-          results: [{ geo_point_2d: { lat: 47.5556, lon: 7.5845 }, distance_m: 987 }],
-        }),
-      'full',
-    );
+  it.each([
+    { label: 'an un-full page without a provider count', body: { results: page(1) }, total: 1 },
+    { label: 'a full page without a provider count', body: { results: page(100) }, total: null },
+    {
+      label: 'more matches than one page holds',
+      body: { total_count: 101, results: page(100) },
+      total: null,
+    },
+    {
+      label: 'repeated signs',
+      body: { total_count: 4, results: [sign(47.55), sign(47.55), sign(47.56), sign(47.56)] },
+      total: 2,
+    },
+  ])('counts Basel places honestly for $label', async ({ body, total }) => {
+    let url: URL | undefined;
+    const client = await connect(async (input) => {
+      url = new URL(String(input));
+      return Response.json(body);
+    }, 'full');
     const res = await call(client, 'swiss_basel_toilets', {
       latitude: 47.55,
       longitude: 7.59,
       limit: 1,
     });
     expect(res.structuredContent?.data).toMatchObject({
-      total_matching_records: null,
+      total_matching_records: total,
       returned: 1,
     });
+    expect(url?.searchParams.get('limit')).toBe('100');
   });
 
   it('map records to plain fields with rounded distances', async () => {
     const client = await connect(
       async () =>
         Response.json({
-          total_count: 7,
+          total_count: 2,
           results: [
             {
               geo_point_2d: { lat: 47.5556, lon: 7.5845 },
@@ -237,18 +252,23 @@ describe('Basel nearby actions', () => {
               hs_beschraenkung: 'ganzjährig',
               hs_bemerkung: null,
             },
+            { geo_point_2d: { lat: 47.556, lon: 7.585 }, distance_m: 1040 },
           ],
         }),
       'full',
     );
-    const res = await call(client, 'swiss_basel_dog_areas', { latitude: 47.55, longitude: 7.59 });
+    const res = await call(client, 'swiss_basel_dog_areas', {
+      latitude: 47.55,
+      longitude: 7.59,
+      limit: 1,
+    });
     expect(res.structuredContent).toMatchObject({
       source: 'https://data.bs.ch/explore/dataset/100023/',
       freshness: 'published',
       attribution: expect.stringContaining('Geodaten Kanton Basel-Stadt, Kantonales Veterinäramt'),
     });
     expect(res.structuredContent?.data).toEqual({
-      total_matching_records: 7,
+      total_matching_records: 2,
       returned: 1,
       dog_areas: [
         {

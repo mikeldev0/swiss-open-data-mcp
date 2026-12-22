@@ -51,22 +51,23 @@ describe('optional filters keep upstream requests narrow', () => {
     });
   });
   it('asks Basel for Eurokey sites without losing its wheelchair and proximity constraints', async () => {
+    const site = {
+      bezeichnung: 'WC Test',
+      typ: 'rollstuhlgängig',
+      status: 'offen',
+      gebuehr: 'kostenlos',
+      eurokey: true,
+      distance_m: 123.4,
+    };
     const { query, data } = await run(
       local.basel.toilets_nearby,
       { latitude: 47.55, longitude: 7.59, eurokey_only: true, limit: 1 },
       {
         total_count: 9,
-        results: [
-          {
-            bezeichnung: 'WC Test',
-            typ: 'rollstuhlgängig',
-            status: 'offen',
-            gebuehr: 'kostenlos',
-            eurokey: true,
-            geo_point_2d: { lat: 47.551, lon: 7.591 },
-            distance_m: 123.4,
-          },
-        ],
+        results: Array.from({ length: 9 }, (_, i) => ({
+          ...site,
+          geo_point_2d: { lat: 47.551 + i / 1000, lon: 7.591 },
+        })),
       },
     );
     expect(query.get('where')).toMatch(/within_distance.*rollstuhlgängig.*eurokey = true/);

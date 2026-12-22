@@ -28,6 +28,9 @@ interface Nearby {
   distance_m: number;
 }
 
+/** The most records Opendatasoft returns in one page. */
+const nearbyPageSize = 100;
+
 /**
  * Records of one Basel dataset within `radius_m` of a point, nearest first. The filter is built
  * only from validated numbers and fixed field names, never from free text.
@@ -45,16 +48,19 @@ async function nearby<Row extends Nearby>(
       where: `within_distance(geo_point_2d, ${point}, ${near.radius_m}m) and ${filter}`,
       order_by: `distance(geo_point_2d, ${point})`,
       select: `*, distance(geo_point_2d, ${point}) as distance_m`,
-      limit: near.limit,
+      limit: nearbyPageSize,
     },
   );
   // Some places carry two identical signs; keep one per position.
   const seen = new Set<string>();
-  const rows = results.filter(({ geo_point_2d: p }) => {
+  const places = results.filter(({ geo_point_2d: p }) => {
     const key = `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
     return !seen.has(key) && Boolean(seen.add(key));
   });
-  return { rows, total: total_count ?? null };
+  // The total counts places, so it is only known when every matching record was fetched.
+  const complete =
+    total_count === undefined ? results.length < nearbyPageSize : total_count <= results.length;
+  return { rows: places.slice(0, near.limit), total: complete ? places.length : null };
 }
 
 const place = ({ geo_point_2d: p, distance_m }: Nearby) => ({

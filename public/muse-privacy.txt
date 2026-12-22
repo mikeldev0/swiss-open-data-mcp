@@ -38,7 +38,8 @@ to the source needed to answer each request:
   not names, free text, addresses or coordinates.
 - Swiss shared mobility data service: coordinates, radius, offset and
   optional provider and vehicle filters. Basel-Stadt: coordinates,
-  radius, filters and limit for public toilets and dog areas.
+  radius, filters and a fixed page size for public toilets and dog areas;
+  the requested limit is applied locally.
 - MeteoSwiss datasets are fetched as public files; station, variable and
   location filters stay local. The WSL SLF bulletin feed receives the
   language, not the location. Sunrise-Sunset.org receives coordinates,
