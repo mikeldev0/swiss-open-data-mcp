@@ -1,7 +1,6 @@
 ---
 import type { JsonObject } from '@/lib/json';
 import type { Messages } from '@/i18n/messages';
-import type { Freshness } from '@/mcp/sources/operation';
 import LucideIcon from '@/icons/LucideIcon.astro';
 
 interface Props {
@@ -11,7 +10,6 @@ interface Props {
     input: JsonObject;
     source: string;
     coverage: string;
-    freshness: Freshness;
     recordedAt: string;
   };
   text: Messages;
@@ -38,12 +36,16 @@ const recorded = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone
     </span>
   </div>
   <p class="src">
-    <span class="tag" data-freshness={call.freshness} data-label={text[call.freshness]}>
+    <span class="tag" data-demo-freshness>
       {text.demoRecorded}
     </span>
     <a href={call.source}>{new URL(call.source).host}</a>
     <span>{call.coverage}</span>
-    <span data-demo-stamp>{recorded.format(new Date(call.recordedAt))}</span>
+    <time data-demo-stamp datetime={call.recordedAt}>
+      {recorded.format(new Date(call.recordedAt))}
+    </time>
+    <time data-demo-fetched hidden></time>
   </p>
+  <span class="demo-status demo-notice" data-demo-notice lang="en" hidden></span>
   <span class="demo-status" role="status" aria-atomic="true"></span>
 </article>

@@ -1,11 +1,12 @@
-import type { JsonValue } from '@/lib/json';
+import type { JsonObject, JsonValue } from '@/lib/json';
 import { describe, expect, it, vi } from 'vitest';
-import { DemoRateLimitError, queryDemo } from '@/lib/demo-query';
+import { demoFreshness, DemoRateLimitError, queryDemo } from '@/lib/demo-query';
 import { handleMcp } from '@/mcp/handler';
 
-const envelope = (data: JsonValue) =>
-  Response.json({ jsonrpc: '2.0', id: 1, result: { structuredContent: { data } } });
-const callback = (data: JsonValue) => vi.fn<typeof fetch>(async () => envelope(data));
+const callback = (data: JsonValue, metadata: JsonObject = {}) =>
+  vi.fn<typeof fetch>(async () =>
+    Response.json({ jsonrpc: '2.0', id: 1, result: { structuredContent: { ...metadata, data } } }),
+  );
 const from = { departure: '2026-12-10T23:46:00+0100', platform: '43/44', delay: 0 };
 const to = { arrival: '2026-12-11T00:08:00+01:00' };
 const point = (distance_m: number, elevation_m: number) => ({ distance_m, elevation_m });
@@ -35,7 +36,7 @@ describe('homepage demo queries', () => {
         arguments: { from: 'Zürich HB', to: 'Winterthur', limit: 3 },
       },
     });
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       kind: 'commute',
       rows: [
         {
@@ -87,7 +88,7 @@ describe('homepage demo queries', () => {
       { date: '2026-12-12', waste: 'waste' },
       { date: '2026-12-13', waste: 'textile' },
     ]);
-    expect(await queryDemo('waste', fetcher)).toEqual({
+    expect(await queryDemo('waste', fetcher)).toMatchObject({
       kind: 'waste',
       rows: [
         { date: '2026-12-11', waste: ['cardboard', 'organic'] },
@@ -103,7 +104,7 @@ describe('homepage demo queries', () => {
 
   it('uses the exact SNB number and its published denomination', async () => {
     const fetcher = callback([{ month: '2026-11', chf: 91.978, per: 100 }]);
-    expect(await queryDemo('money', fetcher)).toEqual({
+    expect(await queryDemo('money', fetcher)).toMatchObject({
       kind: 'money',
       rows: [{ month: '2026-11', chf: '91.978', per: 'EUR 100' }],
     });
@@ -115,16 +116,90 @@ describe('homepage demo queries', () => {
 
   it('reads free spaces, keeping an unknown size unknown', async () => {
     const data = { car_parks: [{ name: 'Post Basel', free: 77, total: null }] };
-    expect(await queryDemo('parking', callback(data))).toEqual({
+    expect(await queryDemo('parking', callback(data))).toMatchObject({
       kind: 'parking',
-      rows: [{ name: 'Post Basel', free: 77, total: null }],
+      rows: [{ name: 'Post Basel', free: 77, total: null, stale: null, publishedAt: null }],
     });
+  });
+
+  it('keeps publication time, stale flag and fetch time as separate facts', async () => {
+    const published_utc = '2026-12-10T00:00:00Z';
+    const fetched_at = '2026-12-12T00:00:00Z';
+    const reason = 'No car park has updated recently.';
+    const car_parks = [{ name: 'Centralbahn', free: 92, total: 287, stale: true, published_utc }];
+    const result = await queryDemo(
+      'parking',
+      callback({ car_parks }, { freshness: 'published', stale_reason: reason, fetched_at }),
+    );
+    expect(result.provenance).toEqual({
+      freshness: 'published',
+      staleReason: reason,
+      fetchedAt: fetched_at,
+    });
+    expect(result.rows).toMatchObject([{ stale: true, publishedAt: published_utc }]);
+    expect(demoFreshness(result)).toBe('stale');
+  });
+
+  it.each([
+    { flags: [false, false], dates: [true, true], status: 'live' },
+    { flags: [true, true], dates: [true, true], status: 'stale' },
+    { flags: [false, true], dates: [true, true], status: 'mixed' },
+    { flags: [false, false], dates: [true, false], status: 'mixed' },
+    { flags: [false, false], dates: [false, false], status: 'unverified' },
+    { flags: [true, null], dates: [true, false], status: 'unverified' },
+    { flags: [null, null], dates: [true, true], status: 'unverified' },
+  ])(
+    'does not trust the live badge without supporting rows ($status)',
+    async ({ flags, dates, status }) => {
+      const car_parks = flags.map((stale, i) => ({
+        name: 'Basel SBB',
+        free: 20,
+        total: 100,
+        stale,
+        published_utc: dates[i] ? '2026-12-21T23:10:00Z' : null,
+      }));
+      const result = await queryDemo('parking', callback({ car_parks }, { freshness: 'live' }));
+      expect(demoFreshness(result, Date.parse('2026-12-21T23:11:00Z'))).toBe(status);
+    },
+  );
+
+  it('never classifies a future publication as current and preserves the order of car parks', async () => {
+    const car_parks = [
+      {
+        name: 'Centralbahn',
+        free: null,
+        total: 287,
+        stale: false,
+        published_utc: '2026-12-21T23:20:00Z',
+      },
+      {
+        name: 'Post Basel',
+        free: 77,
+        total: null,
+        stale: false,
+        published_utc: '2026-12-21T23:10:00Z',
+      },
+    ];
+    const result = await queryDemo('parking', callback({ car_parks }, { freshness: 'live' }));
+    expect(demoFreshness(result, Date.parse('2026-12-21T23:15:00Z'))).toBe('mixed');
+    expect(result.rows).toMatchObject([
+      { name: 'Centralbahn', free: null, total: 287, publishedAt: car_parks[0]?.published_utc },
+      { name: 'Post Basel', free: 77, total: null, publishedAt: car_parks[1]?.published_utc },
+    ]);
+  });
+
+  it('uses the envelope for other demos, without inventing freshness if it is missing', async () => {
+    expect(demoFreshness(await queryDemo('commute', callback([connection])))).toBe('unverified');
+    const data = [{ currency: 'EUR', month: '2026-11', chf: 0.91978, per: 1 }];
+    expect(
+      demoFreshness(await queryDemo('money', callback(data, { freshness: 'published' }))),
+    ).toBe('published');
   });
 
   it('reads vote shares and outcomes', async () => {
     const proposal = { id: 6700, accepted: true, national: { yes_percent: 68.7 } };
     const data = { proposals: [proposal] };
-    expect(await queryDemo('votes', callback(data))).toEqual({
+    expect(await queryDemo('votes', callback(data))).toMatchObject({
       kind: 'votes',
       rows: [{ id: 6700, yes: 68.7, accepted: true }],
     });
@@ -152,7 +227,7 @@ describe('homepage demo queries', () => {
   it.each(['commute', 'waste', 'money'] as const)(
     'distinguishes no %s data from error',
     async (key) => {
-      expect(await queryDemo(key, callback([]))).toEqual({ kind: key, rows: [] });
+      expect(await queryDemo(key, callback([]))).toMatchObject({ kind: key, rows: [] });
       await expect(queryDemo(key, callback({ rows: [] }))).rejects.toThrow('Invalid demo response');
     },
   );

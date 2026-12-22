@@ -2,11 +2,40 @@ import { isJsonArray, type JsonValue } from '@/lib/json';
 import { invalid, object, readExample } from '@/lib/mcp-example';
 export { DemoRateLimitError } from '@/lib/mcp-example';
 import { commute, hike, money, parking, votes, waste } from '@/lib/demo';
+import type { Freshness } from '@/mcp/sources/operation';
 
 const demos = { commute, parking, hike, waste, votes, money };
 export type DemoKey = keyof typeof demos;
 
-export type DemoResult = ReturnType<typeof project>;
+export type DemoResult = ReturnType<typeof project> & {
+  provenance: {
+    freshness: Freshness | null;
+    staleReason: string | null;
+    fetchedAt: string | null;
+  };
+};
+
+type ParkingReading = Pick<ReturnType<typeof parkingRow>, 'stale' | 'publishedAt'>;
+
+export function parkingFreshness({ stale, publishedAt }: ParkingReading, now = Date.now()) {
+  if (stale) return 'stale';
+  return stale === false && publishedAt && Date.parse(publishedAt) <= now ? 'live' : 'unverified';
+}
+
+/** The freshness of what the visitor can see, not of records outside the selection. */
+export function demoFreshness(result: DemoResult, now = Date.now()) {
+  const { freshness, staleReason } = result.provenance;
+  if (staleReason) return 'stale';
+  if (!result.rows.length) return 'unverified';
+  const reported = freshness ?? 'unverified';
+  if (result.kind !== 'parking') return reported;
+  if (result.rows.every((row) => row.stale === true)) return 'stale';
+  if (reported !== 'live') return reported;
+
+  const current = result.rows.filter((row) => parkingFreshness(row, now) === 'live').length;
+  if (current === result.rows.length) return 'live';
+  return current ? 'mixed' : 'unverified';
+}
 
 function label(value: JsonValue | undefined): string {
   if (typeof value !== 'string' || value.length > 100 || !value.trim()) {
@@ -16,22 +45,27 @@ function label(value: JsonValue | undefined): string {
 }
 
 function day(value: JsonValue | undefined): string {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) invalid();
-  const time = new Date(value);
-  if (!Number.isFinite(time.getTime()) || time.toISOString().slice(0, 10) !== value) invalid();
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || !validDay(value))
+    invalid();
   return value;
 }
 
+function validDay(value: string): boolean {
+  const time = new Date(value);
+  return Number.isFinite(time.getTime()) && time.toISOString().slice(0, 10) === value;
+}
+
+function readTimestamp(value: JsonValue | undefined): string | null {
+  return typeof value === 'string' &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:?\d{2})$/.test(value) &&
+    Number.isFinite(Date.parse(value)) &&
+    validDay(value.slice(0, 10))
+    ? value
+    : null;
+}
+
 function timestamp(value: JsonValue | undefined): string {
-  if (
-    typeof value !== 'string' ||
-    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:?\d{2})$/.test(value) ||
-    !Number.isFinite(Date.parse(value))
-  ) {
-    invalid();
-  }
-  day(value.slice(0, 10));
-  return value;
+  return readTimestamp(value) ?? invalid();
 }
 
 function commuteRow(value: JsonValue | undefined) {
@@ -79,12 +113,14 @@ function amount(value: JsonValue | undefined): number {
 }
 
 function parkingRow(value: JsonValue | undefined) {
-  const { name, free, total } = object(value);
+  const { name, free, total, stale, published_utc } = object(value);
   // A car park can report its free spaces without its size, or neither.
   return {
     name: label(name),
     free: free == null ? null : amount(free),
     total: total == null ? null : amount(total),
+    stale: typeof stale === 'boolean' ? stale : null,
+    publishedAt: readTimestamp(published_utc),
   };
 }
 
@@ -133,12 +169,27 @@ function project(key: DemoKey, data: JsonValue | undefined) {
   }
 }
 
+function provenance({
+  freshness,
+  stale_reason,
+  fetched_at,
+}: ReturnType<typeof object>): DemoResult['provenance'] {
+  return {
+    freshness:
+      freshness === 'live' || freshness === 'published' || freshness === 'estimated'
+        ? freshness
+        : null,
+    staleReason: typeof stale_reason === 'string' ? stale_reason.trim() || null : null,
+    fetchedAt: readTimestamp(fetched_at),
+  };
+}
+
 /** One read-only tool call, with the recorded scenarios as fixed inputs. Never called on import. */
 export async function queryDemo(key: DemoKey, fetcher: typeof fetch = fetch): Promise<DemoResult> {
   const { tool, input } = demos[key];
-  const { data } = await readExample(
+  const result = await readExample(
     { profile: 'full', params: { name: tool, arguments: input } },
     fetcher,
   );
-  return project(key, data);
+  return { ...project(key, result.data), provenance: provenance(result) };
 }
