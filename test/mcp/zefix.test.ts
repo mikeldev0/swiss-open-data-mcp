@@ -57,15 +57,22 @@ it('rejects malformed identifiers before calling the provider', async () => {
   expect(result.content[0]?.text).toContain('UID');
   expect(provider).not.toHaveBeenCalled();
 });
-it('keeps register punctuation literal and returns no invented match', async () => {
-  const name = 'Che-Design "ABC" AG';
-  const client = await connect(async (url) => {
-    expect(new URL(String(url)).searchParams.get('query')).toContain(
-      'VALUES ?name { ' + JSON.stringify(name) + ' }',
-    );
-    return Response.json({ results: { bindings: [] } });
-  }, 'full');
-  expect(
-    (await call(client, 'swiss_company_lookup', { query: name })).structuredContent?.data,
-  ).toEqual([]);
-});
+it.each(['Swisscom', 'swisscom ag', 'Che-Design "ABC" AG'])(
+  'guides an exact-name miss for %s without changing the query',
+  async (name) => {
+    const client = await connect(async (url) => {
+      expect(new URL(String(url)).searchParams.get('query')).toContain(
+        'VALUES ?name { ' + JSON.stringify(name) + ' }',
+      );
+      return Response.json({ results: { bindings: [] } });
+    }, 'full');
+    const miss = await client.callTool({
+      name: 'swiss_company_lookup',
+      arguments: { query: name },
+    });
+    expect(miss.structuredContent).toMatchObject({
+      data: [],
+      hint: expect.stringContaining('Swisscom AG'),
+    });
+  },
+);

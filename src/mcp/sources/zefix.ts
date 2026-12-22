@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DataNotice } from '@/mcp/result';
 import { operation } from '@/mcp/sources/operation';
 import { resultLimit } from '@/mcp/schema';
 
@@ -40,6 +41,11 @@ SELECT DISTINCT ?company ?name ?uid ?seat ?canton WHERE {
 } LIMIT ${limit}`;
 }
 
+class NoCompanyMatch extends DataNotice<[]> {
+  readonly hint =
+    'No exact match. Retry with the full registered name, including capitalization and legal form (e.g. Swisscom AG), or its CHE UID. Verify the name or UID at https://www.zefix.admin.ch/.';
+}
+
 export const zefix = {
   search: operation(
     {
@@ -56,6 +62,7 @@ export const zefix = {
         query: lookupQuery(query, limit),
         format: 'application/sparql-results+json',
       });
+      if (!results.bindings.length) return new NoCompanyMatch([]);
       return results.bindings.map(({ company, name, uid, seat, canton }) => ({
         name: name.value,
         uid: uid.value,
