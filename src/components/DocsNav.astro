@@ -3,7 +3,7 @@ import NewActions from '@/components/NewActions.astro';
 import { docsText } from '@/i18n/docs';
 import { messages } from '@/i18n/messages';
 import type { Locale } from '@/i18n/locales';
-import { actionTitle, referenceLabel } from '@/i18n/reference';
+import { actionPurposes, referenceLabel } from '@/i18n/reference';
 import LanguageSelector from '@/components/LanguageSelector.astro';
 import LucideIcon from '@/icons/LucideIcon.astro';
 import { actionGroups, actionPath, docsPath } from '@/lib/docs';
@@ -58,10 +58,10 @@ const here = (path: string) => (path === current ? 'page' : undefined);
                 <li>
                   <a
                     href={actionPath(a.tool, locale)}
-                    title={actionTitle(a.tool, locale)}
+                    title={a.tool}
                     aria-current={here(actionPath(a.tool, locale))}
                   >
-                    <span>{a.tool.replace(/^swiss_/, '')}</span>
+                    <span>{actionPurposes[a.tool]?.[locale] ?? a.tool}</span>
                   </a>
                 </li>
               ))}
