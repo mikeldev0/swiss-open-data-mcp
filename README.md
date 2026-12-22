@@ -237,13 +237,16 @@ src/
 │   ├── server.ts         # Tool registration, annotations and error policy
 │   ├── tools/            # Core and gateway tools
 │   └── sources/          # Source descriptors and operations behind swiss_query_source
-├── pages/                # [...locale].astro composes the home page; /mcp, /mcp/full, /health, /llms.txt, /robots.txt
-├── layouts/Layout.astro  # Head, SEO metadata and Header
-├── components/           # One component per section (Hero, Tools, Connect, Faq…) and its items
+├── pages/                # Astro pages and routes, including /mcp (Lite), /mcp/full, /mcp/claude, /mcp/openai
+├── layouts/              # Page shells for the site and documentation
+├── components/           # Astro components for the landing page and docs
+├── content/docs/         # Public guides: English at the root, translations in locale folders
 ├── i18n/                 # Locales and typed translations
 └── lib/                  # Build-time facts, install prompt and client enhancement
-test/                     # Vitest by domain (mcp, site) with recorded provider fixtures
-docs/                     # Showcase notes and the script that renders the README demo GIF
+public/                   # Static assets served as-is, including brand images and favicons
+docs/                     # Maintainer and operator docs, including the rollback runbook
+scripts/                  # Build and media scripts
+test/                     # Vitest suites and provider fixtures
 ```
 
 | Command          | What it does                                                       |
@@ -255,7 +258,7 @@ docs/                     # Showcase notes and the script that renders the READM
 | `npm run smoke`  | Run the reviewed docs examples against production (`SMOKE_URL`)    |
 | `npm run format` | Prettier                                                           |
 
-Husky runs lint-staged on commit, commitlint on the message, and lint, type checks and tests before each push. Tests replay recorded provider responses, so CI never calls a live API. The Smoke workflow runs `npm run smoke` daily and on demand to catch providers that reject the deployment, which recorded responses cannot.
+Husky runs lint-staged on commit, commitlint on the message, and lint, type checks and tests before each push. The [Verify workflow](.github/workflows/ci.yml) runs `npm run verify` for the public Worker, then checks the isolated Muse review Worker separately with `npx wrangler deploy --dry-run --config wrangler.muse-review.jsonc`. Neither dry-run deploys. The Verify tests use provider fixtures. The Smoke workflow runs `npm run smoke` daily and on demand to catch providers that reject the deployment, which recorded responses cannot.
 
 > [!NOTE]
 > Contributions are welcome, especially new Swiss sources. See [ways to make a first contribution](CONTRIBUTING.md#your-first-contribution). Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) first. Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
