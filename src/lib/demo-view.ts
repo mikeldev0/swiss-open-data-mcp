@@ -289,11 +289,13 @@ export function enableDemo(chat: HTMLElement): void {
   }
   for (const figure of chat.querySelectorAll<HTMLElement>('.profile')) readProfile(figure, locale);
   run.addEventListener('click', () => void check());
-  controls.hidden = false;
   strip.addEventListener('scroll', hintMore, { passive: true });
-  select(0);
-  followLayout();
   // A late font resizes the topics, not the full-width row, so watch both.
   const layout = new ResizeObserver(followLayout);
   for (const element of [controls, ...topics]) layout.observe(element);
+
+  // The recorded cards remain usable if this module never initializes.
+  controls.hidden = false;
+  select(0);
+  followLayout();
 }
