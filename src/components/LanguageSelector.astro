@@ -11,7 +11,7 @@ interface Props {
 const { current, path = getRelativeLocaleUrl } = Astro.props;
 ---
 
-<div class="langs" aria-label={docsText[current].language}>
+<div class="langs" role="group" aria-label={docsText[current].language}>
   {locales.map((code) => (
     <a
       href={path(code)}
