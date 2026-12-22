@@ -139,4 +139,20 @@ const say = {
       </table>
     </DemoItem>
   </div>
+  <script is:inline>
+    // Before first paint: one example and its controls, so the loading module shifts nothing.
+    // The module script runs, or fails, before DOMContentLoaded. Unless it marked the demo ready,
+    // every example comes back. Without JavaScript they all stay visible.
+    {
+      const chat = document.currentScript.previousElementSibling;
+      const fold = (folded) => {
+        chat.querySelectorAll('.turn').forEach((turn, i) => (turn.hidden = folded && i > 0));
+        chat.querySelector('.prompts').hidden = !folded;
+      };
+      fold(true);
+      document.addEventListener('DOMContentLoaded', () => {
+        if (!('ready' in chat.dataset)) fold(false);
+      });
+    }
+  </script>
 </SectionContainer>

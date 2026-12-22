@@ -50,8 +50,6 @@ describe.each(locales)('landing page (%s)', (locale) => {
     expect(turns.slice(1).join('')).not.toContain('data-demo-error');
     const demo = /<section id="demo"[^>]*>[\s\S]*?<\/section>/.exec(html)?.[0];
     expect(demo).toMatch(/class="prompts" hidden/);
-    // If the module fails to load, no inline script may fold the cards or reveal dead controls.
-    expect(demo).not.toContain('<script');
     expect(html).toContain(`<nav aria-label="${messages[locale].navPrimary}">`);
     expect(html.split('<article class="turn">')[0]).toMatch(/data-demo-run.*role="status"/s);
     expect(html).toContain('0.91978');

@@ -294,8 +294,8 @@ export function enableDemo(chat: HTMLElement): void {
   const layout = new ResizeObserver(followLayout);
   for (const element of [controls, ...topics]) layout.observe(element);
 
-  // The recorded cards remain usable if this module never initializes.
-  controls.hidden = false;
   select(0);
   followLayout();
+  // Last step: without it, the inline script in Demo.astro unfolds every recorded example.
+  chat.dataset['ready'] = '';
 }
