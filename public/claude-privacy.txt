@@ -69,6 +69,32 @@ window. Only the arguments needed to query each source are sent onward:
   Switzerland. Gauging-station search uses a dated FOEN snapshot stored
   with the service; the search text is not sent to a provider.
 
+This endpoint sends technical events to Cloudflare Workers Analytics
+Engine for reliability diagnostics. We record executed registered
+read-only tool calls and HTTP errors, not every request. Successful
+calls are counted only to measure error rates and latency, not for
+marketing or visitor tracking. Successful protocol initialization,
+tools/list and settings requests, and SDK validation failures that
+return HTTP 200 without executing a registered tool, are not
+recorded. Each event contains its kind (tool or transport),
+registered tool name where applicable, server-owned catalogue source
+identifier where resolved, public MCP profile, fixed outcome and
+error category (including upstream failure class), elapsed
+milliseconds, endpoint HTTP status and upstream HTTP status when
+supplied. Cloudflare attaches the timestamp. The dataset does not
+contain prompts, arguments, result data, query text, IP addresses,
+request headers, caller or request identifiers, request URLs, intent
+labels or error text. Cloudflare retains the events for three months
+and may sample them; access to query these events is restricted to
+authorized account analytics readers. The isolated Muse review
+Worker and ordinary website requests are not included. Eligible
+calls to the public MCP endpoints, including those from website
+demos or personal Muse connectors, are included. Cloudflare
+infrastructure, upstream providers and clients may separately
+process or retain network metadata under their own policies.
+https://developers.cloudflare.com/analytics/analytics-engine/limits/
+https://developers.cloudflare.com/analytics/analytics-engine/sampling/
+
 The connector does not save a query history, read chat history or files,
 maintain accounts, send activity to Braintrust or accept feedback.
 Cloudflare, the respective data providers and Claude may separately

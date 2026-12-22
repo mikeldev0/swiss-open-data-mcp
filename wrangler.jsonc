@@ -13,6 +13,7 @@
   "preview_urls": false,
   // Off on purpose: invocation logs would store request metadata, and this service keeps no user data.
   "observability": { "enabled": false },
+  "analytics_engine_datasets": [{ "binding": "MCP_METRICS", "dataset": "swiss_mcp_operations" }],
   "assets": { "directory": "./dist", "binding": "ASSETS" },
   // Inert without feedback secrets. The Worker takes both addresses from secrets, never callers.
   "send_email": [{ "name": "FEEDBACK_EMAIL" }],

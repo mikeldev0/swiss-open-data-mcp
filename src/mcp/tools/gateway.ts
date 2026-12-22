@@ -101,13 +101,14 @@ function registerResources({ server }: Registry): void {
 
 async function runAction(
   action: Action,
-  api: Registry['api'],
+  registry: Registry,
   params: ActionParams,
   citeSelectedSource = false,
 ) {
+  registry.metrics?.selectedAction(action);
   const source = citation(action, params);
   try {
-    const data = await action.run(api, params);
+    const data = await action.run(registry.api, params);
     const { coverage, freshness } = action;
     const attribution = [action.attributionFor?.(params), action.attribution]
       .filter(Boolean)
@@ -118,6 +119,7 @@ async function runAction(
       ...(attribution && { attribution }),
     });
   } catch (error) {
+    registry.metrics?.failed(error);
     // Public MCP errors link to the fixed catalogue citation, not to a lookup's arguments.
     return failure(error, citeSelectedSource ? source : citation(action));
   }
@@ -136,12 +138,12 @@ function howToCall(action: Action, profile: Profile) {
 
 /** Registers one action as its own MCP tool, with the same validation and limits as the gateway. */
 export function registerAction(
-  { tool, api }: Registry,
+  registry: Registry,
   action: Action,
   citeSelectedSource = false,
 ): void {
-  tool(action.tool, action.description, action.input.shape, (params) =>
-    runAction(action, api, params, citeSelectedSource),
+  registry.tool(action.tool, action.description, action.input.shape, (params) =>
+    runAction(action, registry, params, citeSelectedSource),
   );
 }
 
@@ -168,7 +170,7 @@ export function registerActionFinder({ tool }: Registry, profile: Profile): void
 }
 
 export function registerGateway(registry: Registry): void {
-  const { tool, api } = registry;
+  const { tool } = registry;
   tool(
     findTool,
     `Find up to five ranked Swiss data sources. Use browse:true to list all matching sources; then call ${describeTool} for live ones.`,
@@ -222,7 +224,7 @@ export function registerGateway(registry: Registry): void {
       if (!action) return toolError(`Unknown operation. Call ${describeTool} for "${source}".`);
       const parsed = action.input.safeParse(params);
       if (!parsed.success) return toolError(z.prettifyError(parsed.error));
-      return runAction(action, api, parsed.data);
+      return runAction(action, registry, parsed.data);
     },
   );
   registerResources(registry);

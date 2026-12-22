@@ -11,6 +11,7 @@ export const ALL: APIRoute = ({ request }) =>
   handlePublicMcp(request, {
     forecast: readForecast,
     rateLimiter: env.RATE_LIMITER,
+    metrics: env.MCP_METRICS,
     tracer: createTracer(env, waitUntil),
     profile: 'full',
   });

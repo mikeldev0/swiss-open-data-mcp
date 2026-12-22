@@ -34,6 +34,7 @@ describe.each(locales)('landing page (%s)', (locale) => {
     const footer = /<footer class="bottom"[^>]*>[\s\S]*?<\/footer>/.exec(html)?.[0];
     expect(footer).toContain(`href="${docsPath('endpoints', locale)}"`);
     expect(footer).toContain(messages[locale].footEndpoints);
+    expect(footer).toContain(`href="${docsPath('privacy', locale)}"`);
     expect(footer).not.toMatch(/href="\/mcp(?:\/full)?"/);
     expect(html).toContain(`href="${actionPath('swiss_zurich_waste_calendar', locale)}"`);
     expect(html).toContain('data-vt="description" data-vt-tool="swiss_zurich_waste_calendar"');

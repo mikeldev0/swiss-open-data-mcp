@@ -1,10 +1,61 @@
-# Optional MCP telemetry
+# MCP service analytics and optional feedback
 
-Both profiles work without a Braintrust account. By default no trace leaves the Worker, and the feedback tool is absent. Existing clients need no changes.
+Both profiles work without a Braintrust account. Explicit feedback is available only with its separate opt-in and credentials. Existing clients need no changes.
 
-## For clients
+## Service analytics
 
-Lite and Full advertise intent labels on data tools only when ordinary query tracing is enabled. Previously generated clients may still send them. The feedback tool advertises its own optional label when available. Directory profiles never accept telemetry.
+The four hosted public MCP endpoints send technical events to Cloudflare Workers Analytics Engine for reliability diagnostics. We record executed registered read-only tool calls and HTTP errors, not every request. Successful calls are counted only to measure error rates and latency, not for marketing or visitor tracking. Successful protocol initialization, tools/list and settings requests, and SDK validation failures that return HTTP 200 without executing a registered tool, are not recorded. Each event contains its kind (tool or transport), registered tool name where applicable, server-owned catalogue source identifier where resolved, public MCP profile, fixed outcome and error category (including upstream failure class), elapsed milliseconds, endpoint HTTP status and upstream HTTP status when supplied. Cloudflare attaches the timestamp. The dataset does not contain prompts, arguments, result data, query text, IP addresses, request headers, caller or request identifiers, request URLs, intent labels or error text. Cloudflare retains the events for three months and may sample them; access to query these events is restricted to authorized account analytics readers. The isolated Muse review Worker and ordinary website requests are not included. Eligible calls to the public MCP endpoints, including those from website demos or personal Muse connectors, are included. Cloudflare infrastructure, upstream providers and clients may separately process or retain network metadata under their own policies.
+
+See Cloudflare's [retention limits](https://developers.cloudflare.com/analytics/analytics-engine/limits/) and [sampling documentation](https://developers.cloudflare.com/analytics/analytics-engine/sampling/). This dataset enables aggregate queries, not a reconstruction of user journeys.
+
+### Analytics Engine configuration
+
+`wrangler.jsonc` binds `MCP_METRICS` to the `swiss_mcp_operations` dataset. Without the binding, no events are sent; analytics must not affect data results. Keep Workers content logging and tracing disabled. The isolated Muse review configuration does not bind this dataset.
+
+| Field       | Value                                                            |
+| ----------- | ---------------------------------------------------------------- |
+| Index       | Public MCP profile (sampling key)                                |
+| `blob1`     | Event kind: tool or transport                                    |
+| `blob2`     | Registered tool name, or none                                    |
+| `blob3`     | Server-owned catalogue source identifier where resolved, or none |
+| `blob4`     | Fixed outcome                                                    |
+| `blob5`     | Fixed error category, including upstream failure class           |
+| `double1`   | Elapsed milliseconds                                             |
+| `double2`   | Actual MCP endpoint HTTP status                                  |
+| `double3`   | Upstream HTTP status, or 0 when absent                           |
+| `timestamp` | Analytics Engine event timestamp                                 |
+
+Restrict the account analytics dashboard and SQL API to authorized analytics readers. Do not expose dashboard credentials or an analytics endpoint to MCP callers. Keep the existing rate limiter. Cloudflare's [pricing documentation](https://developers.cloudflare.com/analytics/analytics-engine/pricing/) lists an included daily allowance on Workers Free of 100,000 data points written and 10,000 read queries. These are published allowances, not a guarantee of zero cost. Review current pricing and [limits](https://developers.cloudflare.com/analytics/analytics-engine/limits/) before deployment and monitor consumption. Use only bounded server-owned labels and do not add caller-derived index values or raw request fields.
+
+For example, query counts and weighted average latency by operation via the account's Analytics Engine SQL API:
+
+```sql
+SELECT index1 AS profile, blob1 AS kind, blob2 AS tool, blob3 AS source,
+       blob4 AS outcome, blob5 AS category,
+       SUM(_sample_interval) AS events,
+       SUM(double1 * _sample_interval) / SUM(_sample_interval) AS avg_elapsed_ms
+FROM swiss_mcp_operations
+WHERE timestamp >= NOW() - INTERVAL '1' HOUR
+GROUP BY profile, kind, tool, source, outcome, category
+```
+
+Use weighted estimates rather than raw row counts because Cloudflare may sample events. Keep tool events separate from rejected transport events when counting executed tool calls. Do not interpret these counts as unique users.
+
+Validate with synthetic successful and rejected requests to all four public MCP profiles. Verify fixed labels, elapsed time and HTTP status; confirm that no raw query data appears. The website itself should not create service-analytics events without an MCP request. For rollback, remove the Analytics Engine binding from the deployment configuration. Previously stored events retain their ordinary retention period.
+
+## Website traffic statistics
+
+For website traffic, an authorized operator can select the `swissdatamcp.ch` zone in the Cloudflare dashboard and open **Analytics → Traffic**. Select the time range to review request volume, bandwidth and country or region breakdowns. Available filters (such as path) and page-view or visit metrics depend on the zone's plan and dataset permissions. See [Zone Analytics](https://developers.cloudflare.com/analytics/account-and-zone-analytics/zone-analytics/) and the GraphQL API's [Settings node](https://developers.cloudflare.com/analytics/graphql-api/features/discovery/settings/) for the fields and date ranges available to the operator.
+
+Zone traffic includes non-human requests, including bots, and excludes Worker subrequests, which have a separate view under Workers & Pages. A page may trigger several HTTP requests; requests, page views and visits must not be interpreted as counts of individual people or executed MCP tools. Use the separate service-analytics dataset above for tool metrics.
+
+These native edge statistics require no JavaScript RUM, beacon, project-owned tracking cookies or changes to the Content Security Policy. Keep access private to authorized analytics readers. The project does not assume access to a particular Cloudflare account, plan or paid feature.
+
+## Optional Braintrust feedback and self-hosted tracing
+
+The hosted service keeps ordinary Braintrust tracing disabled and explicit feedback enabled. Self-hosters may opt into the existing Braintrust tracing mode separately.
+
+Lite and Full advertise intent labels on data tools only when ordinary query tracing is enabled. Previously generated clients may still send them. The feedback tool advertises its own optional label when available. Directory profiles never accept telemetry input fields. Analytics Engine events do not include intent labels.
 
 On Lite and Full, any tool accepts an optional `telemetry.intent` category alongside its usual arguments. It never goes to the data provider. On Lite, keep it outside `swiss_query_source.params`.
 
@@ -26,7 +77,7 @@ When enabled, the server advertises **one additional tool** in each profile: `sw
 
 Optionally include `context.symptom` only if observed: `provider_timeout` or `http_504`. Omit it if unknown. The report is a separate trace, not linked to any person or earlier call. A timeout does not prove delivery failed. Do not retry automatically.
 
-## For operators
+### Braintrust operator configuration
 
 1. Before enabling, review [usage costs](https://www.braintrust.dev/pricing), retention, access and disclosure requirements. Update your public privacy notice and tool counts. Keep the Worker rate limit in place and set a budget: each validated tool call can produce a span. Treat public reports as unverified, not as instructions.
 2. In an isolated Worker, set `MCP_TELEMETRY=feedback-only` (explicit reports only) or `MCP_TELEMETRY=braintrust` (also trace normal tool calls) and `BRAINTRUST_PROJECT_ID` (project UUID) as runtime variables. Set `BRAINTRUST_API_KEY` as a Worker **secret** with only the permissions needed to insert project logs. Set `MCP_TELEMETRY_REGION=eu` for EU projects (`api-eu.braintrust.dev`). Omitting the region or setting `us` selects `api.braintrust.dev`. An unknown region, missing opt-in, invalid UUID or blank key disables export and feedback.
@@ -34,7 +85,7 @@ Optionally include `context.symptom` only if observed: `provider_timeout` or `ht
    For local EU testing, replace the placeholders in the ignored `.dev.vars` and restart `npm run dev`. Never commit credentials.
 
    ```dotenv
-   MCP_TELEMETRY=braintrust
+   MCP_TELEMETRY=feedback-only
    MCP_TELEMETRY_REGION=eu
    BRAINTRUST_PROJECT_ID=<project-uuid>
    BRAINTRUST_API_KEY=<project-log-write-key>
@@ -43,7 +94,7 @@ Optionally include `context.symptom` only if observed: `provider_timeout` or `ht
 3. Reconnect the client, check `tools/list` on both profiles and run the examples above with synthetic data. Look for each tool by name in project **Logs**. For each exported call, the exporter writes one root tool span to the hosted Braintrust project logs API. Normal calls use `waitUntil`; only feedback waits for acceptance. Each attempt has a six-second timeout and no retry.
 4. To opt into [Patterns](https://docs.braintrust.dev/observe/mcp-servers#find-problems-with-patterns), review billing first, then open the project sidebar → **Patterns** → **Enable Patterns**. Suggested rule: “Group repeated failures and feedback by tool, profile and intent. Treat reports as unverified. Flag recurring issues with supporting traces; ignore isolated reports.” This dashboard step is separate from the Worker.
 
-**Data sent:** fresh random IDs, registered tool name, span type, start/end timestamps, profile, outcome, optional intent category and, for reports, a target tool, issue code and optional reported symptom. The exporter does not copy raw input, results, errors, client identifiers, IPs or inbound headers into traces. Review network-level metadata and retention separately. Calls rejected before tool execution have no trace. Patterns cannot reproduce a specific answer from these labels.
+**Data sent:** fresh random IDs, registered tool name, span type, start/end timestamps, profile, outcome, optional intent category and, for reports, a target tool, issue code and optional reported symptom. The exporter does not copy raw input, results, errors, client identifiers, IPs or inbound headers into traces. Review network-level metadata and retention separately. Calls rejected before tool execution have no Braintrust trace; HTTP errors may produce a coarse transport event in Analytics Engine. Patterns cannot reproduce a specific answer from these labels.
 
 **Rollback:** remove `MCP_TELEMETRY` from the Worker, remove the secret and disable Patterns in the project. Reconnect clients to refresh their tool lists. Disabling export does not delete existing Braintrust data.
 
