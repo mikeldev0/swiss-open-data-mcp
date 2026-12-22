@@ -23,16 +23,22 @@ Il parameter `limit` da mintga acziun inditgescha quants elements ch’ella po r
 
 ## Sbagls HTTP
 
-| Status | Motiv                                               |
-| ------ | --------------------------------------------------- |
-| `403`  | Il champ `Origin` inditgescha in’autra website.     |
-| `405`  | La metoda n’è betg `POST`.                          |
-| `413`  | Il cuntegn surpassa la limita.                      |
-| `429`  | Memia bleras dumondas da tia IP. Spetga ina minuta. |
+| Status | Motiv                                                                                                        |
+| ------ | ------------------------------------------------------------------------------------------------------------ |
+| `400`  | Dumonda nunvalaivla, per exempel in pachet da messadis JSON-RPC.                                             |
+| `403`  | Il champ `Origin` inditgescha in’autra website.                                                              |
+| `405`  | La metoda n’è betg `POST`.                                                                                   |
+| `413`  | Il cuntegn surpassa la limita.                                                                               |
+| `429`  | Memia bleras dumondas da tia IP. Spetga ina minuta.                                                          |
+| `503`  | Il servetsch che limitescha las dumondas al server MCP n’è betg disponibel; l’utensil n’è betg vegnì exequì. |
 
 ## Sbagls dals utensils
 
-Era cun HTTP 200 controllescha l’emprim sch’igl exista in sbagl da JSON-RPC (`error`). Sche la resposta cuntegna `result`, controllescha `result.isError`. Exempels da sbagls dals utensils:
+HTTP 200 signifitga ch’il server MCP ha respundì a la dumonda, betg che l’utensil ha survegnì las datas. Sche la dumonda vegn percunter refusada sin il nivel HTTP, per exempel cun il code 429 en cas da memia bleras dumondas, na vegn l’utensil betg exequì.
+
+En la resposta JSON-RPC inditgescha il champ `error` sin il nivel superiur in sbagl da protocol. Sche la resposta cuntegna percunter in `result`, signifitga `result.isError: true` che l’utensil n’ha betg pudì exequir l’acziun. Sche per exempel il purschider da datas returna HTTP 503, po il server MCP tuttina respunder cun HTTP 200 ed in sbagl da l’utensil. Il code 503 deriva dal purschider, betg dal server MCP.
+
+Exempels da sbagls dals utensils:
 
 - Sch’ils arguments na correspundan betg al schema, curregia els tenor la communicaziun e prova anc ina giada.
 - `Provider HTTP <status>`: il purschider ha returnà in sbagl.

@@ -23,16 +23,22 @@ Results also cap how many items they return; each action's `limit` parameter sho
 
 ## HTTP errors
 
-| Status | When                                                  |
-| ------ | ----------------------------------------------------- |
-| `403`  | The request has an `Origin` header from another site. |
-| `405`  | The method is not `POST`.                             |
-| `413`  | The body is larger than the limit.                    |
-| `429`  | Too many requests from your IP. Wait a minute.        |
+| Status | When                                                       |
+| ------ | ---------------------------------------------------------- |
+| `400`  | Invalid request, e.g. a batch of JSON-RPC messages.        |
+| `403`  | The request has an `Origin` header from another site.      |
+| `405`  | The method is not `POST`.                                  |
+| `413`  | The body is larger than the limit.                         |
+| `429`  | Too many requests from your IP. Wait a minute.             |
+| `503`  | The MCP rate limiter is unavailable; the tool did not run. |
 
 ## Tool errors
 
-Even with HTTP 200, first check for a JSON-RPC `error`. If the response contains a `result`, check `result.isError`. Examples of tool errors:
+HTTP 200 means the MCP server answered the request, not that the tool found the data. An HTTP rejection, such as 429 for too many requests, prevents the tool from running.
+
+In the JSON-RPC response, a top-level `error` reports a protocol error. If there is a `result` instead, `result.isError: true` means the tool failed. For example, if the data provider returns HTTP 503, the MCP server can still send HTTP 200 with a tool error. The 503 belongs to the provider, not the MCP endpoint.
+
+Examples of tool errors:
 
 - The validation message, when the arguments do not match the action's schema. Fix the arguments and call again.
 - `Provider HTTP <status>`, when the provider answers with an error.

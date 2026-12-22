@@ -23,16 +23,22 @@ Il parametro `limit` di ogni azione indica quanti elementi può restituire.
 
 ## Errori HTTP
 
-| Stato | Motivo                                          |
-| ----- | ----------------------------------------------- |
-| `403` | L’intestazione `Origin` indica un altro sito.   |
-| `405` | Il metodo non è `POST`.                         |
-| `413` | Il corpo supera il limite.                      |
-| `429` | Troppe richieste dal tuo IP. Attendi un minuto. |
+| Stato | Motivo                                                                                          |
+| ----- | ----------------------------------------------------------------------------------------------- |
+| `400` | Richiesta non valida, ad esempio un gruppo di messaggi JSON-RPC.                                |
+| `403` | L’intestazione `Origin` indica un altro sito.                                                   |
+| `405` | Il metodo non è `POST`.                                                                         |
+| `413` | Il corpo supera il limite.                                                                      |
+| `429` | Troppe richieste dal tuo IP. Attendi un minuto.                                                 |
+| `503` | Il limitatore di richieste del server MCP non è disponibile; lo strumento non è stato eseguito. |
 
 ## Errori degli strumenti
 
-Anche con HTTP 200, controlla prima se c’è un errore JSON-RPC (`error`). Se la risposta contiene `result`, controlla `result.isError`. Esempi di errori degli strumenti:
+HTTP 200 indica che il server MCP ha risposto alla richiesta, non che lo strumento ha ottenuto i dati. Se invece la richiesta viene rifiutata a livello HTTP, ad esempio con il codice 429 per troppe richieste, lo strumento non viene eseguito.
+
+Nella risposta JSON-RPC, il campo `error` al livello principale indica un errore di protocollo. Se invece la risposta contiene un `result`, `result.isError: true` indica che lo strumento non è riuscito a completare l’operazione. Ad esempio, se il fornitore di dati restituisce HTTP 503, il server MCP può rispondere con HTTP 200 e un errore dello strumento. Il codice 503 proviene dal fornitore, non dal server MCP.
+
+Esempi di errori degli strumenti:
 
 - Se gli argomenti non rispettano lo schema, correggili seguendo il messaggio di convalida e riprova.
 - `Provider HTTP <status>`: il fornitore ha restituito un errore.
