@@ -28,8 +28,8 @@ export class ProviderHttpError extends Error {
       this.retryAfterSeconds = Number(retryAfter);
   }
 }
-export function isProviderTimeout(error: unknown) {
-  return error instanceof Error && error.name === 'TimeoutError';
+export function isProviderTimeout(error: Error) {
+  return error.name === 'TimeoutError';
 }
 
 export class ProviderBodyError extends Error {

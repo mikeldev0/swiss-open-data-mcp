@@ -31,7 +31,7 @@ export async function runExample(id: string, fetcher: typeof fetch = fetch) {
   };
 }
 
-function failure(error: unknown) {
+function failure(error: Error) {
   if (error instanceof DemoRateLimitError) return 'limited';
   if (error instanceof ExampleToolError) return 'upstream';
   return 'request';
@@ -74,7 +74,7 @@ export function attachExample(block: HTMLElement, code: Element) {
       output.textContent = result.json;
       output.hidden = false;
     } catch (error) {
-      status.textContent = text[failure(error)] ?? '';
+      status.textContent = text[error instanceof Error ? failure(error) : 'request'] ?? '';
       if (error instanceof ExampleToolError && error.toolText) {
         output.textContent = error.toolText;
         output.hidden = false;

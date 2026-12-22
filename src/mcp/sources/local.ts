@@ -93,20 +93,24 @@ function zurichUnavailable(reason: ZurichFailure) {
   );
 }
 
-function failZurichProvider(error: unknown): never {
-  if (error instanceof ProviderHttpError)
-    throw new SourceUnavailableError(`Provider HTTP ${error.status}.`, zurichToiletSource);
-  if (error instanceof ProviderBodyError && error.kind === 'too_large')
-    throw new SourceUnavailableError('Provider response exceeds size limit.', zurichToiletSource);
-  if (
-    error instanceof SyntaxError ||
-    error instanceof ProviderBodyError ||
-    error instanceof z.ZodError
-  )
-    throw zurichUnavailable('invalid_data');
-  // An untyped workerd fetch or stream failure is not proof of a deadline.
-  if (isProviderTimeout(error)) throw zurichUnavailable('timeout');
-  throw zurichUnavailable('network');
+async function readZurichFeed(api: Api, accessibleOnly: boolean) {
+  try {
+    return await zurichFeed(api, accessibleOnly);
+  } catch (error) {
+    if (error instanceof ProviderHttpError)
+      throw new SourceUnavailableError(`Provider HTTP ${error.status}.`, zurichToiletSource);
+    if (error instanceof ProviderBodyError && error.kind === 'too_large')
+      throw new SourceUnavailableError('Provider response exceeds size limit.', zurichToiletSource);
+    if (
+      error instanceof SyntaxError ||
+      error instanceof ProviderBodyError ||
+      error instanceof z.ZodError
+    )
+      throw zurichUnavailable('invalid_data');
+    // An untyped workerd fetch or stream failure is not proof of a deadline.
+    if (error instanceof Error && isProviderTimeout(error)) throw zurichUnavailable('timeout');
+    throw zurichUnavailable('network');
+  }
 }
 
 function nearbyZurichToilets(
@@ -148,9 +152,7 @@ export const local = {
       },
       toiletInput,
       async (api, { latitude, longitude, radius_m, accessible_only, limit }) => {
-        const { feed, fetchedAt, stale } = await zurichFeed(api, accessible_only).catch(
-          failZurichProvider,
-        );
+        const { feed, fetchedAt, stale } = await readZurichFeed(api, accessible_only);
         const rows = nearbyZurichToilets(feed, { lat: latitude, lon: longitude }, radius_m, limit);
         if (fetchedAt === undefined) return rows;
         const warning = stale

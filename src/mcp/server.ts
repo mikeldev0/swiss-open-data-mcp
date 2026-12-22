@@ -65,10 +65,10 @@ const instructions: Record<ReturnType<typeof instructionsProfile>, string> = {
   ].join(' '),
 };
 
-function failure(error: unknown, source?: string): CallToolResult {
+function failure(error: Error | undefined, source?: string): CallToolResult {
   if (error instanceof InputError || error instanceof SourceUnavailableError)
     return toolError(error.message);
-  const message = error instanceof Error ? error.message : '';
+  const message = error?.message ?? '';
   const text = publicError.test(message)
     ? message
     : 'The upstream data could not be retrieved. Retry later or visit the source directly.';
@@ -180,7 +180,7 @@ export function makeServer(
           // The SDK validated both fields; only provider arguments reach the handler.
           result = await handler(args as Parameters<typeof handler>[0]);
         } catch (error) {
-          result = failure(error);
+          result = failure(error instanceof Error ? error : undefined);
         }
         if (!directory)
           tracer?.observe?.({
