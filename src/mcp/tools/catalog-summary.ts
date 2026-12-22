@@ -12,7 +12,7 @@ export const summaryOptions = z.object({
   group_by: identifier
     .optional()
     .describe(
-      'One row per value (a count unless aggregate is set). total_count only counts this page: page with offset until fewer rows than limit',
+      'One row per value (a count unless aggregate is set). If total_count is null, page with offset until fewer rows than limit',
     ),
   aggregate: z
     .strictObject({
@@ -73,6 +73,16 @@ export function summaryParams(query: Query, fields: Field[]) {
     order_by: groupOrder(query, types, aggregate.function),
     ...(group === undefined && { limit: 1, offset: undefined }),
   };
+}
+
+/**
+ * Opendatasoft's total_count only counts the groups on the page. The total is known once a page is
+ * not full, unless it is an empty page past the end.
+ */
+export function groupTotal<Row>(page: { results: Row[] }, limit: number, offset = 0) {
+  const rows = page.results.length;
+  const last = rows < limit && (rows > 0 || offset === 0);
+  return { ...page, total_count: last ? offset + rows : null };
 }
 
 export function exportLink(

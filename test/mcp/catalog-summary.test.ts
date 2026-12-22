@@ -47,6 +47,27 @@ describe('Opendatasoft aggregation and exports', () => {
     expect(records?.get('limit')).toBe('10');
   });
 
+  it.each([
+    { rows: 2, offset: 0, total: null },
+    { rows: 1, offset: 4, total: 5 },
+    { rows: 0, offset: 0, total: 0 },
+    { rows: 0, offset: 4, total: null },
+  ])(
+    'reports $total groups for $rows of 2 rows at offset $offset',
+    async ({ rows, offset, total }) => {
+      const results = Array.from({ length: rows }, (_, i) => ({ status: String(i), count: 1 }));
+      const { fetcher } = provider(() => Response.json({ total_count: rows, results }));
+      const result = await call(await connect(fetcher), 'swiss_open_dataset_records', {
+        portal: 'basel',
+        dataset: '100088',
+        group_by: 'status',
+        limit: 2,
+        offset,
+      });
+      expect(result.structuredContent?.data).toEqual({ total_count: total, results });
+    },
+  );
+
   it('answers an ungrouped aggregate with one row and filtered records', async () => {
     const { urls, fetcher } = provider(() =>
       Response.json({ total_count: 3, results: [{ count: 3 }] }),
