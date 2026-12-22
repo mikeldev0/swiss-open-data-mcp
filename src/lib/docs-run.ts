@@ -31,15 +31,10 @@ export async function runExample(id: string, fetcher: typeof fetch = fetch) {
   };
 }
 
-function showExampleFailure(error: Error | undefined, status: HTMLElement, output: HTMLElement) {
-  const toolError = error instanceof ExampleToolError ? error : undefined;
-  const message =
-    error instanceof DemoRateLimitError ? 'limited' : toolError ? 'upstream' : 'request';
-  status.textContent = status.dataset[message] ?? '';
-  if (toolError?.toolText) {
-    output.textContent = toolError.toolText;
-    output.hidden = false;
-  }
+function failure(error: unknown) {
+  if (error instanceof DemoRateLimitError) return 'limited';
+  if (error instanceof ExampleToolError) return 'upstream';
+  return 'request';
 }
 
 function checkedAt() {
@@ -65,7 +60,7 @@ export function attachExample(block: HTMLElement, code: Element) {
   output.id = code.id + '-result';
   run.setAttribute('aria-controls', output.id);
   run.setAttribute('aria-describedby', code.id);
-  run.addEventListener('click', async () => {
+  const execute = async () => {
     if (run.hasAttribute('aria-disabled') || exampleId(code.textContent) !== id) return;
     run.setAttribute('aria-disabled', 'true');
     output.hidden = true;
@@ -79,10 +74,15 @@ export function attachExample(block: HTMLElement, code: Element) {
       output.textContent = result.json;
       output.hidden = false;
     } catch (error) {
-      showExampleFailure(error instanceof Error ? error : undefined, status, output);
+      status.textContent = text[failure(error)] ?? '';
+      if (error instanceof ExampleToolError && error.toolText) {
+        output.textContent = error.toolText;
+        output.hidden = false;
+      }
     } finally {
       run.removeAttribute('aria-disabled');
     }
-  });
+  };
+  run.addEventListener('click', () => void execute());
   block.appendChild(view);
 }
