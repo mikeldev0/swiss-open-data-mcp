@@ -280,8 +280,11 @@ it('intersects only the federal hiking notices layer and never equates no report
     layers: 'all:ch.astra.wanderland-sperrungen_umleitungen',
     geometryType: 'esriGeometryEnvelope',
     tolerance: '0',
+    limit: '200',
   });
   expect(data).toMatchObject({
+    total_matching_records: 1,
+    returned: 1,
     notice: expect.stringMatching(/can disagree; neither confirms reopening/),
     notices: [
       {
@@ -298,6 +301,23 @@ it('intersects only the federal hiking notices layer and never equates no report
     notice: expect.stringContaining('does not mean a trail is open'),
   });
   expect(op.input.safeParse({ bbox: [6, 46, 9, 47] }).success).toBe(false);
+});
+
+it.each([
+  { found: 38, total: 38 },
+  { found: 200, total: null },
+])('never presents 5 of $found trail notices as the whole list', async ({ found, total }) => {
+  const results = Array.from({ length: found }, (_, id) => ({ featureId: id, attributes: {} }));
+  const { data } = await run(
+    places['geo-layers'].trail_closures,
+    { bbox: [8.1, 46, 8.3, 46.2] },
+    { results },
+  );
+  expect(data).toMatchObject({
+    total_matching_records: total,
+    returned: 5,
+    notices: results.slice(0, 5).map(({ featureId: id }) => ({ id })),
+  });
 });
 
 it('credits the official hiking-notice source and selects Claude’s language locally', async () => {
@@ -346,7 +366,7 @@ it('credits the official hiking-notice source and selects Claude’s language lo
   }));
   expect(requests[2]).toEqual(requests[1]);
   const query = new URL(requests[1]!.url).searchParams;
-  expect(Object.fromEntries(query)).toMatchObject({ geometry: '8.1,46,8.3,46.2', limit: '3' });
+  expect(Object.fromEntries(query)).toMatchObject({ geometry: '8.1,46,8.3,46.2', limit: '200' });
   expect(query.has('lang') || query.has('language')).toBe(false);
 });
 

@@ -9,6 +9,9 @@ import { elevationProfile, pointElevation } from '@/mcp/sources/elevation';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
 const swisstopo = 'Federal Office of Topography swisstopo';
+// geo.admin identify returns at most 201 features. Stop at 200: a full page means the total is unknown.
+const trailNoticeCap = 200;
+
 const gazetteerCredit = [
   `Possible sources: swissNAMES3D (${swisstopo}, https://www.swisstopo.admin.ch/en/landscape-model-swissnames3d)`,
   'or Public transport stops (Federal Office of Transport FOT, https://opendata.swiss/en/dataset/haltestellen-des-offentlichen-verkehrs).',
@@ -161,12 +164,15 @@ export const places = {
           sr: 4326,
           tolerance: 0,
           returnGeometry: false,
-          limit,
+          limit: trailNoticeCap,
         });
+        const notices = results.slice(0, limit);
         return {
           notice:
             'Coverage is incomplete. Dates in a reported period and its description can disagree; neither confirms reopening. Check the official local notice and signage. An absent notice does not mean a trail is open or safe.',
-          notices: results.slice(0, limit).map(({ featureId, attributes: a }) => ({
+          total_matching_records: results.length < trailNoticeCap ? results.length : null,
+          returned: notices.length,
+          notices: notices.map(({ featureId, attributes: a }) => ({
             id: featureId,
             type: a.sperrungen_type,
             title: a[`title_${language}`],
