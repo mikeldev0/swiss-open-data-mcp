@@ -491,6 +491,28 @@ body:has(dialog[open]) .to-top {
   overflow-wrap: anywhere;
 }
 
+/* Live JSON uses the same theme switch as static code blocks. */
+.example-output .json-property {
+  --shiki-light: #0550ae;
+  --shiki-dark: #79c0ff;
+}
+.example-output .json-string {
+  --shiki-light: #116329;
+  --shiki-dark: #7ee787;
+}
+.example-output .json-number {
+  --shiki-light: #953800;
+  --shiki-dark: #ffa657;
+}
+.example-output .json-boolean {
+  --shiki-light: #6639ba;
+  --shiki-dark: #d2a8ff;
+}
+.example-output .json-null {
+  --shiki-light: #4b5563;
+  --shiki-dark: #a1a6ae;
+}
+
 /* Previous and next */
 .doc-pager {
   display: grid;

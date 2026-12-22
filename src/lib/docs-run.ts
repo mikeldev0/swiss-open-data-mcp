@@ -108,6 +108,23 @@ function checkedAt() {
   );
 }
 
+// Larger results remain fully readable without building thousands of inline elements.
+const maxHighlightChars = 16_384;
+
+async function showJson(output: HTMLPreElement, json: string) {
+  const plain = document.createTextNode(json);
+  output.replaceChildren(plain);
+  output.hidden = false;
+  if (json.length > maxHighlightChars) return;
+  try {
+    const { highlightJson } = await import('@/lib/docs-json');
+    // A second run may have cleared or replaced this particular result while loading.
+    if (plain.parentNode === output) highlightJson(plain);
+  } catch {
+    // Highlighting is optional; the original, selectable result is already visible.
+  }
+}
+
 export function attachExample(block: HTMLElement, code: Element) {
   const template = document.querySelector<HTMLTemplateElement>('#code-run');
   const hints = readJsonAttribute(template?.dataset['examples']);
@@ -136,8 +153,7 @@ export function attachExample(block: HTMLElement, code: Element) {
       status.textContent = [text[result.status], text['checked'] + ' ' + checkedAt()]
         .filter(Boolean)
         .join(' · ');
-      output.textContent = result.json;
-      output.hidden = false;
+      void showJson(output, result.json);
     } catch (error) {
       status.textContent = text[failure(error)] ?? '';
       if (error instanceof ExampleToolError && error.toolText) {
