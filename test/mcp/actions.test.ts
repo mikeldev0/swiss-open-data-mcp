@@ -216,11 +216,6 @@ describe('Basel nearby actions', () => {
       body: { total_count: 101, results: page(100) },
       total: null,
     },
-    {
-      label: 'repeated signs',
-      body: { total_count: 4, results: [sign(47.55), sign(47.55), sign(47.56), sign(47.56)] },
-      total: 2,
-    },
   ])('counts Basel places honestly for $label', async ({ body, total }) => {
     let url: URL | undefined;
     const client = await connect(async (input) => {
@@ -239,20 +234,22 @@ describe('Basel nearby actions', () => {
     expect(url?.searchParams.get('limit')).toBe('100');
   });
 
-  it('map records to plain fields with rounded distances', async () => {
+  it('counts unique dog areas and maps the nearest limited result', async () => {
+    const firstSign = {
+      geo_point_2d: { lat: 47.5556, lon: 7.5845 },
+      distance_m: 987.46,
+      hs_beschreibung: 'eingezäuntes Freilauf-Hundeareal',
+      hs_beschraenkung: 'ganzjährig',
+      hs_bemerkung: null,
+    };
     const client = await connect(
       async () =>
         Response.json({
-          total_count: 2,
+          total_count: 3,
           results: [
-            {
-              geo_point_2d: { lat: 47.5556, lon: 7.5845 },
-              distance_m: 987.46,
-              hs_beschreibung: 'eingezäuntes Freilauf-Hundeareal',
-              hs_beschraenkung: 'ganzjährig',
-              hs_bemerkung: null,
-            },
-            { geo_point_2d: { lat: 47.556, lon: 7.585 }, distance_m: 1040 },
+            firstSign,
+            firstSign,
+            { ...firstSign, geo_point_2d: { lat: 47.556, lon: 7.585 }, distance_m: 1040 },
           ],
         }),
       'full',

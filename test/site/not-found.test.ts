@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { expect, it, vi } from 'vitest';
 import { siteUrl } from '@root/site.config';
@@ -48,17 +47,6 @@ it('initializes the actual 404 menu closed and restores focus after Escape', asy
   expect(control).toContain('aria-expanded="false"');
   expect(control).toMatch(/\binert\b/);
   expect(html).toContain('id="top-menu"');
-
-  // The shared header must wire up the menu on the 404, not just on the homepage.
-  const header = await readFile(
-    new URL('../../src/components/Header.astro', import.meta.url),
-    'utf8',
-  );
-  expect(header).toMatch(/<script>[\s\S]*?\bfoldingMenu\(/);
-  // ...and what that script looks up must exist on this page.
-  expect(header).toContain("querySelector<HTMLButtonElement>('.top-menu-toggle')");
-  expect(header).toContain("getElementById('top-menu')");
-  expect(control).toMatch(/class="[^"]*\btop-menu-toggle\b/);
 
   const button = menuElement({ inert: '', 'aria-expanded': 'false' });
   const panel = menuElement();

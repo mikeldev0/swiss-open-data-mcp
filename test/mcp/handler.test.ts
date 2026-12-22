@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { JsonObject } from '@/lib/json';
 import { handleMcp } from '@/mcp/handler';
 import { coreTools, findActionsTool, gatewayTools } from '@/mcp/names';
 import { noUpstream, connectHttp } from '@test/helpers';
@@ -27,7 +28,6 @@ describe('HTTP safeguards', () => {
   });
 
   it('rejects JSON-RPC batches so one request cannot amplify provider calls', async () => {
-    let fetches = 0;
     const request = new Request(url, {
       method: 'POST',
       headers: {
@@ -39,15 +39,9 @@ describe('HTTP safeguards', () => {
         { jsonrpc: '2.0', id: 2, method: 'ping' },
       ]),
     });
-    const response = await handleMcp(request, {
-      fetcher: async () => {
-        fetches += 1;
-        return new Response('{}');
-      },
-    });
+    const response = await handleMcp(request, { fetcher: noUpstream });
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({ error: { code: -32600 } });
-    expect(fetches).toBe(0);
     expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
   });
 
@@ -102,29 +96,58 @@ describe('HTTP safeguards', () => {
   });
 });
 
-describe('Streamable HTTP', () => {
-  it.each([
-    [undefined, 200],
-    ['2025-11-25', 200],
-    ['2025-06-18', 200],
-    ['2025-03-26', 200],
-    ['2024-11-05', 200],
-    ['2099-01-01', 400],
-  ] as const)('handles the explicit protocol header %s', async (version, status) => {
-    const request = new Request(url, {
+function postRpc(message: JsonObject, version?: string) {
+  return handleMcp(
+    new Request(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json, text/event-stream',
         ...(version === undefined ? {} : { 'MCP-Protocol-Version': version }),
       },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }),
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, ...message }),
+    }),
+    { fetcher: noUpstream },
+  );
+}
+
+function initialize(protocolVersion: string) {
+  return postRpc({
+    method: 'initialize',
+    params: { protocolVersion, capabilities: {}, clientInfo: { name: 'test', version: '1' } },
+  });
+}
+
+describe('Streamable HTTP', () => {
+  it.each(['2025-11-25', '2025-06-18'])('negotiates %s and lists tools', async (version) => {
+    const offer = await initialize(version);
+    expect(offer.status).toBe(200);
+    expect(await offer.json()).toMatchObject({ result: { protocolVersion: version } });
+    const discovery = await postRpc({ method: 'tools/list' }, version);
+    expect(discovery.status).toBe(200);
+    expect(await discovery.json()).toMatchObject({
+      result: {
+        tools: expect.arrayContaining([expect.objectContaining({ name: findActionsTool })]),
+      },
     });
-    const response = await handleMcp(request, { fetcher: noUpstream });
-    expect(response.status).toBe(status);
-    expect(await response.json()).toMatchObject(
-      status === 200 ? { id: 1, result: {} } : { error: { code: -32000 } },
-    );
+  });
+
+  it.each(['2024-11-05', '2025-03-26', '2099-01-01'])(
+    'offers a supported revision instead of %s and rejects an explicit unsupported header',
+    async (version) => {
+      const offer = await initialize(version);
+      expect(offer.status).toBe(200);
+      expect(await offer.json()).toMatchObject({ result: { protocolVersion: '2025-11-25' } });
+      const response = await postRpc({ method: 'ping' }, version);
+      expect(response.status).toBe(400);
+      expect(await response.json()).toMatchObject({ error: { code: -32000 } });
+    },
+  );
+
+  it('accepts a request without the optional protocol header', async () => {
+    const response = await postRpc({ method: 'ping' });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ id: 1, result: {} });
   });
 
   it('initializes, lists read-only tools and calls one', async () => {
