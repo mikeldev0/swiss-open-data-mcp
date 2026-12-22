@@ -107,7 +107,8 @@ describe('Streamable HTTP', () => {
     [undefined, 200],
     ['2025-11-25', 200],
     ['2025-06-18', 200],
-    ['2025-03-26', 400],
+    ['2025-03-26', 200],
+    ['2024-11-05', 200],
     ['2099-01-01', 400],
   ] as const)('handles the explicit protocol header %s', async (version, status) => {
     const request = new Request(url, {

@@ -1,13 +1,9 @@
-import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
-import { parseJson } from '@/lib/json';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { readBoundedBody, type Api, type Fetcher } from '@/mcp/http';
 import type { Tracer } from '@/mcp/telemetry';
 import { makeServer, type ServerProfile } from '@/mcp/server';
 
 export const maxRequestBytes = 24_576;
-const preferredProtocol = '2025-11-25';
-const supportedProtocols = new Set([preferredProtocol, '2025-06-18']);
 
 export interface McpContext {
   rateLimiter?: RateLimit | undefined;
@@ -43,39 +39,20 @@ async function rateLimitResponse(request: Request, limiter?: RateLimit) {
   }
 }
 
-function protocolError(code: number, message: string): Response {
+/**
+ * Older revisions stay accepted (the SDK negotiates them), but without the batching they allowed:
+ * one HTTP request must not amplify provider calls.
+ */
+function batchResponse(body: string) {
+  if (!body.trimStart().startsWith('[')) return undefined;
   return Response.json(
-    { jsonrpc: '2.0', id: null, error: { code, message } },
     {
-      status: 400,
-      headers: securityHeaders,
+      jsonrpc: '2.0',
+      id: null,
+      error: { code: -32600, message: 'Batch requests are not supported' },
     },
+    { status: 400, headers: securityHeaders },
   );
-}
-
-/** Negotiate only revisions this stateless, unbatched endpoint implements. */
-function transportMessage(request: Request, body: string) {
-  // oxlint-disable-next-line swiss-mcp/no-explicit-unknown -- The SDK guard validates the raw JSON-RPC object, including its open extension fields.
-  let message: unknown;
-  try {
-    message = parseJson(body);
-  } catch {
-    // Let the SDK return its usual media-type and JSON parse errors for malformed bodies.
-    return {};
-  }
-  if (isInitializeRequest(message)) {
-    if (supportedProtocols.has(message.params.protocolVersion)) return { parsedBody: message };
-    return {
-      parsedBody: { ...message, params: { ...message.params, protocolVersion: preferredProtocol } },
-    };
-  }
-  const protocol = request.headers.get('MCP-Protocol-Version');
-  if (protocol !== null && !supportedProtocols.has(protocol))
-    return protocolError(
-      -32000,
-      `Unsupported MCP protocol version; use ${[...supportedProtocols].join(' or ')}`,
-    );
-  return { parsedBody: message };
 }
 
 function guardResponse(request: Request) {
@@ -106,11 +83,8 @@ export async function handleMcp(request: Request, context: McpContext = {}): Pro
   if (!reader) return plain('Missing body', 400);
   const body = await readBoundedBody(reader, maxRequestBytes);
   if (body === null) return plain('Body too large', 413);
-  // Batching was removed in 2025-06-18.
-  if (body.trimStart().startsWith('['))
-    return protocolError(-32600, 'Batch requests are not supported');
-  const message = transportMessage(request, body);
-  if (message instanceof Response) return message;
+  const batch = batchResponse(body);
+  if (batch) return batch;
 
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
   const server = makeServer(context.fetcher, context.profile, context.tracer, {
@@ -126,7 +100,6 @@ export async function handleMcp(request: Request, context: McpContext = {}): Pro
         body,
         signal: request.signal,
       }),
-      message,
     );
     const headers = new Headers(response.headers);
     for (const [name, value] of Object.entries(securityHeaders)) headers.set(name, value);
