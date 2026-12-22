@@ -148,7 +148,7 @@ describe('public transport connections', () => {
   });
 });
 
-describe('non-binding fare for one itinerary', () => {
+describe('integration test fare for one itinerary', () => {
   it('POSTs the full provider object for only the selected itinerary', async () => {
     const other = { ...connection, products: ['IR 26'] };
     const fetcher = vi
@@ -170,6 +170,12 @@ describe('non-binding fare for one itinerary', () => {
       itinerary: { ...summary, itinerary_id: expect.stringMatching(/^[a-f0-9]{64}$/) },
       fare: {
         binding: false,
+        environment: 'integration',
+        usage_notice: expect.stringMatching(
+          /not production prices.*not use.*budget or buy.*for a week/i,
+        ),
+        environment_source: 'https://data.opentransportdata.swiss/en/dataset/ojpfare',
+        official_ticket_url: 'https://www.sbb.ch/en/offers/point-to-point-ticket',
         passenger: 'adult',
         currency: 'CHF',
         product: 'Streckenbillett',
@@ -298,10 +304,19 @@ it.each([
       profile,
       fetcher,
     });
-    const direct = (await client.listTools()).tools.some(
+    const direct = (await client.listTools()).tools.find(
       ({ name }) => name === 'swiss_transport_fare',
     );
-    expect(direct).toBe(profile === 'full');
+    expect(Boolean(direct)).toBe(profile === 'full');
+    const found = await call(client, 'swiss_find_actions', { query: 'swiss_transport_fare' });
+    expect(found.structuredContent?.data).toEqual([
+      expect.objectContaining({
+        action: 'swiss_transport_fare',
+        purpose: expect.stringContaining(
+          'OJP integration test fares, not for budgeting or buying (Opendata.ch logs URLs for 30 days and lists routes without caller IDs for 35 days).',
+        ),
+      }),
+    ]);
     const params = {
       ...query,
       date: '2026-12-14',
@@ -321,9 +336,20 @@ it.each([
           params: fareParams,
         });
     expect(res.structuredContent).toMatchObject({
-      data: { itinerary: summary, fare: { second_class: { full: 42, half_fare: 21 } } },
+      data: {
+        itinerary: summary,
+        fare: {
+          binding: false,
+          environment: 'integration',
+          usage_notice: expect.stringMatching(/not production prices.*not use.*budget or buy/i),
+          environment_source: 'https://data.opentransportdata.swiss/en/dataset/ojpfare',
+          official_ticket_url: 'https://www.sbb.ch/en/offers/point-to-point-ticket',
+          second_class: { full: 42, half_fare: 21 },
+        },
+      },
       source: 'https://transport.opendata.ch/docs.html#fare',
     });
+    expect(JSON.parse(res.content[0]!.text)).toEqual(res.structuredContent);
     const [searchUrl, fareSearchUrl, fareUrl] = fetcher.mock.calls.map(([url]) => String(url));
     expect(fareSearchUrl).toBe(searchUrl);
     const searchQuery = new URL(fareSearchUrl!).searchParams;

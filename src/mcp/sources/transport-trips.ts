@@ -181,6 +181,11 @@ function summarizeFare(providerQuote: JsonValue) {
   return {
     fare: {
       binding: false,
+      environment: 'integration',
+      usage_notice:
+        'OJP Fare beta uses integration data, not production prices. Do not use these amounts to budget or buy tickets. The Transport API may reuse a route price for a week.',
+      environment_source: 'https://data.opentransportdata.swiss/en/dataset/ojpfare',
+      official_ticket_url: 'https://www.sbb.ch/en/offers/point-to-point-ticket',
       currency,
       product,
       passenger: 'adult',
@@ -222,7 +227,7 @@ export const tripOperations = {
   fare_for_itinerary: operation(
     {
       tool: 'swiss_transport_fare',
-      description: `Quote a non-binding Swiss adult fare, not a saver fare (${transportRouteNotice}).`,
+      description: `OJP integration test fares, not for budgeting or buying (${transportRouteNotice}).`,
       coverage: 'Switzerland',
       freshness: 'estimated',
       citation: 'https://transport.opendata.ch/docs.html#fare',
