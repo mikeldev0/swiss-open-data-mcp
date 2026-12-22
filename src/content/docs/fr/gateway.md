@@ -13,7 +13,12 @@ Cherchez avec `swiss_find_actions`. Cet exemple utilise « Firmenregister », le
 
 {findExample}
 
-La recherche renvoie jusqu’à trois fiches d’action par défaut (jusqu’à dix avec `limit`). Consultez le champ `call.tool` de la fiche retenue. S’il désigne un outil direct, appelez-le avec ses arguments. S’il indique `swiss_query_source`, reprenez `call.source` et `call.operation` et passez les arguments dans `params`. Si vous ne connaissez pas les paramètres attendus, interrogez d’abord `swiss_describe_source` pour cette source et cette opération. La fiche décrit une action, pas une entreprise du registre.
+La recherche renvoie jusqu’à trois fiches d’action par défaut (jusqu’à dix avec `limit`). Consultez le champ `call.tool` de la fiche retenue :
+
+- **Outil direct** (par exemple `swiss_departures`) : si vous ne connaissez pas ses arguments, consultez le champ `inputSchema` de cet outil dans `tools/list`. Appelez ensuite l’outil directement.
+- **Passerelle** (`swiss_query_source`) : reprenez `call.source` et `call.operation`. Si vous avez besoin du schéma des paramètres, transmettez d’abord ces deux valeurs à `swiss_describe_source`. Exécutez l’opération en passant ses arguments dans `params`.
+
+La fiche indique comment appeler une action ; ce n’est pas une fiche d’entreprise du registre.
 
 ## Quelles sources sont disponibles ?
 

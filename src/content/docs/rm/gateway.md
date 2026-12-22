@@ -13,7 +13,12 @@ Tschertga cun `swiss_find_actions`. Quest exempel dovra «Firmenregister», il p
 
 {findExample}
 
-La tschertga mussa per ordinari fin a trais cartas d’acziuns (fin a diesch cun `limit`). Guarda il champ `call.tool` da la carta tschernida. Sch’el inditgescha in utensil direct, cloma quel cun ses arguments. Sch’el inditgescha `swiss_query_source`, surpiglia `call.source` e `call.operation` e transmetta ils arguments en `params`. Sche ti na conuschas betg ils parameters, dumonda l’emprim `swiss_describe_source` per quella funtauna ed operaziun. La carta descriva in’acziun, betg in’interpresa dal register.
+La tschertga mussa per ordinari fin a trais cartas d’acziuns (fin a diesch cun `limit`). Guarda il champ `call.tool` da la carta tschernida:
+
+- **Utensil direct** (per exempel `swiss_departures`): sche ti na conuschas betg ils arguments, guarda il champ `inputSchema` da quest utensil en `tools/list`. Cloma alura l’utensil directamain.
+- **Porta d’access** (`swiss_query_source`): surpiglia `call.source` e `call.operation`. Sche ti dovras il schema dals parameters, transmetta l’emprim questas duas valurs a `swiss_describe_source`. Exequescha l’operaziun cun ils arguments en `params`.
+
+La carta mussa co clamar in’acziun; ella n’è betg in’endataziun dal register da commerzi.
 
 ## Tge funtaunas datti?
 

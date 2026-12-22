@@ -13,7 +13,12 @@ Suche mit `swiss_find_actions`. Dieses Beispiel sucht nach «Firmenregister»:
 
 {findExample}
 
-Die Suche liefert standardmässig bis zu drei Aktionskarten (mit `limit` bis zu zehn). Lies `call.tool` auf der gewählten Karte. Nennt es ein direktes Tool, rufe dieses mit seinen Argumenten auf. Steht dort `swiss_query_source`, übernimm `call.source` und `call.operation` und übergib die Argumente in `params`. Fehlen dir die Angaben zu den Parametern, frage zuerst `swiss_describe_source` nach dieser Quelle und Operation. Die Karte beschreibt eine Aktion, keinen Firmeneintrag.
+Die Suche liefert standardmässig bis zu drei Aktionskarten (mit `limit` bis zu zehn). Schau auf der gewählten Karte unter `call.tool` nach:
+
+- **Direktes Tool** (z. B. `swiss_departures`): Wenn du die Argumente nicht kennst, schau in `tools/list` beim betreffenden Tool unter `inputSchema` nach. Rufe das Tool dann direkt auf.
+- **Gateway** (`swiss_query_source`): Übernimm `call.source` und `call.operation`. Brauchst du das Parameterschema, übergib diese beiden Werte zuerst an `swiss_describe_source`. Führe die Operation mit den Argumenten in `params` aus.
+
+Die Karte zeigt, wie du eine Aktion aufrufst. Sie ist kein Firmeneintrag.
 
 ## Welche Quellen gibt es?
 

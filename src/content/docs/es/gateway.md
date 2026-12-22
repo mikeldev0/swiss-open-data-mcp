@@ -13,7 +13,12 @@ Busca con `swiss_find_actions`. Este ejemplo usa «Firmenregister», el término
 
 {findExample}
 
-La búsqueda devuelve hasta tres fichas de acciones por defecto (hasta diez con `limit`). Mira el campo `call.tool` de la ficha elegida. Si indica una herramienta directa, llámala con sus argumentos. Si indica `swiss_query_source`, reutiliza `call.source` y `call.operation` y pasa los argumentos en `params`. Si no sabes qué parámetros admite, consulta antes esa fuente y operación con `swiss_describe_source`. La ficha describe una acción; todavía no has consultado ninguna empresa.
+La búsqueda devuelve hasta tres fichas de acciones por defecto (hasta diez con `limit`). Mira el campo `call.tool` de la ficha elegida:
+
+- **Herramienta directa** (por ejemplo, `swiss_departures`): si no conoces sus argumentos, consulta el campo `inputSchema` de esa herramienta en `tools/list`. Después, llámala directamente.
+- **Pasarela** (`swiss_query_source`): reutiliza `call.source` y `call.operation`. Si necesitas el esquema de parámetros, pasa primero esos dos valores a `swiss_describe_source`. Ejecuta la operación con sus argumentos en `params`.
+
+La ficha indica cómo ejecutar una acción; todavía no has consultado ninguna empresa.
 
 ## ¿No sabes qué fuentes hay?
 

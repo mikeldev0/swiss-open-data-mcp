@@ -13,7 +13,12 @@ Search with `swiss_find_actions`. This example searches for the commercial regis
 
 {findExample}
 
-The finder returns up to three action cards by default (up to ten with `limit`). Read `call.tool` on the chosen card. If it names a direct tool, use that tool with its arguments. If it names `swiss_query_source`, reuse `call.source` and `call.operation` and supply the arguments in `params`. Unsure which arguments to pass? Ask `swiss_describe_source` for that source and operation first. The card describes an action; it is not a company lookup result.
+The finder returns up to three action cards by default (up to ten with `limit`). Check `call.tool` on your chosen card:
+
+- **Direct tool** (for example, `swiss_departures`): look up that tool’s `inputSchema` in `tools/list` if you need its arguments, then call it directly.
+- **Gateway** (`swiss_query_source`): reuse `call.source` and `call.operation`. If you need the parameter schema, pass those two values to `swiss_describe_source` first. Run the operation with the arguments in `params`.
+
+The card describes how to run an action; it is not a company lookup result.
 
 ## Don’t know which sources exist?
 
