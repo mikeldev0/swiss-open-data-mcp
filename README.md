@@ -56,11 +56,23 @@ Switzerland publishes a lot of useful public data, but every provider has its ow
 
 **Or add it by hand** (1 minute):
 
-**Claude Code**
+**Claude Code** — First check `claude mcp list`; add the server only if missing. Use Lite unless `/context` confirms deferred or on-demand MCP tools in the current session and this server does not have an `alwaysLoad` override. The Tool Search setting alone does not prove that tools are deferred.
 
 ```bash
 claude mcp add --transport http --scope user swiss-open-data https://swissdatamcp.ch/mcp
+claude mcp list
 ```
+
+**OpenCode v2** — Check `opencode mcp list` first. Use Full only when this server’s effective Code Mode is active and the agent can use `execute`. Otherwise keep Lite:
+
+```bash
+opencode mcp add swiss-open-data --global --url https://swissdatamcp.ch/mcp
+opencode mcp list
+```
+
+Look for one connected `swiss-open-data` server. The [v2 CLI](https://opencode.ai/docs/mcp-servers/#config) writes to `mcp.servers`. Only on 2.4.5, if it wrote the entry there but the list ignores it, move that single entry directly under `mcp` in the same file and check again. Do not copy it or change other servers.
+
+**VS Code (Copilot)** — In the Command Palette, choose **MCP: Add Server** → **HTTP**. Enter `https://swissdatamcp.ch/mcp`, ID `swiss-open-data`, and choose personal scope. Alternatively, merge the server entry under `servers` in the user-profile `mcp.json`. Use **MCP: List Servers** to check the connection; do not add a second copy.
 
 **Codex CLI**
 
@@ -98,10 +110,10 @@ Both share the same validators, adapters and limits. The six-second timeout appl
 | ---------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
 | Claude Code                  | 2.1.341                                 | Tested on a clean profile and on re-install (one entry)                                                                                                                  | **Tested in a real session**: Tool Search loaded `swiss_departures` on demand and answered with its source |
 | Codex CLI                    | 0.174.0                                 | Tested on a clean profile and on re-install                                                                                                                              | Documented (`codex features list`), not tested end to end                                                  |
-| OpenCode                     | 2.4.5                                   | Tested (documented `opencode.json` edit; `opencode mcp add --global` writes a key its own `mcp list` ignores)                                                            | Documented (Code Mode), not tested                                                                         |
+| OpenCode                     | 2.4.5                                   | Tested with the 2.4.5 workaround above; the current v2 CLI path is documented, not retested here                                                                         | Documented (Code Mode), not tested                                                                         |
 | Google Antigravity (`agy`)   | 1.5.25                                  | Tested on a clean profile and on re-install                                                                                                                              | Documented (lazy by default), not tested                                                                   |
 | Hermes Agent                 | 0.18.0                                  | Tested (`config.yaml` edit; `hermes mcp add` asks an interactive question)                                                                                               | Not used: the prompt always picks `/mcp`                                                                   |
-| VS Code (Copilot)            | not installed                           | Documented only (user `mcp.json`, `servers` with `type: "http"`)                                                                                                         | Not used: virtual tools are experimental, so the prompt picks `/mcp`                                       |
+| VS Code (Copilot)            | not installed                           | Documented only (guided HTTP setup or user `mcp.json`)                                                                                                                   | Not used: virtual tools are experimental, so the prompt picks `/mcp`                                       |
 | Grok Build (formerly Cursor) | not installed                           | Documented only (`~/.cursor/mcp.json`)                                                                                                                                   | Not used: no documented on-demand loading                                                                  |
 | OpenClaw                     | 2026.3.8 installed has no `mcp` command | Documented only (`openclaw mcp add … --transport streamable-http`, newer versions)                                                                                       | Not used: no documented setting                                                                            |
 | Grok Bot                     | Not tested here                         | [Official remote HTTPS setup](https://docs.grok.com/grok-bot/computer-and-apps): add by URL or on desktop via Connect apps → Add a custom connector; team policies apply | Not used                                                                                                   |
