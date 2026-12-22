@@ -29,6 +29,7 @@ One Astro 7 project on Cloudflare Workers: four public MCP endpoints, a static m
 - To highlight a newly published tool, append its ID in `src/lib/new-actions.ts`. After seven days, replace the list and use the first new tool’s UTC publication time. Never reset the clock for later additions or fixes.
 - Keep Muse review in the disabled, authenticated standalone Worker. Only `/mcp`, `/mcp/full`, `/mcp/openai`, `/mcp/claude`, `/health` and the OpenAI domain-verification route run on demand (`export const prerender = false`). Prerender the rest.
 - `siteUrl` in `site.config.ts` is the single source for canonical URLs, hreflang, the sitemap and `llms.txt`.
+- The Content-Security-Policy lives in `public/_headers`; `scripts/csp.ts` fills in the inline hashes at build time. Do not use inline event handlers; add a source to the policy before loading anything from another origin.
 - JavaScript is progressive enhancement only. Respect `prefers-reduced-motion`. For lazy-loaded UI, test a failed request followed by a successful retry without reloading.
 
 ## Tooling

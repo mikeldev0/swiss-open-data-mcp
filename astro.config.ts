@@ -1,6 +1,7 @@
 import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
+import csp from './scripts/csp';
 import { siteUrl } from './site.config';
 import { defaultLocale, languageTags, locales } from './src/i18n/locales';
 
@@ -94,5 +95,7 @@ export default defineConfig({
     sitemap({
       i18n: { defaultLocale, locales: languageTags },
     }),
+    // Last, so it reads the pages as they ship.
+    csp(),
   ],
 });
