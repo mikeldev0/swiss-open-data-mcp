@@ -7,12 +7,17 @@ interface Props {
 }
 const { locale } = Astro.props;
 const text = docsText[locale];
-// The search opens from this button, ⌘K or Ctrl K, or /. Without JavaScript it is not shown and
+// The search opens from this button, ⌘K or Ctrl K. Without JavaScript it is not shown and
 // the sidebar remains the way around. The form's dialog method closes it: Esc on a keyboard,
 // Cancel on a phone.
 ---
 
-<button class="docs-search-open js-only" type="button" aria-haspopup="dialog">
+<button
+  class="docs-search-open js-only"
+  type="button"
+  aria-haspopup="dialog"
+  aria-keyshortcuts="Control+K Meta+K"
+>
   <LucideIcon name="search" />
   <span class="docs-search-label">{text.search}…</span>
   <span class="kbd-group" aria-hidden="true">
