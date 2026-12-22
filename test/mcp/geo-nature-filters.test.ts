@@ -294,10 +294,22 @@ it('intersects only the federal hiking notices layer and never equates no report
   expect(op.input.safeParse({ bbox: [6, 46, 9, 47] }).success).toBe(false);
 });
 
-it('credits the same official hiking-notice source in Full and Claude', async () => {
-  const fixture = { results: [] };
-  const fetcher = vi.fn(async () => Response.json(fixture));
-  const point = { bbox: [8.1, 46, 8.3, 46.2] };
+it('credits the official hiking-notice source and selects Claude’s language locally', async () => {
+  const fixture = {
+    results: [
+      {
+        featureId: 2101705,
+        attributes: {
+          title_en: 'Stockalperweg',
+          title_fr: 'Stockalperweg',
+          reason_en: 'Trail impassable',
+          reason_fr: 'Chemin impraticable',
+        },
+      },
+    ],
+  };
+  const fetcher = vi.fn<typeof fetch>(async () => Response.json(fixture));
+  const point = { bbox: [8.1, 46, 8.3, 46.2], limit: 3 };
   const full = await connectHttp(new URL('https://test.example/mcp/full'), {
     profile: 'full',
     fetcher,
@@ -313,8 +325,23 @@ it('credits the same official hiking-notice source in Full and Claude', async ()
       /Federal Roads Office FEDRO and cantons.*hiking trail closures/,
     ),
   });
-  expect(await call(claude, 'swiss_trail_closures', point)).toEqual(result);
-  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(await call(claude, 'swiss_trail_closures', { ...point, language: 'en' })).toEqual(result);
+  expect(result.structuredContent).toMatchObject({
+    data: { notices: [{ reason: 'Trail impassable' }] },
+  });
+  const french = await call(claude, 'swiss_trail_closures', { ...point, language: 'fr' });
+  expect(french.structuredContent).toMatchObject({
+    data: { notices: [{ reason: 'Chemin impraticable' }] },
+  });
+  expect(fetcher).toHaveBeenCalledTimes(3);
+  const requests = fetcher.mock.calls.map(([url, init]) => ({
+    url: String(url),
+    headers: Object.fromEntries(new Headers(init?.headers)),
+  }));
+  expect(requests[2]).toEqual(requests[1]);
+  const query = new URL(requests[1]!.url).searchParams;
+  expect(Object.fromEntries(query)).toMatchObject({ geometry: '8.1,46,8.3,46.2', limit: '3' });
+  expect(query.has('lang') || query.has('language')).toBe(false);
 });
 
 it('ranks stations by distance after canton filtering, excluding missing positions', async () => {
