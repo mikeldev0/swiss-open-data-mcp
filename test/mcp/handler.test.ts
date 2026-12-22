@@ -103,6 +103,29 @@ describe('HTTP safeguards', () => {
 });
 
 describe('Streamable HTTP', () => {
+  it.each([
+    [undefined, 200],
+    ['2025-11-25', 200],
+    ['2025-06-18', 200],
+    ['2025-03-26', 400],
+    ['2099-01-01', 400],
+  ] as const)('handles the explicit protocol header %s', async (version, status) => {
+    const request = new Request(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+        ...(version === undefined ? {} : { 'MCP-Protocol-Version': version }),
+      },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }),
+    });
+    const response = await handleMcp(request, { fetcher: noUpstream });
+    expect(response.status).toBe(status);
+    expect(await response.json()).toMatchObject(
+      status === 200 ? { id: 1, result: {} } : { error: { code: -32000 } },
+    );
+  });
+
   it('initializes, lists read-only tools and calls one', async () => {
     const client = await connectHttp(new URL(url), { fetcher: noUpstream });
     const { tools } = await client.listTools();

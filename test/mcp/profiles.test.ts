@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { handleMcp } from '@/mcp/handler';
 import { coreTools, endpointPath, gatewayTools, type Profile } from '@/mcp/names';
 import { actions } from '@/mcp/sources';
+import type { ServerProfile } from '@/mcp/server';
 import { call, noUpstream, connectHttp } from '@test/helpers';
 
 const origin = 'https://swiss-mcp.test';
@@ -14,9 +15,9 @@ function open(profile: Profile, fetcher = noUpstream) {
 }
 
 /** A raw initialize, as a client pinned to an older protocol version sends it. */
-async function initialize(profile: Profile, protocolVersion: string) {
+async function initialize(profile: ServerProfile, protocolVersion: string) {
   const response = await handleMcp(
-    new Request(origin + endpointPath[profile], {
+    new Request(new URL('/mcp', origin), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -34,11 +35,19 @@ async function initialize(profile: Profile, protocolVersion: string) {
   return z.object({ result: InitializeResultSchema }).parse(await response.json());
 }
 
-describe.each(['lite', 'full'] as const)('%s profile', (profile) => {
-  it.each(['2025-03-26', '2025-06-18'])('negotiates protocol %s', async (version) => {
-    expect((await initialize(profile, version)).result.protocolVersion).toBe(version);
+describe.each(['lite', 'full', 'claude', 'plugin'] as const)('%s protocol', (profile) => {
+  it.each([
+    ['2025-11-25', '2025-11-25'],
+    ['2025-06-18', '2025-06-18'],
+    ['2025-03-26', '2025-11-25'],
+    ['2024-11-05', '2025-11-25'],
+    ['2099-01-01', '2025-11-25'],
+  ])('negotiates %s as %s', async (requested, negotiated) => {
+    expect((await initialize(profile, requested)).result.protocolVersion).toBe(negotiated);
   });
+});
 
+describe.each(['lite', 'full'] as const)('%s profile', (profile) => {
   it('does not advertise list-changed notifications it cannot emit', async () => {
     const { capabilities } = (await initialize(profile, '2025-06-18')).result;
     expect(capabilities.tools?.listChanged).toBe(false);
