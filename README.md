@@ -209,6 +209,8 @@ To deploy:
 2. If you fork the project, change the custom domain in `wrangler.jsonc` and give each rate limiter a distinct `namespace_id` unique in your account. Forks without Email Routing can omit `send_email` and `FEEDBACK_EMAIL_LIMITER`.
 3. Run `npx wrangler login`, then `npm run deploy`.
 
+For a production incident, see the [Worker rollback runbook](docs/worker-rollback.md).
+
 ## Development
 
 ```text
