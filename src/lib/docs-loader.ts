@@ -1,4 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import type { Loader, LoaderContext } from 'astro/loaders';
 import { claudeListing } from '@root/site.config';
 import { maxRequestBytes } from '@/mcp/handler';
@@ -182,29 +183,50 @@ function actionPages(locale: Locale): Page[] {
   ];
 }
 
+/** Reads every page first, then swaps the store at once, so a reload never serves half of it. */
+async function loadDocs(context: LoaderContext): Promise<void> {
+  const entries: Parameters<LoaderContext['store']['set']>[0][] = [];
+  for (const locale of locales) {
+    const pages = [...(await guides(context, locale)), ...actionPages(locale)];
+    for (const page of pages) {
+      const id = `${locale}/${page.id}`;
+      const data = await context.parseData({ id, data: { ...page.data, locale, slug: page.id } });
+      entries.push({
+        id,
+        data,
+        body: markdownPage(page.data.title, page.data.description, page.facts ?? '', page.body),
+        rendered: page.rendered ?? labelled(await context.renderMarkdown(page.body)),
+      });
+    }
+  }
+  context.store.clear();
+  for (const entry of entries) context.store.set(entry);
+}
+
+/** `astro dev` only: the loader reads guides itself, so it also has to watch them. */
+function watchGuides(context: LoaderContext): void {
+  const { config, logger, watcher } = context;
+  if (!watcher) return;
+  const dir = fileURLToPath(new URL(guidesDir, config.root));
+  // One reload at a time, so an older one cannot finish last.
+  let reloading = Promise.resolve();
+  const reload = (path: string) => {
+    if (!path.startsWith(dir) || !path.endsWith('.md')) return;
+    reloading = reloading
+      .then(() => loadDocs(context))
+      .catch((error: unknown) => logger.error(`Failed to reload the guides: ${String(error)}`));
+  };
+  watcher.add(dir);
+  watcher.on('change', reload).on('add', reload).on('unlink', reload);
+}
+
 /** The docs collection: hand-written guides plus one generated page per action. */
 export function docsLoader(): Loader {
   return {
     name: 'docs-loader',
     async load(context) {
-      const { store } = context;
-      store.clear();
-      for (const locale of locales) {
-        const pages = [...(await guides(context, locale)), ...actionPages(locale)];
-        for (const page of pages) {
-          const id = `${locale}/${page.id}`;
-          const data = await context.parseData({
-            id,
-            data: { ...page.data, locale, slug: page.id },
-          });
-          store.set({
-            id,
-            data,
-            body: markdownPage(page.data.title, page.data.description, page.facts ?? '', page.body),
-            rendered: page.rendered ?? labelled(await context.renderMarkdown(page.body)),
-          });
-        }
-      }
+      await loadDocs(context);
+      watchGuides(context);
     },
   };
 }
