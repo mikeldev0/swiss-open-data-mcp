@@ -1199,26 +1199,27 @@ const terms: Translations = {
     rm: 'Cun coordinatas returna station mo fermadas, all era adressas vischinas',
     es: 'Con coordenadas, station solo devuelve paradas; all incluye direcciones cercanas',
   },
-  'Origin: stop name or ID, address, or WGS84 latitude,longitude': {
-    de: 'Start: Haltestellenname oder ID, Adresse oder WGS84-Breite,Länge',
-    fr: 'Départ : nom ou ID d’arrêt, adresse ou latitude,longitude WGS84',
-    it: 'Partenza: nome o ID fermata, indirizzo o latitudine,longitudine WGS84',
-    rm: 'Partenza: num u ID da la fermada, adressa u ladezza,lungezza WGS84',
-    es: 'Origen: nombre o ID de parada, dirección o latitud,longitud WGS84',
+  'Origin: prefer a public stop name or ID. Also accepts an address or WGS84 latitude,longitude.': {
+    de: 'Start: Bevorzugt den Namen oder die ID einer öffentlichen Haltestelle verwenden. Auch Adresse oder WGS84-Breite,Länge möglich.',
+    fr: 'Départ : privilégiez le nom ou l’identifiant d’un arrêt public. Une adresse ou la latitude,longitude WGS84 sont aussi acceptées.',
+    it: 'Partenza: preferisci il nome o l’ID di una fermata pubblica. Accetta anche un indirizzo o latitudine,longitudine WGS84.',
+    rm: 'Partenza: preferescha il num u l’ID d’ina fermada publica. Accepta er in’adressa u ladezza,lungezza WGS84.',
+    es: 'Origen: usa preferiblemente el nombre o ID de una parada pública. También admite una dirección o latitud,longitud WGS84.',
   },
-  'Destination: stop name or ID, address, or WGS84 latitude,longitude': {
-    de: 'Ziel: Haltestellenname oder ID, Adresse oder WGS84-Breite,Länge',
-    fr: 'Destination : nom ou ID d’arrêt, adresse ou latitude,longitude WGS84',
-    it: 'Destinazione: nome o ID fermata, indirizzo o latitudine,longitudine WGS84',
-    rm: 'Destinaziun: num u ID da la fermada, adressa u ladezza,lungezza WGS84',
-    es: 'Destino: nombre o ID de parada, dirección o latitud,longitud WGS84',
-  },
-  'Up to two intermediate stops, in order': {
-    de: 'Bis zu zwei Zwischenhalte in Reihenfolge',
-    fr: 'Jusqu’à deux arrêts intermédiaires dans l’ordre',
-    it: 'Fino a due fermate intermedie in ordine',
-    rm: 'Fin a duas fermadas intermediaras en urden',
-    es: 'Hasta dos paradas intermedias en orden',
+  'Destination: prefer a public stop name or ID. Also accepts an address or WGS84 latitude,longitude.':
+    {
+      de: 'Ziel: Bevorzugt den Namen oder die ID einer öffentlichen Haltestelle verwenden. Auch Adresse oder WGS84-Breite,Länge möglich.',
+      fr: 'Destination : privilégiez le nom ou l’identifiant d’un arrêt public. Une adresse ou la latitude,longitude WGS84 sont aussi acceptées.',
+      it: 'Destinazione: preferisci il nome o l’ID di una fermata pubblica. Accetta anche un indirizzo o latitudine,longitudine WGS84.',
+      rm: 'Destinaziun: preferescha il num u l’ID d’ina fermada publica. Accepta er in’adressa u ladezza,lungezza WGS84.',
+      es: 'Destino: usa preferiblemente el nombre o ID de una parada pública. También admite una dirección o latitud,longitud WGS84.',
+    },
+  'Up to two intermediate public stops, in order': {
+    de: 'Bis zu zwei öffentliche Zwischenhalte in Reihenfolge',
+    fr: 'Jusqu’à deux arrêts publics intermédiaires dans l’ordre',
+    it: 'Fino a due fermate pubbliche intermedie in ordine',
+    rm: 'Fin a duas fermadas publicas intermediaras en urden',
+    es: 'Hasta dos paradas públicas intermedias en orden',
   },
   'Swiss local date (YYYY-MM-DD); supply with time': {
     de: 'Schweizer Datum (YYYY-MM-DD), mit time angeben',

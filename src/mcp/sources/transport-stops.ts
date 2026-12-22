@@ -102,7 +102,7 @@ export const stopOperations = {
       coverage: 'Switzerland',
       freshness: 'live',
     },
-    { station: term.describe('Public station name or ID'), ...boardOptions },
+    { station: term, ...boardOptions },
     async (api, { station: name, limit, datetime, transportations }) => {
       const result = board.parse(
         await api(`${transportBase}/stationboard`, {
