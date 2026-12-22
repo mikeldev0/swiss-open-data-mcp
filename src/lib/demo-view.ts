@@ -1,6 +1,13 @@
 import { readDemoLabels, type demoLabels } from '@/lib/demo';
 import { readJsonAttribute } from '@/lib/json';
-import { DemoRateLimitError, queryDemo, type DemoKey, type DemoResult } from '@/lib/demo-query';
+import {
+  demoFreshness,
+  DemoRateLimitError,
+  parkingFreshness,
+  queryDemo,
+  type DemoKey,
+  type DemoResult,
+} from '@/lib/demo-query';
 import { parkingBars, profileFacts, voteBars, type Bar } from '@/lib/demo-visual';
 import { demoPresentation } from '@/lib/motion';
 import { drawProfile, readProfile } from '@/lib/profile-chart';
@@ -10,6 +17,21 @@ const keys: DemoKey[] = ['commute', 'parking', 'hike', 'waste', 'votes', 'money'
 
 function formatted(value: Date, locale: string, options: Intl.DateTimeFormatOptions): string {
   return new Intl.DateTimeFormat(locale, { timeZone: 'Europe/Zurich', ...options }).format(value);
+}
+
+function dated(label: string, value: string, locale: string): string {
+  return (
+    label +
+    ' ' +
+    formatted(new Date(value), locale, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZoneName: 'short',
+    })
+  );
 }
 
 function row(values: string[], label = false): HTMLTableRowElement {
@@ -39,6 +61,33 @@ function barRow({ label, percent, value, tone }: Bar): HTMLTableRowElement {
   return tr;
 }
 
+function parkingRows(
+  rows: Extract<DemoResult, { kind: 'parking' }>['rows'],
+  locale: string,
+  labels: Labels,
+) {
+  return parkingBars(rows, labels).map((bar, i) => {
+    const tr = barRow(bar);
+    const record = rows[i]!;
+    const { publishedAt } = record;
+    const freshness = parkingFreshness(record);
+    if (freshness === 'stale' || (freshness === 'unverified' && publishedAt)) {
+      const status = document.createElement('span');
+      status.className = 'demo-reading';
+      status.textContent = labels[freshness];
+      tr.cells[0]?.appendChild(status);
+    }
+    const reading = document.createElement(publishedAt ? 'time' : 'span');
+    reading.className = 'demo-reading';
+    if (publishedAt) reading.setAttribute('datetime', publishedAt);
+    reading.textContent = publishedAt
+      ? dated(labels.publishedAt, publishedAt, locale)
+      : labels.noDate;
+    tr.cells[0]?.appendChild(reading);
+    return tr;
+  });
+}
+
 function tableRows(result: DemoResult, locale: string, labels: Labels): HTMLTableRowElement[] {
   if (result.kind === 'commute') {
     const time = (stamp: string) =>
@@ -53,7 +102,7 @@ function tableRows(result: DemoResult, locale: string, labels: Labels): HTMLTabl
       return tr;
     });
   }
-  if (result.kind === 'parking') return parkingBars(result.rows, labels).map(barRow);
+  if (result.kind === 'parking') return parkingRows(result.rows, locale, labels);
   if (result.kind === 'votes') return voteBars(result.rows, labels, locale).map(barRow);
   if (result.kind === 'hike')
     return profileFacts(result.rows[0]!, labels, locale).rows.map((pair) => row([...pair], true));
@@ -98,6 +147,28 @@ function tableRows(result: DemoResult, locale: string, labels: Labels): HTMLTabl
     : [];
 }
 
+function showProvenance(turn: HTMLElement, result: DemoResult, labels: Labels, locale: string) {
+  const tag = turn.querySelector<HTMLElement>('[data-demo-freshness]')!;
+  const freshness = demoFreshness(result);
+  tag.dataset['status'] = freshness;
+  tag.textContent = labels[freshness];
+
+  const { staleReason, fetchedAt } = result.provenance;
+  const notice = turn.querySelector<HTMLElement>('[data-demo-notice]')!;
+  notice.textContent = staleReason ?? '';
+  notice.hidden = !staleReason;
+
+  const fetched = turn.querySelector<HTMLTimeElement>('[data-demo-fetched]')!;
+  fetched.hidden = !fetchedAt;
+  fetched.dateTime = fetchedAt ?? '';
+  fetched.textContent = fetchedAt ? dated(labels.fetchedAt, fetchedAt, locale) : '';
+
+  const stamp = turn.querySelector<HTMLTimeElement>('[data-demo-stamp]')!;
+  stamp.dateTime = new Date().toISOString();
+  stamp.textContent = dated(labels.checked, stamp.dateTime, locale);
+  return [labels[freshness], stamp.textContent, staleReason].filter(Boolean).join(' · ');
+}
+
 function showResult(turn: HTMLElement, result: DemoResult, labels: Labels, locale: string) {
   const body = turn.querySelector('tbody')!;
   const rows = tableRows(result, locale, labels);
@@ -112,19 +183,8 @@ function showResult(turn: HTMLElement, result: DemoResult, labels: Labels, local
   }
   empty.hidden = rows.length > 0;
   turn.querySelector('table')!.hidden = rows.length === 0;
-  const stamp = turn.querySelector<HTMLElement>('[data-demo-stamp]')!;
-  stamp.textContent =
-    labels.checked +
-    ' ' +
-    formatted(new Date(), locale, {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZoneName: 'short',
-    });
-  return rows.length ? stamp.textContent : labels.empty;
+  const provenance = showProvenance(turn, result, labels, locale);
+  return rows.length ? provenance : labels.empty + ' · ' + provenance;
 }
 
 /** HTML keeps the dated examples if JavaScript is unavailable. Requests are click-only. */
@@ -187,8 +247,7 @@ export function enableDemo(chat: HTMLElement): void {
     if (state !== 'idle') return;
     presentation.stop();
     const turn = turns[selected]!;
-    const tag = turn.querySelector<HTMLElement>('[data-freshness]')!;
-    const freshness = tag.dataset['freshness']!;
+    const tag = turn.querySelector<HTMLElement>('[data-demo-freshness]')!;
     const status = turn.querySelector<HTMLElement>('[role="status"]')!;
     status.classList.remove('sr');
     status.textContent = '';
@@ -198,15 +257,13 @@ export function enableDemo(chat: HTMLElement): void {
     try {
       const result = await queryDemo(keys[selected]!);
       const message = showResult(turn, result, labels, locale);
-      tag.classList.add(freshness);
-      tag.textContent = tag.dataset['label']!;
       presentation.reveal(turn);
-      // The visible provenance is non-live; announce the checked time without repeating it visually.
+      // Announce the same facts without duplicating them visually.
       status.classList.add('sr');
       status.textContent = message;
     } catch (error) {
-      if (tag.classList.contains(freshness)) {
-        tag.classList.remove(freshness);
+      if (tag.dataset['status'] && tag.dataset['status'] !== 'stale') {
+        tag.dataset['status'] = 'previous';
         tag.textContent = labels.previous;
       }
       const fallback = turn.querySelector<HTMLTemplateElement>('template[data-demo-error]');
