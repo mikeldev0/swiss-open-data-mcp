@@ -3,6 +3,7 @@ import type { Locale } from '@/i18n/locales';
 const en = {
   language: 'Language',
   home: 'Home',
+  privacy: 'Privacy & terms',
   toc: 'On this page',
   agents: 'For agents',
   markdown: 'View as Markdown',
@@ -88,6 +89,7 @@ export const docsText: Record<Locale, DocsText> = {
   de: {
     language: 'Sprache',
     home: 'Startseite',
+    privacy: 'Datenschutz & Nutzung',
     toc: 'Auf dieser Seite',
     agents: 'Für Agenten',
     markdown: 'Als Markdown anzeigen',
@@ -169,6 +171,7 @@ export const docsText: Record<Locale, DocsText> = {
   fr: {
     language: 'Langue',
     home: 'Accueil',
+    privacy: 'Confidentialité & conditions',
     toc: 'Sur cette page',
     agents: 'Pour les agents',
     markdown: 'Voir en Markdown',
@@ -250,6 +253,7 @@ export const docsText: Record<Locale, DocsText> = {
   it: {
     language: 'Lingua',
     home: 'Home',
+    privacy: 'Privacy e condizioni',
     toc: 'In questa pagina',
     agents: 'Per gli agenti',
     markdown: 'Vedi in Markdown',
@@ -330,6 +334,7 @@ export const docsText: Record<Locale, DocsText> = {
   rm: {
     language: 'Lingua',
     home: 'Pagina iniziala',
+    privacy: 'Datas e cundiziuns',
     toc: 'Sin questa pagina',
     agents: 'Per agents',
     markdown: 'Mussar sco Markdown',
@@ -410,6 +415,7 @@ export const docsText: Record<Locale, DocsText> = {
   es: {
     language: 'Idioma',
     home: 'Inicio',
+    privacy: 'Privacidad y condiciones',
     toc: 'En esta página',
     agents: 'Para agentes',
     markdown: 'Ver en Markdown',

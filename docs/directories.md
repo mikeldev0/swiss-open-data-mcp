@@ -11,8 +11,12 @@ published.
 | Preview     | preview Worker only  |    32 | Claude set without MET forecast, plus spot price. Not a listing.  |
 | Muse review | isolated Worker only |    25 | Off by default; see below.                                        |
 
-No directory profile exposes feedback, telemetry, a generic gateway or a
-write. New Full tools do not enter a directory profile by default.
+No directory profile exposes feedback, telemetry input fields, a generic
+gateway or a write. Executed read-only tool calls and HTTP errors on hosted
+Claude and OpenAI endpoints are included in the technical Cloudflare
+Analytics Engine events described in [Telemetry and feedback](telemetry.md).
+The isolated Muse review Worker is excluded. New Full tools do not enter
+a directory profile by default.
 
 ## Source notes for the latest additions
 
