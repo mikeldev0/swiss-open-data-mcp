@@ -170,7 +170,7 @@ function project(key: DemoKey, data: JsonValue | undefined) {
     case 'commute':
       return { kind: key, rows: list(data).map(commuteRow).slice(0, commute.rows.length) } as const;
     case 'waste':
-      return { kind: key, rows: wasteRows(list(data)) } as const;
+      return { kind: key, rows: wasteRows(list(object(data).collections)) } as const;
     case 'money':
       return { kind: key, rows: list(data).map(moneyRow).slice(-1) } as const;
   }

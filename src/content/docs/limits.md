@@ -19,6 +19,8 @@ The timeout applies to each provider request, not the whole tool call. Journey s
 
 Results also cap how many items they return; each action's `limit` parameter shows its range.
 
+- A `total_matching_records` or `total_count` of `null` means the source gives no reliable total: where the action takes `offset`, page until fewer rows than `limit` come back.
+
 ## HTTP errors
 
 | Status | When                                                  |

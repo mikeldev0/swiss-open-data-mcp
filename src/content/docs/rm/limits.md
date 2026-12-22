@@ -19,6 +19,8 @@ Il temp da spetga vala per mintga dumonda al purschider, betg per l’entira acz
 
 Il parameter `limit` da mintga acziun inditgescha quants elements ch’ella po returnar.
 
+- Sche `total_matching_records` u `total_count` è `null`, na dat la funtauna nagin total fidaivel: sche l’acziun accepta `offset`, va vinavant pagina per pagina enfin che vegnan damain lingias che `limit`.
+
 ## Sbagls HTTP
 
 | Status | Motiv                                               |

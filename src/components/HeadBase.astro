@@ -1,19 +1,19 @@
 ---
-// The head every page shares: encoding, viewport, theme colours, the body font and the icons
+// The head every page shares: encoding, viewport, theme colours, the fonts and the icons
 // (an SVG per colour scheme; ICO and PNG sizes for clients without SVG icons).
+import { Font, fontData } from 'astro:assets';
+
+// Only the body font's latin file is preloaded. Local fonts carry no subset to filter on.
+const preload = fontData['--sans']?.[0]?.src[0]?.url;
 ---
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)" />
-<link
-  rel="preload"
-  href="/fonts/hanken-grotesk-latin.woff2"
-  as="font"
-  type="font/woff2"
-  crossorigin
-/>
+<link rel="preload" href={preload} as="font" type="font/woff2" crossorigin />
+<Font cssVariable="--sans" />
+<Font cssVariable="--mono" />
 <!-- Light is the default icon; the dark variant only replaces it in dark mode. -->
 <link rel="icon" type="image/svg+xml" href="/favicon-light.svg" />
 <link

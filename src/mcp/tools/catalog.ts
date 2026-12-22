@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { InputError } from '@/mcp/http';
+import { InputError, type Api, type Params } from '@/mcp/http';
+import type { JsonValue } from '@/lib/json';
 import { result } from '@/mcp/result';
 import type { Registry } from '@/mcp/server';
 import { datasetId, resultLimit, term } from '@/mcp/schema';
@@ -7,6 +8,7 @@ import { datastoreBase, readZurichDataset } from '@/mcp/tools/catalog-ckan';
 import { recordOptions, recordParams, type Field } from '@/mcp/tools/catalog-query';
 import {
   exportLink,
+  groupTotal,
   needsSchema,
   summaryOptions,
   summaryParams,
@@ -58,10 +60,26 @@ interface OdsSearch {
   }[];
 }
 
+interface OdsGroups {
+  results: JsonValue[];
+}
+
 /** Resolve a provider ID under its own portal. Absent IDs/dot segments are not dataset links. */
 function odsDatasetLink(base: string, id: string): string | undefined {
   if (!id || id === '.' || id === '..') return undefined;
   return `${base}/explore/dataset/${encodeURIComponent(id)}/`;
+}
+
+interface OdsRecordsQuery extends Params {
+  limit: number;
+  offset: number | undefined;
+  group_by?: string | undefined;
+}
+
+async function odsRecords(api: Api, endpoint: string, query: OdsRecordsQuery) {
+  const url = `${endpoint}/records`;
+  if (!query.group_by) return api(url, query);
+  return groupTotal(await api<OdsGroups>(url, query), query.limit, query.offset);
 }
 
 function matching<T>(total: number | undefined, datasets: T[]) {
@@ -176,7 +194,7 @@ export function registerCatalog({ tool, api }: Registry): void {
           format: query.export,
           link: exportLink(endpoint, query.export, params, fields),
         });
-      return result(page, await api(`${endpoint}/records`, { limit, offset, ...params }));
+      return result(page, await odsRecords(api, endpoint, { limit, offset, ...params }));
     },
   );
 }

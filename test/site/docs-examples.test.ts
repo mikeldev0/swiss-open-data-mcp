@@ -163,6 +163,14 @@ describe('docs examples', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it('reports a counted result with no rows as empty', async () => {
+    const data = { total_matching_records: 0, returned: 0, collections: [] };
+    const structuredContent = { source: 'https://example.org/', freshness: 'published', data };
+    await expect(
+      runExample('swiss_zurich_waste_calendar', async () => response({ structuredContent })),
+    ).resolves.toMatchObject({ status: 'empty' });
+  });
+
   it('separates rate limits, provider errors, empty, stale and successful responses without retries', async () => {
     const data = {
       source: 'https://example.org/',

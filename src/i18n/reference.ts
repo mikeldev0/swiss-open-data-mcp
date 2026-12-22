@@ -590,7 +590,7 @@ const summaries: Translations = {
     de: 'Aktuelle Wassertemperatur, Abflussmenge und Wasserstand an einer BAFU-Messstation abrufen. Alte und fehlende Messungen werden ausgewiesen.',
     fr: 'Consulter la dernière température de l’eau, le débit et le niveau à une station de l’OFEV. Les mesures anciennes ou manquantes sont signalées.',
     it: 'Consulta temperatura, portata e livello dell’acqua più recenti di una stazione UFAM. Le misure vecchie o mancanti sono segnalate.',
-    rm: 'Consultescha la temperatura, il deflussiun ed il nivel actual da l’aua tar ina staziun da l’UFAM. Mesiraziuns veglias u che mancan vegnan inditgadas.',
+    rm: 'Consultescha la temperatura, la deflussiun ed il nivel actual da l’aua tar ina staziun da l’UFAM. Mesiraziuns veglias u che mancan vegnan inditgadas.',
     es: 'Consulta los últimos datos de temperatura, caudal y nivel del agua en una estación de la OFEV. Se indican las mediciones antiguas o ausentes.',
   },
   swiss_species_count: {
@@ -1091,22 +1091,22 @@ const terms: Translations = {
     de: 'Weltmarkt, Coinbase-Referenzkurs',
     fr: 'Marché mondial, cours de référence Coinbase',
     it: 'Mercato globale, quotazione di riferimento Coinbase',
-    rm: 'Martgà mundial, quotaziun da referenza da Coinbase',
+    rm: 'Martgà mundial, pretsch da referenza da Coinbase',
     es: 'Mercado mundial, cotización de referencia de Coinbase',
   },
   'Global market, Coinbase reference price in CHF': {
     de: 'Weltmarkt, Coinbase-Referenzkurs in CHF',
     fr: 'Marché mondial, cours de référence Coinbase en CHF',
     it: 'Mercato globale, quotazione di riferimento Coinbase in CHF',
-    rm: 'Martgà mundial, quotaziun da referenza da Coinbase en CHF',
+    rm: 'Martgà mundial, pretsch da referenza da Coinbase en CHF',
     es: 'Mercado mundial, cotización de referencia de Coinbase en CHF',
   },
-  'Coinbase ticker, e.g. BTC or BCH. The legacy IDs btc-bitcoin and eth-ethereum also work.': {
-    de: 'Coinbase-Kürzel, z. B. BTC oder BCH. Die bisherigen IDs btc-bitcoin und eth-ethereum funktionieren ebenfalls.',
-    fr: 'Symbole Coinbase, par exemple BTC ou BCH. Les anciens identifiants btc-bitcoin et eth-ethereum fonctionnent aussi.',
-    it: 'Simbolo Coinbase, per esempio BTC o BCH. Funzionano anche gli identificativi precedenti btc-bitcoin ed eth-ethereum.',
-    rm: 'Simbol da Coinbase, per exempel BTC u BCH. Ils identificaturs anteriurs btc-bitcoin ed eth-ethereum funcziunan era.',
-    es: 'Símbolo de Coinbase, p. ej. BTC o BCH. También sirven los identificadores anteriores btc-bitcoin y eth-ethereum.',
+  'Coinbase ticker, e.g. BTC or BCH. Legacy IDs of major coins, like sol-solana, work too.': {
+    de: 'Coinbase-Kürzel, z. B. BTC oder BCH. Bisherige IDs grosser Coins wie sol-solana funktionieren ebenfalls.',
+    fr: 'Symbole Coinbase, par exemple BTC ou BCH. Les anciens identifiants des principales cryptomonnaies, comme sol-solana, fonctionnent aussi.',
+    it: 'Simbolo Coinbase, per esempio BTC o BCH. Funzionano anche gli identificativi precedenti delle criptovalute principali, come sol-solana.',
+    rm: 'Simbol da Coinbase, per exempel BTC u BCH. Ils identificaturs anteriurs da las criptovalutas principalas, sco sol-solana, funcziunan era.',
+    es: 'Símbolo de Coinbase, p. ej. BTC o BCH. También sirven los identificadores anteriores de las principales criptomonedas, como sol-solana.',
   },
   'Switzerland, federal popular votes since 1981': {
     de: 'Schweiz, eidgenössische Volksabstimmungen seit 1981',
@@ -1131,10 +1131,10 @@ const terms: Translations = {
   },
   'Ordered points along the route, each {latitude, longitude} or {easting, northing}. Straight segments join them, so follow the trail for trail figures.':
     {
-      de: 'Punkte entlang der Route in ihrer Reihenfolge, je {latitude, longitude} oder {easting, northing}. Sie werden gerade verbunden; für Werte zu einem Weg müssen sie dem Weg folgen.',
+      de: 'Punkte entlang der Route in ihrer Reihenfolge, je {latitude, longitude} oder {easting, northing}. Sie werden geradlinig verbunden; für Werte zu einem Weg müssen sie dem Weg folgen.',
       fr: 'Points ordonnés le long de l’itinéraire, chacun {latitude, longitude} ou {easting, northing}. Des segments droits les relient : suivez le sentier pour obtenir ses valeurs.',
       it: 'Punti ordinati lungo il percorso, ciascuno {latitude, longitude} o {easting, northing}. Sono uniti da segmenti rettilinei: per i dati di un sentiero, devono seguirne il tracciato.',
-      rm: 'Puncts en successiun per lung da la ruta, mintgin {latitude, longitude} u {easting, northing}. Els vegnan colliads cun lingias directas; per valurs d’ina senda ston els suandar la senda.',
+      rm: 'Puncts en successiun per lung da la ruta, mintgin {latitude, longitude} u {easting, northing}. Els vegnan colliads cun lingias gulivas; per valurs d’ina senda ston els suandar la senda.',
       es: 'Puntos ordenados a lo largo de la ruta, cada uno {latitude, longitude} o {easting, northing}. Se unen con tramos rectos, así que sigue el sendero para obtener sus cifras.',
     },
   'How many evenly spaced profile points to return': {
@@ -1475,22 +1475,22 @@ export const coinbaseNote: Record<Locale, string> = {
 const cryptoQuoteNote: Record<Locale, string> = {
   en:
     coinbaseNote.en +
-    ' Use the Coinbase ticker in `coin_id`, such as `BCH`. The legacy IDs `btc-bitcoin` and `eth-ethereum` are also accepted.',
+    ' Use the Coinbase ticker in `coin_id`, such as `BCH`. Legacy IDs of major coins, such as `btc-bitcoin` or `sol-solana`, are also accepted.',
   de:
     coinbaseNote.de +
-    ' Gib als `coin_id` das Coinbase-Kürzel an, etwa `BCH`. Die bisherigen IDs `btc-bitcoin` und `eth-ethereum` werden weiterhin akzeptiert.',
+    ' Gib als `coin_id` das Coinbase-Kürzel an, etwa `BCH`. Bisherige IDs grosser Coins wie `btc-bitcoin` oder `sol-solana` werden weiterhin akzeptiert.',
   fr:
     coinbaseNote.fr +
-    ' Utilisez le symbole Coinbase dans `coin_id`, par exemple `BCH`. Les anciens identifiants `btc-bitcoin` et `eth-ethereum` restent acceptés.',
+    ' Utilisez le symbole Coinbase dans `coin_id`, par exemple `BCH`. Les anciens identifiants des principales cryptomonnaies, comme `btc-bitcoin` ou `sol-solana`, restent acceptés.',
   it:
     coinbaseNote.it +
-    ' Usa il simbolo Coinbase in `coin_id`, per esempio `BCH`. Gli identificativi precedenti `btc-bitcoin` e `eth-ethereum` sono ancora accettati.',
+    ' Usa il simbolo Coinbase in `coin_id`, per esempio `BCH`. Gli identificativi precedenti delle criptovalute principali, come `btc-bitcoin` o `sol-solana`, sono ancora accettati.',
   rm:
     coinbaseNote.rm +
-    ' Inditgescha il simbol da Coinbase en `coin_id`, per exempel `BCH`. Ils identificaturs anteriurs `btc-bitcoin` ed `eth-ethereum` vegnan anc acceptads.',
+    ' Inditgescha il simbol da Coinbase en `coin_id`, per exempel `BCH`. Ils identificaturs anteriurs da las criptovalutas principalas, sco `btc-bitcoin` u `sol-solana`, vegnan anc acceptads.',
   es:
     coinbaseNote.es +
-    ' Usa el símbolo de Coinbase en `coin_id`, por ejemplo `BCH`. Se siguen admitiendo los identificadores anteriores `btc-bitcoin` y `eth-ethereum`.',
+    ' Usa el símbolo de Coinbase en `coin_id`, por ejemplo `BCH`. Se siguen admitiendo los identificadores anteriores de las principales criptomonedas, como `btc-bitcoin` o `sol-solana`.',
 };
 
 // Use undated examples where a historical result would be misleading.

@@ -1,4 +1,8 @@
+# The build replaces the two placeholders with the hashes of the inline scripts and styles
+# (scripts/csp.ts). Style attributes (Shiki, chart sizes, icon delays) cannot be hashed, so only
+# they keep 'unsafe-inline'.
 /*
+  Content-Security-Policy: default-src 'none'; script-src 'self' {script-hashes}; style-src 'self' {style-hashes}; style-src-attr 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains
@@ -10,10 +14,6 @@
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
-
-# Font names carry no content hash, so they are cached for a week rather than as immutable.
-/fonts/*
-  Cache-Control: public, max-age=604800
 
 /og-swiss-data-flag.png
   Cache-Control: public, max-age=86400

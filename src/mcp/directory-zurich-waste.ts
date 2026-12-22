@@ -90,10 +90,15 @@ export const directoryZurichWaste: { title: string; action: Action } = {
             `The selected calendar has no published entries for that postcode. Check ${dataset(waste_type)}`,
           );
 
-        return days
-          .filter((date) => date >= first && date <= last)
+        const matching = days.filter((date) => date >= first && date <= last);
+        const collections = matching
           .slice(offset, offset + limit)
           .map((date) => ({ date, waste: waste_type }));
+        return {
+          total_matching_records: matching.length,
+          returned: collections.length,
+          collections,
+        };
       },
     ),
     source: 'zurich',

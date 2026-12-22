@@ -103,7 +103,10 @@ describe('bounded provider filters', () => {
     });
   });
   it('passes municipal area, dates, pagination and waste type to OpenERZ', async () => {
-    const api = provider({ result: [{ date: '2025-04-04', waste_type: 'paper' }] });
+    const api = provider({
+      _metadata: { total_count: 7, row_count: 1 },
+      result: [{ date: '2025-04-04', waste_type: 'paper' }],
+    });
     expect(
       await run(
         society.openerz.waste_calendar,
@@ -118,7 +121,11 @@ describe('bounded provider filters', () => {
         },
         api,
       ),
-    ).toEqual([{ date: '2025-04-04', waste: 'paper' }]);
+    ).toEqual({
+      total_matching_records: 7,
+      returned: 1,
+      collections: [{ date: '2025-04-04', waste: 'paper' }],
+    });
     expect(query(api.mock.calls[0]?.[0])).toMatchObject({
       zip: '8800',
       region: 'thalwil',
