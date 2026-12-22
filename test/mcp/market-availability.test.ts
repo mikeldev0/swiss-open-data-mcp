@@ -90,26 +90,45 @@ describe('market data availability', () => {
     ]);
   });
 
-  it('rejects mismatched or unverified asset suffixes before requesting a quote', async () => {
-    const fetcher = vi.fn(async () => history([point('100', 60)]));
-    const direct = await connectHttp(full, { profile: 'full', fetcher });
-    const gateway = await connectHttp(lite, { profile: 'lite', fetcher });
-    const args = { coin_id: 'btc-bitcoin-cash' };
-    const [quote, fromLite] = await Promise.all([
-      call(direct, 'swiss_crypto_quote', args),
-      call(gateway, 'swiss_query_source', {
-        source: 'coinbase',
-        operation: 'ticker',
-        params: args,
-      }),
+  it('accepts the exact legacy ID of a major coin', async () => {
+    const fetcher = vi.fn(async (_url: string | URL | Request) =>
+      history([point('50', 60)], 'SOL', 'CHF'),
+    );
+    const client = await connectHttp(full, { profile: 'full', fetcher });
+    const quote = await call(client, 'swiss_crypto_quote', { coin_id: 'sol-solana' });
+    expect(quote.structuredContent?.data).toMatchObject({
+      coin_id: 'sol-solana',
+      symbol: 'SOL',
+      price: 50,
+    });
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([
+      'https://api.coinbase.com/v2/prices/SOL-CHF/historic?period=day',
     ]);
-    for (const result of [quote, fromLite]) {
-      expect(result.isError).toBe(true);
-      expect(result.structuredContent).toBeUndefined();
-      expect(result.content[0]?.text).toContain('Use a Coinbase ticker');
-    }
-    expect(fetcher).not.toHaveBeenCalled();
   });
+
+  it.each(['btc-bitcoin-cash', 'bch-bitcoin', 'sol-bitcoin'])(
+    'rejects the mismatched ID %s before requesting a quote',
+    async (coin_id) => {
+      const fetcher = vi.fn(async () => history([point('100', 60)]));
+      const direct = await connectHttp(full, { profile: 'full', fetcher });
+      const gateway = await connectHttp(lite, { profile: 'lite', fetcher });
+      const args = { coin_id };
+      const [quote, fromLite] = await Promise.all([
+        call(direct, 'swiss_crypto_quote', args),
+        call(gateway, 'swiss_query_source', {
+          source: 'coinbase',
+          operation: 'ticker',
+          params: args,
+        }),
+      ]);
+      for (const result of [quote, fromLite]) {
+        expect(result.isError).toBe(true);
+        expect(result.structuredContent).toBeUndefined();
+        expect(result.content[0]?.text).toContain('Use a Coinbase ticker');
+      }
+      expect(fetcher).not.toHaveBeenCalled();
+    },
+  );
 
   it('tells the caller when Coinbase has no price for the coin', async () => {
     const fetcher = vi.fn(async (_url: string | URL | Request) =>

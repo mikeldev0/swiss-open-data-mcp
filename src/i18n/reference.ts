@@ -1101,12 +1101,12 @@ const terms: Translations = {
     rm: 'Martgà mundial, pretsch da referenza da Coinbase en CHF',
     es: 'Mercado mundial, cotización de referencia de Coinbase en CHF',
   },
-  'Coinbase ticker, e.g. BTC or BCH. The legacy IDs btc-bitcoin and eth-ethereum also work.': {
-    de: 'Coinbase-Kürzel, z. B. BTC oder BCH. Die bisherigen IDs btc-bitcoin und eth-ethereum funktionieren ebenfalls.',
-    fr: 'Symbole Coinbase, par exemple BTC ou BCH. Les anciens identifiants btc-bitcoin et eth-ethereum fonctionnent aussi.',
-    it: 'Simbolo Coinbase, per esempio BTC o BCH. Funzionano anche gli identificativi precedenti btc-bitcoin ed eth-ethereum.',
-    rm: 'Simbol da Coinbase, per exempel BTC u BCH. Ils identificaturs anteriurs btc-bitcoin ed eth-ethereum funcziunan era.',
-    es: 'Símbolo de Coinbase, p. ej. BTC o BCH. También sirven los identificadores anteriores btc-bitcoin y eth-ethereum.',
+  'Coinbase ticker, e.g. BTC or BCH. Legacy IDs of major coins, like sol-solana, work too.': {
+    de: 'Coinbase-Kürzel, z. B. BTC oder BCH. Bisherige IDs grosser Coins wie sol-solana funktionieren ebenfalls.',
+    fr: 'Symbole Coinbase, par exemple BTC ou BCH. Les anciens identifiants des principales cryptomonnaies, comme sol-solana, fonctionnent aussi.',
+    it: 'Simbolo Coinbase, per esempio BTC o BCH. Funzionano anche gli identificativi precedenti delle criptovalute principali, come sol-solana.',
+    rm: 'Simbol da Coinbase, per exempel BTC u BCH. Ils identificaturs anteriurs da las criptovalutas principalas, sco sol-solana, funcziunan era.',
+    es: 'Símbolo de Coinbase, p. ej. BTC o BCH. También sirven los identificadores anteriores de las principales criptomonedas, como sol-solana.',
   },
   'Switzerland, federal popular votes since 1981': {
     de: 'Schweiz, eidgenössische Volksabstimmungen seit 1981',
@@ -1475,22 +1475,22 @@ export const coinbaseNote: Record<Locale, string> = {
 const cryptoQuoteNote: Record<Locale, string> = {
   en:
     coinbaseNote.en +
-    ' Use the Coinbase ticker in `coin_id`, such as `BCH`. The legacy IDs `btc-bitcoin` and `eth-ethereum` are also accepted.',
+    ' Use the Coinbase ticker in `coin_id`, such as `BCH`. Legacy IDs of major coins, such as `btc-bitcoin` or `sol-solana`, are also accepted.',
   de:
     coinbaseNote.de +
-    ' Gib als `coin_id` das Coinbase-Kürzel an, etwa `BCH`. Die bisherigen IDs `btc-bitcoin` und `eth-ethereum` werden weiterhin akzeptiert.',
+    ' Gib als `coin_id` das Coinbase-Kürzel an, etwa `BCH`. Bisherige IDs grosser Coins wie `btc-bitcoin` oder `sol-solana` werden weiterhin akzeptiert.',
   fr:
     coinbaseNote.fr +
-    ' Utilisez le symbole Coinbase dans `coin_id`, par exemple `BCH`. Les anciens identifiants `btc-bitcoin` et `eth-ethereum` restent acceptés.',
+    ' Utilisez le symbole Coinbase dans `coin_id`, par exemple `BCH`. Les anciens identifiants des principales cryptomonnaies, comme `btc-bitcoin` ou `sol-solana`, restent acceptés.',
   it:
     coinbaseNote.it +
-    ' Usa il simbolo Coinbase in `coin_id`, per esempio `BCH`. Gli identificativi precedenti `btc-bitcoin` e `eth-ethereum` sono ancora accettati.',
+    ' Usa il simbolo Coinbase in `coin_id`, per esempio `BCH`. Gli identificativi precedenti delle criptovalute principali, come `btc-bitcoin` o `sol-solana`, sono ancora accettati.',
   rm:
     coinbaseNote.rm +
-    ' Inditgescha il simbol da Coinbase en `coin_id`, per exempel `BCH`. Ils identificaturs anteriurs `btc-bitcoin` ed `eth-ethereum` vegnan anc acceptads.',
+    ' Inditgescha il simbol da Coinbase en `coin_id`, per exempel `BCH`. Ils identificaturs anteriurs da las criptovalutas principalas, sco `btc-bitcoin` u `sol-solana`, vegnan anc acceptads.',
   es:
     coinbaseNote.es +
-    ' Usa el símbolo de Coinbase en `coin_id`, por ejemplo `BCH`. Se siguen admitiendo los identificadores anteriores `btc-bitcoin` y `eth-ethereum`.',
+    ' Usa el símbolo de Coinbase en `coin_id`, por ejemplo `BCH`. Se siguen admitiendo los identificadores anteriores de las principales criptomonedas, como `btc-bitcoin` o `sol-solana`.',
 };
 
 // Use undated examples where a historical result would be misleading.

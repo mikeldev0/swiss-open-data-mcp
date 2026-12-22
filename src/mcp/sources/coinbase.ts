@@ -19,16 +19,29 @@ const priceDay = z.object({
 const site = 'https://www.coinbase.com/';
 const day = 86_400;
 
-// Known legacy IDs: https://www.coinbase.com/price/bitcoin and https://www.coinbase.com/price/ethereum.
-// Other assets must use their Coinbase ticker; a free-form suffix is not an asset identity.
+// Exact CoinPaprika IDs that callers used before, kept for major coins Coinbase prices. Each ID's
+// prefix is its Coinbase ticker. A free-form suffix is not an asset identity, so nothing else passes.
+const legacyIds = [
+  'btc-bitcoin',
+  'eth-ethereum',
+  'usdt-tether',
+  'xrp-xrp',
+  'usdc-usd-coin',
+  'sol-solana',
+  'doge-dogecoin',
+  'ada-cardano',
+  'link-chainlink',
+  'xlm-stellar',
+  'bch-bitcoin-cash',
+  'ltc-litecoin',
+  'avax-avalanche',
+  'dot-polkadot',
+];
 const coinId = z
   .string()
-  .regex(
-    /^(?:[A-Za-z0-9]{1,20}|btc-bitcoin|eth-ethereum)$/,
-    'Use a Coinbase ticker, btc-bitcoin or eth-ethereum.',
-  )
+  .regex(new RegExp(`^(?:[A-Za-z0-9]{1,20}|${legacyIds.join('|')})$`), 'Use a Coinbase ticker.')
   .describe(
-    'Coinbase ticker, e.g. BTC or BCH. The legacy IDs btc-bitcoin and eth-ethereum also work.',
+    'Coinbase ticker, e.g. BTC or BCH. Legacy IDs of major coins, like sol-solana, work too.',
   );
 
 function coinbaseUnavailable(message: string) {
