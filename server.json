@@ -3,7 +3,7 @@
   "name": "io.github.mikeldev0/swiss-open-data-mcp",
   "title": "Swiss Open Data",
   "description": "Read-only Swiss public data: transport, weather, maps, companies, law and open-data catalogues.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "websiteUrl": "https://swissdatamcp.ch",
   "repository": {
     "url": "https://github.com/mikeldev0/swiss-open-data-mcp",
