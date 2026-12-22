@@ -30,7 +30,7 @@
     "build": "npm run icons && astro build",
     "preview": "astro preview",
     "check": "wrangler types && astro check",
-    "lint": "oxlint . && oxlint --disable-nested-config -c .oxlintrc.conditions.json .",
+    "lint": "wrangler types && astro sync && oxlint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",

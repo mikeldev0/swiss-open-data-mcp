@@ -4,7 +4,7 @@ export type JsonObject = { readonly [key: string]: JsonValue | undefined };
 
 /** Parsing establishes the JSON type, not the shape promised by a specific protocol. */
 export function parseJson(text: string): JsonValue {
-  return JSON.parse(text);
+  return JSON.parse(text) as JsonValue;
 }
 
 /** Prerendered attributes must not break progressive enhancement if missing or malformed. */

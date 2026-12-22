@@ -5,7 +5,7 @@ import sharp from 'sharp';
 
 const svg = await readFile(new URL('../public/favicon-light.svg', import.meta.url));
 const out = (name) => new URL(`../public/${name}`, import.meta.url);
-const png = (size) => sharp(svg, { density: 600 }).resize(size, size).png();
+const png = (/** @type {number} */ size) => sharp(svg, { density: 600 }).resize(size, size).png();
 
 await png(180).toFile(out('apple-touch-icon.png').pathname);
 await png(192).toFile(out('icon-192.png').pathname);

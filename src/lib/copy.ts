@@ -33,7 +33,7 @@ function report(button: HTMLButtonElement, feedback: HTMLElement | null, copied:
   // Back to the resting label and icon, so the next copy shows its feedback again.
   clearTimeout(Number(dataset['reset']));
   dataset['reset'] = String(
-    setTimeout(() => {
+    window.setTimeout(() => {
       relabel(label, dataset['label'] ?? '');
       button.removeAttribute('data-copy-success');
       button.style.minWidth = '';

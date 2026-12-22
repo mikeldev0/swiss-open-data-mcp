@@ -426,7 +426,7 @@ it('surfaces HTTP 203 as a product-version warning, never forecast data or anoth
   );
 });
 
-const officialRedirect = (headers: HeadersInit = {}): Response =>
+const officialRedirect = (headers: Record<string, string> = {}): Response =>
   new Response(null, {
     status: 307,
     headers: { Location: forecastUrl + '/?lon=8&lat=47', ...headers },

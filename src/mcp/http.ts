@@ -28,7 +28,6 @@ export class ProviderHttpError extends Error {
       this.retryAfterSeconds = Number(retryAfter);
   }
 }
-// oxlint-disable-next-line swiss-mcp/no-explicit-unknown -- Fetch and stream rejections can be any value; narrow once before reading the error name.
 export function isProviderTimeout(error: unknown) {
   return error instanceof Error && error.name === 'TimeoutError';
 }
@@ -322,6 +321,7 @@ export function result(source: string, data: ResultData, provenance?: Provenance
   }
   const structuredContent = {
     source,
+    // oxlint-disable-next-line typescript/no-misused-spread -- Only the notice's own public fields go on the wire.
     ...(notice ?? { data }),
     ...provenance,
     ...(notice?.stale_reason && provenance?.freshness === 'live' && { freshness: 'published' }),
@@ -337,7 +337,8 @@ export function toolError(text: string): CallToolResult {
 
 /** Reads a stream up to maxBytes; returns null when it is larger. */
 export async function readBoundedBody(
-  reader: ReadableStreamDefaultReader<Uint8Array>,
+  // Runtimes type body streams as `any`, so each chunk is narrowed below.
+  reader: ReadableStreamDefaultReader<unknown>,
   maxBytes: number,
   encoding?: 'windows-1252',
 ): Promise<string | null> {
@@ -348,6 +349,7 @@ export async function readBoundedBody(
     while (true) {
       const { done, value } = await reader.read();
       if (done) return buffer + decoder.decode();
+      if (!(value instanceof Uint8Array)) throw new TypeError('Expected a byte stream');
       total += value.byteLength;
       if (total > maxBytes) {
         discardBody(reader);

@@ -187,18 +187,21 @@ export function docsLoader(): Loader {
   return {
     name: 'docs-loader',
     async load(context) {
-      const { store, parseData, renderMarkdown } = context;
+      const { store } = context;
       store.clear();
       for (const locale of locales) {
         const pages = [...(await guides(context, locale)), ...actionPages(locale)];
         for (const page of pages) {
           const id = `${locale}/${page.id}`;
-          const data = await parseData({ id, data: { ...page.data, locale, slug: page.id } });
+          const data = await context.parseData({
+            id,
+            data: { ...page.data, locale, slug: page.id },
+          });
           store.set({
             id,
             data,
             body: markdownPage(page.data.title, page.data.description, page.facts ?? '', page.body),
-            rendered: page.rendered ?? labelled(await renderMarkdown(page.body)),
+            rendered: page.rendered ?? labelled(await context.renderMarkdown(page.body)),
           });
         }
       }

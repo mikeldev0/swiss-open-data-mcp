@@ -1,17 +1,46 @@
 {
   "plugins": ["typescript", "unicorn", "oxc", "import"],
-  "jsPlugins": ["./scripts/oxlint-plugin.mjs"],
   "categories": { "correctness": "error", "suspicious": "warn" },
   "ignorePatterns": [".claude/skills/"],
-  "options": { "denyWarnings": true, "reportUnusedDisableDirectives": "error" },
+  "options": { "typeAware": true, "denyWarnings": true, "reportUnusedDisableDirectives": "error" },
   "rules": {
     "complexity": ["error", { "max": 10 }],
     "max-depth": ["error", { "max": 3 }],
     "max-params": ["error", { "max": 4 }],
     "max-nested-callbacks": ["error", { "max": 3 }],
+    "typescript/consistent-return": "off",
     "typescript/no-explicit-any": "error",
-    "swiss-mcp/no-explicit-unknown": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/no-unnecessary-condition": [
+      "error",
+      { "allowConstantLoopConditions": "only-allowed-literals" }
+    ],
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/no-unsafe-type-assertion": "off",
+    "typescript/no-unnecessary-type-parameters": "off",
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      { "considerDefaultExhaustiveForUnions": true }
+    ],
     "import/no-cycle": "error",
     "import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["test/**"],
+      "rules": {
+        "typescript/no-base-to-string": "off",
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off"
+      }
+    }
+  ]
 }

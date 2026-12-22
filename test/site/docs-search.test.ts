@@ -187,6 +187,6 @@ it('indexes a third-level installer heading without changing its localized path'
   const response = await searchIndex({ props: { locale: 'es' } } as Parameters<
     typeof searchIndex
   >[0]);
-  const entries = (await response.json()) as SearchEntry[];
+  const entries = await response.json<SearchEntry[]>();
   expect(searchDocs(entries, 'Meta Muse')[0]?.path).toBe('/es/docs/install/');
 });

@@ -23,8 +23,9 @@ it('carries every language, each with links to its own pages', async () => {
 
 function menuElement(attributes: Record<string, string> = {}) {
   const values = new Map(Object.entries(attributes));
+  const dataset: DOMStringMap = {};
   return Object.assign(new EventTarget(), {
-    dataset: {} as DOMStringMap,
+    dataset,
     hasAttribute: (name: string) => values.has(name),
     getAttribute: (name: string) => values.get(name) ?? null,
     setAttribute(name: string, value: string) {
