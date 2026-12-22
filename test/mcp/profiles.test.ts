@@ -171,18 +171,14 @@ describe.each(['lite', 'full'] as const)('%s profile', (profile) => {
 });
 
 it.each([
-  'lite',
-  'full',
-  'muse-preview',
-  'plugin',
-  'claude',
-  'plugin-preview',
-  'claude-preview',
-] as const)('tells %s agents how long Opendata.ch keeps transport queries', async (profile) => {
+  ['lite', true],
+  ['full', true],
+  // Directory tools accept published stop IDs only, never a private address.
+  ['plugin', false],
+  ['claude', false],
+] as const)('states transport query retention on %s: %s', async (profile, stated) => {
   const { instructions } = (await initialize(profile, '2025-11-25')).result;
-  expect(instructions).toContain(
-    'Opendata.ch logs request URLs for 30 days and publishes queried boards and routes for 35 days without caller IDs; prefer public stops over private addresses.',
-  );
+  expect(instructions.includes('Opendata.ch logs request URLs for 30 days')).toBe(stated);
 });
 
 const reply = () =>

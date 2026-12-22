@@ -17,7 +17,7 @@ const securityHeaders = {
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
   'X-Content-Type-Options': 'nosniff',
 };
-const plain = (body: string, status: number, headers?: HeadersInit) =>
+const plain = (body: string, status: number, headers?: Record<string, string>) =>
   new Response(body, { status, headers: { ...securityHeaders, ...headers } });
 
 const rateLimiterUnavailable = () =>
