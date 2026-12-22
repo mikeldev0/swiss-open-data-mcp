@@ -2,16 +2,19 @@
 import BrandIcon from '@/icons/BrandIcon.astro';
 import { version } from '@root/package.json';
 import { authorUrl, repositoryUrl, supportUrl } from '@root/site.config';
+import type { Locale } from '@/i18n/locales';
 import type { Messages } from '@/i18n/messages';
 import LucideIcon from '@/icons/LucideIcon.astro';
 import SwissCrossIcon from '@/icons/SwissCrossIcon.astro';
 import FooterItem from '@/components/FooterItem.astro';
+import { docsPath } from '@/lib/docs';
 
 interface Props {
   text: Messages;
+  locale: Locale;
 }
 
-const { text } = Astro.props;
+const { text, locale } = Astro.props;
 const year = new Date().getFullYear();
 const columns = [
   {
@@ -28,8 +31,7 @@ const columns = [
     title: text.footUse,
     links: [
       { label: text.navInstall, href: '#install' },
-      { label: '/mcp', href: '/mcp', code: true },
-      { label: '/mcp/full', href: '/mcp/full', code: true },
+      { label: text.footEndpoints, href: docsPath('endpoints', locale) },
       { label: 'llms.txt', href: '/llms.txt', code: true },
       { label: text.footStatus, href: '/health' },
     ],

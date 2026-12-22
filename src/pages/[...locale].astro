@@ -33,7 +33,7 @@ const text = localize(messages[locale]);
     <Actions locale={locale} text={text} />
     <Faq text={text} />
   </main>
-  <Footer text={text} />
+  <Footer text={text} locale={locale} />
   <button class="to-top away" type="button" aria-label={text.toTop} hidden>
     <LucideIcon name="arrow-up" />
   </button>
