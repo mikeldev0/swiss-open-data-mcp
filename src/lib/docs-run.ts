@@ -64,6 +64,7 @@ async function fetchManifest(fetcher: typeof fetch) {
     credentials: 'omit',
     redirect: 'error',
     cache: 'no-cache',
+    signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) invalid();
   return object(parseJson(await response.text()));
@@ -73,16 +74,19 @@ async function fetchManifest(fetcher: typeof fetch) {
 export function createExampleLoader(fetcher: typeof fetch = fetch) {
   let manifest: Promise<JsonObject> | undefined;
   return async (id: string, code: string): Promise<RequestExample> => {
-    manifest ??= fetchManifest(fetcher).catch((error: unknown) => {
-      manifest = undefined;
+    const pending = (manifest ??= fetchManifest(fetcher));
+    try {
+      const approved = await pending;
+      if (!Object.hasOwn(approved, id)) invalid();
+      const example = manifestExample(id, approved[id]);
+      // Even an old page can execute only the identical approved input.
+      if (JSON.stringify(example.params, null, 2) !== code.trim()) invalid();
+      return example;
+    } catch (error) {
+      // A stale successful response can be replaced on retry, just like a network failure.
+      if (manifest === pending) manifest = undefined;
       throw error;
-    });
-    const approved = await manifest;
-    if (!Object.hasOwn(approved, id)) invalid();
-    const example = manifestExample(id, approved[id]);
-    // Even an old page or modified code block can execute only the identical approved input.
-    if (JSON.stringify(example.params, null, 2) !== code.trim()) invalid();
-    return example;
+    }
   };
 }
 
