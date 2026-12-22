@@ -4,7 +4,7 @@ import { createApi } from '@/mcp/http';
 import { local } from '@/mcp/sources/local';
 import { meteoRow, nature } from '@/mcp/sources/nature';
 import { places } from '@/mcp/sources/places';
-import type { ResultData } from '@/mcp/http';
+import type { ResultData } from '@/mcp/result';
 import type { Operation } from '@/mcp/sources/operation';
 import { call, connectHttp } from '@test/helpers';
 

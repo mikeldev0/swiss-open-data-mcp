@@ -1,14 +1,7 @@
 import { parseJson } from '@/lib/json';
 import { repositoryUrl } from '@root/site.config';
-import {
-  discardBody,
-  maxProviderBytes,
-  providerAgent,
-  providerTimeoutMs,
-  ProviderHttpError,
-  readBoundedBody,
-  type Fetcher,
-} from '@/mcp/http';
+import { discardBody, ProviderHttpError, readBoundedBody, type Fetcher } from '@/mcp/http';
+import { maxProviderBytes, providerAgent, providerTimeoutMs } from '@/mcp/provider-policy';
 import { forecastModel, type Forecast, type ForecastRead } from '@/mcp/sources/forecast';
 
 export const forecastUrl = 'https://api.met.no/weatherapi/locationforecast/2.0/compact';

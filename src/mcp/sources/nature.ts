@@ -2,7 +2,8 @@ import { z } from 'zod';
 import { avalancheBulletin } from '@/mcp/sources/avalanche';
 import { pollen } from '@/mcp/sources/pollen';
 import { meteoSwissCredit, nearestStations } from '@/mcp/sources/weather-stations';
-import { DataNotice, InputError, type Api } from '@/mcp/http';
+import { DataNotice } from '@/mcp/result';
+import { InputError, type Api } from '@/mcp/http';
 import { coords, isoDate, resultLimit, term } from '@/mcp/schema';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
 

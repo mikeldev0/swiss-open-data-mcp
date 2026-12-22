@@ -1,6 +1,7 @@
 import { type JsonValue } from '@/lib/json';
 import { z } from 'zod';
-import { DataNotice, SourceUnavailableError } from '@/mcp/http';
+import { DataNotice } from '@/mcp/result';
+import { SourceUnavailableError } from '@/mcp/http';
 import { operation } from '@/mcp/sources/operation';
 
 const api = 'https://tecdottir.metaodi.ch/weather';

@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { DataNotice, SourceUnavailableError, type Api, type Params } from '@/mcp/http';
+import { DataNotice } from '@/mcp/result';
+import { SourceUnavailableError, type Api, type Params } from '@/mcp/http';
 import { coords } from '@/mcp/schema';
 import { metresBetween, optionalPoint, type Point } from '@/mcp/sources/distance';
 import { operation } from '@/mcp/sources/operation';

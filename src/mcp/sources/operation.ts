@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { JsonValue } from '@/lib/json';
-import type { Api, ResultData } from '@/mcp/http';
+import type { Api } from '@/mcp/http';
+import type { ResultData } from '@/mcp/result';
 
 /** How current the data is: queried in real time, an official publication, or a model estimate. */
 export type Freshness = 'live' | 'published' | 'estimated';

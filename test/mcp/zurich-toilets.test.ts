@@ -1,6 +1,7 @@
 import type { JsonObject } from '@/lib/json';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { maxProviderBytes, type Fetcher } from '@/mcp/http';
+import { maxProviderBytes } from '@/mcp/provider-policy';
+import type { Fetcher } from '@/mcp/http';
 import { call, connectHttp } from '@test/helpers';
 
 const endpoint = new URL('https://swiss-mcp.test/mcp/claude');

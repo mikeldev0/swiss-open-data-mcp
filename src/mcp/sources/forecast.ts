@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { coords, isoDate } from '@/mcp/schema';
-import { DataNotice, InputError, SourceUnavailableError } from '@/mcp/http';
+import { DataNotice } from '@/mcp/result';
+import { InputError, SourceUnavailableError } from '@/mcp/http';
 import { searchLocations } from '@/mcp/sources/location-search';
 import { geoSearchDocs } from '@/mcp/geo';
 import { operation } from '@/mcp/sources/operation';

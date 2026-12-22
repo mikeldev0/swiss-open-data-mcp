@@ -1,7 +1,8 @@
 import { parseJson, type JsonValue } from '@/lib/json';
 import { z } from 'zod';
 import { siteUrl } from '@root/site.config';
-import { isProviderTimeout, maxProviderBytes, readBoundedBody, type Api } from '@/mcp/http';
+import { isProviderTimeout, readBoundedBody, type Api } from '@/mcp/http';
+import { maxProviderBytes } from '@/mcp/provider-policy';
 import { coords } from '@/mcp/schema';
 
 const service = 'https://www.ogd.stadt-zuerich.ch/wfs/geoportal/Zueri_WC';

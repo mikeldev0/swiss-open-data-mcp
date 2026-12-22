@@ -217,7 +217,9 @@ For a production incident, see the [Worker rollback runbook](docs/worker-rollbac
 src/
 ├── mcp/                  # MCP server, framework-free TypeScript
 │   ├── handler.ts        # Streamable HTTP endpoint: origin, method, rate and body limits
-│   ├── http.ts           # Provider client: fixed hosts, timeouts and size limits
+│   ├── http.ts           # Provider client, bounded body reading and error types
+│   ├── provider-policy.ts # Per-provider hosts, headers, redirects, caching, timeouts and limits
+│   ├── result.ts         # MCP result format, provenance and citations
 │   ├── catalog.ts        # Source directory (live or catalogue_only)
 │   ├── server.ts         # Tool registration, annotations and error policy
 │   ├── tools/            # Core and gateway tools

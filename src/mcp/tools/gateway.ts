@@ -3,7 +3,7 @@ import { ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { McpError } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { sources } from '@/mcp/catalog';
-import { publicCitation, result, toolError } from '@/mcp/http';
+import { publicCitation, result, toolError } from '@/mcp/result';
 import type { Registry } from '@/mcp/server';
 import { term } from '@/mcp/schema';
 import { failure } from '@/mcp/tool-failure';

@@ -2,8 +2,8 @@ import { baselLive } from '@/mcp/sources/basel-live';
 import { metresBetween, type Point } from '@/mcp/sources/distance';
 import { z } from 'zod';
 import { zurichFeed, type ZurichToilet } from '@/mcp/sources/zurich-wc';
+import { CachedData } from '@/mcp/result';
 import {
-  CachedData,
   isProviderTimeout,
   ProviderBodyError,
   ProviderHttpError,

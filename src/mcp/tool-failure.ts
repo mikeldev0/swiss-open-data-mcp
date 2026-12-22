@@ -1,5 +1,6 @@
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { InputError, SourceUnavailableError, toolError } from '@/mcp/http';
+import { InputError, SourceUnavailableError } from '@/mcp/http';
+import { toolError } from '@/mcp/result';
 
 /** Provider errors safe to show verbatim; anything else gets a generic message. */
 const publicError =

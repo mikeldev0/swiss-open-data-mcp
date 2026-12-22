@@ -4,11 +4,11 @@ import { claudeListing } from '@root/site.config';
 import { maxRequestBytes } from '@/mcp/handler';
 import {
   maxProviderBytes,
-  maxResultChars,
   maxVoteFileBytes,
   providerTimeoutMs,
   tableQueryTimeoutMs,
-} from '@/mcp/http';
+} from '@/mcp/provider-policy';
+import { maxResultChars } from '@/mcp/result';
 import { endpointPath } from '@/mcp/names';
 import { findCompany, queryCompany } from '@/lib/docs-examples';
 import { docsText } from '@/i18n/docs';

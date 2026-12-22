@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { InputError, result } from '@/mcp/http';
+import { InputError } from '@/mcp/http';
+import { result } from '@/mcp/result';
 import type { Registry } from '@/mcp/server';
 import { datasetId, resultLimit, term } from '@/mcp/schema';
 import { datastoreBase, readZurichDataset } from '@/mcp/tools/catalog-ckan';

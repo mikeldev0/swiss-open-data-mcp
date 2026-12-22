@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DataNotice } from '@/mcp/http';
+import { DataNotice } from '@/mcp/result';
 import { coords } from '@/mcp/schema';
 import { metresBetween, optionalPoint, type Point } from '@/mcp/sources/distance';
 import { operation } from '@/mcp/sources/operation';

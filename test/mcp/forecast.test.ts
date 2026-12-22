@@ -2,7 +2,7 @@ import type { JsonObject } from '@/lib/json';
 import observed from '@test/fixtures/zurich-forecast.json';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ForecastCache, forecastUrl, type ForecastStorage } from '@/mcp/forecast-cache';
-import { providerTimeoutMs } from '@/mcp/http';
+import { providerTimeoutMs } from '@/mcp/provider-policy';
 import { hourlyForecast, selectHours } from '@/mcp/sources/forecast';
 import { findActions } from '@/mcp/discovery';
 import { call, connectHttp } from '@test/helpers';

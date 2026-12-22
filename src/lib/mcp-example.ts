@@ -1,5 +1,6 @@
 import { isJsonArray, isJsonObject, parseJson, type JsonObject, type JsonValue } from '@/lib/json';
-import { maxResultChars, readBoundedBody } from '@/mcp/http';
+import { maxResultChars } from '@/mcp/result';
+import { readBoundedBody } from '@/mcp/http';
 import { endpointPath, queryTool, type Profile } from '@/mcp/names';
 
 // Results repeat the serialized JSON in structuredContent and text content. Either copy

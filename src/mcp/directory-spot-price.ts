@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { CachedData, ProviderHttpError, type Api } from '@/mcp/http';
+import { CachedData } from '@/mcp/result';
+import { ProviderHttpError, type Api } from '@/mcp/http';
 import {
   energyChartsSource as source,
   energyChartsThrottled,
