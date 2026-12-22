@@ -236,8 +236,12 @@ describe('hydrological observation freshness on Full and the Lite gateway', () =
     expect(direct.structuredContent).toEqual({
       source: 'https://api.existenz.ch/',
       coverage: 'Switzerland, FOEN gauging stations',
+      attribution: expect.stringContaining(
+        'Federal Office for the Environment (FOEN/BAFU), Hydrological Data and Forecasts (https://www.hydrodaten.admin.ch/en).',
+      ),
       ...expected,
     });
+    expect(direct.structuredContent?.attribution).toContain('public, non-commercial use');
     expect(fetcher).toHaveBeenCalledTimes(2);
     for (const [url, options] of fetcher.mock.calls) {
       expect(options?.method ?? 'GET').toBe('GET');

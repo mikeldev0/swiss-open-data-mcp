@@ -189,6 +189,8 @@ export const nature = {
     latest: operation(
       {
         tool: 'swiss_river_latest',
+        attribution:
+          'Federal Office for the Environment (FOEN/BAFU), Hydrological Data and Forecasts (https://www.hydrodaten.admin.ch/en). Via the unofficial Existenz.ch relay, offered for public, non-commercial use.',
         description:
           'Latest available water temperature, flow and level at a FOEN gauging station; old and missing measurements are reported.',
         coverage: 'Switzerland, FOEN gauging stations',
