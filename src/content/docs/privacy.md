@@ -6,11 +6,19 @@ section: Concepts
 order: 6.5
 ---
 
-Swiss Open Data MCP is an independent, read-only interface to public Swiss data, operated by Mikel Echeverria. It is not a government service and requires no account. Use public places and organisations for lookups, not private addresses, personal information or secrets.
+Swiss Open Data MCP is an independent service for querying public Swiss data, operated by Mikel Echeverria. It is not a government service and requires no account. Use public places and organisations for lookups, not private addresses, personal information or secrets.
+
+## Requests and providers
+
+Lookups are read-only. For example, a timetable lookup sends the requested station name to the transport provider; it does not change the timetable.
+
+The service does not maintain a query history or log query contents. Cloudflare processes connection metadata, including the connecting IP for abuse prevention. Each provider receives only the data its operation needs. Your MCP client, Cloudflare and data providers may separately process or retain information under their own policies; the restrictions on our technical metrics do not change those practices.
+
+For instance, [Opendata.ch](https://transport.opendata.ch/privacy.html) retains full request URLs and parameters for 30 days and publishes requested station boards and connections without linking them to callers for 35 days. Stick to public stops and avoid sensitive journeys.
 
 ## Private technical metrics
 
-The four public MCP endpoints, Lite, Full, Claude and OpenAI, record the minimum technical events needed to diagnose failures, measure latency and calculate error rates. They do not record visits to the website or requests to the isolated Muse review Worker. A live example on the website, or a personal Muse connection, still counts as a call if it uses a public MCP endpoint. Cloudflare’s own network and zone statistics are separate from these application metrics. The website does not install an analytics script or use cookies to count visits. Depending on the plan, Cloudflare may show the operator aggregated traffic statistics; these are not counts of unique people.
+The four public MCP endpoints, Lite, Full, Claude and OpenAI, record the minimum technical events needed to diagnose failures, measure latency and calculate error rates. They do not record visits to the website or requests to the isolated Muse review Worker. A live example on the website, or a personal Muse connection, still counts as a call if it uses a public MCP endpoint.
 
 A metric may contain only:
 
@@ -22,13 +30,17 @@ Cloudflare adds a timestamp. These metrics do **not** contain request arguments,
 
 Only viewers with authorised analytics access to the Cloudflare account can read the dataset; it is not publicly available. [Cloudflare Workers Analytics Engine](https://developers.cloudflare.com/analytics/analytics-engine/) retains these events for three months and may sample them. The dataset is used to diagnose and improve service reliability, not to reconstruct individual users' activities.
 
-## Requests and providers
+## Optional feedback
 
-The service does not maintain a query history or log query contents. Cloudflare processes connection metadata, including the connecting IP for abuse prevention. Each provider receives only the data its operation needs. Your MCP client, Cloudflare and data providers may separately process or retain information under their own policies; the restrictions on our technical metrics do not change those practices.
+When available on Lite or Full, `swiss_send_feedback` writes a report to Braintrust. Your client must ask for your explicit approval before sending it and must not retry automatically: a second call can create a second report. Claude and OpenAI do not offer this tool. Ordinary hosted lookups do not send traces to Braintrust.
 
-For instance, [Opendata.ch](https://transport.opendata.ch/privacy.html) retains full request URLs and parameters for 30 days and publishes requested station boards and connections without linking them to callers for 35 days. Stick to public stops and avoid sensitive journeys.
+The report identifies the tool and a predefined issue category. It can include a predefined symptom or intent, but not free text, conversations or your email address. The server generates a report ID. If operator notifications are enabled, the maintainer can receive the labels, time and report ID by email.
 
-On Lite and Full, `swiss_send_feedback` is a separate, optional tool that sends a report to Braintrust only with explicit user approval; the operator may receive a notification by email. Ordinary hosted queries do not send Braintrust traces. Claude and OpenAI expose no feedback tool.
+## Website preferences
+
+Your browser remembers the theme, language and which new tools you have seen on this device. These preferences are not visitor identifiers.
+
+Cloudflare’s own network and zone statistics are separate from these application metrics. The website does not install an analytics script or use cookies to count visits. Depending on the plan, Cloudflare may show the operator aggregated traffic statistics; these are not counts of unique people.
 
 ## Terms of use
 
@@ -40,4 +52,4 @@ Existing connector documents describe their specific scope:
 - [OpenAI privacy policy](/plugin-privacy.txt) and [terms of use](/plugin-terms.txt)
 - [Isolated Muse review privacy policy](/muse-privacy.txt) and [terms of use](/muse-terms.txt)
 
-For questions about the service, contact the maintainer via [GitHub](https://github.com/mikeldev0/swiss-open-data-mcp/issues). Issues are public; do not include private details.
+For a general question, use the [public issue tracker](https://github.com/mikeldev0/swiss-open-data-mcp/issues) without posting private details. For a security problem, use **Report a vulnerability** under [Security → Advisories](https://github.com/mikeldev0/swiss-open-data-mcp/security/advisories) instead.
