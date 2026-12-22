@@ -1,23 +1,29 @@
 ---
 title: 'Actualité et citations'
-description: 'Chaque résultat indique l’origine des données, leur couverture et leur actualité.'
+description: 'Comment dater une observation et citer la source qui l’a publiée.'
 section: Concepts
 order: 5
 ---
 
-Toutes les actions renvoient la même structure :
+Les actions qui consultent une source renvoient les données et leur provenance, comme dans cet exemple. Les outils de découverte décrivent le catalogue et ne renvoient pas nécessairement ces champs.
 
 {envelope}
 
 ## Actualité
 
-| Mention     | Signification                                                                                 |
-| ----------- | --------------------------------------------------------------------------------------------- |
-| `live`      | Consultation en temps réel, par exemple les départs.                                          |
-| `published` | Publication officielle, comme un taux de change mensuel moyen ou une inscription au registre. |
-| `estimated` | Calcul ou modélisation, comme l’heure du lever du soleil ou une estimation tarifaire.         |
+| Mention     | Signification                                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------------- |
+| `live`      | Flux destiné à décrire la situation actuelle ; certains relevés peuvent être anciens.                               |
+| `published` | Valeur publiée ou dernier relevé disponible lorsqu’une source en temps réel signale que ses données sont anciennes. |
+| `estimated` | Calcul ou modélisation, comme l’heure du lever du soleil ou une estimation du prix d’un billet.                     |
+
+Consultez l’heure de l’observation, et non celle de votre requête. Dans le cache, `fetched_at` indique quand le serveur a récupéré les données. Sans heure d’observation, leur ancienneté est inconnue. Tenez compte de `stale_reason` si ce champ est présent ; le seuil dépend de la source.
 
 {observationGuide}
+
+### Parkings à Zurich : exemple fictif, pas de données en direct
+
+Supposons une requête à 10:00 UTC. Le parking A a signalé 8 places à 09:55 (`published_utc`, `stale: false`) ; le dernier relevé du parking B indiquait 2 places à 05:00 (`stale: true`). Dites : « A a signalé 8 places à 09:55 ; le nombre actuel de places dans B est inconnu. » Même si le résultat indique `live`, une page peut ne contenir que des relevés anciens : le relevé récent peut se trouver ailleurs dans le flux.
 
 ## Couverture
 
