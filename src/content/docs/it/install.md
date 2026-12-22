@@ -1,6 +1,7 @@
 ---
 title: 'Installazione nell’agente'
 description: 'Scegli un connettore per Claude, ChatGPT o Meta Muse oppure configura Lite o Full nel tuo agente di programmazione.'
+searchTerms: installare configurare collegare
 section: Primi passi
 order: 2
 ---

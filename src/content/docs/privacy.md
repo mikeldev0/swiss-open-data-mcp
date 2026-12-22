@@ -1,6 +1,7 @@
 ---
 title: Privacy and terms of use
 description: 'What the service processes, what private metrics contain, and how public data may be used.'
+searchTerms: cookies telemetry analytics tracking
 section: Concepts
 order: 6.5
 ---

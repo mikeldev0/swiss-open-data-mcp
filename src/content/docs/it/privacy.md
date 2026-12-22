@@ -1,6 +1,7 @@
 ---
 title: Privacy e condizioni d’uso
 description: 'Quali dati tratta il servizio, quali contengono le metriche private e come utilizzare i dati pubblici.'
+searchTerms: cookie telemetria statistiche tracciamento
 section: Concetti
 order: 6.5
 ---

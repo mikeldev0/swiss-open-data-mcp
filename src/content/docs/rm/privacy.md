@@ -1,6 +1,7 @@
 ---
 title: Protecziun da datas e cundiziuns d’utilisaziun
 description: 'Tge datas che il servetsch elavura, tge che las metricas privatas cuntegnan e co utilisar las datas publicas.'
+searchTerms: cookies telemetria statisticas fastizs
 section: Noziuns da basa
 order: 6.5
 ---

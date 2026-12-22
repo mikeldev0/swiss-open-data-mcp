@@ -1,6 +1,7 @@
 ---
 title: 'Grenzen und Fehler'
 description: 'Welche Grenzen den Dienst schützen und was der Agent bei einem Fehler erhält.'
+searchTerms: HTTP 200 400 403 405 413 429 503 Retry-After
 section: Grundlagen
 order: 6
 ---

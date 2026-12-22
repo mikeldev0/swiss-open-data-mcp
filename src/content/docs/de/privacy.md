@@ -1,6 +1,7 @@
 ---
 title: Datenschutz und Nutzungsbedingungen
 description: 'Welche Daten der Dienst verarbeitet, was die privaten Metriken enthalten und wie öffentliche Daten genutzt werden können.'
+searchTerms: Cookies Telemetrie Analyse Tracking
 section: Grundlagen
 order: 6.5
 ---

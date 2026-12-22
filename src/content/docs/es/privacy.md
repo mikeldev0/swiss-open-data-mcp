@@ -1,6 +1,7 @@
 ---
 title: Privacidad y condiciones de uso
 description: 'Qué procesa el servicio, qué contienen las métricas privadas y cómo utilizar los datos públicos.'
+searchTerms: cookies telemetría analítica seguimiento
 section: Conceptos
 order: 6.5
 ---

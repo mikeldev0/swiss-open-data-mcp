@@ -1,6 +1,7 @@
 ---
 title: Install in your agent
 description: 'Choose a connector for Claude, ChatGPT or Meta Muse, or add Lite or Full to a coding agent.'
+searchTerms: install setup connect
 section: Get started
 order: 2
 ---

@@ -1,6 +1,7 @@
 ---
 title: Limits and errors
 description: Bounds that keep the server fast and fair, and what an agent sees when a call fails.
+searchTerms: HTTP 200 400 403 405 413 429 503 Retry-After
 section: Concepts
 order: 6
 ---

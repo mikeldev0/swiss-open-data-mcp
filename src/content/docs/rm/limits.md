@@ -1,6 +1,7 @@
 ---
 title: 'Limitas e sbagls'
 description: 'Tge limitas che protegian il servetsch e tge che l’agent survegn sch’ina dumonda na reussescha betg.'
+searchTerms: HTTP 200 400 403 405 413 429 503 Retry-After
 section: Noziuns da basa
 order: 6
 ---

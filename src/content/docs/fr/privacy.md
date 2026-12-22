@@ -1,6 +1,7 @@
 ---
 title: Confidentialité et conditions d’utilisation
 description: 'Ce que le service traite, ce que contiennent les métriques privées et comment utiliser les données publiques.'
+searchTerms: cookies télémétrie statistiques suivi
 section: Concepts
 order: 6.5
 ---

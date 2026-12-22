@@ -1,6 +1,7 @@
 ---
 title: 'Limites et erreurs'
 description: 'Limites de fonctionnement du service et messages reçus par un agent en cas d’échec.'
+searchTerms: HTTP 200 400 403 405 413 429 503 Retry-After
 section: Concepts
 order: 6
 ---

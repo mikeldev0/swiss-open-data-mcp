@@ -6,7 +6,7 @@ export interface SearchEntry {
   section: string;
   description: string;
   path: string;
-  /** Section headings, and for actions their parameter names. */
+  /** Guide keywords, section headings and action parameter names. */
   terms: string[];
   /** For actions, everyday phrases that lead to them, in any language. */
   phrases?: string;

@@ -36,7 +36,13 @@ import { labelTableCells } from '@/lib/table-labels';
 /** One docs page: its sidebar data and its Markdown body (without the title block). */
 interface Page {
   id: string;
-  data: { title: string; description: string; section: string; order: number };
+  data: {
+    title: string;
+    description: string;
+    section: string;
+    order: number;
+    searchTerms?: string;
+  };
   body: string;
   /** Markdown only the twin carries, above the body; the page shows it another way. */
   facts?: string;

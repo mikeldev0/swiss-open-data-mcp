@@ -1,6 +1,7 @@
 ---
 title: 'Installation im Agenten'
 description: 'Wähle einen Connector für Claude, ChatGPT oder Meta Muse oder richte Lite oder Full in deinem Coding-Agenten ein.'
+searchTerms: installieren einrichten verbinden
 section: Erste Schritte
 order: 2
 ---

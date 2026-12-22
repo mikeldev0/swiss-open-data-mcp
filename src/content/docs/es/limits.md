@@ -1,6 +1,7 @@
 ---
 title: 'Límites y errores'
 description: 'Qué límites protegen el servicio y qué recibe un agente cuando falla una llamada.'
+searchTerms: HTTP 200 400 403 405 413 429 503 Retry-After
 section: Conceptos
 order: 6
 ---

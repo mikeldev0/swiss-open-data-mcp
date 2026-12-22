@@ -1,6 +1,7 @@
 ---
 title: 'Installaziun en tes agent'
 description: 'Tscherna in connector per Claude, ChatGPT u Meta Muse u configurescha Lite u Full en tes agent da programmar.'
+searchTerms: installar configurar colliar
 section: Emprims pass
 order: 2
 ---
