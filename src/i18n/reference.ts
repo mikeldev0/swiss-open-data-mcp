@@ -1494,11 +1494,53 @@ const cryptoQuoteNote: Record<Locale, string> = {
 };
 
 // Use undated examples where a historical result would be misleading.
-type Guidance = { input?: JsonObject; note: Record<Locale, string> };
+type Guidance = {
+  input?: JsonObject;
+  note: Record<Locale, string>;
+  resultNote?: Record<Locale, string>;
+};
 export const actionGuidance: Record<string, Guidance> = {
   swiss_weather_now: { note: observationGuide },
   swiss_crypto_quote: { note: cryptoQuoteNote },
   swiss_bitcoin_chf: { note: coinbaseNote },
+  swiss_postal_codes: {
+    note: {
+      en: 'Supply `postcode`, `locality`, or both. Use both to narrow the search.',
+      de: 'Gib `postcode`, `locality` oder beides an. Mit beiden Angaben grenzt du die Suche ein.',
+      fr: 'Indiquez `postcode`, `locality` ou les deux. Combinez-les pour affiner la recherche.',
+      it: 'Indica `postcode`, `locality` o entrambi. Usali insieme per restringere la ricerca.',
+      rm: 'Inditgescha `postcode`, `locality` u omadus. Cun omaduas indicaziuns restrenschas ti la tschertga.',
+      es: 'Indica `postcode`, `locality` o ambos. Combínalos para acotar la búsqueda.',
+    },
+  },
+  swiss_pollen: {
+    note: {
+      en: 'Choose a station with `station`, or find the nearest one with both `latitude` and `longitude`. Do not combine `station` with coordinates.',
+      de: 'Wähle die Station mit `station` oder suche mit `latitude` und `longitude` die nächstgelegene Station. Kombiniere `station` nicht mit Koordinaten.',
+      fr: 'Indiquez `station` pour choisir une station, ou `latitude` et `longitude` ensemble pour trouver la plus proche. Ne combinez pas `station` avec les coordonnées.',
+      it: 'Usa `station` per scegliere la stazione, oppure indica sia `latitude` sia `longitude` per trovare la più vicina. Non combinare `station` con le coordinate.',
+      rm: 'Tscherna la staziun cun `station` u tschertga la staziun la pli vischina cun `latitude` e `longitude` ensemen. Na cumbinescha betg `station` cun coordinatas.',
+      es: 'Elige una estación con `station` o indica `latitude` y `longitude` juntas para encontrar la más cercana. No combines `station` con las coordenadas.',
+    },
+  },
+  swiss_zurich_waste_calendar: {
+    note: {
+      en: 'Supply at least one of `zip` and `region`. You can use both.',
+      de: 'Gib mindestens `zip` oder `region` an. Du kannst beide kombinieren.',
+      fr: 'Indiquez au moins `zip` ou `region`. Vous pouvez combiner les deux.',
+      it: 'Indica almeno `zip` o `region`. Puoi usare entrambi.',
+      rm: 'Inditgescha almain `zip` u `region`. Ti pos duvrar omadus.',
+      es: 'Indica al menos `zip` o `region`. Puedes usar ambos.',
+    },
+    resultNote: {
+      en: '`data.collections` lists the collections on this page. If it contains one entry, `data.returned` is 1. `data.total_matching_records` is the provider’s total across all pages; `null` means the total is unknown, not zero or the page size.',
+      de: '`data.collections` enthält die Abholungen auf dieser Seite. Bei einem Eintrag ist `data.returned` gleich 1. `data.total_matching_records` ist die Gesamtzahl des Anbieters über alle Seiten. `null` bedeutet unbekannt, nicht null Abholungen oder die Seitengrösse.',
+      fr: '`data.collections` liste les collectes de cette page. Si elle en contient une, `data.returned` vaut 1. `data.total_matching_records` est le total du fournisseur pour toutes les pages. `null` signifie que ce total est inconnu, et non zéro ou la taille de la page.',
+      it: '`data.collections` elenca le raccolte di questa pagina. Se ce n’è una, `data.returned` vale 1. `data.total_matching_records` è il totale del fornitore su tutte le pagine. `null` indica un totale sconosciuto, non zero né la dimensione della pagina.',
+      rm: '`data.collections` cuntegna las rimnadas sin questa pagina. Sch’i dat ina endata, è `data.returned` 1. `data.total_matching_records` è il total dal purschider sur tut las paginas. `null` signifitga ch’il total n’è betg enconuschent, betg ch’el saja zero u correspundia al dumber d’endatas sin la pagina.',
+      es: '`data.collections` enumera las recogidas de esta página. Si contiene una, `data.returned` vale 1. `data.total_matching_records` es el total del proveedor para todas las páginas. `null` significa que el total es desconocido, no que sea cero ni el tamaño de la página.',
+    },
+  },
   swiss_place_names: {
     note: {
       en: 'This is a name search, not a summit lookup. “Matterhorn” can match other named features, such as cableways. Check the returned label, kind and coordinates before choosing a result.',

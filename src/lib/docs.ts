@@ -249,13 +249,15 @@ export function actionFacts(doc: ActionDoc, locale: Locale = defaultLocale): str
 /** The page body under its title and facts. */
 export function actionBody(doc: ActionDoc, locale: Locale = defaultLocale): string {
   const text = docsText[locale];
+  const guidance = actionGuidance[doc.tool];
   const result = `## ${text.result}\n\n${text.resultText}`;
   return [
-    actionGuidance[doc.tool]?.note[locale],
+    guidance?.note[locale],
     paramsSection(doc, locale),
     callSection(doc, text),
     recordingSection(doc, locale),
     result,
+    guidance?.resultNote?.[locale],
   ]
     .filter(Boolean)
     .join('\n\n');
