@@ -4,7 +4,7 @@ import { coords, isoDate, resultLimit, term } from '@/mcp/schema';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
 import {
   transportBase,
-  transportJourneyNotice,
+  transportBoardNotice,
   transportLogNotice,
   transportModes,
 } from '@/mcp/sources/transport-options';
@@ -98,7 +98,7 @@ export const stopOperations = {
   departures: operation(
     {
       tool: 'swiss_departures',
-      description: `Get upcoming public transport departures from a Swiss station. ${transportJourneyNotice}`,
+      description: `Get upcoming departures from Swiss public stops (${transportBoardNotice}).`,
       coverage: 'Switzerland',
       freshness: 'live',
     },
@@ -131,7 +131,7 @@ export const stopOperations = {
   station_events: operation(
     {
       tool: 'swiss_station_events',
-      description: `Get the arrival or departure board for a Swiss public transport stop. ${transportJourneyNotice}`,
+      description: `Get Swiss arrival/departure boards at public stops (${transportBoardNotice}).`,
       coverage: 'Switzerland',
       freshness: 'live',
     },
@@ -167,7 +167,7 @@ export const stopOperations = {
   locations: operation(
     {
       tool: 'swiss_transport_locations',
-      description: `Find Swiss public transport stops, addresses or points of interest by name or location. ${transportLogNotice} Search for public places, not private addresses or coordinates.`,
+      description: `Find Swiss stops, addresses or points of interest (${transportLogNotice}; use public places).`,
       coverage: 'Switzerland',
       freshness: 'published',
     },
