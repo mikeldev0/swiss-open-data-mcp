@@ -51,7 +51,7 @@ interface TableData {
   >;
   value: (number | null)[];
   /** Observation markers apply to numeric or missing values. */
-  status?: string | string[] | Record<string, string>;
+  status?: string | string[] | Record<number, string>;
 }
 
 const catalogue = 'https://dam-api.bfs.admin.ch/hub/api/dam/assets';
