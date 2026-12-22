@@ -23,16 +23,22 @@ El parámetro `limit` de cada acción indica cuántos elementos puede devolver.
 
 ## Errores HTTP
 
-| Estado | Motivo                                                |
-| ------ | ----------------------------------------------------- |
-| `403`  | La cabecera `Origin` indica otro sitio.               |
-| `405`  | El método no es `POST`.                               |
-| `413`  | El cuerpo supera el límite.                           |
-| `429`  | Demasiadas solicitudes desde tu IP. Espera un minuto. |
+| Estado | Motivo                                                                                     |
+| ------ | ------------------------------------------------------------------------------------------ |
+| `400`  | Petición no válida, por ejemplo un lote de mensajes JSON-RPC.                              |
+| `403`  | La cabecera `Origin` indica otro sitio.                                                    |
+| `405`  | El método no es `POST`.                                                                    |
+| `413`  | El cuerpo supera el límite.                                                                |
+| `429`  | Demasiadas solicitudes desde tu IP. Espera un minuto.                                      |
+| `503`  | El limitador de solicitudes del MCP no está disponible; la herramienta no se ha ejecutado. |
 
 ## Errores de herramienta
 
-Incluso con HTTP 200, comprueba primero si hay un `error` de JSON-RPC. Si la respuesta incluye `result`, consulta `result.isError`. Ejemplos de errores de herramienta:
+HTTP 200 significa que el servidor MCP ha respondido a la petición, no que la herramienta haya obtenido los datos. En cambio, si la petición se rechaza en la capa HTTP, por ejemplo con un 429 por exceso de solicitudes, la herramienta ni siquiera se ejecuta.
+
+En la respuesta JSON-RPC, un campo `error` en el nivel superior indica un error de protocolo. Si en su lugar hay un `result`, `result.isError: true` indica que la herramienta ha fallado. Por ejemplo, si el proveedor de datos devuelve HTTP 503, el servidor MCP puede responder con HTTP 200 y un error de herramienta. El 503 es del proveedor, no del servidor MCP.
+
+Ejemplos de errores de herramienta:
 
 - Si los argumentos no cumplen el esquema, corrígelos según el mensaje de validación y repite la llamada.
 - `Provider HTTP <status>`: el proveedor ha devuelto un error.

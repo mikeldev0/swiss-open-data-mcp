@@ -23,16 +23,22 @@ Le paramètre `limit` de chaque action indique le nombre d’éléments autoris�
 
 ## Erreurs HTTP
 
-| État  | Motif                                                  |
-| ----- | ------------------------------------------------------ |
-| `403` | L’en-tête `Origin` indique un autre site.              |
-| `405` | La méthode n’est pas `POST`.                           |
-| `413` | Le corps dépasse la limite.                            |
-| `429` | Trop de requêtes depuis votre IP. Attendez une minute. |
+| État  | Motif                                                                                  |
+| ----- | -------------------------------------------------------------------------------------- |
+| `400` | Requête non valide, par exemple un lot de messages JSON-RPC.                           |
+| `403` | L’en-tête `Origin` indique un autre site.                                              |
+| `405` | La méthode n’est pas `POST`.                                                           |
+| `413` | Le corps dépasse la limite.                                                            |
+| `429` | Trop de requêtes depuis votre IP. Attendez une minute.                                 |
+| `503` | Le limiteur de requêtes du serveur MCP est indisponible ; l’outil n’a pas été exécuté. |
 
 ## Erreurs des outils
 
-Même avec HTTP 200, vérifiez d’abord si la réponse contient une erreur JSON-RPC (`error`). Si elle contient un champ `result`, vérifiez `result.isError`. Exemples d’erreurs des outils :
+HTTP 200 signifie que le serveur MCP a répondu à la requête, pas que l’outil a obtenu les données. En revanche, si la requête est rejetée au niveau HTTP, par exemple avec un code 429 pour excès de requêtes, l’outil n’est pas exécuté.
+
+Dans la réponse JSON-RPC, un champ `error` à la racine indique une erreur de protocole. Si la réponse contient plutôt un `result`, `result.isError: true` indique que l’outil a échoué. Par exemple, si le fournisseur de données renvoie HTTP 503, le serveur MCP peut répondre avec HTTP 200 et une erreur d’outil. Le statut 503 vient du fournisseur, pas du serveur MCP.
+
+Exemples d’erreurs des outils :
 
 - Si les arguments ne respectent pas le schéma, corrigez-les selon le message de validation puis réessayez.
 - `Provider HTTP <status>` : le fournisseur a renvoyé une erreur.

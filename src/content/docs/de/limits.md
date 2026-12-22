@@ -23,16 +23,22 @@ Der Parameter `limit` einer Aktion bestimmt, wie viele Einträge sie liefern kan
 
 ## HTTP-Fehler
 
-| Status | Grund                                                 |
-| ------ | ----------------------------------------------------- |
-| `403`  | Der Header `Origin` verweist auf eine andere Website. |
-| `405`  | Die Methode ist nicht `POST`.                         |
-| `413`  | Der Anfrageinhalt ist zu gross.                       |
-| `429`  | Zu viele Anfragen von deiner IP. Warte eine Minute.   |
+| Status | Grund                                                                                     |
+| ------ | ----------------------------------------------------------------------------------------- |
+| `400`  | Ungültige Anfrage, etwa ein Stapel von JSON-RPC-Nachrichten.                              |
+| `403`  | Der Header `Origin` verweist auf eine andere Website.                                     |
+| `405`  | Die Methode ist nicht `POST`.                                                             |
+| `413`  | Der Anfrageinhalt ist zu gross.                                                           |
+| `429`  | Zu viele Anfragen von deiner IP. Warte eine Minute.                                       |
+| `503`  | Die Ratenbegrenzung des MCP-Servers ist nicht verfügbar; das Tool wurde nicht ausgeführt. |
 
 ## Tool-Fehler
 
-Prüfe auch bei HTTP 200 zuerst, ob ein JSON-RPC-Fehler (`error`) vorliegt. Enthält die Antwort ein `result`, prüfe `result.isError`. Beispiele für Tool-Fehler:
+HTTP 200 bedeutet, dass der MCP-Server die Anfrage beantwortet hat, nicht dass das Tool die Daten abrufen konnte. Wird die Anfrage auf HTTP-Ebene abgelehnt, etwa mit 429 bei zu vielen Anfragen, wird das Tool gar nicht ausgeführt.
+
+In der JSON-RPC-Antwort zeigt das Feld `error` auf oberster Ebene einen Protokollfehler an. Enthält die Antwort stattdessen ein `result`, bedeutet `result.isError: true`, dass das Tool fehlgeschlagen ist. Antwortet beispielsweise der Datenanbieter mit HTTP 503, kann der MCP-Server trotzdem HTTP 200 mit einem Tool-Fehler zurückgeben. Der Status 503 stammt vom Anbieter, nicht vom MCP-Server.
+
+Beispiele für Tool-Fehler:
 
 - Passen die Argumente nicht zum Schema, korrigiere sie gemäss der Meldung und versuche es erneut.
 - `Provider HTTP <status>`: Der Anbieter hat einen Fehler gemeldet.
