@@ -23,7 +23,5 @@ export function isJsonArray(value: JsonValue | undefined): value is readonly Jso
 }
 
 export function isJsonObject(value: JsonValue | undefined): value is JsonObject {
-  return (
-    value !== undefined && value !== null && typeof value === 'object' && !Array.isArray(value)
-  );
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }

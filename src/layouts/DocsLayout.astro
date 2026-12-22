@@ -35,13 +35,14 @@ const pageTitle = isAction ? actionTitle(title, locale) : title;
 const siteTitle = isAction ? 'Swiss Open Data MCP' : `Swiss Open Data MCP ${text.navDocs}`;
 const docs = docsText[locale];
 const home = localePath(locale, '/');
+const homeUrl = new URL(home, Astro.site).href;
 const canonical = new URL(path, Astro.site).href;
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const ogImage = new URL('/og-docs.png', Astro.site).href;
 const docsHome = new URL(docsPath('', locale), Astro.site).href;
 // Search engines and answer engines read the page as a technical article inside the docs.
 const crumbs = [
-  { name: 'Swiss Open Data MCP', item: new URL(home, Astro.site).href },
+  { name: 'Swiss Open Data MCP', item: homeUrl },
   { name: text.navDocs, item: docsHome },
   ...(canonical === docsHome ? [] : [{ name: title, item: canonical }]),
 ];
@@ -54,7 +55,7 @@ const structuredData = {
       description,
       url: canonical,
       inLanguage: languageTags[locale],
-      isPartOf: { '@type': 'WebSite', name: 'Swiss Open Data MCP', url: crumbs[0]?.item },
+      isPartOf: { '@type': 'WebSite', name: 'Swiss Open Data MCP', url: homeUrl },
       encoding: {
         '@type': 'MediaObject',
         encodingFormat: 'text/markdown',
