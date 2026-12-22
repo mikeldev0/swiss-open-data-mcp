@@ -622,11 +622,11 @@ const summaries: Translations = {
     es: 'Busca asuntos del Parlamento federal por título o por número de expediente, por ejemplo 19.050.',
   },
   swiss_federal_vote_results: {
-    de: 'Resultate eidgenössischer Volksabstimmungen seit 1981 für einen Abstimmungstag: Ja-Anteil, Stimmbeteiligung und Ergebnis jeder Vorlage, national und pro Kanton.',
-    fr: 'Résultats des votations populaires fédérales depuis 1981 pour un jour de scrutin : part de oui, participation et issue de chaque objet, au niveau national et par canton.',
-    it: 'Risultati delle votazioni popolari federali dal 1981 per un giorno di voto: quota di sì, partecipazione ed esito di ogni oggetto, a livello nazionale e per Cantone.',
-    rm: 'Resultats da las votaziuns dal pievel federalas dapi il 1981 per in di da votaziun: part da gea, participaziun e resultat da mintga project, naziunal e per chantun.',
-    es: 'Resultados de las votaciones populares federales desde 1981 para una jornada: porcentaje de sí, participación y resultado de cada objeto, a nivel nacional y por cantón.',
+    de: 'Resultate eidgenössischer Volksabstimmungen seit 1981. Wenn beide Filter gesetzt sind, muss die Gemeinde im Abstimmungsdatensatz zum gewählten Kanton gehören.',
+    fr: 'Résultats des votations fédérales depuis 1981. Si les deux filtres sont renseignés, la commune doit relever du canton sélectionné dans les résultats publiés.',
+    it: 'Risultati delle votazioni federali dal 1981. Se si specificano entrambi i filtri, il comune deve appartenere al Cantone selezionato nei risultati pubblicati.',
+    rm: 'Resultats da las votaziuns federalas dapi il 1981. Sche omadus filters vegnan inditgads, sto la vischnanca appartegnair al chantun tschernì tenor la publicaziun.',
+    es: 'Resultados de las votaciones federales desde 1981. Si usas ambos filtros, el municipio debe figurar en el cantón seleccionado en los resultados publicados.',
   },
   swiss_crypto_quote: {
     de: 'Neuesten Coinbase-Referenzkurs und die 24-Stunden-Änderung einer Kryptowährung nach Coinbase-Kürzel und Währung abrufen.',
@@ -781,6 +781,13 @@ const terms: Translations = {
     it: 'Centri dei comuni svizzeri; previsione globale di MET Norway, non una misura di MeteoSvizzera',
     rm: 'Centers da vischnancas svizras; previsiun globala da MET Norway, betg ina mesiraziun da MeteoSvizra',
     es: 'Centros de municipios suizos; previsión global de MET Norway, no una observación de MeteoSwiss',
+  },
+  'FSO municipality number; the municipality must be listed under the selected canton, if any.': {
+    de: 'BFS-Gemeindenummer; wenn ein Kanton gewählt ist, muss die Gemeinde darin aufgeführt sein.',
+    fr: 'Numéro OFS de la commune ; si un canton est sélectionné, la commune doit y figurer.',
+    it: 'Numero UST del comune; se si seleziona un Cantone, il comune deve figurare in quel Cantone.',
+    rm: 'Numer UFS da la vischnanca; sch’in chantun è tschernì, sto la vischnanca esser inditgada en quel.',
+    es: 'Número de municipio de la OFS; si indicas un cantón, el municipio debe figurar en él.',
   },
   'Municipality name, optionally with canton as returned by the geocoder, e.g. Zürich (ZH).': {
     de: 'Gemeindename, optional mit dem Kanton aus der Ortssuche, z. B. Zürich (ZH).',
