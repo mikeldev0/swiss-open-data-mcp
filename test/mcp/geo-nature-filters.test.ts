@@ -1,8 +1,8 @@
 import type { JsonObject, JsonValue } from '@/lib/json';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { createApi } from '@/mcp/http';
 import { local } from '@/mcp/sources/local';
-import { nature, meteoRow } from '@/mcp/sources/nature';
+import { meteoRow, nature } from '@/mcp/sources/nature';
 import { places } from '@/mcp/sources/places';
 import type { ResultData } from '@/mcp/http';
 import type { Operation } from '@/mcp/sources/operation';
@@ -81,14 +81,6 @@ describe('optional filters keep upstream requests narrow', () => {
       ]),
     ).toEqual({ station: 'BER', time_utc: '202612102310', temperature_c: 0 });
   });
-  it('requests only the selected hydrological measurements', async () => {
-    const { query } = await run(
-      nature.rivers.latest,
-      { station: '2091', parameters: ['flow'] },
-      { payload: [] },
-    );
-    expect(query.get('parameters')).toBe('flow');
-  });
   it('counts Swiss records within dates without retrieving records or coordinates', async () => {
     const op = nature.gbif.species_count;
     const { query, data } = await run(
@@ -136,6 +128,127 @@ describe('optional filters keep upstream requests narrow', () => {
       });
     },
   );
+});
+
+const hydroNow = Date.parse('2026-12-21T12:00:00Z');
+const hydroRows = {
+  onTime: { par: 'temperature', val: 0, timestamp: hydroNow / 1000 - 30 * 60 },
+  old: { par: 'flow', val: 246.31, timestamp: hydroNow / 1000 - 30 * 60 - 1 },
+  future: { par: 'height', val: 245.18, timestamp: hydroNow / 1000 + 1 },
+};
+const currentWaterTemperature = {
+  parameter: 'temperature',
+  value: 0,
+  unit: '°C',
+  time: '2026-12-21T11:30:00.000Z',
+};
+const staleWaterFlow = {
+  parameter: 'flow',
+  value: 246.31,
+  unit: 'm³/s',
+  time: '2026-12-21T11:29:59.000Z',
+  stale: true,
+};
+
+describe('hydrological observation freshness on Full and the Lite gateway', () => {
+  it.each([
+    {
+      label: 'a real zero within the freshness window and an unrequested reading',
+      payload: [hydroRows.onTime, hydroRows.old],
+      parameters: ['temperature'],
+      expected: { freshness: 'live', data: [currentWaterTemperature] },
+    },
+    {
+      label: 'an old measurement',
+      payload: [hydroRows.old],
+      parameters: ['flow'],
+      expected: {
+        freshness: 'published',
+        data: [staleWaterFlow],
+        stale_reason: 'Older than 30 minutes; do not present as current: flow.',
+      },
+    },
+    {
+      label: 'a future measurement',
+      payload: [hydroRows.future],
+      parameters: ['height'],
+      expected: {
+        freshness: 'published',
+        data: [],
+        stale_reason: 'No valid observation (missing, invalid or future-dated): height.',
+      },
+    },
+    {
+      label: 'mixed ages with default parameters',
+      payload: Object.values(hydroRows),
+      parameters: undefined,
+      expected: {
+        freshness: 'published',
+        data: [currentWaterTemperature, staleWaterFlow],
+        stale_reason:
+          'Older than 30 minutes; do not present as current: flow. No valid observation (missing, invalid or future-dated): height.',
+      },
+    },
+    {
+      label: 'no measurements',
+      payload: [],
+      parameters: ['flow', 'height'],
+      expected: {
+        freshness: 'published',
+        data: [],
+        stale_reason: 'No valid observation (missing, invalid or future-dated): flow, height.',
+      },
+    },
+    {
+      label: 'an invalid row and a recent row',
+      payload: [hydroRows.onTime, { ...hydroRows.old, val: 'invalid' }],
+      parameters: ['temperature', 'flow'],
+      expected: {
+        freshness: 'published',
+        data: [currentWaterTemperature],
+        stale_reason: 'No valid observation (missing, invalid or future-dated): flow.',
+      },
+    },
+  ])('handles $label without misleading clients', async ({ payload, parameters, expected }) => {
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(hydroNow);
+    onTestFinished(() => {
+      clock.mockRestore();
+    });
+    const fetcher = vi.fn<typeof fetch>(async () => Response.json({ payload }));
+    const full = await connectHttp(new URL('https://swissdatamcp.ch/mcp/full'), {
+      profile: 'full',
+      fetcher,
+    });
+    const lite = await connectHttp(new URL('https://swissdatamcp.ch/mcp'), {
+      profile: 'lite',
+      fetcher,
+    });
+    const args = { station: '2091', ...(parameters && { parameters }) };
+    const [direct, gateway] = await Promise.all([
+      full.callTool({ name: 'swiss_river_latest', arguments: args }),
+      lite.callTool({
+        name: 'swiss_query_source',
+        arguments: { source: 'rivers', operation: 'latest', params: args },
+      }),
+    ]);
+    expect(direct.isError).toBeFalsy();
+    expect(gateway).toEqual(direct);
+    expect(direct.structuredContent).toEqual({
+      source: 'https://api.existenz.ch/',
+      coverage: 'Switzerland, FOEN gauging stations',
+      ...expected,
+    });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    for (const [url, options] of fetcher.mock.calls) {
+      expect(options?.method ?? 'GET').toBe('GET');
+      const upstream = new URL(String(url));
+      expect(upstream.href.split('?')[0]).toBe('https://api.existenz.ch/apiv1/hydro/latest');
+      expect(Object.fromEntries(upstream.searchParams)).toEqual({
+        locations: '2091',
+        parameters: parameters?.join(',') ?? 'temperature,flow,height',
+      });
+    }
+  });
 });
 
 it('intersects only the federal hiking notices layer and never equates no report with a safe trail', async () => {

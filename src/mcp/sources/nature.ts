@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { avalancheBulletin } from '@/mcp/sources/avalanche';
 import { pollen } from '@/mcp/sources/pollen';
 import { meteoSwissCredit, nearestStations } from '@/mcp/sources/weather-stations';
-import { DataNotice, InputError } from '@/mcp/http';
+import { DataNotice, InputError, type Api } from '@/mcp/http';
 import { coords, isoDate, resultLimit, term } from '@/mcp/schema';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
@@ -77,16 +77,63 @@ function observationWarning(time: string) {
 interface HydroStation {
   details: { id: string; name: string; 'water-body-name': string };
 }
-interface HydroValue {
-  par: string;
-  val: number;
-  timestamp: number;
-}
+const hydroParameter = z.enum(['temperature', 'flow', 'height']);
+type HydroParameter = z.infer<typeof hydroParameter>;
+
+const hydroUnits = {
+  temperature: '°C',
+  flow: 'm³/s',
+  height: 'm above sea level',
+} as const;
+
+// FOEN and the Existenz relay publish on a 10-minute cycle. Allow three cycles
+// for publication and relay lag; this is a local freshness limit, not a provider SLA.
+// https://www.bafu.admin.ch/en/receive-the-latest-hydrological-data
+// https://api.existenz.ch/#hydro
+const hydroFreshMinutes = 3 * 10;
+const hydroReading = z.object({
+  par: hydroParameter,
+  val: z.number(),
+  timestamp: z.int().positive(),
+});
+const hydroLatest = z.object({ payload: z.array(z.json()) });
+
 const occurrenceSummary = z.object({ count: z.int().nonnegative() });
 const sunTimes = z.object({
   status: z.literal('OK'),
   results: z.object({ sunrise: z.string().min(1) }).catchall(z.json()),
 });
+
+async function latestRiverReadings(api: Api, station: string, requested: HydroParameter[]) {
+  const { payload } = hydroLatest.parse(
+    await api(`${hydro}/latest`, { locations: station, parameters: requested.join(',') }),
+  );
+  const now = Date.now();
+  const data = payload.flatMap((row) => {
+    const { data: reading } = hydroReading.safeParse(row);
+    if (!reading || !requested.includes(reading.par)) return [];
+    const timestamp = reading.timestamp * 1000;
+    if (timestamp > now) return [];
+    return [
+      {
+        parameter: reading.par,
+        value: reading.val,
+        unit: hydroUnits[reading.par],
+        time: new Date(timestamp).toISOString(),
+        ...(now - timestamp > hydroFreshMinutes * 60_000 && { stale: true }),
+      },
+    ];
+  });
+  const missing = requested.filter((parameter) => !data.some((row) => row.parameter === parameter));
+  const stale = data.filter((row) => row.stale).map((row) => row.parameter);
+  const notices = [
+    stale.length &&
+      `Older than ${hydroFreshMinutes} minutes; do not present as current: ${stale.join(', ')}.`,
+    missing.length &&
+      `No valid observation (missing, invalid or future-dated): ${missing.join(', ')}.`,
+  ].filter(Boolean);
+  return notices.length ? new DataNotice(data, notices.join(' ')) : data;
+}
 
 export const nature = {
   meteoswiss: {
@@ -142,7 +189,8 @@ export const nature = {
     latest: operation(
       {
         tool: 'swiss_river_latest',
-        description: 'Latest water temperature, flow and level at a FOEN gauging station.',
+        description:
+          'Latest available water temperature, flow and level at a FOEN gauging station; old and missing measurements are reported.',
         coverage: 'Switzerland, FOEN gauging stations',
         freshness: 'live',
       },
@@ -151,24 +199,10 @@ export const nature = {
           .string()
           .regex(/^\d{4}$/)
           .describe('Station id from rivers.stations'),
-        parameters: z
-          .array(z.enum(['temperature', 'flow', 'height']))
-          .min(1)
-          .max(3)
-          .optional(),
+        parameters: z.array(hydroParameter).min(1).max(3).optional(),
       },
-      async (api, { station, parameters }) =>
-        (
-          await api<{ payload: HydroValue[] }>(`${hydro}/latest`, {
-            locations: station,
-            parameters: parameters?.join(',') ?? 'temperature,flow,height',
-          })
-        ).payload.map((p) => ({
-          parameter: p.par,
-          value: p.val,
-          unit: { temperature: '°C', flow: 'm³/s', height: 'm above sea level' }[p.par] ?? null,
-          time: new Date(p.timestamp * 1000).toISOString(),
-        })),
+      (api, { station, parameters }) =>
+        latestRiverReadings(api, station, [...new Set(parameters ?? hydroParameter.options)]),
     ),
   },
   gbif: {
