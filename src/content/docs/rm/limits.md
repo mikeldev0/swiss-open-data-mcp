@@ -9,7 +9,7 @@ order: 6
 
 | Limita                          | Valur                                                                      |
 | ------------------------------- | -------------------------------------------------------------------------- |
-| Dumondas per IP                 | {rateLimit} per minuta, lura `429` cun `Retry-After: 60`                   |
+| Dumondas per IP                 | {rateLimit} per minuta, lura `429` cun `Retry-After: {retryAfterSeconds}`  |
 | Cuntegn da la dumonda           | {requestKiB} KiB, lura `413`                                               |
 | Temp da resposta dal purschider | {providerSeconds} s (dumondas da tabellas STAT-TAB: {tableQuerySeconds} s) |
 | Resposta dal purschider         | {providerMB} MB (datotecas da votaziuns federalas: {voteFileMB} MB)        |

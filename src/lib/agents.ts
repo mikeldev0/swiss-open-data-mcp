@@ -1,3 +1,4 @@
+import { httpAccessPath, siteName } from '@root/site.config';
 import { endpointPath } from '@/mcp/names';
 
 /**
@@ -207,7 +208,7 @@ function existingConnection(agent: Agent, lite: string, full: string): string {
 
 function fallbackHelp(agent: Agent, origin: string): string {
   if (!agent.httpFallback) return '';
-  const fallback = new URL('/#http-access', origin).href;
+  const fallback = new URL(httpAccessPath, origin).href;
   return ` If this client cannot create a persistent Custom Connector for the public MCP server without credentials, stop and say exactly where setup stopped. If outbound HTTPS POST is permitted, offer the one-session HTTP prompt at ${fallback}. Do not enter a key, claim a connector was installed, or claim that this fallback has been tested in ${agent.name}.`;
 }
 
@@ -229,7 +230,7 @@ export function installPrompt(agent: Agent, origin: string): string {
   const rules = agent.httpFallback
     ? 'do not install software or ask me for credentials. Do not change permissions beyond approving this read-only connector. If you cannot create the connector or cannot verify the connection, stop and tell me the exact step to take.'
     : 'do not install software, change permissions or ask me for credentials. If you cannot edit the configuration or cannot verify the connection, stop and tell me the exact step to take.';
-  return `Install the Swiss Open Data MCP server in ${agent.name} and prove it works. Use Streamable HTTP and only read-only tools.${credentials} Never send feedback during setup.
+  return `Install the ${siteName} server in ${agent.name} and prove it works. Use Streamable HTTP and only read-only tools.${credentials} Never send feedback during setup.
 
 1. ${firstStep(agent)}
 2. ${endpointChoice(agent, lite, full)}

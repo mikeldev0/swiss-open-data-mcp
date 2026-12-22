@@ -9,7 +9,7 @@ order: 6
 
 | Limite                          | Valeur                                                                      |
 | ------------------------------- | --------------------------------------------------------------------------- |
-| Requêtes par IP                 | {rateLimit} par minute, puis `429` avec `Retry-After: 60`                   |
+| Requêtes par IP                 | {rateLimit} par minute, puis `429` avec `Retry-After: {retryAfterSeconds}`  |
 | Corps de la requête             | {requestKiB} Kio, puis `413`                                                |
 | Délai de réponse du fournisseur | {providerSeconds} s (requêtes de tableaux STAT-TAB : {tableQuerySeconds} s) |
 | Réponse du fournisseur          | {providerMB} Mo (fichiers des votations fédérales : {voteFileMB} Mo)        |

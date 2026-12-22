@@ -19,4 +19,9 @@ export const closedWorldTools = new Set([findTool, describeTool, findActionsTool
 
 /** The two endpoints share one catalogue. Lite keeps tools/list small; full lists every action. */
 export type Profile = 'lite' | 'full';
-export const endpointPath: Record<Profile, string> = { lite: '/mcp', full: '/mcp/full' };
+export const endpointPath = {
+  lite: '/mcp',
+  full: '/mcp/full',
+  plugin: '/mcp/openai',
+  claude: '/mcp/claude',
+} as const;

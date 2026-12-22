@@ -1,13 +1,16 @@
+import {
+  maxRequestBytes,
+  mcpProtocolHeader,
+  mcpRetryAfterSeconds,
+  preferredProtocol,
+  supportedProtocols,
+} from '@/constants/mcp';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 import { parseJson } from '@/lib/json';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { readBoundedBody, type Api, type Fetcher } from '@/mcp/http';
 import type { Tracer } from '@/mcp/telemetry';
 import { makeServer, type ServerProfile } from '@/mcp/server';
-
-export const maxRequestBytes = 24_576;
-const preferredProtocol = '2025-11-25';
-const supportedProtocols = new Set([preferredProtocol, '2025-06-18']);
 
 export interface McpContext {
   rateLimiter?: RateLimit | undefined;
@@ -24,8 +27,8 @@ const securityHeaders = {
 const plain = (body: string, status: number, headers?: Record<string, string>) =>
   new Response(body, { status, headers: { ...securityHeaders, ...headers } });
 
-const rateLimiterUnavailable = () =>
-  plain('Rate limiter unavailable', 503, { 'Retry-After': '60' });
+const rateLimitHeaders = { 'Retry-After': String(mcpRetryAfterSeconds) };
+const rateLimiterUnavailable = () => plain('Rate limiter unavailable', 503, rateLimitHeaders);
 
 async function rateLimited(request: Request, limiter?: RateLimit): Promise<boolean> {
   if (!limiter) return false;
@@ -36,7 +39,7 @@ async function rateLimited(request: Request, limiter?: RateLimit): Promise<boole
 async function rateLimitResponse(request: Request, limiter?: RateLimit) {
   try {
     return (await rateLimited(request, limiter))
-      ? plain('Rate limit exceeded', 429, { 'Retry-After': '60' })
+      ? plain('Rate limit exceeded', 429, rateLimitHeaders)
       : undefined;
   } catch {
     return rateLimiterUnavailable();
@@ -63,16 +66,16 @@ function transportMessage(request: Request, body: string) {
     return {};
   }
   if (isInitializeRequest(message)) {
-    if (supportedProtocols.has(message.params.protocolVersion)) return { parsedBody: message };
+    if (supportedProtocols.includes(message.params.protocolVersion)) return { parsedBody: message };
     return {
       parsedBody: { ...message, params: { ...message.params, protocolVersion: preferredProtocol } },
     };
   }
-  const protocol = request.headers.get('MCP-Protocol-Version');
-  if (protocol !== null && !supportedProtocols.has(protocol))
+  const protocol = request.headers.get(mcpProtocolHeader);
+  if (protocol !== null && !supportedProtocols.includes(protocol))
     return protocolError(
       -32000,
-      `Unsupported MCP protocol version; use ${[...supportedProtocols].join(' or ')}`,
+      `Unsupported MCP protocol version; use ${supportedProtocols.join(' or ')}`,
     );
   return { parsedBody: message };
 }

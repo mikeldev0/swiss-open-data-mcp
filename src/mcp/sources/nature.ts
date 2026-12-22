@@ -1,3 +1,4 @@
+import { swissTimeZone } from '@/constants/swiss';
 import { z } from 'zod';
 import { avalancheBulletin } from '@/mcp/sources/avalanche';
 import { pollen } from '@/mcp/sources/pollen';
@@ -264,7 +265,7 @@ export const nature = {
       {
         ...coords,
         date: isoDate.optional(),
-        timezone: z.enum(['UTC', 'Europe/Zurich']).optional(),
+        timezone: z.enum(['UTC', swissTimeZone]).optional(),
       },
       async (api, { latitude, longitude, date, timezone }) => {
         const response = await api('https://api.sunrise-sunset.org/json', {

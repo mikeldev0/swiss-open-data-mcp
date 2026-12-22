@@ -1,3 +1,4 @@
+import { coinbasePricesBase } from '@/constants/providers';
 import { type JsonValue } from '@/lib/json';
 import { z } from 'zod';
 import { InputError, ProviderHttpError, SourceUnavailableError, type Api } from '@/mcp/http';
@@ -37,7 +38,7 @@ function coinbaseUnavailable(message: string) {
 // Coinbase's public price history: five-minute reference prices over the last day, newest first.
 async function fetchPriceDay(api: Api, base: string, quote: string) {
   try {
-    return await api(`https://api.coinbase.com/v2/prices/${base}-${quote}/historic`, {
+    return await api(`${coinbasePricesBase}${base}-${quote}/historic`, {
       period: 'day',
     });
   } catch (error) {

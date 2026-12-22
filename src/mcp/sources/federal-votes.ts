@@ -1,3 +1,4 @@
+import { federalVotesBase } from '@/constants/providers';
 import { z } from 'zod';
 import { InputError, ProviderHttpError, type Api } from '@/mcp/http';
 import { isoDate } from '@/mcp/schema';
@@ -43,7 +44,6 @@ interface VotingDay {
 
 export const federalVotesDataset =
   'https://opendata.swiss/en/dataset/echtzeitdaten-am-abstimmungstag-zu-eidgenoessischen-abstimmungsvorlagen';
-const votesBase = 'https://ogd-static.voteinfo-app.ch/v1/ogd/';
 
 /** Canton codes in FSO canton-number order: ZH is 1, JU is 26. */
 const cantonCodes = [
@@ -182,7 +182,7 @@ function proposalResult(proposal: Proposal, filters: Filters) {
 async function readVotingDay(api: Api, date: string) {
   try {
     return await api<VotingDay>(
-      `${votesBase}sd-t-17-02-${date.replaceAll('-', '')}-eidgAbstimmung.json`,
+      `${federalVotesBase}sd-t-17-02-${date.replaceAll('-', '')}-eidgAbstimmung.json`,
     );
   } catch (error) {
     // The file name is the voting day; any other date has no file.

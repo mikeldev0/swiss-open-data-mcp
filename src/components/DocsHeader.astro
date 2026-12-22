@@ -1,5 +1,5 @@
 ---
-import { repositoryUrl } from '@root/site.config';
+import { repositoryUrl, siteName } from '@root/site.config';
 import DocsSearch from '@/components/DocsSearch.astro';
 import { docsText } from '@/i18n/docs';
 import { localePath, type Locale } from '@/i18n/locales';
@@ -20,9 +20,9 @@ const home = localePath(locale, '/');
 
 <header class="top">
   <div class="docs-bar">
-    <a class="brand" href={home} aria-label={`Swiss Open Data MCP · ${docs.home}`}>
+    <a class="brand" href={home} aria-label={`${siteName} · ${docs.home}`}>
       <BrandIcon />
-      <span>Swiss Open Data MCP</span>
+      <span>{siteName}</span>
     </a>
     <span class="docs-sep" aria-hidden="true">
       /

@@ -7,13 +7,13 @@ order: 6
 
 ## Grenzen
 
-| Grenze                     | Wert                                                                       |
-| -------------------------- | -------------------------------------------------------------------------- |
-| Anfragen pro IP            | {rateLimit} pro Minute, danach `429` mit `Retry-After: 60`                 |
-| Anfrageinhalt              | {requestKiB} KiB, danach `413`                                             |
-| Wartezeit auf den Anbieter | {providerSeconds} s (STAT-TAB-Tabellenabfragen: {tableQuerySeconds} s)     |
-| Antwort des Anbieters      | {providerMB} MB (Dateien zu eidgenössischen Abstimmungen: {voteFileMB} MB) |
-| Ergebnisgrösse             | {resultChars} Zeichen                                                      |
+| Grenze                     | Wert                                                                        |
+| -------------------------- | --------------------------------------------------------------------------- |
+| Anfragen pro IP            | {rateLimit} pro Minute, danach `429` mit `Retry-After: {retryAfterSeconds}` |
+| Anfrageinhalt              | {requestKiB} KiB, danach `413`                                              |
+| Wartezeit auf den Anbieter | {providerSeconds} s (STAT-TAB-Tabellenabfragen: {tableQuerySeconds} s)      |
+| Antwort des Anbieters      | {providerMB} MB (Dateien zu eidgenössischen Abstimmungen: {voteFileMB} MB)  |
+| Ergebnisgrösse             | {resultChars} Zeichen                                                       |
 
 Die Wartezeit gilt pro Anfrage an den Anbieter, nicht für den gesamten Tool-Aufruf. Bei vorübergehenden Fehlern kann die Verbindungssuche wiederholt werden, die Preisanfrage selbst jedoch nicht.
 

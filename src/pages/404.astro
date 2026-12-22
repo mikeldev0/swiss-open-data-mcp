@@ -1,4 +1,5 @@
 ---
+import { siteName } from '@root/site.config';
 import HeadBase from '@/components/HeadBase.astro';
 import NotFound from '@/components/NotFound.astro';
 import PageTransitions from '@/components/PageTransitions.astro';
@@ -10,7 +11,7 @@ import '@/styles/global.css';
 // Served for every unknown address, so one file carries every language. It is kept out of search
 // results and the sitemap. Without JavaScript it stays in English.
 const title = (locale: (typeof locales)[number]) =>
-  `${notFoundText[locale].docTitle} · Swiss Open Data MCP`;
+  `${notFoundText[locale].docTitle} · ${siteName}`;
 const others = locales.filter((locale) => locale !== defaultLocale);
 ---
 

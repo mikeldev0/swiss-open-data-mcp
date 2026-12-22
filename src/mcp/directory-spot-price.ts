@@ -1,8 +1,9 @@
+import { swissTimeZone } from '@/constants/swiss';
+import { energyChartsPriceUrl, energyChartsSource } from '@/constants/providers';
 import { z } from 'zod';
 import { CachedData } from '@/mcp/result';
 import { ProviderHttpError, type Api } from '@/mcp/http';
 import {
-  energyChartsSource as source,
   energyChartsThrottled,
   energyChartsUnavailable as unavailable,
   spotPrice,
@@ -12,7 +13,6 @@ import {
 import { operation } from '@/mcp/sources/operation';
 import { todayInZurich } from '@/mcp/sources/swiss-date';
 
-const endpoint = source + 'price';
 const license = 'CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de';
 const publication = z.strictObject({
   license_info: z.literal(license),
@@ -23,7 +23,7 @@ const publication = z.strictObject({
 });
 
 type Curve = z.infer<typeof publication>;
-const zurich = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Zurich' });
+const zurich = new Intl.DateTimeFormat('sv-SE', { timeZone: swissTimeZone });
 const dayOf = (seconds: number) => zurich.format(seconds * 1000);
 
 // A complete Swiss delivery day has 92, 96 or 100 quarter-hours across clock changes.
@@ -42,7 +42,11 @@ function coversDay({ price, unix_seconds: times }: Curve, day: string) {
 }
 
 async function verifiedDay(api: Api, day: string) {
-  const { data } = await api(endpoint, { bzn: 'CH', start: day, end: day }, 'publication');
+  const { data } = await api(
+    energyChartsPriceUrl,
+    { bzn: 'CH', start: day, end: day },
+    'publication',
+  );
   const parsed = publication.safeParse(data);
   if (!parsed.success || !coversDay(parsed.data, day) || todayInZurich() !== day)
     throw unavailable('Unverified Swiss day-ahead prices or licence. No prices returned.');
@@ -81,7 +85,7 @@ export const directorySpotPrice = operation(
       'Swiss day-ahead wholesale electricity prices for today in Europe/Zurich: latest elapsed quarter-hour and daily statistics. Not a household tariff.',
     coverage: spotPrice.coverage,
     freshness: 'published',
-    citation: source,
+    citation: energyChartsSource,
     attribution:
       'Bundesnetzagentur | SMARD.de via Energy-Charts.info, CH day-ahead wholesale prices in EUR/MWh (CC BY 4.0: https://creativecommons.org/licenses/by/4.0/). Swiss Open Data MCP selects the latest elapsed interval and computes the daily minimum, maximum and mean.',
   },

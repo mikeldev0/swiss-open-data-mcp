@@ -2,6 +2,28 @@
  * Every rule keyed by a provider URL lives in this one file, so the hosts the server
  * treats specially stay easy to audit.
  */
+import {
+  alemannicWikipediaUrl,
+  avalancheBulletinBase,
+  baselDatasetApi,
+  baselParkingDatasetId,
+  baselRhineDatasetId,
+  coinbasePricesBase,
+  energyChartsPriceUrl,
+  federalVotesBase,
+  fedlexSparqlFormat,
+  fedlexSparqlUrl,
+  fsoCatalogueHost,
+  maxProviderBytes,
+  maxVoteFileBytes,
+  openFoodFactsUrl,
+  pollenFilesBase,
+  providerTimeoutMs,
+  statTabApiBase,
+  tableQueryTimeoutMs,
+  zurichLakeWeatherBase,
+  zurichParkingFeed,
+} from '@/constants/providers';
 import { version } from '@root/package.json';
 import { repositoryUrl } from '@root/site.config';
 
@@ -9,17 +31,10 @@ export type TextFormat = 'text' | 'text-latin1';
 export type Format = 'json' | 'publication' | TextFormat;
 
 export const providerAgent = `SwissOpenDataMCP/${version}`;
-export const maxProviderBytes = 1_500_000;
-/**
- * Fixed publications that have no smaller variant; every other provider keeps maxProviderBytes.
- * FSO vote files list every municipality: up to 8.8 MB per voting day (18 May 2003).
- */
-export const maxVoteFileBytes = 12_000_000;
+/** Fixed publications that have no smaller variant; every other provider keeps maxProviderBytes. */
 const largePublicationBytes: readonly (readonly [prefix: string, maxBytes: number])[] = [
-  ['https://ogd-static.voteinfo-app.ch/v1/ogd/', maxVoteFileBytes],
+  [federalVotesBase, maxVoteFileBytes],
 ];
-/** How long a provider has to answer before the call fails. */
-export const providerTimeoutMs = 6000;
 
 export function bodyLimit(url: string) {
   return largePublicationBytes.find(([prefix]) => url.startsWith(prefix))?.[1] ?? maxProviderBytes;
@@ -27,8 +42,8 @@ export function bodyLimit(url: string) {
 
 export function providerAccept(url: string, format: Format) {
   if (format === 'text' || format === 'text-latin1') return 'text/plain';
-  if (url.startsWith('https://fedlex.data.admin.ch/sparqlendpoint?')) {
-    return 'application/sparql-results+json';
+  if (url.startsWith(`${fedlexSparqlUrl}?`)) {
+    return fedlexSparqlFormat;
   }
   return 'application/json';
 }
@@ -36,13 +51,11 @@ export function providerAccept(url: string, format: Format) {
 /** The FSO catalogue ignores its `language` filter for titles; only the header translates them. */
 export function providerLanguage(url: string) {
   const { hostname, searchParams } = new URL(url);
-  return hostname === 'dam-api.bfs.admin.ch' ? (searchParams.get('language') ?? 'en') : 'en';
+  return hostname === fsoCatalogueHost ? (searchParams.get('language') ?? 'en') : 'en';
 }
 
 export function providerUserAgent(url: string) {
-  const needsContact =
-    url.startsWith('https://als.wikipedia.org/') ||
-    url.startsWith('https://world.openfoodfacts.org/');
+  const needsContact = url.startsWith(alemannicWikipediaUrl) || url.startsWith(openFoodFactsUrl);
   return `${providerAgent} (${needsContact ? `${repositoryUrl}/issues` : 'public open-data integration'})`;
 }
 
@@ -71,17 +84,17 @@ export function zurichDownloadRedirect(url: string, response: Response): string 
  * edge keeps our share small. Never cache a caller's location or an error.
  */
 const edgeCacheSeconds: readonly (readonly [prefix: string, seconds: number])[] = [
-  ['https://aws.slf.ch/api/bulletin/caaml/', 60],
-  ['https://api.energy-charts.info/price?', 300],
-  ['https://api.coinbase.com/v2/prices/', 60],
-  ['https://data.bs.ch/api/explore/v2.1/catalog/datasets/100088/records?', 60],
-  ['https://data.bs.ch/api/explore/v2.1/catalog/datasets/100089/records?', 120],
-  ['https://data.geo.admin.ch/ch.meteoschweiz.ogd-pollen/', 600],
-  ['https://www.pls-zh.ch/plsFeed/rss', 60],
-  ['https://tecdottir.metaodi.ch/weather/', 300],
+  [avalancheBulletinBase, 60],
+  [`${energyChartsPriceUrl}?`, 300],
+  [coinbasePricesBase, 60],
+  [`${baselDatasetApi}/${baselParkingDatasetId}/records?`, 60],
+  [`${baselDatasetApi}/${baselRhineDatasetId}/records?`, 120],
+  [`${pollenFilesBase}/`, 600],
+  [zurichParkingFeed, 60],
+  [`${zurichLakeWeatherBase}/`, 300],
   // Closed votes never change; on a voting day the counts update every few minutes.
-  ['https://ogd-static.voteinfo-app.ch/v1/ogd/', 300],
-  ['https://www.pxweb.bfs.admin.ch/api/v1/', 3600],
+  [federalVotesBase, 300],
+  [statTabApiBase, 3600],
 ];
 
 export function edgeCache(url: string): RequestInit {
@@ -89,12 +102,6 @@ export function edgeCache(url: string): RequestInit {
   if (!seconds) return {};
   return { cf: { cacheEverything: true, cacheTtlByStatus: { '200': seconds, '400-599': -1 } } };
 }
-
-/**
- * STAT-TAB computes an uncached table query in 7–36 s (measured December 2026). It finishes and
- * caches the query even after we hang up, so a retry is quick.
- */
-export const tableQueryTimeoutMs = 25_000;
 
 /** The only endpoints that accept a POST, with the time each has to answer. */
 export const postTimeouts: readonly (readonly [allowed: RegExp, timeoutMs: number])[] = [

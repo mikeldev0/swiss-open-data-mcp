@@ -1,5 +1,6 @@
 import { CallToolResultSchema, ListToolsResultSchema } from '@modelcontextprotocol/sdk/types.js';
 import { expect } from 'vitest';
+import { mcpAccept, mcpProtocolHeader, preferredProtocol } from '@/constants/mcp';
 import { exampleById, exampleIds } from '@/lib/docs-examples';
 import { runExample } from '@/lib/docs-run';
 import { isJsonObject, parseJson, type JsonObject } from '@/lib/json';
@@ -11,15 +12,15 @@ const catalogueTool = 'swiss_catalog_search';
 const rhineTool = 'swiss_basel_rhine_level';
 const zurichToilets = 'swiss_zurich_toilets';
 const profiles = [
-  { path: '/mcp', includes: [queryTool], excludes: [rhineTool] },
-  { path: '/mcp/full', includes: [catalogueTool, rhineTool], excludes: [queryTool] },
+  { path: endpointPath.lite, includes: [queryTool], excludes: [rhineTool] },
+  { path: endpointPath.full, includes: [catalogueTool, rhineTool], excludes: [queryTool] },
   {
-    path: '/mcp/claude',
+    path: endpointPath.claude,
     includes: [zurichToilets],
     excludes: [catalogueTool, queryTool, feedbackTool],
   },
   {
-    path: '/mcp/openai',
+    path: endpointPath.plugin,
     includes: [],
     excludes: [zurichToilets, catalogueTool, queryTool, feedbackTool],
   },
@@ -32,8 +33,8 @@ async function request(path: string, fetcher: typeof fetch, method: string, para
     signal: AbortSignal.timeout(8000),
     headers: {
       'Content-Type': 'application/json',
-      Accept: 'application/json, text/event-stream',
-      'MCP-Protocol-Version': '2025-11-25',
+      Accept: mcpAccept,
+      [mcpProtocolHeader]: preferredProtocol,
     },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
   });

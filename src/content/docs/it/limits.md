@@ -7,13 +7,13 @@ order: 6
 
 ## Limiti
 
-| Limite                          | Valore                                                                 |
-| ------------------------------- | ---------------------------------------------------------------------- |
-| Richieste per IP                | {rateLimit} al minuto, poi `429` con `Retry-After: 60`                 |
-| Corpo della richiesta           | {requestKiB} KiB, poi `413`                                            |
-| Tempo di risposta del fornitore | {providerSeconds} s (query di tabelle STAT-TAB: {tableQuerySeconds} s) |
-| Risposta del fornitore          | {providerMB} MB (file delle votazioni federali: {voteFileMB} MB)       |
-| Dimensione del risultato        | {resultChars} caratteri                                                |
+| Limite                          | Valore                                                                  |
+| ------------------------------- | ----------------------------------------------------------------------- |
+| Richieste per IP                | {rateLimit} al minuto, poi `429` con `Retry-After: {retryAfterSeconds}` |
+| Corpo della richiesta           | {requestKiB} KiB, poi `413`                                             |
+| Tempo di risposta del fornitore | {providerSeconds} s (query di tabelle STAT-TAB: {tableQuerySeconds} s)  |
+| Risposta del fornitore          | {providerMB} MB (file delle votazioni federali: {voteFileMB} MB)        |
+| Dimensione del risultato        | {resultChars} caratteri                                                 |
 
 Il tempo massimo vale per ogni richiesta al fornitore, non per l’intera chiamata. In caso di errori temporanei la ricerca di collegamenti può essere ripetuta, ma la richiesta della tariffa non viene mai ripetuta.
 

@@ -1,3 +1,4 @@
+import { alemannicWikipediaUrl, energyChartsSource, openFoodFactsUrl } from '@/constants/providers';
 import { geoSearchDocs } from '@/mcp/geo';
 import { adapters } from '@/mcp/sources';
 
@@ -101,7 +102,7 @@ const groups: Record<string, Row[]> = {
     ['sun', 'Sunrise and sunset', 'https://sunrise-sunset.org/api', '', 'Attribution required.'],
   ],
   energy: [
-    ['energy-charts', 'Electricity mix and spot prices', 'https://api.energy-charts.info/'],
+    ['energy-charts', 'Electricity mix and spot prices', energyChartsSource],
     ['energy-dashboard', 'Federal energy dashboard', 'https://energiedashboard.ch/'],
     ['elcom', 'Electricity tariffs by municipality', 'https://www.strompreis.elcom.admin.ch/'],
     [
@@ -146,7 +147,7 @@ const groups: Record<string, Row[]> = {
     [
       'openfoodfacts',
       'Food product nutrition',
-      'https://world.openfoodfacts.org/',
+      openFoodFactsUrl,
       '',
       'Open Food Facts attribution and downstream licence conditions apply.',
     ],
@@ -208,7 +209,7 @@ const groups: Record<string, Row[]> = {
       '',
       'Public shared endpoint not proxied.',
     ],
-    ['als-wikipedia', 'Alemannic Wikipedia', 'https://als.wikipedia.org/'],
+    ['als-wikipedia', 'Alemannic Wikipedia', alemannicWikipediaUrl],
     ['musicbrainz', 'MusicBrainz music catalogue', 'https://musicbrainz.org/'],
     [
       'commons',

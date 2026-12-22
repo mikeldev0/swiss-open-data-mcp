@@ -1,3 +1,4 @@
+import { swissTimeZone } from '@/constants/swiss';
 import { commute, waste } from '@/lib/demo';
 import type { RequestExample } from '@/lib/mcp-example';
 import { findActionsTool, queryTool } from '@/mcp/names';
@@ -107,7 +108,7 @@ example(
   'federal_results',
 );
 example('swiss_municipality_lookup', { bfs_code: '261' }, 'municipalities', 'search');
-example('swiss_sun_times', { ...bern, timezone: 'Europe/Zurich' }, 'sun', 'times');
+example('swiss_sun_times', { ...bern, timezone: swissTimeZone }, 'sun', 'times');
 example('swiss_place_names', { query: 'Matterhorn', limit: 2 }, 'ortsnamen', 'search');
 example(
   'swiss_weather_stations_nearby',

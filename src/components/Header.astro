@@ -1,4 +1,5 @@
 ---
+import { siteName } from '@root/site.config';
 import BrandIcon from '@/icons/BrandIcon.astro';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import type { Locale } from '@/i18n/locales';
@@ -24,7 +25,7 @@ const home = getRelativeLocaleUrl(locale);
   <div class="wrap">
     <a class="brand" href={home}>
       <BrandIcon />
-      Swiss Open Data MCP
+      {siteName}
     </a>
     <nav aria-label={text.navPrimary}>
       <button
