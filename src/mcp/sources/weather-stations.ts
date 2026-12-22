@@ -41,6 +41,7 @@ export function readStationMeta(csv: string): StationMeta[] {
 export const nearestStations = operation(
   {
     tool: 'swiss_weather_stations_nearby',
+    example: { latitude: 46.94655, longitude: 7.4442, canton: 'BE', limit: 2 },
     description:
       'Find the nearest MeteoSwiss automatic weather stations and codes to use for observations.',
     coverage: 'Switzerland, MeteoSwiss automatic station catalogue',

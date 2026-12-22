@@ -1,7 +1,21 @@
-import { isJsonArray, isJsonObject, type JsonObject, type JsonValue } from '@/lib/json';
-import { exampleById, exampleId } from '@/lib/docs-examples';
-import { DemoRateLimitError, ExampleToolError, invalid, readExample } from '@/lib/mcp-example';
-import { findActionsTool } from '@/mcp/names';
+import { docsExamplesPath } from '@/constants/docs';
+import {
+  isJsonArray,
+  isJsonObject,
+  parseJson,
+  readJsonAttribute,
+  type JsonObject,
+  type JsonValue,
+} from '@/lib/json';
+import {
+  DemoRateLimitError,
+  ExampleToolError,
+  invalid,
+  object,
+  readExample,
+  type RequestExample,
+} from '@/lib/mcp-example';
+import { feedbackTool, findActionsTool, queryTool } from '@/mcp/names';
 
 function empty(data: JsonValue) {
   return isJsonArray(data)
@@ -18,9 +32,12 @@ function statusFor(result: JsonObject, catalogue: boolean) {
   return empty(data) ? 'empty' : freshness;
 }
 
-/** Never parse the rendered snippet, query string or visitor input as a request. */
-export async function runExample(id: string, fetcher: typeof fetch = fetch) {
-  const example = exampleById(id);
+/** Execute only a vetted request from the generated catalogue. */
+export async function executeExample(
+  id: string,
+  example: RequestExample | undefined,
+  fetcher: typeof fetch = fetch,
+) {
   if (!example) throw new Error('Unknown example');
   const result = await readExample(example, fetcher);
   const status = statusFor(result, id === findActionsTool);
@@ -30,6 +47,46 @@ export async function runExample(id: string, fetcher: typeof fetch = fetch) {
     json: JSON.stringify(result, null, 2),
   };
 }
+
+function manifestExample(id: string, value: JsonValue | undefined): RequestExample {
+  const entry = object(value);
+  const wrapped = id.startsWith('lite:');
+  const profile = wrapped || id === findActionsTool ? 'lite' : 'full';
+  const params = object(entry.params);
+  const name = wrapped ? queryTool : id;
+  if (entry.profile !== profile || params.name !== name || name === feedbackTool) invalid();
+  return { profile, params: { name, arguments: object(params.arguments) } };
+}
+
+async function fetchManifest(fetcher: typeof fetch) {
+  const response = await fetcher(docsExamplesPath, {
+    mode: 'same-origin',
+    credentials: 'omit',
+    redirect: 'error',
+    cache: 'no-cache',
+  });
+  if (!response.ok) invalid();
+  return object(parseJson(await response.text()));
+}
+
+/** The fixed, prerendered manifest is fetched once on first use; a failed fetch can be retried. */
+export function createExampleLoader(fetcher: typeof fetch = fetch) {
+  let manifest: Promise<JsonObject> | undefined;
+  return async (id: string, code: string): Promise<RequestExample> => {
+    manifest ??= fetchManifest(fetcher).catch((error: unknown) => {
+      manifest = undefined;
+      throw error;
+    });
+    const approved = await manifest;
+    if (!Object.hasOwn(approved, id)) invalid();
+    const example = manifestExample(id, approved[id]);
+    // Even an old page or modified code block can execute only the identical approved input.
+    if (JSON.stringify(example.params, null, 2) !== code.trim()) invalid();
+    return example;
+  };
+}
+
+const loadExample = createExampleLoader();
 
 function failure(error: unknown) {
   if (error instanceof DemoRateLimitError) return 'limited';
@@ -48,9 +105,11 @@ function checkedAt() {
 }
 
 export function attachExample(block: HTMLElement, code: Element) {
-  const id = exampleId(code.textContent);
   const template = document.querySelector<HTMLTemplateElement>('#code-run');
-  if (!id || !template) return;
+  const hints = readJsonAttribute(template?.dataset['examples']);
+  const snippet = code.textContent.trim();
+  const id = isJsonObject(hints) ? hints[snippet] : undefined;
+  if (!template || typeof id !== 'string') return;
   const view = document.importNode(template.content, true);
   const run = view.querySelector('button');
   const status = view.querySelector<HTMLElement>('[role="status"]');
@@ -61,13 +120,15 @@ export function attachExample(block: HTMLElement, code: Element) {
   run.setAttribute('aria-controls', output.id);
   run.setAttribute('aria-describedby', code.id);
   const execute = async () => {
-    if (run.hasAttribute('aria-disabled') || exampleId(code.textContent) !== id) return;
+    if (run.hasAttribute('aria-disabled') || code.textContent.trim() !== snippet) return;
     run.setAttribute('aria-disabled', 'true');
     output.hidden = true;
     output.textContent = '';
     status.textContent = text['loading'] ?? '';
     try {
-      const result = await runExample(id);
+      const example = await loadExample(id, snippet);
+      if (code.textContent.trim() !== snippet) invalid();
+      const result = await executeExample(id, example);
       status.textContent = [text[result.status], text['checked'] + ' ' + checkedAt()]
         .filter(Boolean)
         .join(' · ');

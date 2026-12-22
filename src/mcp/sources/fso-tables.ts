@@ -293,6 +293,7 @@ export const fsoTables = {
   find_table: operation(
     {
       tool: 'swiss_fso_find_table',
+      example: { query: 'population commune', language: 'en', limit: 3 },
       description:
         'Find FSO STAT-TAB statistics tables by topic words (no places or years), or list one table’s dimensions and value codes for read_table.',
       ...statTab,
@@ -316,6 +317,15 @@ export const fsoTables = {
   read_table: operation(
     {
       tool: 'swiss_fso_read_table',
+      example: {
+        table: 'px-x-0102020000_201',
+        language: 'en',
+        selection: {
+          Jahr: ['2024'],
+          'Kanton (-) / Bezirk (>>) / Gemeinde (......)': ['0'],
+          'Demografische Komponente': ['16'],
+        },
+      },
       description: `Read labelled values from one FSO STAT-TAB table for dimension value codes from find_table, up to ${maxCells} cells.`,
       ...statTab,
       citationFor: ({ table: id, language: lang }) => tablePage(lang, id),

@@ -1,3 +1,4 @@
+import { departuresExample } from '@/constants/examples';
 import { z } from 'zod';
 import { InputError } from '@/mcp/http';
 import { coords, isoDate, resultLimit, term } from '@/mcp/schema';
@@ -93,6 +94,7 @@ export const stopOperations = {
   departures: operation(
     {
       tool: 'swiss_departures',
+      example: departuresExample,
       description: 'Get upcoming public transport departures from a Swiss station.',
       coverage: 'Switzerland',
       freshness: 'live',
@@ -126,6 +128,7 @@ export const stopOperations = {
   station_events: operation(
     {
       tool: 'swiss_station_events',
+      example: { station: 'Bern', type: 'arrival', transportations: ['train'], limit: 2 },
       description: 'Get the arrival or departure board for a Swiss public transport stop.',
       coverage: 'Switzerland',
       freshness: 'live',
@@ -162,6 +165,7 @@ export const stopOperations = {
   locations: operation(
     {
       tool: 'swiss_transport_locations',
+      example: { query: 'Lausanne', type: 'station', limit: 2 },
       description:
         'Find Swiss public transport stops, addresses or points of interest by name or location.',
       coverage: 'Switzerland',

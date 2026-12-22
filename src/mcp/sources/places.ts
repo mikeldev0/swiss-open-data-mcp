@@ -48,141 +48,146 @@ interface GazetteerHit {
   attrs: { label: string; objectclass: string; lat: number; lon: number };
 }
 
-export const places = {
-  openplz: {
-    localities: operation(
-      {
-        tool: 'swiss_postal_codes',
-        description: 'Find Swiss localities by postcode and/or name.',
-        coverage: 'Switzerland',
-        freshness: 'published',
-      },
-      {
-        postcode: z
-          .string()
-          .regex(/^\d{4}$/)
-          .optional(),
-        locality: term.optional(),
-        page: z.number().int().min(1).max(1000).optional(),
-        limit: resultLimit,
-      },
-      async (api, { postcode, locality, page, limit }) => {
-        if (!postcode && !locality) throw new InputError('Enter a postcode or locality.');
-        const localities = await api<Locality[]>('https://openplzapi.org/ch/Localities', {
-          postalCode: postcode,
-          name: locality,
-          pageSize: limit,
-          page,
-        });
-        return localities.slice(0, limit);
-      },
-    ),
-  },
-  'geo-admin': {
-    search: operation(
-      {
-        tool: 'swiss_geo_search',
-        citation: geoSearchDocs,
-        attributionFor: ({ kind }) => searchCredit(kind),
-        description:
-          'Search Swiss municipalities (localities), postal localities (postal_codes) or building addresses, without personal lookups.',
-        coverage: 'Switzerland',
-        freshness: 'published',
-      },
-      {
-        query: term,
-        kind: z
-          .enum(Object.keys(origins) as [keyof typeof origins, ...(keyof typeof origins)[]])
-          .default('localities'),
-        language: z
-          .enum(['de', 'fr', 'it', 'rm', 'en'])
-          .optional()
-          .describe('Language for label descriptors; official place names are not translated.'),
-        bbox_lv95: searchBounds.optional(),
-        limit: resultLimit,
-      },
-      searchLocations,
-    ),
-    elevation: pointElevation,
-    elevation_profile: elevationProfile,
-  },
-  ortsnamen: {
-    search: operation(
-      {
-        tool: 'swiss_place_names',
-        attribution: gazetteerCredit,
-        description:
-          'Find Swiss place names, including hamlets, fields and landmarks (federal gazetteer).',
-        coverage: 'Switzerland',
-        freshness: 'published',
-      },
-      { query: term, limit: resultLimit },
-      async (api, { query, limit }) =>
-        (
-          await api<{ results: GazetteerHit[] }>(`${geoAdmin}/ech/SearchServer`, {
-            type: 'locations',
-            origins: 'gazetteer',
-            searchText: query,
-            limit,
-          })
-        ).results.map(({ attrs: a }) => ({
-          label: stripTags(a.label),
-          kind: a.objectclass,
-          latitude: a.lat,
-          longitude: a.lon,
+export const openPlzOperations = {
+  localities: operation(
+    {
+      tool: 'swiss_postal_codes',
+      example: { postcode: '8001' },
+      description: 'Find Swiss localities by postcode and/or name.',
+      coverage: 'Switzerland',
+      freshness: 'published',
+    },
+    {
+      postcode: z
+        .string()
+        .regex(/^\d{4}$/)
+        .optional(),
+      locality: term.optional(),
+      page: z.number().int().min(1).max(1000).optional(),
+      limit: resultLimit,
+    },
+    async (api, { postcode, locality, page, limit }) => {
+      if (!postcode && !locality) throw new InputError('Enter a postcode or locality.');
+      const localities = await api<Locality[]>('https://openplzapi.org/ch/Localities', {
+        postalCode: postcode,
+        name: locality,
+        pageSize: limit,
+        page,
+      });
+      return localities.slice(0, limit);
+    },
+  ),
+} satisfies SourceOperations;
+
+export const geoAdminOperations = {
+  search: operation(
+    {
+      tool: 'swiss_geo_search',
+      example: { query: 'Bern', kind: 'localities', limit: 2 },
+      citation: geoSearchDocs,
+      attributionFor: ({ kind }) => searchCredit(kind),
+      description:
+        'Search Swiss municipalities (localities), postal localities (postal_codes) or building addresses, without personal lookups.',
+      coverage: 'Switzerland',
+      freshness: 'published',
+    },
+    {
+      query: term,
+      kind: z
+        .enum(Object.keys(origins) as [keyof typeof origins, ...(keyof typeof origins)[]])
+        .default('localities'),
+      language: z
+        .enum(['de', 'fr', 'it', 'rm', 'en'])
+        .optional()
+        .describe('Language for label descriptors; official place names are not translated.'),
+      bbox_lv95: searchBounds.optional(),
+      limit: resultLimit,
+    },
+    searchLocations,
+  ),
+  elevation: pointElevation,
+  elevation_profile: elevationProfile,
+} satisfies SourceOperations;
+
+export const placeNameOperations = {
+  search: operation(
+    {
+      tool: 'swiss_place_names',
+      example: { query: 'Matterhorn', limit: 2 },
+      attribution: gazetteerCredit,
+      description:
+        'Find Swiss place names, including hamlets, fields and landmarks (federal gazetteer).',
+      coverage: 'Switzerland',
+      freshness: 'published',
+    },
+    { query: term, limit: resultLimit },
+    async (api, { query, limit }) =>
+      (
+        await api<{ results: GazetteerHit[] }>(`${geoAdmin}/ech/SearchServer`, {
+          type: 'locations',
+          origins: 'gazetteer',
+          searchText: query,
+          limit,
+        })
+      ).results.map(({ attrs: a }) => ({
+        label: stripTags(a.label),
+        kind: a.objectclass,
+        latitude: a.lat,
+        longitude: a.lon,
+      })),
+  ),
+} satisfies SourceOperations;
+
+export const geoLayerOperations = {
+  trail_closures: operation(
+    {
+      tool: 'swiss_trail_closures',
+      example: { bbox: [7.6, 46.4, 8.05, 46.76], language: 'en', limit: 2 },
+      description:
+        'Find published hiking trail closures and diversions intersecting a Swiss map area.',
+      coverage: 'Switzerland, reported hiking trail notices only',
+      freshness: 'published',
+      citation:
+        'https://opendata.swiss/de/dataset/sperrungen-umleitungen-wanderwege-und-wanderland',
+      attribution:
+        'Federal Roads Office FEDRO and cantons, hiking trail closures and detours. Dataset maintained with swisstopo, the Swiss Hiking Federation and SwitzerlandMobility. Absence of a notice does not show that a trail is safe.',
+    },
+    {
+      bbox: bounds.refine(
+        ([w, s, e, n]) => e - w <= 0.5 && n - s <= 0.5,
+        'Search an area no larger than half a degree per side.',
+      ),
+      language: z.enum(['de', 'fr', 'it', 'en']).default('en'),
+      limit: resultLimit,
+    },
+    async (api, { bbox, language, limit }) => {
+      const { results } = await api<{
+        results: { featureId: string | number; attributes: Record<string, string | null> }[];
+      }>(`${geoAdmin}/ech/MapServer/identify`, {
+        geometry: bbox.join(','),
+        geometryType: 'esriGeometryEnvelope',
+        layers: 'all:ch.astra.wanderland-sperrungen_umleitungen',
+        sr: 4326,
+        tolerance: 0,
+        returnGeometry: false,
+        limit: trailNoticeCap,
+      });
+      const notices = results.slice(0, limit);
+      return {
+        notice:
+          'Coverage is incomplete. Dates in a reported period and its description can disagree; neither confirms reopening. Check the official local notice and signage. An absent notice does not mean a trail is open or safe.',
+        total_matching_records: results.length < trailNoticeCap ? results.length : null,
+        returned: notices.length,
+        notices: notices.map(({ featureId, attributes: a }) => ({
+          id: featureId,
+          type: a.sperrungen_type,
+          title: a[`title_${language}`],
+          reason: a[`reason_${language}`],
+          period: a[`duration_${language}`],
+          details: a[`abstract_${language}`],
         })),
-    ),
-  },
-  'geo-layers': {
-    trail_closures: operation(
-      {
-        tool: 'swiss_trail_closures',
-        description:
-          'Find published hiking trail closures and diversions intersecting a Swiss map area.',
-        coverage: 'Switzerland, reported hiking trail notices only',
-        freshness: 'published',
-        citation:
-          'https://opendata.swiss/de/dataset/sperrungen-umleitungen-wanderwege-und-wanderland',
-        attribution:
-          'Federal Roads Office FEDRO and cantons, hiking trail closures and detours. Dataset maintained with swisstopo, the Swiss Hiking Federation and SwitzerlandMobility. Absence of a notice does not show that a trail is safe.',
-      },
-      {
-        bbox: bounds.refine(
-          ([w, s, e, n]) => e - w <= 0.5 && n - s <= 0.5,
-          'Search an area no larger than half a degree per side.',
-        ),
-        language: z.enum(['de', 'fr', 'it', 'en']).default('en'),
-        limit: resultLimit,
-      },
-      async (api, { bbox, language, limit }) => {
-        const { results } = await api<{
-          results: { featureId: string | number; attributes: Record<string, string | null> }[];
-        }>(`${geoAdmin}/ech/MapServer/identify`, {
-          geometry: bbox.join(','),
-          geometryType: 'esriGeometryEnvelope',
-          layers: 'all:ch.astra.wanderland-sperrungen_umleitungen',
-          sr: 4326,
-          tolerance: 0,
-          returnGeometry: false,
-          limit: trailNoticeCap,
-        });
-        const notices = results.slice(0, limit);
-        return {
-          notice:
-            'Coverage is incomplete. Dates in a reported period and its description can disagree; neither confirms reopening. Check the official local notice and signage. An absent notice does not mean a trail is open or safe.',
-          total_matching_records: results.length < trailNoticeCap ? results.length : null,
-          returned: notices.length,
-          notices: notices.map(({ featureId, attributes: a }) => ({
-            id: featureId,
-            type: a.sperrungen_type,
-            title: a[`title_${language}`],
-            reason: a[`reason_${language}`],
-            period: a[`duration_${language}`],
-            details: a[`abstract_${language}`],
-          })),
-        };
-      },
-    ),
-    at_point: pointLayerOperation,
-  },
-} satisfies Record<string, SourceOperations>;
+      };
+    },
+  ),
+  at_point: pointLayerOperation,
+} satisfies SourceOperations;

@@ -1,5 +1,5 @@
 import type { JsonObject } from '@/lib/json';
-import { company, departures } from '@/lib/docs-examples';
+import { companyExample, departuresExample } from '@/constants/examples';
 import { commute, money, waste } from '@/lib/demo';
 
 /**
@@ -20,7 +20,7 @@ export interface Recording {
 export const recordings: Recording[] = [
   {
     tool: 'swiss_company_lookup',
-    input: company,
+    input: companyExample,
     recordedAt: '2026-12-13',
     source: 'https://register.ld.admin.ch/zefix/company/434694',
     columns: ['Legal name', 'UID', 'Registered seat', 'Canton'],
@@ -29,7 +29,7 @@ export const recordings: Recording[] = [
   {
     // Recorded through the deployed /mcp endpoint.
     tool: 'swiss_departures',
-    input: departures,
+    input: departuresExample,
     recordedAt: '2026-12-13 18:05',
     source: 'https://transport.opendata.ch/',
     columns: ['Departure', 'Train', 'To', 'Platform', 'Delay (min)'],

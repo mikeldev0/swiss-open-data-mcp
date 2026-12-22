@@ -197,6 +197,7 @@ async function readVotingDay(api: Api, date: string) {
 export const federalResults = operation(
   {
     tool: 'swiss_federal_vote_results',
+    example: { date: '2024-06-09', canton: 'BE', language: 'en' },
     description:
       'Federal votes since 1981: national, cantonal and municipal results by proposal; a municipality must match the requested canton.',
     coverage: 'Switzerland, federal popular votes since 1981',

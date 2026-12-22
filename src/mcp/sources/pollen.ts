@@ -159,6 +159,7 @@ async function stationPollen(api: Api, station: StationMeta & { distance_m?: num
 export const pollen = operation(
   {
     tool: 'swiss_pollen',
+    example: { station: 'Zürich' },
     description:
       'Latest hourly pollen counts by species (birch, grasses, ash, …) at a MeteoSwiss pollen station, by station name or nearest to a point.',
     coverage: 'Switzerland, 15 MeteoSwiss automatic pollen stations',

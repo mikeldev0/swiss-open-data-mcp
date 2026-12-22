@@ -1,3 +1,4 @@
+import { commuteInput } from '@/constants/examples';
 import type { JsonValue } from '@/lib/json';
 import { z } from 'zod';
 import {
@@ -212,6 +213,7 @@ export const tripOperations = {
   connections: operation(
     {
       tool: 'swiss_transport_connections',
+      example: commuteInput,
       description: 'Plan Swiss public transport trips by departure or arrival time.',
       coverage: 'Switzerland',
       freshness: 'live',
@@ -223,6 +225,7 @@ export const tripOperations = {
   fare_for_itinerary: operation(
     {
       tool: 'swiss_transport_fare',
+      example: { from: 'Zürich HB', to: 'Winterthur' },
       description:
         'Look up a Swiss adult point-to-point OJP integration test fare, not for budgeting or buying; no saver fares or seat availability.',
       coverage: 'Switzerland',

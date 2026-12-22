@@ -99,6 +99,7 @@ export const coinbase = {
   ticker: operation(
     {
       tool: 'swiss_crypto_quote',
+      example: { coin_id: 'btc-bitcoin' },
       description:
         'Get the latest Coinbase reference price and 24-hour change by Coinbase ticker and quote currency.',
       coverage: 'Global market, Coinbase reference price',
@@ -122,6 +123,7 @@ export const coinbase = {
   bitcoin_chf: operation(
     {
       tool: 'swiss_bitcoin_chf',
+      example: {},
       description: 'Bitcoin price in Swiss francs.',
       coverage: 'Global market, Coinbase reference price in CHF',
       freshness: 'live',

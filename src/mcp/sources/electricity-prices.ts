@@ -84,6 +84,7 @@ async function readPrices(api: Api, start?: string, end?: string) {
 export const spotPrice = operation(
   {
     tool: 'swiss_electricity_spot_price',
+    example: {},
     description:
       'Swiss day-ahead spot prices: latest elapsed delivery interval and statistics across the published period.',
     coverage: 'Switzerland bidding zone',

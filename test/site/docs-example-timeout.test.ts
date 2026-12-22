@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { runExample } from '@/lib/docs-run';
+import { runExample } from '@/lib/docs-examples';
 import { handleMcp } from '@/mcp/handler';
 
 const axes = [

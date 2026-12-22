@@ -18,6 +18,7 @@ const nearbyEndpoint = 'https://api.sharedmobility.ch/v1/sharedmobility/identify
 export const sharedMobilityNearby = operation(
   {
     tool: 'swiss_shared_mobility_nearby',
+    example: { latitude: 47.378177, longitude: 8.540192, radius_m: 550, limit: 2 },
     description:
       'Find available shared vehicles or stations near a point, optionally filtered by provider ID and vehicle type.',
     coverage:

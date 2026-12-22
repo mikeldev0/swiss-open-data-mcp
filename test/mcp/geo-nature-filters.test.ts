@@ -1,9 +1,9 @@
 import type { JsonObject, JsonValue } from '@/lib/json';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { createApi } from '@/mcp/http';
-import { local } from '@/mcp/sources/local';
-import { meteoRow, nature } from '@/mcp/sources/nature';
-import { places } from '@/mcp/sources/places';
+import { baselOperations } from '@/mcp/sources/local';
+import { meteoRow, gbifOperations, meteoSwissOperations } from '@/mcp/sources/nature';
+import { geoAdminOperations, geoLayerOperations, openPlzOperations } from '@/mcp/sources/places';
 import type { ResultData } from '@/mcp/result';
 import type { Operation } from '@/mcp/sources/operation';
 import { call, connectHttp } from '@test/helpers';
@@ -20,7 +20,7 @@ async function run<Data extends ResultData>(
 
 describe('optional filters keep upstream requests narrow', () => {
   it('passes LV95 bounds, origin and language to the federal geoportal; rejects reversed bounds', async () => {
-    const geo = places['geo-admin'].search;
+    const geo = geoAdminOperations.search;
     const { query } = await run(
       geo,
       {
@@ -43,7 +43,7 @@ describe('optional filters keep upstream requests narrow', () => {
     ).toBe(false);
   });
   it('preserves the postal query while requesting another page', async () => {
-    const { query } = await run(places.openplz.localities, { postcode: '3000', page: 2 }, []);
+    const { query } = await run(openPlzOperations.localities, { postcode: '3000', page: 2 }, []);
     expect(Object.fromEntries(query)).toMatchObject({
       postalCode: '3000',
       page: '2',
@@ -60,7 +60,7 @@ describe('optional filters keep upstream requests narrow', () => {
       distance_m: 123.4,
     };
     const { query, data } = await run(
-      local.basel.toilets_nearby,
+      baselOperations.toilets_nearby,
       { latitude: 47.55, longitude: 7.59, eurokey_only: true, limit: 1 },
       {
         total_count: 9,
@@ -83,7 +83,7 @@ describe('optional filters keep upstream requests narrow', () => {
     ).toEqual({ station: 'BER', time_utc: '202612102310', temperature_c: 0 });
   });
   it('counts Swiss records within dates without retrieving records or coordinates', async () => {
-    const op = nature.gbif.species_count;
+    const op = gbifOperations.species_count;
     const { query, data } = await run(
       op,
       { taxon_key: 212, from: '2025-01-01', to: '2025-01-31' },
@@ -289,7 +289,7 @@ describe('hydrological observation freshness on Full and the Lite gateway', () =
 });
 
 it('intersects only the federal hiking notices layer and never equates no report with a safe trail', async () => {
-  const op = places['geo-layers'].trail_closures;
+  const op = geoLayerOperations.trail_closures;
   const input = { bbox: [8.1, 46, 8.3, 46.2], language: 'fr' };
   const { query, data } = await run(op, input, {
     results: [
@@ -340,7 +340,7 @@ it.each([
 ])('never presents 5 of $found trail notices as the whole list', async ({ found, total }) => {
   const results = Array.from({ length: found }, (_, id) => ({ featureId: id, attributes: {} }));
   const { data } = await run(
-    places['geo-layers'].trail_closures,
+    geoLayerOperations.trail_closures,
     { bbox: [8.1, 46, 8.3, 46.2] },
     { results },
   );
@@ -402,7 +402,7 @@ it('credits the official hiking-notice source and selects Claude’s language lo
 });
 
 it('ranks stations by distance after canton filtering, excluding missing positions', async () => {
-  const op = nature.meteoswiss.nearest_stations;
+  const op = meteoSwissOperations.nearest_stations;
   const data = [
     'station_abbr;station_name;station_canton;station_coordinates_wgs84_lat;station_coordinates_wgs84_lon',
     'BAS;Basel;BS;47.55;7.60',

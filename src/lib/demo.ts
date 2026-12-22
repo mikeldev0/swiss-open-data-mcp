@@ -1,3 +1,4 @@
+import { commuteInput, wasteInput } from '@/constants/examples';
 import { isJsonObject, type JsonValue } from '@/lib/json';
 import type { Messages } from '@/i18n/messages';
 
@@ -12,7 +13,7 @@ import type { Messages } from '@/i18n/messages';
 export const commute = {
   question: 'How do I get from Zürich HB to Winterthur?',
   tool: 'swiss_transport_connections',
-  input: { from: 'Zürich HB', to: 'Winterthur', limit: 3 },
+  input: commuteInput,
   source: 'https://transport.opendata.ch/',
   coverage: 'Switzerland',
   freshness: 'live',
@@ -27,7 +28,7 @@ export const commute = {
 export const waste = {
   question: 'When is rubbish collected in Zürich 8004?',
   tool: 'swiss_zurich_waste_calendar',
-  input: { zip: '8004', limit: 10 },
+  input: wasteInput,
   source: 'https://openerz.metaodi.ch/',
   coverage: 'City of Zürich',
   freshness: 'published',

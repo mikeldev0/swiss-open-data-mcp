@@ -83,6 +83,7 @@ export const zurichLakeWeather = {
   latest: operation(
     {
       tool: 'swiss_zurich_lake_weather',
+      example: {},
       description:
         'Latest Lake Zürich water and air temperature, wind and pressure at Mythenquai and Tiefenbrunnen, published one to two hours late.',
       coverage: 'Lake Zürich, City of Zürich shore stations',

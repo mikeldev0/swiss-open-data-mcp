@@ -12,6 +12,7 @@ import {
   referenceLabel,
 } from '@/i18n/reference';
 import { paired } from '@/lib/docs';
+import { exampleHints } from '@/lib/docs-examples';
 import {
   actionDocFor,
   indexDescription,
@@ -52,6 +53,7 @@ const fallback = action && actionFallback(action, locale);
   description={indexDescription(entry)}
   path={path}
   headings={headings}
+  examples={exampleHints(entry.body)}
 >
   <article class="doc" data-page={slug}>
     <div class="doc-head">

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { JsonValue } from '@/lib/json';
+import type { JsonObject, JsonValue } from '@/lib/json';
 import type { Api } from '@/mcp/http';
 import type { ResultData } from '@/mcp/result';
 
@@ -15,6 +15,8 @@ export interface ActionInfo<Shape extends InputShape = InputShape> {
   tool: string;
   /** One sentence: what the action answers. */
   description: string;
+  /** Optional, verified public input for the docs runner; never generated from an arbitrary schema. */
+  example?: z.input<z.ZodObject<Shape>> & JsonObject;
   /** Where the data applies, e.g. "Switzerland" or "Basel-Stadt". */
   coverage: string;
   freshness: Freshness;

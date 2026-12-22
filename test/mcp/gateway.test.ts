@@ -2,6 +2,7 @@ import type { JsonObject } from '@/lib/json';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { sources } from '@/mcp/catalog';
 import { adapters } from '@/mcp/sources';
+import { descriptors } from '@/mcp/sources/descriptors';
 import { directoryTools } from '@/mcp/directory';
 import { call, connect, connectHttp, noUpstream } from '@test/helpers';
 import recorded from '@test/fixtures/providers.json';
@@ -10,6 +11,12 @@ describe('catalogue', () => {
   it('has unique ids and HTTPS citation links', () => {
     expect(new Set(sources.map((s) => s.id)).size).toBe(sources.length);
     expect(sources.every((s) => s.url.startsWith('https://'))).toBe(true);
+  });
+
+  it('routes every curated operation search hint to an available operation', () => {
+    for (const { id, operations, search } of descriptors)
+      for (const name of Object.keys(search?.operations ?? {}))
+        expect(operations?.[name], id + '/' + name).toBeDefined();
   });
 
   it('marks every adapter source as live', () => {

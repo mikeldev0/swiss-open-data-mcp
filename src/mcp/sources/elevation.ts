@@ -65,6 +65,7 @@ function readHeight(api: Api, { easting, northing }: Lv95) {
 
 const pointInfo = {
   tool: 'swiss_elevation',
+  example: { easting: 2600000, northing: 1200000 },
   attribution,
   coverage: 'Switzerland',
   freshness: 'published',
@@ -176,6 +177,13 @@ function summarize(samples: ProfileSample[], points: number) {
 export const elevationProfile = operation(
   {
     tool: 'swiss_elevation_profile',
+    example: {
+      points: [
+        { latitude: 46.62476, longitude: 8.02884 },
+        { latitude: 46.58469, longitude: 7.96068 },
+      ],
+      samples: 5,
+    },
     attribution,
     description:
       'Get distance, ascent, descent and min/max elevation along a Swiss line of WGS84 or LV95 points, such as a hike or route.',

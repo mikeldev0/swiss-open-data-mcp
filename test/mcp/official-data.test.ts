@@ -2,7 +2,7 @@ import type { JsonValue } from '@/lib/json';
 import { describe, expect, it, vi } from 'vitest';
 import { createApi } from '@/mcp/http';
 import { call, connect } from '@test/helpers';
-import { officialData } from '@/mcp/sources/official-data';
+import { fedlexOperations, elcomOperations, fsoOperations } from '@/mcp/sources/official-data';
 
 function provider(data: JsonValue) {
   const calls = vi.fn(
@@ -14,7 +14,7 @@ function provider(data: JsonValue) {
 const value = (raw: string) => ({ value: raw });
 describe('bounded official data queries', () => {
   it('resolves exact SR in the requested language without interpreting repeated numbers as a single current law', async () => {
-    const op = officialData.fedlex.act;
+    const op = fedlexOperations.act;
     expect(op.input.safeParse({ identifier: 'foo) UNION {' }).success).toBe(false);
     const rows = ['1999', '1874'].map((year) => ({
       act: value(`https://fedlex.data.admin.ch/eli/cc/${year}/404`),
@@ -37,12 +37,12 @@ describe('bounded official data queries', () => {
     'https://fedlex.data.admin.ch/eli/cc/1999/404?x=1',
     'https://fedlex.data.admin.ch/eli/cc/1999/404> UNION {',
   ])('rejects non-canonical ELI %s', (eli) => {
-    expect(officialData.fedlex.act.input.safeParse({ identifier: eli }).success).toBe(false);
-    expect(officialData.fedlex.versions.input.safeParse({ eli }).success).toBe(false);
+    expect(fedlexOperations.act.input.safeParse({ identifier: eli }).success).toBe(false);
+    expect(fedlexOperations.versions.input.safeParse({ eli }).success).toBe(false);
   });
 
   it('restricts versions to exact ELI, requested inclusive date and capped page size', async () => {
-    const op = officialData.fedlex.versions;
+    const op = fedlexOperations.versions;
     expect(op.input.safeParse({ eli: 'https://example.test/' }).success).toBe(false);
     const { api, calls } = provider({ results: { bindings: [] } });
     expect(
@@ -56,7 +56,7 @@ describe('bounded official data queries', () => {
     expect(query).toContain('LIMIT 2');
   });
   it('quotes only the requested standard household category by BFS ID and tariff year, keeping the operator and unit', async () => {
-    const op = officialData.elcom.household;
+    const op = elcomOperations.household;
     expect(
       op.input.safeParse({ year: 2025, municipality_id: 261, category: 'business' }).success,
     ).toBe(false);
@@ -76,7 +76,7 @@ describe('bounded official data queries', () => {
       expect(query).toContain(text);
   });
   it('shows supported table dimensions first, then preserves the units and missing values of the requested FSO observations', async () => {
-    const op = officialData.bfs.health_financing;
+    const op = fsoOperations.health_financing;
     const fetcher = vi.fn<typeof fetch>(
       async () =>
         new Response(

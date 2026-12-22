@@ -6,14 +6,15 @@ import LucideIcon from '@/icons/LucideIcon.astro';
 
 interface Props {
   locale: Locale;
+  examples: string;
 }
 
-const { locale } = Astro.props;
+const { locale, examples } = Astro.props;
 const docs = docsText[locale];
 const text = messages[locale];
 ---
 
-<template id="code-run">
+<template id="code-run" data-examples={examples}>
   <button class="example-run" type="button">
     <LucideIcon name="play" />
     <span class="tip">{docs.runExample}</span>
