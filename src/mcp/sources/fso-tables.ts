@@ -262,7 +262,7 @@ async function readTable(api: Api, id: string, lang: string, selection: Selectio
       response: { format: 'json-stat2' },
     });
   } catch (error) {
-    if (error instanceof Error && isProviderTimeout(error))
+    if (isProviderTimeout(error))
       throw unavailable(
         'STAT-TAB is still computing this uncached query. Repeat the same call in about 30 seconds; finished queries are cached.',
       );

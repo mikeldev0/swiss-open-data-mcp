@@ -106,12 +106,6 @@ async function summarize({ from, to, duration, transfers, products, sections }: 
 
 const retryDelaysMs = [200, 400] as const;
 
-function transientFailure(error: Error) {
-  if (error instanceof ProviderHttpError)
-    return !error.hasRetryAfter && [502, 503, 504].includes(error.status);
-  return error instanceof TypeError || isProviderTimeout(error);
-}
-
 // Retry only the fixed GET. Inspect the returned data and request any fare outside this loop.
 async function requestConnections(api: Api, query: Params) {
   for (let attempt = 0; ; attempt++) {
@@ -119,7 +113,12 @@ async function requestConnections(api: Api, query: Params) {
       return await api<{ connections: Connection[] }>(`${transportBase}/connections`, query);
     } catch (error) {
       const delay = retryDelaysMs[attempt];
-      if (delay === undefined || !(error instanceof Error) || !transientFailure(error)) throw error;
+      if (delay === undefined) throw error;
+      const retryable =
+        error instanceof ProviderHttpError
+          ? !error.hasRetryAfter && [502, 503, 504].includes(error.status)
+          : error instanceof TypeError || isProviderTimeout(error);
+      if (!retryable) throw error;
       await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }

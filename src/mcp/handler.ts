@@ -1,5 +1,5 @@
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
-import { parseJson, type JsonValue } from '@/lib/json';
+import { parseJson } from '@/lib/json';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { readBoundedBody, type Api, type Fetcher } from '@/mcp/http';
 import type { Tracer } from '@/mcp/telemetry';
@@ -55,7 +55,8 @@ function protocolError(code: number, message: string): Response {
 
 /** Negotiate only revisions this stateless, unbatched endpoint implements. */
 function transportMessage(request: Request, body: string) {
-  let message: JsonValue;
+  // oxlint-disable-next-line swiss-mcp/no-explicit-unknown -- The SDK guard validates the raw JSON-RPC object, including its open extension fields.
+  let message: unknown;
   try {
     message = parseJson(body);
   } catch {

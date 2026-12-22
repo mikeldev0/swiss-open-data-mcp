@@ -108,7 +108,7 @@ async function readZurichFeed(api: Api, accessibleOnly: boolean) {
     )
       throw zurichUnavailable('invalid_data');
     // An untyped workerd fetch or stream failure is not proof of a deadline.
-    if (error instanceof Error && isProviderTimeout(error)) throw zurichUnavailable('timeout');
+    if (isProviderTimeout(error)) throw zurichUnavailable('timeout');
     throw zurichUnavailable('network');
   }
 }
