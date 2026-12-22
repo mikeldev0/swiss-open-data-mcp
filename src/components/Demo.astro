@@ -139,13 +139,4 @@ const say = {
       </table>
     </DemoItem>
   </div>
-  <script is:inline>
-    // Before first paint: one example and its controls, so a reload never flashes them all.
-    // The module script wires the controls; without JavaScript every example stays visible.
-    {
-      const chat = document.currentScript.previousElementSibling;
-      chat.querySelectorAll('.turn').forEach((turn, i) => (turn.hidden = i > 0));
-      chat.querySelector('.prompts').hidden = false;
-    }
-  </script>
 </SectionContainer>
