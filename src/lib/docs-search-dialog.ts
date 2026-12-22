@@ -113,11 +113,9 @@ function open(parts: Parts): void {
   void render(parts);
 }
 
-/** ⌘K or Ctrl K anywhere, or / outside a text field, opens the search. */
+/** ⌘K or Ctrl K opens the search without taking over character keys. */
 function isShortcut(event: KeyboardEvent): boolean {
-  if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) return true;
-  const typing = event.target instanceof HTMLElement && event.target.closest('input, textarea');
-  return event.key === '/' && !typing;
+  return event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey);
 }
 
 function dialogParts(): Parts | undefined {
