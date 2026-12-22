@@ -32,13 +32,15 @@ Sche tes spazi da lavur [permetta servers MCP persunalisads]({chatgptSetup}), av
 {chatgptUrl}
 ```
 
-Legia l’avertiment. Sche ti es d’accord, tscherna **Create as a plugin** e controllescha ils utensils. Il server annunzia {chatgptTools} utensils da lectura. Quai na publitgescha betg il plugin en il register public.
+1. Legia l’avertiment. Sche ti es d’accord, tscherna **Create as a plugin** e controllescha ils utensils chattads. Quest punct d’access annunzia {chatgptTools} utensils da lectura.
+2. Tscherna **Install**. L’installaziun da tes plugin persunalisà na publitgescha betg quel en il register public.
+3. Avra in nov chat, scriva `@`, tscherna **Swiss Open Data MCP** e [controllescha la connexiun cun tschertgar Berna](#controllar-la-connexiun).
 
 {chatApps}
 
 ## Agents da programmar
 
-Dovra `{liteUrl}` via Streamable HTTP senza champs supplementars en il chau da la dumonda e senza datas d’access. Tscherna enstagl [Full]({docs}/endpoints/) (`{fullUrl}`) mo sch’il client chargia ils utensils sin dumonda.
+Dovra `{liteUrl}` via Streamable HTTP senza clav API e senza champs HTTP supplementars en il chau da la dumonda. Tscherna enstagl [Full]({docs}/endpoints/) (`{fullUrl}`) mo sch’il client chargia ils utensils sin dumonda.
 
 Sche ti has gia ina datoteca JSON u YAML, agiunta mo l’endata `swiss-open-data`.
 

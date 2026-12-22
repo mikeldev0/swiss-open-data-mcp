@@ -32,13 +32,15 @@ If your workspace [allows custom MCP servers]({chatgptSetup}), open **Plugins â†
 {chatgptUrl}
 ```
 
-Read the warning. If you agree, choose **Create as a plugin** and review the tools. The server advertises {chatgptTools} read-only tools. This does not publish a plugin in the public directory.
+1. Read the warning. If you agree, choose **Create as a plugin** and review the discovered tools. This endpoint advertises {chatgptTools} read-only tools.
+2. Select **Install**. Installing this custom plugin does not publish it in the public directory.
+3. Start a new chat, type `@`, select **Swiss Open Data MCP** and run the [Bern connection check](#check-it-works).
 
 {chatApps}
 
 ## Coding agents
 
-Use `{liteUrl}` over Streamable HTTP without custom headers or credentials. Choose [Full](/docs/endpoints/) (`{fullUrl}`) instead only if your client loads tools on demand.
+Use `{liteUrl}` over Streamable HTTP without an API key or custom HTTP headers. Choose [Full](/docs/endpoints/) (`{fullUrl}`) instead only if your client loads tools on demand.
 
 If you already have a JSON or YAML file, merge only the `swiss-open-data` entry.
 
