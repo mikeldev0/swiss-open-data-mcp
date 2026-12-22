@@ -9,6 +9,7 @@ import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 import { isJsonObject, parseJson, type JsonValue } from '@/lib/json';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { readBoundedBody, type Api, type Fetcher } from '@/mcp/http';
+import { OperationMetrics, type MetricsBinding } from '@/mcp/metrics';
 import type { Tracer } from '@/mcp/telemetry';
 import { makeServer, type ServerProfile } from '@/mcp/server';
 
@@ -18,6 +19,7 @@ export interface McpContext {
   forecast?: Api['forecast'];
   profile?: ServerProfile;
   tracer?: Tracer | undefined;
+  metrics?: MetricsBinding | undefined;
 }
 
 const securityHeaders = {
@@ -98,13 +100,25 @@ export async function handlePublicMcp(
   request: Request,
   context: McpContext & { rateLimiter: RateLimit | undefined },
 ): Promise<Response> {
-  return context.rateLimiter
-    ? handleMcp(request, context)
-    : (guardResponse(request) ?? rateLimiterUnavailable());
+  if (context.rateLimiter) return handleMcp(request, context);
+  const response = guardResponse(request) ?? rateLimiterUnavailable();
+  OperationMetrics.forRequest(context.metrics, context.profile ?? 'lite')?.finish(response.status);
+  return response;
 }
 
 /** Stateless Streamable HTTP endpoint: one server per request, JSON responses, bounded body. */
 export async function handleMcp(request: Request, context: McpContext = {}): Promise<Response> {
+  const metrics = OperationMetrics.forRequest(context.metrics, context.profile ?? 'lite');
+  const response = await respond(request, context, metrics);
+  metrics?.finish(response.status);
+  return response;
+}
+
+async function respond(
+  request: Request,
+  context: McpContext,
+  metrics: OperationMetrics | undefined,
+): Promise<Response> {
   const guard = guardResponse(request);
   if (guard) return guard;
   const limited = await rateLimitResponse(request, context.rateLimiter);
@@ -121,6 +135,7 @@ export async function handleMcp(request: Request, context: McpContext = {}): Pro
 
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
   const server = makeServer(context.fetcher, context.profile, context.tracer, {
+    metrics,
     toolCall: message.toolCall === true,
     forecast: context.forecast,
     signal: request.signal,

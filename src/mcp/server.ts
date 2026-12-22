@@ -8,6 +8,7 @@ import {
 import { z } from 'zod';
 import { version } from '@root/package.json';
 import { directoryTools, isDirectoryProfile, type DirectoryProfile } from '@/mcp/directory';
+import type { OperationMetrics } from '@/mcp/metrics';
 import { createApi, type Api, type Fetcher } from '@/mcp/http';
 import {
   closedWorldTools,
@@ -31,6 +32,7 @@ export interface Registry {
     input: Shape,
     handler: (args: z.output<z.ZodObject<Shape>>) => Promise<CallToolResult>,
   ) => void;
+  metrics?: OperationMetrics | undefined;
   api: Api;
   server: McpServer;
 }
@@ -119,6 +121,7 @@ export function makeServer(
     forecast?: Api['forecast'] | undefined;
     signal?: AbortSignal;
     toolCall?: boolean;
+    metrics?: OperationMetrics | undefined;
   } = {},
 ): McpServer {
   const directory = isDirectoryProfile(profile);
@@ -171,14 +174,17 @@ export function makeServer(
       name,
       { description, inputSchema: schema, annotations },
       async ({ telemetry, ...args }) => {
+        runtime.metrics?.startedTool(name);
         const start = Date.now();
         let result: CallToolResult;
         try {
           // The SDK validated both fields; only provider arguments reach the handler.
           result = await handler(args as Parameters<typeof handler>[0]);
         } catch (error) {
+          runtime.metrics?.failed(error);
           result = failure(error);
         }
+        if (result.isError) runtime.metrics?.toolError();
         if (!directory)
           tracer?.observe?.({
             tool: name,
@@ -194,6 +200,7 @@ export function makeServer(
   };
   const registry: Registry = {
     tool,
+    metrics: runtime.metrics,
     api: createApi(fetcher, runtime.forecast, runtime.signal),
     server,
   };
