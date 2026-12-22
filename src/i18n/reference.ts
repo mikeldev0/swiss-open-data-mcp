@@ -1091,14 +1091,14 @@ const terms: Translations = {
     de: 'Weltmarkt, Coinbase-Referenzkurs',
     fr: 'Marché mondial, cours de référence Coinbase',
     it: 'Mercato globale, quotazione di riferimento Coinbase',
-    rm: 'Martgà mundial, quotaziun da referenza da Coinbase',
+    rm: 'Martgà mundial, pretsch da referenza da Coinbase',
     es: 'Mercado mundial, cotización de referencia de Coinbase',
   },
   'Global market, Coinbase reference price in CHF': {
     de: 'Weltmarkt, Coinbase-Referenzkurs in CHF',
     fr: 'Marché mondial, cours de référence Coinbase en CHF',
     it: 'Mercato globale, quotazione di riferimento Coinbase in CHF',
-    rm: 'Martgà mundial, quotaziun da referenza da Coinbase en CHF',
+    rm: 'Martgà mundial, pretsch da referenza da Coinbase en CHF',
     es: 'Mercado mundial, cotización de referencia de Coinbase en CHF',
   },
   'Coinbase ticker, e.g. BTC or BCH. The legacy IDs btc-bitcoin and eth-ethereum also work.': {
@@ -1134,7 +1134,7 @@ const terms: Translations = {
       de: 'Punkte entlang der Route in ihrer Reihenfolge, je {latitude, longitude} oder {easting, northing}. Sie werden geradlinig verbunden; für Werte zu einem Weg müssen sie dem Weg folgen.',
       fr: 'Points ordonnés le long de l’itinéraire, chacun {latitude, longitude} ou {easting, northing}. Des segments droits les relient : suivez le sentier pour obtenir ses valeurs.',
       it: 'Punti ordinati lungo il percorso, ciascuno {latitude, longitude} o {easting, northing}. Sono uniti da segmenti rettilinei: per i dati di un sentiero, devono seguirne il tracciato.',
-      rm: 'Puncts en successiun per lung da la ruta, mintgin {latitude, longitude} u {easting, northing}. Els vegnan colliads cun lingias directas; per valurs d’ina senda ston els suandar la senda.',
+      rm: 'Puncts en successiun per lung da la ruta, mintgin {latitude, longitude} u {easting, northing}. Els vegnan colliads cun lingias gulivas; per valurs d’ina senda ston els suandar la senda.',
       es: 'Puntos ordenados a lo largo de la ruta, cada uno {latitude, longitude} o {easting, northing}. Se unen con tramos rectos, así que sigue el sendero para obtener sus cifras.',
     },
   'How many evenly spaced profile points to return': {
