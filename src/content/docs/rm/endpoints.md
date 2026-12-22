@@ -49,3 +49,15 @@ Mintga acziun ha in agen utensil ed in agen schema. Sch’il client na chargia b
 Omadus profils excludan la porta d’access, `swiss_find_actions` e la tramessa da feedback. Per las partenzas dovra l’ID publitgada da la fermada (`station_id`: `8503000` per Zürich HB), betg il num. Ils utensils en prova èn exclus.
 
 **Meta Muse**: il [connector persunalisà]({docs}/install/#meta-muse) testà dovra Lite mo per leger. Lascha deactivada la tramessa da feedback.
+
+## Per clients HTTP
+
+Sch’ins avra in punct d’access en il navigatur, trametta quel ina dumonda `GET`. La resposta **405** è normala e na signifitga betg ch’il servetsch na funcziunia betg: quests quatter puncts d’access acceptan messadis MCP via `POST`, respundan a dumondas cun JSON e n’utiliseschan ni ina sessiun persistenta ni in fluss d’eveniments via `GET`. Las apps da chat ed ils SDK da MCP s’occupan da l’inizialisaziun.
+
+Per ina prova da lectura, trametta mintga lingia sutvart sco **POST separà** a `{liteUrl}`, cun `Content-Type: application/json` ed `Accept: {acceptedMcpMedia}`:
+
+{handshakeMessages}
+
+1. `initialize` returna `result.protocolVersion`. Versiuns sustegnidas: {supportedProtocols}. Sche la versiun dumandada n’è betg sustegnida, propona il server `{preferredProtocol}`. Cuntinuescha mo sche tes client sustegna la versiun returnada.
+2. A partir dal segund POST, metta la versiun returnada en `MCP-Protocol-Version`. `notifications/initialized` n’ha nagina `id`; la resposta è HTTP 202 senza cuntegn.
+3. `tools/list` returna en `result.tools` ils utensils dal punct d’access tschernì senza exequir in da quels.

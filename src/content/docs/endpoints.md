@@ -53,3 +53,15 @@ The install prompt checks this for your client and chooses for you.
 Neither profile includes the gateway, `swiss_find_actions` or feedback. For departures, use a published stop ID (`station_id`: `8503000` for Zürich HB), not a name. Test-only tools are excluded.
 
 **Meta Muse**: the tested [Custom Connector]({docs}/install/#meta-muse) uses Lite in read-only mode. Leave feedback disabled.
+
+## For HTTP clients
+
+Opening an endpoint in your browser sends `GET`. A **405** is expected, not an outage: these four endpoints accept MCP messages over `POST`, return JSON for requests, and keep no persistent session or `GET` event stream. Chat apps and MCP SDKs handle the handshake for you.
+
+For a read-only check, send each line below as a **separate POST** to `{liteUrl}` with `Content-Type: application/json` and `Accept: {acceptedMcpMedia}`:
+
+{handshakeMessages}
+
+1. `initialize` returns `result.protocolVersion`. Supported revisions: {supportedProtocols}. If the revision you requested is not supported, the server proposes `{preferredProtocol}`. Continue only if your client supports the reply.
+2. From the second POST on, set `MCP-Protocol-Version` to that returned revision. `notifications/initialized` has no `id`; expect HTTP 202 and an empty body.
+3. `tools/list` returns the tools for the endpoint you chose in `result.tools`; it does not call any of them.

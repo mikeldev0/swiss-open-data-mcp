@@ -49,3 +49,15 @@ Cada acción tiene su propia herramienta y esquema. Si el cliente no aplaza la c
 Ninguno de los dos incluye la pasarela, `swiss_find_actions` ni el envío de comentarios. Para las salidas usa el ID publicado de la parada (`station_id`: `8503000` para Zürich HB), no el nombre. Las herramientas en pruebas quedan fuera.
 
 **Meta Muse**: el [conector personalizado]({docs}/install/#meta-muse) que se probó usa Lite en modo de solo lectura. Mantén desactivado el envío de comentarios.
+
+## Para clientes HTTP
+
+Al abrir un punto de acceso en el navegador se envía un `GET`. El **405** es normal, no indica una caída: estos cuatro puntos de acceso aceptan mensajes MCP por `POST`, responden a las peticiones con JSON y no mantienen sesiones persistentes ni un flujo de eventos por `GET`. Las aplicaciones de chat y los SDK de MCP se encargan de la conexión.
+
+Para una prueba de solo lectura, envía cada línea como un **POST independiente** a `{liteUrl}`, con las cabeceras `Content-Type: application/json` y `Accept: {acceptedMcpMedia}`:
+
+{handshakeMessages}
+
+1. `initialize` devuelve `result.protocolVersion`. Versiones compatibles: {supportedProtocols}. Si el servidor no admite la versión solicitada, propone `{preferredProtocol}`. Continúa solo si tu cliente admite la versión que has recibido.
+2. A partir del segundo POST, usa esa versión en `MCP-Protocol-Version`. `notifications/initialized` no lleva `id`; la respuesta esperada es HTTP 202 sin cuerpo.
+3. `tools/list` devuelve en `result.tools` las herramientas del punto de acceso elegido sin ejecutar ninguna.

@@ -49,3 +49,15 @@ Jede Aktion hat ihr eigenes Tool mit eigenem Schema. Lädt der Client die Tools 
 Beide Profile verzichten auf das Gateway, `swiss_find_actions` und Feedback. Für Abfahrten brauchst du die veröffentlichte Haltestellen-ID (`station_id`: `8503000` für Zürich HB), nicht den Namen. Tools im Testbetrieb sind ausgeschlossen.
 
 **Meta Muse**: Der getestete [eigene Connector]({docs}/install/#meta-muse) verwendet Lite nur zum Lesen. Lass das Senden von Feedback deaktiviert.
+
+## Für HTTP-Clients
+
+Beim Öffnen eines Endpunkts im Browser wird `GET` gesendet. **405** ist hier normal und kein Ausfall: Die vier Endpunkte akzeptieren MCP-Nachrichten über `POST`, beantworten Anfragen mit JSON und verwenden weder dauerhafte Sitzungen noch einen `GET`-Ereignisstrom. Chat-Apps und MCP-SDKs übernehmen den Verbindungsaufbau.
+
+Für einen reinen Lesetest sende jede der folgenden Zeilen als **separaten POST** an `{liteUrl}`, mit `Content-Type: application/json` und `Accept: {acceptedMcpMedia}`:
+
+{handshakeMessages}
+
+1. `initialize` liefert `result.protocolVersion`. Unterstützte Versionen: {supportedProtocols}. Wird die angefragte Version nicht unterstützt, schlägt der Server `{preferredProtocol}` vor. Fahre nur fort, wenn dein Client die zurückgegebene Version unterstützt.
+2. Setze ab dem zweiten POST `MCP-Protocol-Version` auf die zurückgegebene Version. `notifications/initialized` hat keine `id`; die Antwort ist HTTP 202 ohne Inhalt.
+3. `tools/list` liefert in `result.tools` die Tools des gewählten Endpunkts, ohne eines davon aufzurufen.

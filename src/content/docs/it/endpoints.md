@@ -49,3 +49,15 @@ Ogni azione ha uno strumento e uno schema propri. Se il client non li carica su 
 Nessuno dei due profili include il gateway, `swiss_find_actions` o l’invio di feedback. Per le partenze usa l’ID pubblicato della fermata (`station_id`: `8503000` per Zürich HB), non il nome. Gli strumenti in prova sono esclusi.
 
 **Meta Muse**: il [connettore personalizzato]({docs}/install/#meta-muse) testato usa Lite in sola lettura. Lascia disattivato l’invio di feedback.
+
+## Per i client HTTP
+
+Aprendo un endpoint nel browser si invia una richiesta `GET`. La risposta **405** è prevista, non indica un guasto: questi quattro endpoint accettano i messaggi MCP tramite `POST`, rispondono alle richieste in JSON e non mantengono sessioni persistenti né flussi di eventi `GET`. Le app di chat e gli SDK MCP gestiscono autonomamente l’inizializzazione.
+
+Per una prova in sola lettura, invia ciascuna riga qui sotto con una **POST separata** a `{liteUrl}`, con `Content-Type: application/json` e `Accept: {acceptedMcpMedia}`:
+
+{handshakeMessages}
+
+1. `initialize` restituisce `result.protocolVersion`. Versioni supportate: {supportedProtocols}. Se la versione richiesta non è supportata, il server propone `{preferredProtocol}`. Prosegui solo se il tuo client supporta la versione restituita.
+2. Dalla seconda POST in poi, imposta `MCP-Protocol-Version` sulla versione restituita. `notifications/initialized` non ha un `id`; la risposta prevista è HTTP 202 senza corpo.
+3. `tools/list` restituisce in `result.tools` gli strumenti dell’endpoint scelto senza eseguirne nessuno.
