@@ -336,7 +336,7 @@ it.each([
       expect.objectContaining({
         action: 'swiss_transport_fare',
         purpose: expect.stringContaining(
-          'OJP integration test fares, not for budgeting or buying (Opendata.ch logs URLs for 30 days and lists routes without caller IDs for 35 days).',
+          'adult point-to-point OJP integration test fare, not for budgeting or buying; no saver fares or seat availability.',
         ),
       }),
     ]);

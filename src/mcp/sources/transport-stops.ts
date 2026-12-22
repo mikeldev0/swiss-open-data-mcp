@@ -2,12 +2,7 @@ import { z } from 'zod';
 import { InputError } from '@/mcp/http';
 import { coords, isoDate, resultLimit, term } from '@/mcp/schema';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
-import {
-  transportBase,
-  transportBoardNotice,
-  transportLogNotice,
-  transportModes,
-} from '@/mcp/sources/transport-options';
+import { transportBase, transportModes } from '@/mcp/sources/transport-options';
 
 const localDatetime = z
   .string()
@@ -98,7 +93,7 @@ export const stopOperations = {
   departures: operation(
     {
       tool: 'swiss_departures',
-      description: `Get upcoming departures from Swiss public stops (${transportBoardNotice}).`,
+      description: 'Get upcoming public transport departures from a Swiss station.',
       coverage: 'Switzerland',
       freshness: 'live',
     },
@@ -131,7 +126,7 @@ export const stopOperations = {
   station_events: operation(
     {
       tool: 'swiss_station_events',
-      description: `Get Swiss arrival/departure boards at public stops (${transportBoardNotice}).`,
+      description: 'Get the arrival or departure board for a Swiss public transport stop.',
       coverage: 'Switzerland',
       freshness: 'live',
     },
@@ -167,7 +162,8 @@ export const stopOperations = {
   locations: operation(
     {
       tool: 'swiss_transport_locations',
-      description: `Find Swiss stops, addresses or points of interest (${transportLogNotice}; use public places).`,
+      description:
+        'Find Swiss public transport stops, addresses or points of interest by name or location.',
       coverage: 'Switzerland',
       freshness: 'published',
     },

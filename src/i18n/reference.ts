@@ -496,11 +496,11 @@ const summaries: Translations = {
     es: 'Planifica trayectos en transporte público en Suiza por hora de salida o llegada.',
   },
   swiss_transport_fare: {
-    de: 'Testtarife aus der OJP-Integrationsumgebung, nicht für die Budgetplanung oder den Billettkauf.',
-    fr: 'Tarifs de test de l’environnement d’intégration OJP, à ne pas utiliser pour établir un budget ou acheter un billet.',
-    it: 'Tariffe di prova dall’ambiente di integrazione OJP, da non usare per fare un preventivo o acquistare biglietti.',
-    rm: 'Tariffas da test da l’ambient d’integraziun OJP, betg per far in budget u cumprar bigliets.',
-    es: 'Tarifas de prueba del entorno de integración OJP. No las uses para presupuestar ni comprar billetes.',
+    de: 'Testtarif für Erwachsene aus der OJP-Integrationsumgebung für eine Strecke, nicht für die Budgetplanung oder den Billettkauf; ohne Sparbillette oder Sitzplatzverfügbarkeit.',
+    fr: 'Tarif de test adulte de l’environnement d’intégration OJP pour un trajet, à ne pas utiliser pour établir un budget ou acheter un billet ; hors billets dégriffés et disponibilité des places.',
+    it: 'Tariffa di prova per adulti dall’ambiente di integrazione OJP per una tratta, da non usare per fare un preventivo o acquistare biglietti; senza biglietti risparmio né disponibilità di posti.',
+    rm: 'Tariffa da test per creschids da l’ambient d’integraziun OJP per in traject, betg per far in budget u cumprar bigliets; senza bigliets da spargn u disponibilitad da plazzas.',
+    es: 'Tarifa de prueba para adultos del entorno de integración OJP para un trayecto, no apta para presupuestar ni comprar billetes; sin billetes de ahorro ni disponibilidad de plazas.',
   },
   swiss_shared_mobility_nearby: {
     de: 'Verfügbare Sharing-Fahrzeuge oder Stationen in der Nähe finden, optional nach Anbieter-ID und Fahrzeugtyp.',

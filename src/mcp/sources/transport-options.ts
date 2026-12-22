@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
 export const transportBase = 'https://transport.opendata.ch/v1';
-export const transportLogNotice = 'Opendata.ch logs URLs for 30 days';
-export const transportBoardNotice = `${transportLogNotice} and lists boards without caller IDs for 35 days`;
-export const transportRouteNotice = `${transportLogNotice} and lists routes without caller IDs for 35 days`;
+/** Stated once in the server instructions, so tool descriptions stay about the tools. */
+export const transportRetentionNotice =
+  'Opendata.ch logs request URLs for 30 days and publishes queried boards and routes for 35 days without caller IDs; prefer public stops over private addresses.';
 export const transportModes = z
   .array(z.enum(['train', 'tram', 'ship', 'bus', 'cableway']))
   .min(1)

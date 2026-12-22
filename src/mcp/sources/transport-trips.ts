@@ -9,11 +9,7 @@ import {
 } from '@/mcp/http';
 import { isoDate, term } from '@/mcp/schema';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
-import {
-  transportBase,
-  transportModes,
-  transportRouteNotice,
-} from '@/mcp/sources/transport-options';
+import { transportBase, transportModes } from '@/mcp/sources/transport-options';
 
 const itineraryNumber = z.number().int().min(1).max(6);
 const defaultSearchLimit = 3;
@@ -216,7 +212,7 @@ export const tripOperations = {
   connections: operation(
     {
       tool: 'swiss_transport_connections',
-      description: `Plan Swiss public transport trips between public stops (${transportRouteNotice}).`,
+      description: 'Plan Swiss public transport trips by departure or arrival time.',
       coverage: 'Switzerland',
       freshness: 'live',
     },
@@ -227,7 +223,8 @@ export const tripOperations = {
   fare_for_itinerary: operation(
     {
       tool: 'swiss_transport_fare',
-      description: `OJP integration test fares, not for budgeting or buying (${transportRouteNotice}).`,
+      description:
+        'Look up a Swiss adult point-to-point OJP integration test fare, not for budgeting or buying; no saver fares or seat availability.',
       coverage: 'Switzerland',
       freshness: 'estimated',
       citation: 'https://transport.opendata.ch/docs.html#fare',

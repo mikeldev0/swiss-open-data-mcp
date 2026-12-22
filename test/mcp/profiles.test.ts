@@ -170,6 +170,21 @@ describe.each(['lite', 'full'] as const)('%s profile', (profile) => {
   });
 });
 
+it.each([
+  'lite',
+  'full',
+  'muse-preview',
+  'plugin',
+  'claude',
+  'plugin-preview',
+  'claude-preview',
+] as const)('tells %s agents how long Opendata.ch keeps transport queries', async (profile) => {
+  const { instructions } = (await initialize(profile, '2025-11-25')).result;
+  expect(instructions).toContain(
+    'Opendata.ch logs request URLs for 30 days and publishes queried boards and routes for 35 days without caller IDs; prefer public stops over private addresses.',
+  );
+});
+
 const reply = () =>
   Promise.resolve(Response.json({ results: [{ attributes: { probability_prozent: 7 } }] }));
 
