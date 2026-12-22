@@ -74,6 +74,7 @@ const layerNames = ['radon', ...openLayers] as const;
 export const pointLayerOperation = operation(
   {
     tool: 'swiss_map_layer_at_point',
+    example: { layer: 'solar_roof', latitude: 46.94655, longitude: 7.4442 },
     description:
       'Read a federal map layer at a point: radon probability, solar roof suitability or building zone.',
     coverage: 'Switzerland',

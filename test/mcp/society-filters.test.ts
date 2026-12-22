@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-import { economy } from '@/mcp/sources/economy';
-import { society } from '@/mcp/sources/society';
+import { snbOperations } from '@/mcp/sources/economy';
+import { coinbase } from '@/mcp/sources/coinbase';
+import {
+  energyChartOperations,
+  parliamentOperations,
+  wasteOperations,
+  foodOperations,
+  alemannicWikipediaOperations,
+} from '@/mcp/sources/society';
 import { summarizePrices } from '@/mcp/sources/electricity-prices';
 import { createApi, type Fetcher } from '@/mcp/http';
 import type { JsonObject, JsonValue } from '@/lib/json';
@@ -19,7 +26,7 @@ describe('bounded provider filters', () => {
         { metadata: { key: 'x{M0,JPY100}' }, values: [{ date: '2025-02', value: 0.6 }] },
       ],
     });
-    const op = economy.snb.exchange_rates;
+    const op = snbOperations.exchange_rates;
     expect(
       await run(op, { currency: 'JPY', from_month: '2025-01', to_month: '2025-02' }, api),
     ).toEqual([{ month: '2025-02', chf: 0.6, per: 100 }]);
@@ -35,7 +42,7 @@ describe('bounded provider filters', () => {
       price: [10, -2],
       unit: 'EUR/MWh',
     });
-    const op = society['energy-charts'].spot_price;
+    const op = energyChartOperations.spot_price;
     expect(await run(op, { start: '2025-04-04', end: '2025-04-05' }, api)).toMatchObject({
       latest: { price: 10 },
       min: -2,
@@ -56,7 +63,7 @@ describe('bounded provider filters', () => {
   });
   it('counts both endpoints of the 31-day electricity window', async () => {
     const api = provider({ unix_seconds: [], price: [], unit: 'EUR/MWh' });
-    const price = society['energy-charts'].spot_price;
+    const price = energyChartOperations.spot_price;
     await run(price, { start: '2026-03-01', end: '2026-03-31' }, api);
     await expect(run(price, { start: '2026-03-01', end: '2026-04-01' }, api)).rejects.toThrow(
       'Invalid or excessively long date range.',
@@ -65,7 +72,7 @@ describe('bounded provider filters', () => {
   });
   it('rejects empty parliament searches and reversed dates before calling the provider', async () => {
     const api = provider();
-    const search = society.parliament.search_business;
+    const search = parliamentOperations.search_business;
     await expect(run(search, { language: 'IT' }, api)).rejects.toThrow('Specify a title');
     await expect(run(search, { start: '2025-03-02', end: '2025-03-01' }, api)).rejects.toThrow(
       'Invalid or excessively long date range.',
@@ -74,14 +81,14 @@ describe('bounded provider filters', () => {
   });
   it('preserves pre-1970 parliamentary submission dates', async () => {
     const api = provider({ d: [{ SubmissionDate: '/Date(-315619200000)/' }] });
-    expect(await run(society.parliament.search_business, { query: 'test' }, api)).toMatchObject({
+    expect(await run(parliamentOperations.search_business, { query: 'test' }, api)).toMatchObject({
       business: [{ submitted: '1960-01-01' }],
     });
   });
   it('builds typed OData predicates including date bounds without interpolating unescaped title text', async () => {
     const api = provider({ d: [] });
     await run(
-      society.parliament.search_business,
+      parliamentOperations.search_business,
       {
         query: "l'eau",
         id: 20201234,
@@ -109,7 +116,7 @@ describe('bounded provider filters', () => {
     });
     expect(
       await run(
-        society.openerz.waste_calendar,
+        wasteOperations.waste_calendar,
         {
           region: 'thalwil',
           zip: '8800',
@@ -139,11 +146,7 @@ describe('bounded provider filters', () => {
   it('does not equate missing allergen reports with absence of allergens', async () => {
     const api = provider({ product: { code: '12345678', allergens_tags: [] } });
     expect(
-      await run(
-        society.openfoodfacts.product,
-        { barcode: '12345678', include_allergens: true },
-        api,
-      ),
+      await run(foodOperations.product, { barcode: '12345678', include_allergens: true }, api),
     ).toMatchObject({
       reported_allergens: [],
       reported_traces: null,
@@ -160,17 +163,15 @@ describe('bounded provider filters', () => {
       },
     );
     expect(
-      await run(society['als-wikipedia'].search, { query: 'Stadt', offset: 3 }, api),
+      await run(alemannicWikipediaOperations.search, { query: 'Stadt', offset: 3 }, api),
     ).toMatchObject({ total_matching_records: null, returned: 1 });
     expect(query(api.mock.calls[0]?.[0])).toMatchObject({ sroffset: '3' });
     expect(
-      await run(society.coinbase.ticker, { coin_id: 'eth-ethereum', quote: 'EUR' }, api),
+      await run(coinbase.ticker, { coin_id: 'eth-ethereum', quote: 'EUR' }, api),
     ).toMatchObject({ symbol: 'ETH', quote: 'EUR', price: 12 });
     expect(api.mock.calls[1]?.[0]).toBe(
       'https://api.coinbase.com/v2/prices/ETH-EUR/historic?period=day',
     );
-    expect(society.coinbase.ticker.input.safeParse({ coin_id: '../other-host' }).success).toBe(
-      false,
-    );
+    expect(coinbase.ticker.input.safeParse({ coin_id: '../other-host' }).success).toBe(false);
   });
 });

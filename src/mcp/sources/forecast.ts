@@ -1,3 +1,4 @@
+import { forecastExample } from '@/constants/examples';
 import { swissTimeZone } from '@/constants/swiss';
 import { z } from 'zod';
 import { coords, isoDate } from '@/mcp/schema';
@@ -96,6 +97,7 @@ export function selectHours(
 export const hourlyForecast = operation(
   {
     tool: 'swiss_weather_forecast',
+    example: forecastExample,
     description:
       'Forecast temperature, wind and next-hour rain in a Swiss municipality for one local hour or a same-day range, not station observations.',
     coverage: 'Swiss municipality centres; global MET Norway forecast, not MeteoSwiss observations',

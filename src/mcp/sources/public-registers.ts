@@ -170,101 +170,100 @@ function seismicRectangle(bounds?: z.output<typeof seismicBounds>) {
   return { minlongitude, minlatitude, maxlongitude, maxlatitude };
 }
 
-export const publicRegisters: Record<string, SourceOperations> = {
-  municipalities: {
-    search: operation(
-      {
-        tool: 'swiss_municipality_lookup',
-        description:
-          'Find official Swiss municipality names and FSO codes by name, code, canton or date.',
-        coverage: 'Swiss Federal Statistical Office municipality register',
-        freshness: 'published',
-        citation:
-          'https://opendata.swiss/en/dataset/historisiertes-gemeindeverzeichnis-der-schweiz',
-        attribution:
-          'Federal Statistical Office (FSO), Swiss official commune’s historicized list.',
-      },
-      {
-        query: term.optional(),
-        bfs_code: z
-          .string()
-          .regex(/^\d{1,4}$/)
-          .optional(),
-        canton: z.enum(cantons).optional(),
-        date: isoDate.optional(),
-        limit: resultLimit,
-      },
-      async (api, { date: requestedDate, ...filter }) => {
-        if (!filter.query && !filter.bfs_code && !filter.canton) {
-          throw new InputError('Enter a municipality name, FSO code or canton.');
-        }
-        const today = todayInZurich();
-        const date = requestedDate ?? today;
-        if (date > today) throw new InputError('Use today or a past date.');
-        const csv = await api(fso, { date: swissDate(date) }, 'text');
-        if (!csv.trimStart().startsWith('HistoricalCode,BfsCode,')) {
-          throw new Error('Unrecognized municipality register response');
-        }
-        const { total, municipalities } = searchCommunes(communeRows(csv, date), filter);
-        return {
-          as_of: date,
-          total_matching_records: total,
-          returned: municipalities.length,
-          municipalities,
-        };
-      },
-    ),
-  },
-  earthquakes: {
-    events: operation(
-      {
-        tool: 'swiss_seismic_events',
-        description:
-          'Find recorded seismic events in Switzerland and nearby areas, by dates and minimum magnitude.',
-        coverage: 'Swiss Seismological Service catalogue; Switzerland and neighbouring regions',
-        freshness: 'published',
-        citation:
-          'https://www.seismo.ethz.ch/en/knowledge/earthquake-data-and-analysis-tools/fdsn-web-services/',
-      },
-      {
-        from_date: isoDate.optional(),
-        to_date: isoDate.optional(),
-        min_magnitude: z.number().min(0).max(10).default(2),
-        bounds: seismicBounds.optional(),
-        limit: resultLimit,
-      },
-      async (api, { from_date, to_date = utcToday(), min_magnitude, bounds, limit }) => {
-        const end = Date.parse(to_date);
-        const start = from_date ?? new Date(end - 29 * day).toISOString().slice(0, 10);
-        const duration = (end - Date.parse(start)) / day;
-        if (duration < 0 || duration > 366 || to_date > utcToday()) {
-          throw new InputError(
-            'Use an ordered UTC date range of at most 367 days, ending today or earlier.',
-          );
-        }
-        try {
-          const report = await api(
-            sed,
-            {
-              starttime: start,
-              endtime: new Date(end + day - 1).toISOString(),
-              minmagnitude: min_magnitude,
-              ...seismicRectangle(bounds),
-              orderby: 'time',
-              format: 'text',
-              nodata: 404,
-              limit,
-            },
-            'text',
-          );
-          if (!report.trimStart().startsWith('#EventID|'))
-            throw new Error('Unrecognized seismic catalogue response');
-          return eventRows(report).slice(0, limit);
-        } catch (error) {
-          if (error instanceof ProviderHttpError && error.status === 404) return [];
-          throw error;
-        }
-      },
-    ),
-  },
-};
+export const municipalityOperations = {
+  search: operation(
+    {
+      tool: 'swiss_municipality_lookup',
+      example: { bfs_code: '261' },
+      description:
+        'Find official Swiss municipality names and FSO codes by name, code, canton or date.',
+      coverage: 'Swiss Federal Statistical Office municipality register',
+      freshness: 'published',
+      citation: 'https://opendata.swiss/en/dataset/historisiertes-gemeindeverzeichnis-der-schweiz',
+      attribution: 'Federal Statistical Office (FSO), Swiss official commune’s historicized list.',
+    },
+    {
+      query: term.optional(),
+      bfs_code: z
+        .string()
+        .regex(/^\d{1,4}$/)
+        .optional(),
+      canton: z.enum(cantons).optional(),
+      date: isoDate.optional(),
+      limit: resultLimit,
+    },
+    async (api, { date: requestedDate, ...filter }) => {
+      if (!filter.query && !filter.bfs_code && !filter.canton) {
+        throw new InputError('Enter a municipality name, FSO code or canton.');
+      }
+      const today = todayInZurich();
+      const date = requestedDate ?? today;
+      if (date > today) throw new InputError('Use today or a past date.');
+      const csv = await api(fso, { date: swissDate(date) }, 'text');
+      if (!csv.trimStart().startsWith('HistoricalCode,BfsCode,')) {
+        throw new Error('Unrecognized municipality register response');
+      }
+      const { total, municipalities } = searchCommunes(communeRows(csv, date), filter);
+      return {
+        as_of: date,
+        total_matching_records: total,
+        returned: municipalities.length,
+        municipalities,
+      };
+    },
+  ),
+} satisfies SourceOperations;
+
+export const earthquakeOperations = {
+  events: operation(
+    {
+      tool: 'swiss_seismic_events',
+      example: { min_magnitude: 1, limit: 2 },
+      description:
+        'Find recorded seismic events in Switzerland and nearby areas, by dates and minimum magnitude.',
+      coverage: 'Swiss Seismological Service catalogue; Switzerland and neighbouring regions',
+      freshness: 'published',
+      citation:
+        'https://www.seismo.ethz.ch/en/knowledge/earthquake-data-and-analysis-tools/fdsn-web-services/',
+    },
+    {
+      from_date: isoDate.optional(),
+      to_date: isoDate.optional(),
+      min_magnitude: z.number().min(0).max(10).default(2),
+      bounds: seismicBounds.optional(),
+      limit: resultLimit,
+    },
+    async (api, { from_date, to_date = utcToday(), min_magnitude, bounds, limit }) => {
+      const end = Date.parse(to_date);
+      const start = from_date ?? new Date(end - 29 * day).toISOString().slice(0, 10);
+      const duration = (end - Date.parse(start)) / day;
+      if (duration < 0 || duration > 366 || to_date > utcToday()) {
+        throw new InputError(
+          'Use an ordered UTC date range of at most 367 days, ending today or earlier.',
+        );
+      }
+      try {
+        const report = await api(
+          sed,
+          {
+            starttime: start,
+            endtime: new Date(end + day - 1).toISOString(),
+            minmagnitude: min_magnitude,
+            ...seismicRectangle(bounds),
+            orderby: 'time',
+            format: 'text',
+            nodata: 404,
+            limit,
+          },
+          'text',
+        );
+        if (!report.trimStart().startsWith('#EventID|'))
+          throw new Error('Unrecognized seismic catalogue response');
+        return eventRows(report).slice(0, limit);
+      } catch (error) {
+        if (error instanceof ProviderHttpError && error.status === 404) return [];
+        throw error;
+      }
+    },
+  ),
+} satisfies SourceOperations;

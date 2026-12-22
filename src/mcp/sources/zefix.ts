@@ -1,3 +1,4 @@
+import { companyExample } from '@/constants/examples';
 import { z } from 'zod';
 import { DataNotice } from '@/mcp/result';
 import { operation } from '@/mcp/sources/operation';
@@ -50,6 +51,7 @@ export const zefix = {
   search: operation(
     {
       tool: 'swiss_company_lookup',
+      example: companyExample,
       description:
         'Find active entities by exact case-sensitive legal name or CHE UID; matches are not certificates and a miss does not prove nonexistence.',
       coverage: 'Swiss Federal Commercial Registry Office (Zefix/LINDAS)',

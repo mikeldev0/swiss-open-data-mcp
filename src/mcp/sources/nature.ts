@@ -150,133 +150,140 @@ async function latestRiverReadings(api: Api, station: string, requested: HydroPa
   return new DataNotice(data, notices.join(' '));
 }
 
-export const nature = {
-  meteoswiss: {
-    nearest_stations: nearestStations,
-    pollen,
-    current: operation(
-      {
-        tool: 'swiss_weather_now',
-        attribution: `${meteoSwissCredit} Latest available observations (VQHA80.csv), not forecasts. Fields selected and renamed by this server. Check time_utc.`,
-        description:
-          'Fetch the latest available 10-minute MeteoSwiss observation; time_utc is when it was measured, not fetched.',
-        coverage: 'Switzerland, MeteoSwiss automatic stations',
-        freshness: 'live',
-      },
-      {
-        station: stationCode,
-        variables: z.array(meteoVariable).min(1).max(meteoVariable.options.length).optional(),
-      },
-      async (api, { station, variables }) => {
-        const csv = await api(
-          'https://data.geo.admin.ch/ch.meteoschweiz.messwerte-aktuell/VQHA80.csv',
-          {},
-          'text',
-        );
-        const observation = meteoRow(csv, station, variables);
-        const notice = observationWarning(observation.time_utc);
-        return notice ? new DataNotice(observation, notice.reason, notice.ageMs) : observation;
-      },
-    ),
-  },
-  slf: { bulletin: avalancheBulletin },
-  rivers: {
-    stations: operation(
-      {
-        tool: 'swiss_river_stations',
-        description: 'Find FOEN river and lake gauging stations by name or water body.',
-        coverage: 'Switzerland, FOEN gauging stations',
-        freshness: 'published',
-      },
-      { query: term, limit: resultLimit },
-      async (api, { query, limit }) => {
-        const q = query.toLowerCase();
-        const { payload } = await api<{ payload: Record<string, HydroStation> }>(
-          `${hydro}/locations`,
-        );
-        const matching = Object.values(payload)
-          .map(({ details: d }) => ({ id: d.id, name: d.name, water: d['water-body-name'] }))
-          .filter((s) => `${s.name} ${s.water}`.toLowerCase().includes(q));
-        const stations = matching.slice(0, limit);
-        return { total_matching_records: matching.length, returned: stations.length, stations };
-      },
-    ),
-    latest: operation(
-      {
-        tool: 'swiss_river_latest',
-        attribution:
-          'Federal Office for the Environment (FOEN/BAFU), Hydrological Data and Forecasts (https://www.hydrodaten.admin.ch/en). Via the unofficial Existenz.ch relay, offered for public, non-commercial use.',
-        description:
-          'Latest available water temperature, flow and level at a FOEN gauging station; old and missing measurements are reported.',
-        coverage: 'Switzerland, FOEN gauging stations',
-        freshness: 'live',
-      },
-      {
-        station: z
-          .string()
-          .regex(/^\d{4}$/)
-          .describe('Station id from rivers.stations'),
-        parameters: z.array(hydroParameter).min(1).max(3).optional(),
-      },
-      (api, { station, parameters }) =>
-        latestRiverReadings(api, station, [...new Set(parameters ?? hydroParameter.options)]),
-    ),
-  },
-  gbif: {
-    species_count: operation(
-      {
-        tool: 'swiss_species_count',
-        description:
-          'Count GBIF observations in Switzerland for a taxon key, without specimen coordinates.',
-        coverage: 'Switzerland',
-        freshness: 'published',
-      },
-      {
-        taxon_key: z.number().int().positive().max(999_999_999),
-        from: isoDate.optional(),
-        to: isoDate.optional(),
-      },
-      async (api, { taxon_key, from, to }) => {
-        if (Boolean(from) !== Boolean(to) || (from && to && from > to))
-          throw new InputError('Use both from and to in chronological order.');
-        const response = await api('https://api.gbif.org/v1/occurrence/search', {
-          country: 'CH',
-          taxonKey: taxon_key,
-          eventDate: from && to ? [from, to].join(',') : undefined,
-          limit: 0,
-        });
-        const { count } = occurrenceSummary.parse(response);
-        return { taxon_key, country: 'CH', count };
-      },
-    ),
-  },
-  sun: {
-    times: operation(
-      {
-        tool: 'swiss_sun_times',
-        citation: 'https://sunrise-sunset.org/',
-        attribution:
-          'Sun data by Sunrise-Sunset.org (https://sunrise-sunset.org/). Calculated times, not observations.',
-        description:
-          'Sunrise and sunset for Swiss coordinates, in UTC by default or Swiss local time.',
-        coverage: 'Switzerland',
-        freshness: 'estimated',
-      },
-      {
-        ...coords,
-        date: isoDate.optional(),
-        timezone: z.enum(['UTC', swissTimeZone]).optional(),
-      },
-      async (api, { latitude, longitude, date, timezone }) => {
-        const response = await api('https://api.sunrise-sunset.org/json', {
-          lat: latitude,
-          lng: longitude,
-          date,
-          formatted: 0,
-          tzid: timezone,
-        });
-        return sunTimes.parse(response).results;
-      },
-    ),
-  },
-} satisfies Record<string, SourceOperations>;
+export const meteoSwissOperations = {
+  nearest_stations: nearestStations,
+  pollen,
+  current: operation(
+    {
+      tool: 'swiss_weather_now',
+      example: { station: 'SMA', variables: ['temperature_c', 'humidity_percent'] },
+      attribution: `${meteoSwissCredit} Latest available observations (VQHA80.csv), not forecasts. Fields selected and renamed by this server. Check time_utc.`,
+      description:
+        'Fetch the latest available 10-minute MeteoSwiss observation; time_utc is when it was measured, not fetched.',
+      coverage: 'Switzerland, MeteoSwiss automatic stations',
+      freshness: 'live',
+    },
+    {
+      station: stationCode,
+      variables: z.array(meteoVariable).min(1).max(meteoVariable.options.length).optional(),
+    },
+    async (api, { station, variables }) => {
+      const csv = await api(
+        'https://data.geo.admin.ch/ch.meteoschweiz.messwerte-aktuell/VQHA80.csv',
+        {},
+        'text',
+      );
+      const observation = meteoRow(csv, station, variables);
+      const notice = observationWarning(observation.time_utc);
+      return notice ? new DataNotice(observation, notice.reason, notice.ageMs) : observation;
+    },
+  ),
+} satisfies SourceOperations;
+
+export const slfOperations = { bulletin: avalancheBulletin } satisfies SourceOperations;
+
+export const riverOperations = {
+  stations: operation(
+    {
+      tool: 'swiss_river_stations',
+      example: { query: 'Aare', limit: 2 },
+      description: 'Find FOEN river and lake gauging stations by name or water body.',
+      coverage: 'Switzerland, FOEN gauging stations',
+      freshness: 'published',
+    },
+    { query: term, limit: resultLimit },
+    async (api, { query, limit }) => {
+      const q = query.toLowerCase();
+      const { payload } = await api<{ payload: Record<string, HydroStation> }>(
+        `${hydro}/locations`,
+      );
+      const matching = Object.values(payload)
+        .map(({ details: d }) => ({ id: d.id, name: d.name, water: d['water-body-name'] }))
+        .filter((s) => `${s.name} ${s.water}`.toLowerCase().includes(q));
+      const stations = matching.slice(0, limit);
+      return { total_matching_records: matching.length, returned: stations.length, stations };
+    },
+  ),
+  latest: operation(
+    {
+      tool: 'swiss_river_latest',
+      example: { station: '2091' },
+      attribution:
+        'Federal Office for the Environment (FOEN/BAFU), Hydrological Data and Forecasts (https://www.hydrodaten.admin.ch/en). Via the unofficial Existenz.ch relay, offered for public, non-commercial use.',
+      description:
+        'Latest available water temperature, flow and level at a FOEN gauging station; old and missing measurements are reported.',
+      coverage: 'Switzerland, FOEN gauging stations',
+      freshness: 'live',
+    },
+    {
+      station: z
+        .string()
+        .regex(/^\d{4}$/)
+        .describe('Station id from rivers.stations'),
+      parameters: z.array(hydroParameter).min(1).max(3).optional(),
+    },
+    (api, { station, parameters }) =>
+      latestRiverReadings(api, station, [...new Set(parameters ?? hydroParameter.options)]),
+  ),
+} satisfies SourceOperations;
+
+export const gbifOperations = {
+  species_count: operation(
+    {
+      tool: 'swiss_species_count',
+      example: { taxon_key: 212 },
+      description:
+        'Count GBIF observations in Switzerland for a taxon key, without specimen coordinates.',
+      coverage: 'Switzerland',
+      freshness: 'published',
+    },
+    {
+      taxon_key: z.number().int().positive().max(999_999_999),
+      from: isoDate.optional(),
+      to: isoDate.optional(),
+    },
+    async (api, { taxon_key, from, to }) => {
+      if (Boolean(from) !== Boolean(to) || (from && to && from > to))
+        throw new InputError('Use both from and to in chronological order.');
+      const response = await api('https://api.gbif.org/v1/occurrence/search', {
+        country: 'CH',
+        taxonKey: taxon_key,
+        eventDate: from && to ? [from, to].join(',') : undefined,
+        limit: 0,
+      });
+      const { count } = occurrenceSummary.parse(response);
+      return { taxon_key, country: 'CH', count };
+    },
+  ),
+} satisfies SourceOperations;
+
+export const sunOperations = {
+  times: operation(
+    {
+      tool: 'swiss_sun_times',
+      example: { latitude: 46.94655, longitude: 7.4442, timezone: swissTimeZone },
+      citation: 'https://sunrise-sunset.org/',
+      attribution:
+        'Sun data by Sunrise-Sunset.org (https://sunrise-sunset.org/). Calculated times, not observations.',
+      description:
+        'Sunrise and sunset for Swiss coordinates, in UTC by default or Swiss local time.',
+      coverage: 'Switzerland',
+      freshness: 'estimated',
+    },
+    {
+      ...coords,
+      date: isoDate.optional(),
+      timezone: z.enum(['UTC', swissTimeZone]).optional(),
+    },
+    async (api, { latitude, longitude, date, timezone }) => {
+      const response = await api('https://api.sunrise-sunset.org/json', {
+        lat: latitude,
+        lng: longitude,
+        date,
+        formatted: 0,
+        tzid: timezone,
+      });
+      return sunTimes.parse(response).results;
+    },
+  ),
+} satisfies SourceOperations;

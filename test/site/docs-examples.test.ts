@@ -1,9 +1,19 @@
 import type { JsonValue } from '@/lib/json';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { locales } from '@/i18n/locales';
 import { actionBody, actionDocs, jsonBlock } from '@/lib/docs';
-import { exampleById, exampleId, findCompany, queryCompany } from '@/lib/docs-examples';
-import { runExample } from '@/lib/docs-run';
+import {
+  exampleById,
+  exampleHints,
+  exampleId,
+  exampleManifest,
+  findCompany,
+  queryCompany,
+  runExample,
+} from '@/lib/docs-examples';
+import { createExampleLoader } from '@/lib/docs-run';
+import { GET as getExamples } from '@/pages/docs/examples.json';
+import { docsExamplesPath } from '@/constants/docs';
 import { DemoRateLimitError, ExampleToolError } from '@/lib/mcp-example';
 import { handleMcp } from '@/mcp/handler';
 import { feedbackTool, findActionsTool, queryTool } from '@/mcp/names';
@@ -14,12 +24,20 @@ const ids = (markdown: string) =>
 
 const response = (result: JsonValue) => Response.json({ jsonrpc: '2.0', id: 1, result });
 
+function waitForAbort(signal?: AbortSignal | null) {
+  return new Promise<Response>((_resolve, reject) => {
+    signal?.addEventListener('abort', () => reject(signal.reason), { once: true });
+  });
+}
+
 describe('docs examples', () => {
   it.each(locales)('matches only reviewed calls in the generated %s reference', (locale) => {
     for (const action of actionDocs) {
       const requests = ids(actionBody(action, locale));
       const expected = action.core ? [action.tool] : [action.tool, 'lite:' + action.tool];
-      expect(requests, action.tool).toEqual(expected);
+      expect(requests, action.tool).toEqual(
+        action.example === undefined ? expected.map(() => undefined) : expected,
+      );
     }
     expect(ids(jsonBlock(findCompany))).toEqual([findActionsTool]);
     expect(ids(jsonBlock(queryCompany))).toEqual(['lite:swiss_company_lookup']);
@@ -37,9 +55,15 @@ describe('docs examples', () => {
     expect(gateway).toEqual(expect.arrayContaining([queryTool, findActionsTool]));
     for (const action of actionDocs) {
       const direct = exampleById(action.tool);
+      if (action.example === undefined) {
+        expect(direct).toBeUndefined();
+        expect(exampleById('lite:' + action.tool)).toBeUndefined();
+        continue;
+      }
       expect(direct?.profile).toBe('full');
       expect(readOnly).toContain(direct?.params.name);
       const args = direct?.params.arguments;
+      expect(args).toEqual(action.example);
       expect(action.input.safeParse(args).success, action.tool).toBe(true);
       if (!action.core)
         expect(exampleById('lite:' + action.tool)).toEqual({
@@ -50,6 +74,61 @@ describe('docs examples', () => {
           },
         });
     }
+  });
+
+  it('loads the fixed manifest on demand and retries a failed request without using code as arguments', async () => {
+    const id = 'lite:swiss_company_lookup';
+    const snippet = JSON.stringify(queryCompany, null, 2);
+    expect(JSON.parse(exampleHints(jsonBlock(queryCompany)))).toEqual({ [snippet]: id });
+    const fetchManifest = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockImplementation(async () => getExamples());
+    const load = createExampleLoader(fetchManifest);
+    expect(fetchManifest).not.toHaveBeenCalled();
+    await expect(load(id, snippet)).rejects.toThrow();
+    await expect(load(id, snippet)).resolves.toEqual(exampleById(id));
+    expect(fetchManifest).toHaveBeenCalledTimes(2);
+    expect(fetchManifest).toHaveBeenLastCalledWith(docsExamplesPath, {
+      mode: 'same-origin',
+      credentials: 'omit',
+      redirect: 'error',
+      cache: 'no-cache',
+      signal: expect.any(AbortSignal),
+    });
+    await expect(load(id, snippet.replace('Swisscom AG', 'another name'))).rejects.toThrow();
+    await expect(load(feedbackTool, snippet)).rejects.toThrow();
+
+    const stale = createExampleLoader(
+      vi
+        .fn<typeof fetch>()
+        .mockResolvedValueOnce(
+          Response.json({
+            ...exampleManifest(),
+            [id]: { profile: 'full', params: queryCompany },
+          }),
+        )
+        .mockImplementation(async () => getExamples()),
+    );
+    await expect(stale(id, snippet)).rejects.toThrow();
+    await expect(stale(id, snippet)).resolves.toEqual(exampleById(id));
+  });
+
+  it('releases a stalled manifest fetch at its deadline and lets the next click retry', async () => {
+    const controller = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(controller.signal);
+    onTestFinished(() => timeout.mockRestore());
+    const fetchManifest = vi
+      .fn<typeof fetch>()
+      .mockImplementationOnce((_url, init) => waitForAbort(init?.signal))
+      .mockImplementation(async () => getExamples());
+    const load = createExampleLoader(fetchManifest);
+    const id = 'lite:swiss_company_lookup';
+    const snippet = JSON.stringify(queryCompany, null, 2);
+    const pending = load(id, snippet);
+    controller.abort(new DOMException('Deadline', 'TimeoutError'));
+    await expect(pending).rejects.toMatchObject({ name: 'TimeoutError' });
+    await expect(load(id, snippet)).resolves.toEqual(exampleById(id));
   });
 
   it('executes the two Zefix forms with a real MCP handler and deterministic provider', async () => {

@@ -66,73 +66,74 @@ function publishedCpiBase(series: Series | undefined) {
   return base ? { label: base, source: cpiCitation } : null;
 }
 
-export const economy = {
-  snb: {
-    exchange_rates: operation(
-      {
-        tool: 'swiss_exchange_rates',
-        description: 'Get monthly average exchange rates in Swiss francs published by the SNB.',
-        ...snb,
-        citation: 'https://data.snb.ch/en/topics/ziredev/cube/devkum',
-      },
-      {
-        currency: z
-          .string()
-          .trim()
-          .toUpperCase()
-          .regex(/^[A-Z]{3}$/)
-          .describe('ISO code, e.g. EUR, USD, GBP, JPY'),
-        ...monthly,
-      },
-      async (api, { currency, ...window }) => {
-        const { from, to, n } = monthWindow(window);
-        const series = await cube(api, 'devkum', from, to);
-        for (const units of [1, 100]) {
-          const values = recent(pick(series, `M0,${currency}${units}`), n);
-          if (values.length)
-            return values.map(({ date, value }) => ({ month: date, chf: value, per: units }));
-        }
-        if (to) return [];
-        throw new InputError(`The SNB does not publish a monthly rate for ${currency}.`);
-      },
-    ),
-    consumer_prices: operation(
-      {
-        tool: 'swiss_consumer_prices',
-        description: 'Get the Swiss consumer price index and annual inflation by month.',
-        ...snb,
-        citation: cpiCitation,
-      },
-      monthly,
-      async (api, window) => {
-        const { from, to, n } = monthWindow(window);
-        const series = await cube(api, 'plkopr', from, to);
-        const level = series.find(({ metadata }) => metadata.key === 'EPB@SNB.plkopr{LD2010100}');
-        const index_base = publishedCpiBase(level);
-        const inflation = new Map(pick(series, 'VVP').map(({ date, value }) => [date, value]));
-        return recent(level?.values ?? [], n).map(({ date, value }) => ({
-          month: date,
-          index: value,
-          index_unit: 'index points',
-          index_base,
-          inflation_percent: inflation.get(date),
-        }));
-      },
-    ),
-    policy_rate: operation(
-      {
-        tool: 'swiss_policy_rate',
-        description: 'Get the latest SNB policy rate and SARON fixing.',
-        ...snb,
-        citation: 'https://data.snb.ch/en/topics/ziredev/cube/snbgwdzid',
-      },
-      {},
-      async (api) => {
-        const from = new Date(Date.now() - 14 * 86_400_000).toISOString().slice(0, 10);
-        const series = await cube(api, 'snbgwdzid', from);
-        const latest = (dimension: string) => pick(series, dimension).at(-1) ?? null;
-        return { policy_rate_percent: latest('LZ'), saron_percent: latest('SARON') };
-      },
-    ),
-  },
-} satisfies Record<string, SourceOperations>;
+export const snbOperations = {
+  exchange_rates: operation(
+    {
+      tool: 'swiss_exchange_rates',
+      example: { currency: 'EUR', months: 2 },
+      description: 'Get monthly average exchange rates in Swiss francs published by the SNB.',
+      ...snb,
+      citation: 'https://data.snb.ch/en/topics/ziredev/cube/devkum',
+    },
+    {
+      currency: z
+        .string()
+        .trim()
+        .toUpperCase()
+        .regex(/^[A-Z]{3}$/)
+        .describe('ISO code, e.g. EUR, USD, GBP, JPY'),
+      ...monthly,
+    },
+    async (api, { currency, ...window }) => {
+      const { from, to, n } = monthWindow(window);
+      const series = await cube(api, 'devkum', from, to);
+      for (const units of [1, 100]) {
+        const values = recent(pick(series, `M0,${currency}${units}`), n);
+        if (values.length)
+          return values.map(({ date, value }) => ({ month: date, chf: value, per: units }));
+      }
+      if (to) return [];
+      throw new InputError(`The SNB does not publish a monthly rate for ${currency}.`);
+    },
+  ),
+  consumer_prices: operation(
+    {
+      tool: 'swiss_consumer_prices',
+      example: { months: 2 },
+      description: 'Get the Swiss consumer price index and annual inflation by month.',
+      ...snb,
+      citation: cpiCitation,
+    },
+    monthly,
+    async (api, window) => {
+      const { from, to, n } = monthWindow(window);
+      const series = await cube(api, 'plkopr', from, to);
+      const level = series.find(({ metadata }) => metadata.key === 'EPB@SNB.plkopr{LD2010100}');
+      const index_base = publishedCpiBase(level);
+      const inflation = new Map(pick(series, 'VVP').map(({ date, value }) => [date, value]));
+      return recent(level?.values ?? [], n).map(({ date, value }) => ({
+        month: date,
+        index: value,
+        index_unit: 'index points',
+        index_base,
+        inflation_percent: inflation.get(date),
+      }));
+    },
+  ),
+  policy_rate: operation(
+    {
+      tool: 'swiss_policy_rate',
+      example: {},
+      description: 'Get the latest SNB policy rate and SARON fixing.',
+      ...snb,
+      citation: 'https://data.snb.ch/en/topics/ziredev/cube/snbgwdzid',
+    },
+    {},
+    async (api) => {
+      const from = new Date(Date.now() - 14 * 86_400_000).toISOString().slice(0, 10);
+      const series = await cube(api, 'snbgwdzid', from);
+      const latest = (dimension: string) => pick(series, dimension).at(-1) ?? null;
+      return { policy_rate_percent: latest('LZ'), saron_percent: latest('SARON') };
+    },
+  ),
+} satisfies SourceOperations;

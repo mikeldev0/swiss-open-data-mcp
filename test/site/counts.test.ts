@@ -8,13 +8,11 @@ import { actions } from '@/mcp/sources';
 
 // Add an action to an existing source without changing the curated Lite profile.
 vi.mock(import('@/mcp/sources/official-data'), async (original) => {
-  const { officialData } = await original();
-  const fedlex = officialData.fedlex;
+  const all = await original();
+  const fedlex = all.fedlexOperations;
   return {
-    officialData: {
-      ...officialData,
-      fedlex: { ...fedlex, sample: { ...fedlex.act, tool: 'swiss_sample' } },
-    },
+    ...all,
+    fedlexOperations: { ...fedlex, sample: { ...fedlex.act, tool: 'swiss_sample' } },
   };
 });
 

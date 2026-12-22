@@ -1,34 +1,16 @@
 import { coreTools, type Profile } from '@/mcp/names';
-import { hourlyForecast } from '@/mcp/sources/forecast';
-import { economy } from '@/mcp/sources/economy';
-import { local } from '@/mcp/sources/local';
-import { mobility } from '@/mcp/sources/mobility';
-import { nature } from '@/mcp/sources/nature';
-import { officialData } from '@/mcp/sources/official-data';
+import { descriptors } from '@/mcp/sources/descriptors';
 import type { Operation, SourceOperations } from '@/mcp/sources/operation';
-import { places } from '@/mcp/sources/places';
-import { publicRegisters } from '@/mcp/sources/public-registers';
-import { society } from '@/mcp/sources/society';
 
-import { zefix } from '@/mcp/sources/zefix';
-import { zurichLakeWeather } from '@/mcp/sources/zurich-lake-weather';
-import { zurichParking } from '@/mcp/sources/zurich-parking';
+/** Historical action order stays stable; new sources append in their registration order. */
+const ordered = descriptors.toSorted(
+  (a, b) => (a.actionOrder ?? descriptors.length) - (b.actionOrder ?? descriptors.length),
+);
 
-/** Live operations by catalogue source id: the single action catalogue for both MCP profiles. */
-export const adapters: Record<string, SourceOperations> = {
-  ...places,
-  ...mobility,
-  ...local,
-  ...nature,
-  'met-norway': { hourly_forecast: hourlyForecast },
-  ...society,
-  ...economy,
-  ...publicRegisters,
-  zefix,
-  ...officialData,
-  'zurich-parking': zurichParking,
-  'zurich-lake-weather': zurichLakeWeather,
-};
+/** Live operations by catalogue source id: derived from the source descriptors. */
+export const adapters: Record<string, SourceOperations> = Object.fromEntries(
+  ordered.flatMap(({ id, operations }) => (operations ? [[id, operations] as const] : [])),
+);
 
 /** One action with the source and operation names that reach it through swiss_query_source. */
 export interface Action extends Operation {

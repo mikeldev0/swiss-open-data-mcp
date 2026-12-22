@@ -1,8 +1,7 @@
 import { CallToolResultSchema, ListToolsResultSchema } from '@modelcontextprotocol/sdk/types.js';
 import { expect } from 'vitest';
 import { mcpAccept, mcpProtocolHeader, preferredProtocol } from '@/constants/mcp';
-import { exampleById, exampleIds } from '@/lib/docs-examples';
-import { runExample } from '@/lib/docs-run';
+import { exampleById, exampleIds, runExample } from '@/lib/docs-examples';
 import { isJsonObject, parseJson, type JsonObject } from '@/lib/json';
 import { ExampleToolError } from '@/lib/mcp-example';
 import { endpointPath, feedbackTool, queryTool } from '@/mcp/names';

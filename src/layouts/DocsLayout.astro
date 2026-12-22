@@ -29,9 +29,10 @@ interface Props {
   /** The page's address, e.g. /docs/actions/swiss_departures. */
   path: string;
   headings: MarkdownHeading[];
+  examples: string;
 }
 
-const { title, description, path, headings, locale, slug } = Astro.props;
+const { title, description, path, headings, locale, slug, examples } = Astro.props;
 const text = messages[locale];
 const isAction = slug.startsWith('actions/');
 const pageTitle = isAction ? actionTitle(title, locale) : title;
@@ -141,7 +142,7 @@ const structuredData = {
     <button class="to-top" type="button" aria-label={text.toTop} hidden>
       <LucideIcon name="arrow-up" />
     </button>
-    <ExampleRunner locale={locale} />
+    <ExampleRunner locale={locale} examples={examples} />
     <template id="code-copy">
       <CopyButton
         target=""

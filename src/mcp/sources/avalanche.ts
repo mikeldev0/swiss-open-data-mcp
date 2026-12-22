@@ -1,3 +1,4 @@
+import { bulletinExample } from '@/constants/examples';
 import { avalancheBulletinBase } from '@/constants/providers';
 import { type JsonValue } from '@/lib/json';
 import { z } from 'zod';
@@ -121,6 +122,7 @@ function covers(point: Point, raw: JsonValue) {
 export const avalancheBulletin = operation(
   {
     tool: 'swiss_avalanche_bulletin',
+    example: bulletinExample,
     description:
       'Read the current regional SLF avalanche bulletin for Swiss coordinates; not a route assessment or an all-clear.',
     coverage: 'Switzerland, SLF warning regions',

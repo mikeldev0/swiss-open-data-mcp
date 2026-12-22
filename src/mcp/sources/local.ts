@@ -145,90 +145,98 @@ function nearbyZurichToilets(
   return { total_matching_records: matching.length, returned: toilets.length, toilets };
 }
 
-export const local = {
-  zurich: {
-    toilets_nearby: operation(
-      {
-        tool: 'swiss_zurich_toilets',
-        description:
-          'Find public toilets near a point in Zürich city, wheelchair-accessible by default.',
-        coverage: 'City of Zürich only',
-        freshness: 'published',
-        citation: zurichToiletSource,
+export const zurichOperations = {
+  toilets_nearby: operation(
+    {
+      tool: 'swiss_zurich_toilets',
+      example: { latitude: 47.378177, longitude: 8.540192, radius_m: 1000, limit: 2 },
+      description:
+        'Find public toilets near a point in Zürich city, wheelchair-accessible by default.',
+      coverage: 'City of Zürich only',
+      freshness: 'published',
+      citation: zurichToiletSource,
+    },
+    toiletInput,
+    async (api, { latitude, longitude, radius_m, accessible_only, limit }) => {
+      const { feed, fetchedAt, stale } = await readZurichFeed(api, accessible_only);
+      const rows = nearbyZurichToilets(feed, { lat: latitude, lon: longitude }, radius_m, limit);
+      if (fetchedAt === undefined) return rows;
+      const warning = stale
+        ? 'City feed timeout. These cached listings are not current. Check the city map: https://www.stadt-zuerich.ch/zueriwc'
+        : undefined;
+      return new CachedData(rows, fetchedAt, warning);
+    },
+  ),
+} satisfies SourceOperations;
+
+export const baselOperations = {
+  toilets_nearby: operation(
+    {
+      tool: 'swiss_basel_toilets',
+      example: { latitude: 47.5547, longitude: 7.5903, radius_m: 1500, limit: 2 },
+      description:
+        'Find public toilets near a point in Basel, wheelchair-accessible by default, with the total number matching the filters.',
+      coverage,
+      freshness: 'published',
+      citation: 'https://data.bs.ch/explore/dataset/100031/',
+      attribution:
+        'Geodaten Kanton Basel-Stadt, Tiefbauamt, Sanitäre Anlagen (CC BY 4.0: https://creativecommons.org/licenses/by/4.0/). Filtered places and renamed fields.',
+    },
+    { ...toiletInput, eurokey_only: z.boolean().default(false) },
+    async (api, { accessible_only, eurokey_only, ...near }) => {
+      const { rows, total } = await nearby<Toilet>(
+        api,
+        '100031',
+        near,
+        (accessible_only ? "typ = 'rollstuhlgängig'" : "typ != 'Dusche'") +
+          (eurokey_only ? ' and eurokey = true' : ''),
+      );
+      const toilets = rows.map((t) => ({
+        name: t.bezeichnung,
+        wheelchair_accessible: t.typ === 'rollstuhlgängig',
+        type: t.typ,
+        status: t.status,
+        fee: t.gebuehr,
+        eurokey: t.eurokey,
+        ...place(t),
+      }));
+      return { total_matching_records: total, returned: toilets.length, toilets };
+    },
+  ),
+  dog_areas: operation(
+    {
+      tool: 'swiss_basel_dog_areas',
+      example: {
+        latitude: 47.5547,
+        longitude: 7.5903,
+        radius_m: 3000,
+        rule: 'off_leash',
+        limit: 2,
       },
-      toiletInput,
-      async (api, { latitude, longitude, radius_m, accessible_only, limit }) => {
-        const { feed, fetchedAt, stale } = await readZurichFeed(api, accessible_only);
-        const rows = nearbyZurichToilets(feed, { lat: latitude, lon: longitude }, radius_m, limit);
-        if (fetchedAt === undefined) return rows;
-        const warning = stale
-          ? 'City feed timeout. These cached listings are not current. Check the city map: https://www.stadt-zuerich.ch/zueriwc'
-          : undefined;
-        return new CachedData(rows, fetchedAt, warning);
-      },
-    ),
-  },
-  basel: {
-    toilets_nearby: operation(
-      {
-        tool: 'swiss_basel_toilets',
-        description:
-          'Find public toilets near a point in Basel, wheelchair-accessible by default, with the total number matching the filters.',
-        coverage,
-        freshness: 'published',
-        citation: 'https://data.bs.ch/explore/dataset/100031/',
-        attribution:
-          'Geodaten Kanton Basel-Stadt, Tiefbauamt, Sanitäre Anlagen (CC BY 4.0: https://creativecommons.org/licenses/by/4.0/). Filtered places and renamed fields.',
-      },
-      { ...toiletInput, eurokey_only: z.boolean().default(false) },
-      async (api, { accessible_only, eurokey_only, ...near }) => {
-        const { rows, total } = await nearby<Toilet>(
-          api,
-          '100031',
-          near,
-          (accessible_only ? "typ = 'rollstuhlgängig'" : "typ != 'Dusche'") +
-            (eurokey_only ? ' and eurokey = true' : ''),
-        );
-        const toilets = rows.map((t) => ({
-          name: t.bezeichnung,
-          wheelchair_accessible: t.typ === 'rollstuhlgängig',
-          type: t.typ,
-          status: t.status,
-          fee: t.gebuehr,
-          eurokey: t.eurokey,
-          ...place(t),
-        }));
-        return { total_matching_records: total, returned: toilets.length, toilets };
-      },
-    ),
-    dog_areas: operation(
-      {
-        tool: 'swiss_basel_dog_areas',
-        description:
-          'Find signed dog areas near a point in Basel: off-leash areas, leash zones or bans.',
-        coverage,
-        freshness: 'published',
-        citation: 'https://data.bs.ch/explore/dataset/100023/',
-        attribution:
-          'Geodaten Kanton Basel-Stadt, Kantonales Veterinäramt, Hundesignalisation: Orte mit Leinenpflicht oder Hundeverbot (CC BY 4.0: https://creativecommons.org/licenses/by/4.0/). Filtered sign locations and renamed fields.',
-      },
-      {
-        ...coords,
-        radius_m: radius,
-        rule: z.enum(Object.keys(dogRules) as [DogRule, ...DogRule[]]).default('off_leash'),
-        limit: resultLimit,
-      },
-      async (api, { rule, ...near }) => {
-        const { rows, total } = await nearby<DogSign>(api, '100023', near, dogRules[rule]);
-        const dog_areas = rows.map((d) => ({
-          rule: d.hs_beschreibung,
-          period: d.hs_beschraenkung,
-          note: d.hs_bemerkung,
-          ...place(d),
-        }));
-        return { total_matching_records: total, returned: dog_areas.length, dog_areas };
-      },
-    ),
-    ...baselLive,
-  },
-} satisfies Record<string, SourceOperations>;
+      description:
+        'Find signed dog areas near a point in Basel: off-leash areas, leash zones or bans.',
+      coverage,
+      freshness: 'published',
+      citation: 'https://data.bs.ch/explore/dataset/100023/',
+      attribution:
+        'Geodaten Kanton Basel-Stadt, Kantonales Veterinäramt, Hundesignalisation: Orte mit Leinenpflicht oder Hundeverbot (CC BY 4.0: https://creativecommons.org/licenses/by/4.0/). Filtered sign locations and renamed fields.',
+    },
+    {
+      ...coords,
+      radius_m: radius,
+      rule: z.enum(Object.keys(dogRules) as [DogRule, ...DogRule[]]).default('off_leash'),
+      limit: resultLimit,
+    },
+    async (api, { rule, ...near }) => {
+      const { rows, total } = await nearby<DogSign>(api, '100023', near, dogRules[rule]);
+      const dog_areas = rows.map((d) => ({
+        rule: d.hs_beschreibung,
+        period: d.hs_beschraenkung,
+        note: d.hs_bemerkung,
+        ...place(d),
+      }));
+      return { total_matching_records: total, returned: dog_areas.length, dog_areas };
+    },
+  ),
+  ...baselLive,
+} satisfies SourceOperations;

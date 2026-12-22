@@ -130,6 +130,7 @@ export const zurichParking = {
   free_spaces: operation(
     {
       tool: 'swiss_zurich_parking',
+      example: { latitude: 47.3779, longitude: 8.5403, only_open: true, limit: 3 },
       description:
         'Free spaces in Zürich city car parks (PLS guidance system), nearest first from a point; readings over 3 hours old are flagged.',
       coverage: 'City of Zürich, car parks in the PLS guidance system',

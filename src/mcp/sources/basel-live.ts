@@ -70,6 +70,7 @@ function hourlyReadings(api: Api, hours: number) {
 const rhineLevel = operation(
   {
     tool: 'swiss_basel_rhine_level',
+    example: { hours: 3 },
     description:
       'Latest Rhine discharge, gauge and water level at Basel (5-minute BAFU readings), optionally with hourly readings for the last hours.',
     coverage: 'Rhine at Basel, Rheinhalle gauging station (BAFU 2289)',
@@ -168,6 +169,7 @@ function nearestFirst(parks: CarParkRow[]) {
 const parking = operation(
   {
     tool: 'swiss_basel_parking',
+    example: { latitude: 47.5547, longitude: 7.5903, limit: 3 },
     description:
       'Free spaces in Basel public car parks (Parkhäuser) now, optionally nearest to a point; car parks without a recent update are flagged stale.',
     coverage,
