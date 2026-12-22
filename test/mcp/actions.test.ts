@@ -346,24 +346,68 @@ describe('SNB actions', () => {
     );
   });
 
-  it('joins the price index with annual inflation by month', async () => {
-    const client = await connect(async () =>
-      Response.json({
-        timeseries: [
-          series('plkopr{LD2010100}', [['2026-10', 101.68]]),
-          series('plkopr{VVP}', [['2026-10', 1.456]]),
+  it.each([
+    {
+      case: 'the published base',
+      header: [{ dim: 'Overview', dimItem: 'National index – December 2025 = 100' }],
+      base: 'December 2025 = 100',
+    },
+    {
+      case: 'a revised base with the same series key',
+      header: [{ dim: 'Overview', dimItem: 'National index – December 2030 = 100' }],
+      base: 'December 2030 = 100',
+    },
+    { case: 'no base metadata', header: undefined, base: null },
+    {
+      case: 'an unrecognized base label',
+      header: [{ dim: 'Overview', dimItem: 'National index' }],
+      base: null,
+    },
+  ])(
+    'keeps index and annual variation together with $case in Full and Lite',
+    async ({ header, base }) => {
+      const fetcher = async (_url: string | URL | Request) =>
+        Response.json({
+          timeseries: [
+            { ...series('plkopr{LD2010100}', [['2026-10', 101.6823]]), header },
+            series('plkopr{VVP}', [['2026-10', 1.4560530018059716]]),
+          ],
+        });
+      const direct = await connectHttp(new URL('https://swiss-mcp.test/mcp/full'), {
+        profile: 'full',
+        fetcher,
+      });
+      const gateway = await connectHttp(new URL('https://swiss-mcp.test/mcp'), {
+        profile: 'lite',
+        fetcher,
+      });
+      const params = { from_month: '2026-10', to_month: '2026-10' };
+      const [full, lite] = await Promise.all([
+        call(direct, 'swiss_consumer_prices', params),
+        call(gateway, 'swiss_query_source', {
+          source: 'snb',
+          operation: 'consumer_prices',
+          params,
+        }),
+      ]);
+      const source = 'https://data.snb.ch/en/topics/uvo/cube/plkopr';
+      expect(full.structuredContent).toEqual({
+        source,
+        coverage: 'Switzerland',
+        freshness: 'published',
+        data: [
+          {
+            month: '2026-10',
+            index: 101.6823,
+            index_unit: 'index points',
+            index_base: base === null ? null : { label: base, source },
+            inflation_percent: 1.4560530018059716,
+          },
         ],
-      }),
-    );
-    const res = await call(client, 'swiss_query_source', {
-      source: 'snb',
-      operation: 'consumer_prices',
-      params: {},
-    });
-    expect(res.structuredContent?.data).toEqual([
-      { month: '2026-10', index: 101.68, inflation_percent: 1.456 },
-    ]);
-  });
+      });
+      expect(lite).toEqual(full);
+    },
+  );
 
   it('computes the first month of the window', () => {
     expect(monthsAgo(3, new Date('2026-12-10'))).toBe('2026-10');
