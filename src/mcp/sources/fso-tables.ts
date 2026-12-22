@@ -79,18 +79,19 @@ const tablePage = (lang: string, id: string) => `${pxweb}/pxweb/${lang}/${id}/${
 const unavailable = (message: string) =>
   new SourceUnavailableError(message, `${pxweb}/pxweb/`, 'Provider');
 
-function failStatTab(error: ProviderHttpError, badRequest: Error): never {
+/** The error to throw for a failed STAT-TAB call; `badRequest` explains a rejected table or query. */
+function statTabError(error: unknown, badRequest: Error) {
+  if (!(error instanceof ProviderHttpError)) return error;
   if (error.status === 429)
-    throw unavailable('STAT-TAB HTTP 429: its limit is 50 calls per 15 seconds. Retry shortly.');
-  throw error.status === 400 || error.status === 404 ? badRequest : error;
+    return unavailable('STAT-TAB HTTP 429: its limit is 50 calls per 15 seconds. Retry shortly.');
+  return error.status === 400 || error.status === 404 ? badRequest : error;
 }
 
 async function readMetadata(api: Api, id: string, lang: string) {
   try {
     return await api<TableMetadata>(tableUrl(lang, id));
   } catch (error) {
-    if (!(error instanceof ProviderHttpError)) throw error;
-    failStatTab(
+    throw statTabError(
       error,
       new InputError(
         `STAT-TAB has no table ${id} in language "${lang}". Check the ID with find_table, or try language "de".`,
@@ -266,8 +267,7 @@ async function readTable(api: Api, id: string, lang: string, selection: Selectio
       throw unavailable(
         'STAT-TAB is still computing this uncached query. Repeat the same call in about 30 seconds; finished queries are cached.',
       );
-    if (!(error instanceof ProviderHttpError)) throw error;
-    failStatTab(error, unavailable('STAT-TAB rejected this selection.'));
+    throw statTabError(error, unavailable('STAT-TAB rejected this selection.'));
   }
   return {
     table: id,
