@@ -590,7 +590,7 @@ const summaries: Translations = {
     de: 'Aktuelle Wassertemperatur, Abflussmenge und Wasserstand an einer BAFU-Messstation abrufen. Alte und fehlende Messungen werden ausgewiesen.',
     fr: 'Consulter la dernière température de l’eau, le débit et le niveau à une station de l’OFEV. Les mesures anciennes ou manquantes sont signalées.',
     it: 'Consulta temperatura, portata e livello dell’acqua più recenti di una stazione UFAM. Le misure vecchie o mancanti sono segnalate.',
-    rm: 'Consultescha la temperatura, il deflussiun ed il nivel actual da l’aua tar ina staziun da l’UFAM. Mesiraziuns veglias u che mancan vegnan inditgadas.',
+    rm: 'Consultescha la temperatura, la deflussiun ed il nivel actual da l’aua tar ina staziun da l’UFAM. Mesiraziuns veglias u che mancan vegnan inditgadas.',
     es: 'Consulta los últimos datos de temperatura, caudal y nivel del agua en una estación de la OFEV. Se indican las mediciones antiguas o ausentes.',
   },
   swiss_species_count: {
@@ -1131,7 +1131,7 @@ const terms: Translations = {
   },
   'Ordered points along the route, each {latitude, longitude} or {easting, northing}. Straight segments join them, so follow the trail for trail figures.':
     {
-      de: 'Punkte entlang der Route in ihrer Reihenfolge, je {latitude, longitude} oder {easting, northing}. Sie werden gerade verbunden; für Werte zu einem Weg müssen sie dem Weg folgen.',
+      de: 'Punkte entlang der Route in ihrer Reihenfolge, je {latitude, longitude} oder {easting, northing}. Sie werden geradlinig verbunden; für Werte zu einem Weg müssen sie dem Weg folgen.',
       fr: 'Points ordonnés le long de l’itinéraire, chacun {latitude, longitude} ou {easting, northing}. Des segments droits les relient : suivez le sentier pour obtenir ses valeurs.',
       it: 'Punti ordinati lungo il percorso, ciascuno {latitude, longitude} o {easting, northing}. Sono uniti da segmenti rettilinei: per i dati di un sentiero, devono seguirne il tracciato.',
       rm: 'Puncts en successiun per lung da la ruta, mintgin {latitude, longitude} u {easting, northing}. Els vegnan colliads cun lingias directas; per valurs d’ina senda ston els suandar la senda.',
