@@ -31,7 +31,16 @@ const doc = (tool: string) => {
   return found;
 };
 
+/** Pages of one locale that still show some English, as "locale tool". */
+const fallbackPages = (locale: (typeof locales)[number]) =>
+  actionDocs.filter((page) => actionFallback(page, locale)).map((page) => `${locale} ${page.tool}`);
+
 describe('action docs', () => {
+  it('translate every action into every locale without falling back to English', () => {
+    const fallbacks = locales.flatMap(fallbackPages);
+    expect(fallbacks).toEqual([]);
+  });
+
   it('uses the exact ID when a new action has no short title yet', () => {
     expect(actionTitle('swiss_future', 'de')).toBe('swiss_future');
   });
