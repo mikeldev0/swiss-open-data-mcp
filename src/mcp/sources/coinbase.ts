@@ -18,6 +18,18 @@ const priceDay = z.object({
 const site = 'https://www.coinbase.com/';
 const day = 86_400;
 
+// Known legacy IDs: https://www.coinbase.com/price/bitcoin and https://www.coinbase.com/price/ethereum.
+// Other assets must use their Coinbase ticker; a free-form suffix is not an asset identity.
+const coinId = z
+  .string()
+  .regex(
+    /^(?:[A-Za-z0-9]{1,20}|btc-bitcoin|eth-ethereum)$/,
+    'Use a Coinbase ticker, btc-bitcoin or eth-ethereum.',
+  )
+  .describe(
+    'Coinbase ticker, e.g. BTC or BCH. The legacy IDs btc-bitcoin and eth-ethereum also work.',
+  );
+
 function coinbaseUnavailable(message: string) {
   return new SourceUnavailableError(message, site, 'Provider');
 }
@@ -31,7 +43,7 @@ async function fetchPriceDay(api: Api, base: string, quote: string) {
   } catch (error) {
     if (!(error instanceof ProviderHttpError) || error.status !== 404) throw error;
     throw new InputError(
-      `Coinbase has no ${base}-${quote} price. Start coin_id with the coin's ticker, such as btc-bitcoin.`,
+      `Coinbase has no ${base}-${quote} price. Check the Coinbase ticker and quote currency.`,
     );
   }
 }
@@ -74,18 +86,23 @@ export const coinbase = {
     {
       tool: 'swiss_crypto_quote',
       description:
-        'Get the latest Coinbase reference price and 24-hour change of a cryptocurrency by coin ID (ticker first, such as btc-bitcoin) and currency.',
+        'Get the latest Coinbase reference price and 24-hour change by Coinbase ticker and quote currency.',
       coverage: 'Global market, Coinbase reference price',
       freshness: 'live',
       attribution: coinbaseCredit,
     },
     {
-      coin_id: z.string().regex(/^[a-z0-9]{1,20}-[a-z0-9-]{1,60}$/),
+      coin_id: coinId,
       quote: z.enum(['CHF', 'EUR', 'USD']).default('CHF'),
     },
     async (api, { coin_id, quote }) => {
-      const symbol = coin_id.slice(0, coin_id.indexOf('-')).toUpperCase();
-      return { coin_id, symbol, quote, ...(await readQuote(api, symbol, quote)) };
+      const symbol = coin_id.replace(/-.*/, '').toUpperCase();
+      return {
+        coin_id: coin_id.includes('-') ? coin_id : symbol,
+        symbol,
+        quote,
+        ...(await readQuote(api, symbol, quote)),
+      };
     },
   ),
   bitcoin_chf: operation(

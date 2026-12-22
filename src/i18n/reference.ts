@@ -629,11 +629,11 @@ const summaries: Translations = {
     es: 'Resultados de las votaciones populares federales desde 1981 para una jornada: porcentaje de sí, participación y resultado de cada objeto, a nivel nacional y por cantón.',
   },
   swiss_crypto_quote: {
-    de: 'Neuesten Coinbase-Referenzkurs und die 24-Stunden-Änderung einer Kryptowährung nach Coin-ID und Währung abrufen.',
-    fr: 'Consulter le dernier cours de référence Coinbase d’une cryptomonnaie et sa variation sur 24 heures, par identifiant et devise.',
-    it: 'Consulta l’ultimo prezzo di riferimento Coinbase di una criptovaluta e la variazione in 24 ore, per ID e valuta.',
-    rm: 'Consultescha l’ultim pretsch da referenza da Coinbase d’ina criptovaluta e la midada en 24 uras, tenor ID e valuta.',
-    es: 'Consulta el último precio de referencia de Coinbase de una criptomoneda y su variación en 24 horas, por ID y divisa.',
+    de: 'Neuesten Coinbase-Referenzkurs und die 24-Stunden-Änderung einer Kryptowährung nach Coinbase-Kürzel und Währung abrufen.',
+    fr: 'Consulter le dernier cours de référence Coinbase d’une cryptomonnaie et sa variation sur 24 heures, par symbole Coinbase et devise.',
+    it: 'Consulta l’ultimo prezzo di riferimento Coinbase di una criptovaluta e la variazione in 24 ore, per simbolo Coinbase e valuta.',
+    rm: 'Consultescha l’ultim pretsch da referenza da Coinbase d’ina criptovaluta e la midada en 24 uras, tenor simbol da Coinbase e valuta.',
+    es: 'Consulta el último precio de referencia de Coinbase de una criptomoneda y su variación en 24 horas, por símbolo de Coinbase y divisa.',
   },
   swiss_bitcoin_chf: {
     de: 'Bitcoin-Preis in Schweizer Franken.',
@@ -1425,22 +1425,22 @@ export const coinbaseNote: Record<Locale, string> = {
 const cryptoQuoteNote: Record<Locale, string> = {
   en:
     coinbaseNote.en +
-    ' The first part of `coin_id` is the ticker Coinbase prices, such as `btc` in `btc-bitcoin`; check `symbol` in the result.',
+    ' Use the Coinbase ticker in `coin_id`, such as `BCH`. The legacy IDs `btc-bitcoin` and `eth-ethereum` are also accepted.',
   de:
     coinbaseNote.de +
-    ' Der erste Teil von `coin_id` ist das Kürzel, das Coinbase bewertet, etwa `btc` in `btc-bitcoin`; prüfe `symbol` im Ergebnis.',
+    ' Gib als `coin_id` das Coinbase-Kürzel an, etwa `BCH`. Die bisherigen IDs `btc-bitcoin` und `eth-ethereum` werden weiterhin akzeptiert.',
   fr:
     coinbaseNote.fr +
-    ' La première partie de `coin_id` est le symbole coté par Coinbase, par exemple `btc` dans `btc-bitcoin` ; vérifiez `symbol` dans le résultat.',
+    ' Utilisez le symbole Coinbase dans `coin_id`, par exemple `BCH`. Les anciens identifiants `btc-bitcoin` et `eth-ethereum` restent acceptés.',
   it:
     coinbaseNote.it +
-    ' La prima parte di `coin_id` è il simbolo quotato da Coinbase, per esempio `btc` in `btc-bitcoin`; controlla `symbol` nel risultato.',
+    ' Usa il simbolo Coinbase in `coin_id`, per esempio `BCH`. Gli identificativi precedenti `btc-bitcoin` e `eth-ethereum` sono ancora accettati.',
   rm:
     coinbaseNote.rm +
-    ' La emprima part da `coin_id` è il simbol che Coinbase quotescha, per exempel `btc` en `btc-bitcoin`; controllescha `symbol` en il resultat.',
+    ' Inditgescha il simbol da Coinbase en `coin_id`, per exempel `BCH`. Ils identificaturs anteriurs `btc-bitcoin` ed `eth-ethereum` vegnan anc acceptads.',
   es:
     coinbaseNote.es +
-    ' La primera parte de `coin_id` es el símbolo que cotiza Coinbase, por ejemplo `btc` en `btc-bitcoin`; comprueba `symbol` en el resultado.',
+    ' Usa el símbolo de Coinbase en `coin_id`, por ejemplo `BCH`. Se siguen admitiendo los identificadores anteriores `btc-bitcoin` y `eth-ethereum`.',
 };
 
 // Use undated examples where a historical result would be misleading.
