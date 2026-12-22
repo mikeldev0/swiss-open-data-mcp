@@ -205,6 +205,25 @@ describe('Basel nearby actions', () => {
     expect(urls).toHaveLength(1);
   });
 
+  it('does not present a limited Basel result as the total without a provider count', async () => {
+    const client = await connect(
+      async () =>
+        Response.json({
+          results: [{ geo_point_2d: { lat: 47.5556, lon: 7.5845 }, distance_m: 987 }],
+        }),
+      'full',
+    );
+    const res = await call(client, 'swiss_basel_toilets', {
+      latitude: 47.55,
+      longitude: 7.59,
+      limit: 1,
+    });
+    expect(res.structuredContent?.data).toMatchObject({
+      total_matching_records: null,
+      returned: 1,
+    });
+  });
+
   it('map records to plain fields with rounded distances', async () => {
     const client = await connect(
       async () =>

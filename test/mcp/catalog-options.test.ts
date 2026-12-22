@@ -31,6 +31,30 @@ describe('catalogue parameters', () => {
       recordOptions.safeParse({ sort: { field: 'year desc, password', direction: 'asc' } }).success,
     ).toBe(false);
   });
+  it.each(['swiss', 'basel'])(
+    'keeps the page count separate from an unknown %s total',
+    async (portal) => {
+      const client = await connect(
+        async () =>
+          Response.json(
+            portal === 'swiss'
+              ? { success: true, result: { results: [{ name: 'example' }] } }
+              : { results: [{ dataset_id: 'example', has_records: true }] },
+          ),
+        'full',
+      );
+      const result = await call(client, 'swiss_catalog_search', {
+        portal,
+        query: 'example',
+        limit: 1,
+        offset: 20,
+      });
+      expect(result.structuredContent?.data).toMatchObject({
+        total_matching_records: null,
+        returned: 1,
+      });
+    },
+  );
   it('sends CKAN pagination and literal facets, and cites the package metadata', async () => {
     let upstream: URL | undefined;
     const client = await connect(async (url) => {

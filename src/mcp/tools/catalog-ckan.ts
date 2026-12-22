@@ -149,7 +149,7 @@ export async function readZurichDataset(api: Api, request: ReadRequest) {
   return {
     dataset: details,
     resource: { id: resource.id, name: resource.name },
-    total_matching_records: rows.total ?? records.length,
+    total_matching_records: rows.total ?? null,
     returned: records.length,
     fields: rows.fields?.filter((f) => !internalField(f.id)),
     records,

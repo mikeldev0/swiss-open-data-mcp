@@ -149,7 +149,7 @@ export const society = {
           link: `https://als.wikipedia.org/?curid=${d.pageid}`,
         }));
         return {
-          total_matching_records: result.searchinfo?.totalhits ?? articles.length,
+          total_matching_records: result.searchinfo?.totalhits ?? null,
           returned: articles.length,
           articles,
         };
