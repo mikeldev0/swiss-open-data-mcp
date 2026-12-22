@@ -79,7 +79,7 @@ const fallback = action && actionFallback(action, locale);
     </p>
     {action && (
       <p class="doc-meta">
-        <span class:list={['tag', action.freshness]} {...paired('freshness', action.tool)}>
+        <span class="tag" data-status={action.freshness} {...paired('freshness', action.tool)}>
           {actionFreshnessLabel(action, locale)}
         </span>
         <span>{referenceLabel(action.coverage, locale)}</span>

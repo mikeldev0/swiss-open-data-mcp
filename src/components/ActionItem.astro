@@ -21,7 +21,7 @@ const { action, text, locale } = Astro.props;
   </a>
   <span {...paired('description', action.tool)}>{actionSummary(action, locale)}</span>
   <small>
-    <span class:list={['tag', action.freshness]} {...paired('freshness', action.tool)}>
+    <span class="tag" data-status={action.freshness} {...paired('freshness', action.tool)}>
       {text[action.freshness]}
     </span>
     {referenceLabel(action.coverage, locale)}

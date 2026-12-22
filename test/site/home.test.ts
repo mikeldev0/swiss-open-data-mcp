@@ -38,9 +38,13 @@ describe.each(locales)('landing page (%s)', (locale) => {
     expect(html).toContain(`href="${actionPath('swiss_zurich_waste_calendar', locale)}"`);
     expect(html).toContain('data-vt="description" data-vt-tool="swiss_zurich_waste_calendar"');
     expect(html).toContain('swiss_send_feedback');
-    const tags = [...html.matchAll(/<span class="tag"[^>]*>([^<]*)<\/span>/g)];
+    const tags = [...html.matchAll(/<span class="tag" data-demo-freshness[^>]*>([^<]*)<\/span>/g)];
     expect(tags.map((tag) => tag[1]?.trim())).toEqual(Array(6).fill(messages[locale].demoRecorded));
     expect(html.match(/data-demo-stamp/g)).toHaveLength(6);
+    // The stylesheet colours action tags by their status attribute, not by a class.
+    const statuses = html.matchAll(/<span class="tag" data-status="(\w+)" data-vt="freshness"/g);
+    expect(new Set(Array.from(statuses, (status) => status[1]))).toContain('live');
+    expect(html).not.toMatch(/class="tag (live|published|estimated)"/);
     const turns = html.split('<article class="turn">').slice(1);
     expect(turns).toHaveLength(6);
     expect(html.match(/<button type="button" data-turn=/g)).toHaveLength(turns.length);
