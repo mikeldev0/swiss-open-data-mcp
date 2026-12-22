@@ -55,6 +55,10 @@ it('initializes the actual 404 menu closed and restores focus after Escape', asy
     'utf8',
   );
   expect(header).toMatch(/<script>[\s\S]*?\bfoldingMenu\(/);
+  // ...and what that script looks up must exist on this page.
+  expect(header).toContain("querySelector<HTMLButtonElement>('.top-menu-toggle')");
+  expect(header).toContain("getElementById('top-menu')");
+  expect(control).toMatch(/class="[^"]*\btop-menu-toggle\b/);
 
   const button = menuElement({ inert: '', 'aria-expanded': 'false' });
   const panel = menuElement();
