@@ -55,7 +55,60 @@ describe('market data availability', () => {
       coin_id: 'eth-ethereum',
       quote: 'USD',
     });
-    expect(result.structuredContent?.data).toMatchObject({ price: 0, change_24h_percent: null });
+    expect(result.structuredContent?.data).toMatchObject({
+      coin_id: 'eth-ethereum',
+      symbol: 'ETH',
+      price: 0,
+      change_24h_percent: null,
+    });
+  });
+
+  it('uses the verified Coinbase ticker rather than an invented asset ID', async () => {
+    const fetcher = vi.fn(async (_url: string | URL | Request) =>
+      history([point('300', 60)], 'BCH', 'CHF'),
+    );
+    const direct = await connectHttp(full, { profile: 'full', fetcher });
+    const gateway = await connectHttp(lite, { profile: 'lite', fetcher });
+    const args = { coin_id: 'bch' };
+    const [quote, fromLite] = await Promise.all([
+      call(direct, 'swiss_crypto_quote', args),
+      call(gateway, 'swiss_query_source', {
+        source: 'coinbase',
+        operation: 'ticker',
+        params: args,
+      }),
+    ]);
+    expect(quote.structuredContent?.data).toMatchObject({
+      coin_id: 'BCH',
+      symbol: 'BCH',
+      price: 300,
+    });
+    expect(fromLite).toEqual(quote);
+    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([
+      'https://api.coinbase.com/v2/prices/BCH-CHF/historic?period=day',
+      'https://api.coinbase.com/v2/prices/BCH-CHF/historic?period=day',
+    ]);
+  });
+
+  it('rejects mismatched or unverified asset suffixes before requesting a quote', async () => {
+    const fetcher = vi.fn(async () => history([point('100', 60)]));
+    const direct = await connectHttp(full, { profile: 'full', fetcher });
+    const gateway = await connectHttp(lite, { profile: 'lite', fetcher });
+    const args = { coin_id: 'btc-bitcoin-cash' };
+    const [quote, fromLite] = await Promise.all([
+      call(direct, 'swiss_crypto_quote', args),
+      call(gateway, 'swiss_query_source', {
+        source: 'coinbase',
+        operation: 'ticker',
+        params: args,
+      }),
+    ]);
+    for (const result of [quote, fromLite]) {
+      expect(result.isError).toBe(true);
+      expect(result.structuredContent).toBeUndefined();
+      expect(result.content[0]?.text).toContain('Use a Coinbase ticker');
+    }
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
   it('tells the caller when Coinbase has no price for the coin', async () => {
@@ -63,7 +116,7 @@ describe('market data availability', () => {
       Response.json({ message: 'private provider details' }, { status: 404 }),
     );
     const client = await connectHttp(full, { profile: 'full', fetcher });
-    const error = await call(client, 'swiss_crypto_quote', { coin_id: 'foo-unknown-coin' });
+    const error = await call(client, 'swiss_crypto_quote', { coin_id: 'foo' });
     expect(error.isError).toBe(true);
     expect(error.content[0]?.text).toContain('Coinbase has no FOO-CHF price');
     expect(error.content[0]?.text).not.toContain('private');
