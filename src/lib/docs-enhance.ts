@@ -47,7 +47,7 @@ function copyMenu(): void {
   closeOnEscape(menuEl);
   const trigger = menuEl.querySelector('summary');
   const dialog = document.querySelector<HTMLDialogElement>('.copy-sheet');
-  if (trigger && dialog) mobileSheet(trigger, dialog);
+  if (trigger && dialog) mobileSheet(trigger, dialog, matchMedia('(max-width: 600px)'));
 }
 
 /** Use the sidebar's section links in the mobile sheet, including localized anchors. */
@@ -62,10 +62,14 @@ function contentsSheet(): void {
   mobileSheet(button, dialog);
 }
 
-/** Leave the native details menu alone on desktop and without JavaScript. */
-function mobileSheet(trigger: HTMLElement, dialog: HTMLDialogElement): void {
+/** A visible contents button opens the sheet; Copy keeps native details on wider screens. */
+function mobileSheet(
+  trigger: HTMLElement,
+  dialog: HTMLDialogElement,
+  viewport?: MediaQueryList,
+): void {
   trigger.addEventListener('click', (event) => {
-    if (!matchMedia('(max-width: 600px)').matches) return;
+    if (viewport && !viewport.matches) return;
     event.preventDefault();
     trigger.focus({ preventScroll: true });
     dialog.showModal();

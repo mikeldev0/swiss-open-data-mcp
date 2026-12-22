@@ -1,6 +1,6 @@
 ---
 title: Introduction
-description: 'A free MCP server for Swiss public data. Each query returns a source and a freshness label. Optional feedback sends a report.'
+description: 'A free MCP server for Swiss public data. Discover available actions, then query their providers. Feedback is optional.'
 section: Get started
 order: 1
 ---
@@ -11,15 +11,14 @@ Swiss Open Data MCP is a [Model Context Protocol](https://modelcontextprotocol.i
 
 - **{actions} actions**, each tested against its public provider. See [all actions](/docs/actions/).
 - **Lite and Full** share a catalogue: `{liteUrl}` lists {tools} read-only tools, `{fullUrl}` lists {fullTools}. See [Endpoints](/docs/endpoints/).
-- **A source on every result.** Each answer carries its source link, its coverage and whether it is `live`, `published` or `estimated`. See [Freshness and citations](/docs/freshness/).
+- **Citing a result.** For provider data, use the source, coverage and freshness supplied with the result. A catalogue card describes an available action or source; it is not a measurement. See [Freshness and citations](/docs/freshness/).
 
 ## Quick start
 
-Add the server to your agent with its own MCP command. For Claude Code:
+- **Chat app:** open the setup guide for [Claude]({docs}/install/#claude), [ChatGPT]({docs}/install/#chatgpt) or [Meta Muse]({docs}/install/#meta-muse). No terminal needed.
+- **Coding client:** follow the command-line instructions for [Claude Code]({docs}/install/#claude-code) or [Codex]({docs}/install/#codex). The [installation guide]({docs}/install/) covers other clients.
 
-{quickStart}
-
-Then ask a question, for example _What leaves Zürich HB in the next few minutes?_ [Install](/docs/install/) covers the other agents.
+Once connected, ask: _What trains leave Zürich HB in the next few minutes?_
 
 ## For agents
 

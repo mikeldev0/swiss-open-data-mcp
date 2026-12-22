@@ -1,6 +1,6 @@
 ---
 title: 'Einführung'
-description: 'Ein kostenloser MCP-Server mit Lesezugriff auf öffentliche Schweizer Daten. Jede Antwort nennt Quelle und Aktualität. Das optionale Feedback-Tool sendet einen Bericht.'
+description: 'Ein kostenloser MCP-Server für öffentliche Schweizer Daten. Finde passende Aktionen und frage ihre Anbieter ab. Feedback ist freiwillig.'
 section: Erste Schritte
 order: 1
 ---
@@ -11,15 +11,14 @@ Swiss Open Data MCP ist ein Server für das [Model Context Protocol](https://mod
 
 - **{actions} Aktionen**, jeweils mit dem öffentlichen Datenanbieter getestet. Siehe [alle Aktionen]({docs}/actions/).
 - **Lite und Full** nutzen denselben Katalog: `{liteUrl}` bietet {tools} Lesetools, `{fullUrl}` bietet {fullTools}. [Welcher passt zu dir?]({docs}/endpoints/)
-- **Eine Quelle pro Ergebnis**, mit Link, räumlicher Abdeckung und der Angabe `live`, `published` oder `estimated`. Mehr zu [Aktualität und Quellenangaben]({docs}/freshness/).
+- **Ergebnisse belegen.** Nutze bei Anbieterdaten die mitgelieferten Angaben zu Quelle, Abdeckung und Aktualität. Eine Katalogkarte beschreibt eine verfügbare Aktion oder Quelle, keinen Messwert. Mehr zu [Aktualität und Quellenangaben]({docs}/freshness/).
 
 ## Schnellstart
 
-Füge den Server mit dem MCP-Befehl deines Agenten hinzu. Für Claude Code:
+- **Chat-App:** Öffne die Anleitung für [Claude]({docs}/install/#claude), [ChatGPT]({docs}/install/#chatgpt) oder [Meta Muse]({docs}/install/#meta-muse). Du brauchst kein Terminal.
+- **Coding-Agent:** Folge der Terminal-Anleitung für [Claude Code]({docs}/install/#claude-code) oder [Codex]({docs}/install/#codex). Weitere Clients findest du in der [Installationsanleitung]({docs}/install/).
 
-{quickStart}
-
-Frage zum Beispiel: «Welche Züge fahren in den nächsten Minuten ab Zürich HB?» Die [Installationsanleitung]({docs}/install/) erklärt die anderen Agenten.
+Sobald die Verbindung steht, frage zum Beispiel: «Welche Züge fahren in den nächsten Minuten ab Zürich HB?»
 
 ## Für Agenten
 

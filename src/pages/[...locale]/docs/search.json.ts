@@ -1,3 +1,4 @@
+import { actionPurposes } from '@/i18n/reference';
 import type { Locale } from '@/i18n/locales';
 import type { APIRoute } from 'astro';
 import { render } from 'astro:content';
@@ -12,13 +13,16 @@ export const GET: APIRoute<{ locale: Locale }> = async ({ props }) => {
     (await docPages(props.locale)).map(async (entry) => {
       const { headings } = await render(entry);
       const action = actionDocFor(entry);
+      const purpose = actionPurposes[entry.data.title]?.[props.locale];
       return {
         title: entry.data.title,
         section: entry.data.section,
         description: indexDescription(entry),
         path: pagePath(entry),
         terms: [
+          ...(entry.data.searchTerms ? [entry.data.searchTerms] : []),
           ...headings.filter((h) => h.depth === 2 || h.depth === 3).map((h) => h.text),
+          ...(purpose ? [purpose] : []),
           ...(action?.params ?? []).map((p) => p.name),
         ],
         ...(action && { phrases: actionPhrases(action.tool) }),

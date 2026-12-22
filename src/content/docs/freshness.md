@@ -1,23 +1,29 @@
 ---
 title: Freshness and citations
-description: Every result says where it comes from, where it applies and how current it is.
+description: 'How to tell when a value was observed and cite the source that reported it.'
 section: Concepts
 order: 5
 ---
 
-Every action returns the same envelope:
+Data actions return the data and its source together, as in this example. Discovery tools describe the catalogue and need not return these fields.
 
 {envelope}
 
 ## Freshness
 
-| Label       | Meaning                                                                      |
-| ----------- | ---------------------------------------------------------------------------- |
-| `live`      | Queried from the provider in real time, such as departures.                  |
-| `published` | An official publication, such as monthly exchange rates or a register entry. |
-| `estimated` | Computed or modelled, such as sunrise times or a fare estimate.              |
+| Label       | Meaning                                                                                 |
+| ----------- | --------------------------------------------------------------------------------------- |
+| `live`      | A feed intended to report current conditions; individual readings can be older.         |
+| `published` | A published value, or the last available reading when a live source reports stale data. |
+| `estimated` | Computed or modelled, such as a sunrise time or a fare estimate.                        |
+
+Read the observation time, not the time you called the tool. A cache’s `fetched_at` says when the server retrieved the data. A missing observation time means the age is unknown. Use `stale_reason` when present; different sources use different cutoffs.
 
 {observationGuide}
+
+### Zürich parking: an illustrative example, not live data
+
+Suppose you query at 10:00 UTC. In the same feed, garage A reports 8 spaces at 09:55 (`published_utc`, `stale: false`); garage B last reported 2 at 05:00 (`stale: true`). Say “A reported 8 at 09:55; B’s current count is unknown.” Even if the result says `live`, a page might contain only older rows: the recent report can be elsewhere in the feed.
 
 ## Coverage
 

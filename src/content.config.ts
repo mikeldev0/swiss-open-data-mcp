@@ -11,6 +11,7 @@ const docs = defineCollection({
     title: z.string(),
     description: z.string(),
     section: z.string(),
+    searchTerms: z.string().optional(),
     order: z.number(),
   }),
 });

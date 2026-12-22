@@ -10,6 +10,9 @@
   max-width: 1440px;
   margin-inline: auto;
 }
+.docs-bar .brand-home-label {
+  display: none;
+}
 .docs-sep {
   color: var(--faint);
 }
@@ -147,14 +150,8 @@ body:has(dialog[open]) .to-top {
   list-style: none;
   padding-left: 8px;
   border-left: 1px solid var(--line-strong);
-  font: 12.5px var(--mono);
-}
-/* One line per action; the tooltip has the full name. */
-.docs-nav-tools a > span:first-child {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }
 /* The current tool reads by tint and ink, like the guide links above it. */
 .docs-nav-tools a[aria-current='page'] {
@@ -549,6 +546,8 @@ body:has(dialog[open]) .to-top {
   top: 61px;
   align-self: start;
   padding: 40px 24px;
+  max-height: calc(100dvh - 61px);
+  overflow-y: auto;
   font-size: 13px;
 }
 .docs-toc div + div {
@@ -576,7 +575,9 @@ body:has(dialog[open]) .to-top {
   color: var(--ink);
 }
 
-.docs-toc .subsection,
+.docs-toc .subsection {
+  padding-inline-start: 12px;
+}
 .toc-trigger {
   display: none;
 }
@@ -641,7 +642,7 @@ body:has(dialog[open]) .to-top {
 .copy-sheet a,
 .copy-sheet [data-copy] {
   display: grid;
-  grid-template-columns: 18px 1fr;
+  grid-template-columns: 18px minmax(0, 1fr);
   align-items: center;
   gap: 2px 12px;
   padding: 8px 0;
@@ -653,8 +654,10 @@ body:has(dialog[open]) .to-top {
   text-decoration: none;
   font: inherit;
 }
-.copy-sheet .lucide-icon {
+.copy-sheet :is(.copy-mark, a > .lucide-icon) {
   grid-row: span 2;
+}
+.copy-sheet .lucide-icon {
   width: 18px;
   height: 18px;
   color: var(--muted);
@@ -869,7 +872,29 @@ body:has(dialog[open]) .to-top {
     grid-template-columns: 248px minmax(0, 1fr);
   }
   .docs-toc {
+    position: static;
+    grid-column: -2 / -1;
+    max-height: none;
+  }
+  :root.js .docs-toc {
     display: none;
+  }
+  .doc-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .toc-trigger:not([hidden]) {
+    display: block;
+    font: 500 13px var(--sans);
+    color: var(--ink);
+    background: var(--panel);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    min-height: 36px;
+    padding: 0 8px;
+    cursor: pointer;
   }
 }
 @media (max-width: 900px) {
@@ -934,9 +959,12 @@ body:has(dialog[open]) .to-top {
     height: 36px;
   }
   .docs-bar nav,
-  .docs-sep,
   .brand span {
     display: none;
+  }
+  .docs-bar .brand-home-label {
+    display: inline;
+    font-size: 14px;
   }
   .docs-shell {
     grid-template-columns: minmax(0, 1fr);
@@ -1089,22 +1117,9 @@ body:has(dialog[open]) .to-top {
   .doc-actions {
     order: -1;
     width: 100%;
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
     gap: 12px 4px;
     margin-bottom: 8px;
-  }
-  .toc-trigger:not([hidden]) {
-    display: block;
-    font: 500 13px var(--sans);
-    color: var(--ink);
-    background: var(--panel);
-    border: 1px solid var(--line-strong);
-    border-radius: 8px;
-    padding: 0 8px;
-    cursor: pointer;
   }
   .copy-page [data-copy] {
     padding: 0 8px;

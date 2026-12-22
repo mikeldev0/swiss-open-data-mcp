@@ -1,23 +1,29 @@
 ---
 title: 'Aggiornamento e citazioni'
-description: 'Ogni risultato indica la provenienza dei dati, la zona coperta e il grado di aggiornamento.'
+description: 'Come risalire al momento di una rilevazione e citare la fonte che l’ha pubblicata.'
 section: Concetti
 order: 5
 ---
 
-Tutte le azioni restituiscono la stessa struttura:
+Le azioni che interrogano una fonte restituiscono i dati e la loro provenienza, come in questo esempio. Gli strumenti di ricerca descrivono il catalogo e non restituiscono necessariamente gli stessi campi.
 
 {envelope}
 
 ## Aggiornamento
 
-| Etichetta   | Significato                                                                |
-| ----------- | -------------------------------------------------------------------------- |
-| `live`      | Dati richiesti in tempo reale al fornitore, ad esempio partenze.           |
-| `published` | Pubblicazione ufficiale, come i cambi medi mensili o una voce di registro. |
-| `estimated` | Calcolo o stima, ad esempio l’ora dell’alba o una tariffa indicativa.      |
+| Etichetta   | Significato                                                                                                     |
+| ----------- | --------------------------------------------------------------------------------------------------------------- |
+| `live`      | Flusso destinato a descrivere la situazione attuale; le singole rilevazioni possono essere meno recenti.        |
+| `published` | Valore pubblicato o ultima rilevazione disponibile quando una fonte in tempo reale segnala dati non aggiornati. |
+| `estimated` | Calcolo o stima, ad esempio l’ora dell’alba o una tariffa indicativa.                                           |
+
+Guarda l’ora della rilevazione, non quella della richiesta. Nella cache, `fetched_at` indica quando il server ha recuperato i dati. Se manca l’ora della rilevazione, non si sa quanto siano recenti. Tieni conto di `stale_reason`, se presente: ogni fonte ha la propria soglia.
 
 {observationGuide}
+
+### Parcheggi a Zurigo: esempio fittizio, non dati in diretta
+
+Immagina di fare una richiesta alle 10:00 UTC. Il parcheggio A ha segnalato 8 posti alle 09:55 (`published_utc`, `stale: false`); l’ultimo dato del parcheggio B era di 2 posti alle 05:00 (`stale: true`). Puoi dire: «A ha segnalato 8 posti alle 09:55; per B non si conosce la disponibilità attuale». Anche se il risultato indica `live`, una pagina può contenere solo rilevazioni vecchie: quella recente può trovarsi altrove nel flusso.
 
 ## Copertura
 

@@ -1,6 +1,6 @@
 ---
 title: 'Introducziun'
-description: 'In server MCP gratuit per consultar datas publicas svizras cun funtauna ed actualitad. L’utensil facultativ da feedback trametta in rapport.'
+description: 'In server MCP gratuit per datas publicas svizras. Tschertga in’acziun e consulta sia funtauna. Il feedback è facultativ.'
 section: Emprims pass
 order: 1
 ---
@@ -11,15 +11,14 @@ Swiss Open Data MCP è in server per il [Model Context Protocol](https://modelco
 
 - **{actions} acziuns**, mintgina testada cun il purschider public. Guarda [tut las acziuns]({docs}/actions/).
 - **Lite e Full** partan il medem catalog: `{liteUrl}` porscha {tools} utensils da lectura e `{fullUrl}` {fullTools}. [Tgenin tscherner?]({docs}/endpoints/)
-- **Ina funtauna per mintga resultat**, cun colliaziun, territori e l’indicaziun `live`, `published` u `estimated`. Dapli davart [actualitad e citaziuns]({docs}/freshness/).
+- **Citar in resultat.** Per datas d’in purschider, dovra las indicaziuns davart funtauna, territori ed actualitad che accumpognan il resultat. Ina carta dal catalog descriva in’acziun u ina funtauna, betg ina mesiraziun. Dapli davart [actualitad e citaziuns]({docs}/freshness/).
 
 ## Cumenzar svelt
 
-Agiunta il server cun il cumond MCP da tes agent. Per Claude Code:
+- **App da chat:** suonda il mussavia per [Claude]({docs}/install/#claude), [ChatGPT]({docs}/install/#chatgpt) u [Meta Muse]({docs}/install/#meta-muse). Ti na dovras nagin terminal.
+- **Agent da programmar:** suonda las instrucziuns per il terminal per [Claude Code]({docs}/install/#claude-code) u [Codex]({docs}/install/#codex). Per ils auters clients, guarda il [mussavia d’installaziun]({docs}/install/).
 
-{quickStart}
-
-Dumonda per exempel: «Tge trens partan da Zürich HB las proximas minutas?» Il [mussavia d’installaziun]({docs}/install/) declera ils auters agents.
+Suenter la connexiun, dumonda per exempel: «Tge trens partan da Zürich HB las proximas minutas?»
 
 ## Per agents
 

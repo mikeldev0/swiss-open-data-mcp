@@ -14,8 +14,19 @@ vi.mock('astro:content', () => ({
         locale: 'es',
         title: 'Instalación en tu agente',
         section: 'Guías',
-        description: 'Configura tu agente.',
+        searchTerms: 'instalar configurar',
+        description: 'Configura Claude o ChatGPT.',
         order: 0,
+      },
+    },
+    {
+      data: {
+        slug: 'actions/swiss_departures',
+        locale: 'es',
+        title: 'swiss_departures',
+        section: 'Movilidad',
+        description: '',
+        order: 1,
       },
     },
   ],
@@ -183,10 +194,15 @@ it('does not cache malformed entries or return a previous locale’s index', asy
   }
 });
 
-it('indexes a third-level installer heading without changing its localized path', async () => {
+it('finds guides by heading or keyword and actions by localized name or tool ID', async () => {
   const response = await searchIndex({ props: { locale: 'es' } } as Parameters<
     typeof searchIndex
   >[0]);
   const entries = await response.json<SearchEntry[]>();
-  expect(searchDocs(entries, 'Meta Muse')[0]?.path).toBe('/es/docs/install/');
+  for (const query of ['Meta Muse', 'instalar Claude']) {
+    expect(searchDocs(entries, query)[0]?.path).toBe('/es/docs/install/');
+  }
+  for (const query of ['Próximas salidas por parada', 'swiss_departures']) {
+    expect(searchDocs(entries, query)[0]?.path).toBe('/es/docs/actions/swiss_departures/');
+  }
 });

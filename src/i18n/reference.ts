@@ -1494,11 +1494,53 @@ const cryptoQuoteNote: Record<Locale, string> = {
 };
 
 // Use undated examples where a historical result would be misleading.
-type Guidance = { input?: JsonObject; note: Record<Locale, string> };
+type Guidance = {
+  input?: JsonObject;
+  note: Record<Locale, string>;
+  resultNote?: Record<Locale, string>;
+};
 export const actionGuidance: Record<string, Guidance> = {
   swiss_weather_now: { note: observationGuide },
   swiss_crypto_quote: { note: cryptoQuoteNote },
   swiss_bitcoin_chf: { note: coinbaseNote },
+  swiss_postal_codes: {
+    note: {
+      en: 'Supply `postcode`, `locality`, or both. Use both to narrow the search.',
+      de: 'Gib `postcode`, `locality` oder beides an. Mit beiden Angaben grenzt du die Suche ein.',
+      fr: 'Indiquez `postcode`, `locality` ou les deux. Combinez-les pour affiner la recherche.',
+      it: 'Indica `postcode`, `locality` o entrambi. Usali insieme per restringere la ricerca.',
+      rm: 'Inditgescha `postcode`, `locality` u omadus. Cun omaduas indicaziuns restrenschas ti la tschertga.',
+      es: 'Indica `postcode`, `locality` o ambos. Combínalos para acotar la búsqueda.',
+    },
+  },
+  swiss_pollen: {
+    note: {
+      en: 'Choose a station with `station`, or find the nearest one with both `latitude` and `longitude`. Do not combine `station` with coordinates.',
+      de: 'Wähle die Station mit `station` oder suche mit `latitude` und `longitude` die nächstgelegene Station. Kombiniere `station` nicht mit Koordinaten.',
+      fr: 'Indiquez `station` pour choisir une station, ou `latitude` et `longitude` ensemble pour trouver la plus proche. Ne combinez pas `station` avec les coordonnées.',
+      it: 'Usa `station` per scegliere la stazione, oppure indica sia `latitude` sia `longitude` per trovare la più vicina. Non combinare `station` con le coordinate.',
+      rm: 'Tscherna la staziun cun `station` u tschertga la staziun la pli vischina cun `latitude` e `longitude` ensemen. Na cumbinescha betg `station` cun coordinatas.',
+      es: 'Elige una estación con `station` o indica `latitude` y `longitude` juntas para encontrar la más cercana. No combines `station` con las coordenadas.',
+    },
+  },
+  swiss_zurich_waste_calendar: {
+    note: {
+      en: 'Supply at least one of `zip` and `region`. You can use both.',
+      de: 'Gib mindestens `zip` oder `region` an. Du kannst beide kombinieren.',
+      fr: 'Indiquez au moins `zip` ou `region`. Vous pouvez combiner les deux.',
+      it: 'Indica almeno `zip` o `region`. Puoi usare entrambi.',
+      rm: 'Inditgescha almain `zip` u `region`. Ti pos duvrar omadus.',
+      es: 'Indica al menos `zip` o `region`. Puedes usar ambos.',
+    },
+    resultNote: {
+      en: '`data.collections` lists the collections on this page. If it contains one entry, `data.returned` is 1. `data.total_matching_records` is the provider’s total across all pages; `null` means the total is unknown, not zero or the page size.',
+      de: '`data.collections` enthält die Abholungen auf dieser Seite. Bei einem Eintrag ist `data.returned` gleich 1. `data.total_matching_records` ist die Gesamtzahl des Anbieters über alle Seiten. `null` bedeutet unbekannt, nicht null Abholungen oder die Seitengrösse.',
+      fr: '`data.collections` liste les collectes de cette page. Si elle en contient une, `data.returned` vaut 1. `data.total_matching_records` est le total du fournisseur pour toutes les pages. `null` signifie que ce total est inconnu, et non zéro ou la taille de la page.',
+      it: '`data.collections` elenca le raccolte di questa pagina. Se ce n’è una, `data.returned` vale 1. `data.total_matching_records` è il totale del fornitore su tutte le pagine. `null` indica un totale sconosciuto, non zero né la dimensione della pagina.',
+      rm: '`data.collections` cuntegna las rimnadas sin questa pagina. Sch’i dat ina endata, è `data.returned` 1. `data.total_matching_records` è il total dal purschider sur tut las paginas. `null` signifitga ch’il total n’è betg enconuschent, betg ch’el saja zero u correspundia al dumber d’endatas sin la pagina.',
+      es: '`data.collections` enumera las recogidas de esta página. Si contiene una, `data.returned` vale 1. `data.total_matching_records` es el total del proveedor para todas las páginas. `null` significa que el total es desconocido, no que sea cero ni el tamaño de la página.',
+    },
+  },
   swiss_place_names: {
     note: {
       en: 'This is a name search, not a summit lookup. “Matterhorn” can match other named features, such as cableways. Check the returned label, kind and coordinates before choosing a result.',
@@ -1538,6 +1580,26 @@ export const actionGuidance: Record<string, Guidance> = {
       it: 'Davos (WGS84). Se la lingua richiesta manca, l’estratto regionale può essere in tedesco. Verifica pubblicazione e validità. Leggi ogni grado e sottogrado insieme a periodo, quota ed esposizioni. I dati incoerenti o i periodi incompleti vengono rifiutati. Dati mancanti, errori o bollettini scaduti non indicano un pericolo debole. [Bollettino completo](https://whiterisk.ch/it/conditions) del [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
       rm: 'Tavau (WGS84). Sche la lingua giavischada manca, po l’extract regiunal esser en tudestg. Controllescha la publicaziun e la valaivladad. Legia mintga grad e sutgrad da privel cun la perioda, l’autezza e las exposiziuns. Indicaziuns cuntradictoricas u periodas incumplettas vegnan refusadas. Datas che mancan, sbagls u bulletins scadids na signifitgan betg in privel pitschen. [Bulletin cumplet](https://whiterisk.ch/de/conditions) dal [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
       es: 'Davos (WGS84). Si falta el idioma solicitado, el extracto regional puede llegar en alemán. Comprueba la publicación y la vigencia. Lee cada nivel y subdivisión junto con su periodo, altitud y orientaciones. Se rechazan los datos incoherentes y los periodos incompletos. La ausencia de datos, un error o un boletín caducado nunca indican peligro bajo. [Boletín completo](https://whiterisk.ch/en/conditions) del [WSL SLF](https://www.slf.ch/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+    },
+  },
+  swiss_river_latest: {
+    note: {
+      en: 'Credit and link to [FOEN](https://www.hydrodaten.admin.ch/en) when sharing these measurements. This tool gets them through [Existenz](https://api.existenz.ch/), an unofficial service for public, non-commercial use. That condition concerns this access route, not every FOEN dataset.',
+      de: 'Nenne beim Weitergeben der Messwerte das [BAFU](https://www.hydrodaten.admin.ch/de) als Quelle und verlinke es. Dieses Tool bezieht die Werte über [Existenz](https://api.existenz.ch/), einen inoffiziellen Dienst für öffentliche, nicht kommerzielle Nutzung. Diese Bedingung betrifft den Zugangsweg, nicht alle BAFU-Daten.',
+      fr: 'Si vous partagez ces mesures, citez l’[OFEV](https://www.hydrodaten.admin.ch/fr) et conservez le lien vers la source. Cet outil passe par [Existenz](https://api.existenz.ch/), un service non officiel à usage public et non commercial. Cette condition concerne ce mode d’accès, pas toutes les données de l’OFEV.',
+      it: 'Quando condividi queste misure, cita l’[UFAM](https://www.hydrodaten.admin.ch/it) e includi il link alla fonte. Questo strumento le ottiene tramite [Existenz](https://api.existenz.ch/), un servizio non ufficiale per uso pubblico e non commerciale. La condizione riguarda questa modalità di accesso, non tutti i dati dell’UFAM.',
+      rm: 'Sche ti partas questas mesiraziuns, inditgescha l’[UFAM](https://www.hydrodaten.admin.ch/de) sco funtauna ed agiunta la colliaziun. Quest utensil las retschaiva via [Existenz](https://api.existenz.ch/), in servetsch inuffizial per diever public e betg commerzial. Questa cundiziun pertutga questa via d’access, betg tut las datas da l’UFAM.',
+      es: 'Si compartes estas mediciones, cita y enlaza a la [Oficina Federal de Medio Ambiente (FOEN)](https://www.hydrodaten.admin.ch/en). La herramienta las obtiene a través de [Existenz](https://api.existenz.ch/), un servicio no oficial de uso público y no comercial. Esa condición se refiere a esta vía de acceso, no a todos los datos de la FOEN.',
+    },
+  },
+  swiss_zurich_parking: {
+    note: {
+      en: 'PLS supplies space counts for participating garages only; the City of Zürich supplies their locations. The [city catalogue](https://data.stadt-zuerich.ch/dataset/parkleitsystem) and the [original PLS notice](https://www.pls-zh.ch/impressum.jsp) label the RSS data CC0. That label does not cover the site layout, graphics or photos. For commercial reuse, check the terms for the feed you plan to use with [PLS](https://www.parkleitsystem.ch/impressum).',
+      de: 'PLS liefert die Belegungszahlen nur für teilnehmende Parkhäuser; die Standorte stammen von der Stadt Zürich. Der [städtische Katalog](https://data.stadt-zuerich.ch/dataset/parkleitsystem) und das [frühere PLS-Impressum](https://www.pls-zh.ch/impressum.jsp) nennen CC0 für die RSS-Daten, nicht für Layout, Grafiken oder Fotos. Kläre vor einer kommerziellen Nutzung mit [PLS](https://www.parkleitsystem.ch/impressum), welche Bedingungen für deinen Feed gelten.',
+      fr: 'PLS fournit les nombres de places des seuls parkings participants ; la Ville de Zurich fournit leurs emplacements. Le [catalogue municipal](https://data.stadt-zuerich.ch/dataset/parkleitsystem) et les [anciennes mentions légales de PLS](https://www.pls-zh.ch/impressum.jsp) indiquent CC0 pour les données RSS, pas pour la mise en page, les illustrations ou les photos. Pour une réutilisation commerciale, vérifiez auprès de [PLS](https://www.parkleitsystem.ch/impressum) les conditions du flux choisi.',
+      it: 'PLS fornisce i conteggi dei posti solo per le autorimesse aderenti; la Città di Zurigo fornisce le posizioni. Il [catalogo comunale](https://data.stadt-zuerich.ch/dataset/parkleitsystem) e le [precedenti note legali di PLS](https://www.pls-zh.ch/impressum.jsp) indicano CC0 per i dati RSS, non per il layout, la grafica o le foto del sito. Per il riutilizzo commerciale, verifica con [PLS](https://www.parkleitsystem.ch/impressum) le condizioni del flusso scelto.',
+      rm: 'PLS furnescha il dumber da plazs mo per las chasas da parcar participantas; la citad da Turitg furnescha lur posiziuns. Il [catalog municipal](https://data.stadt-zuerich.ch/dataset/parkleitsystem) e las [anteriuras indicaziuns legalas da PLS](https://www.pls-zh.ch/impressum.jsp) inditgeschan CC0 per las datas RSS, betg per la concepziun grafica, las graficas u las fotografias da la pagina. Dumonda [PLS](https://www.parkleitsystem.ch/impressum) tge cundiziuns che valan per il flux tschernì avant che reutilisar las datas per intents commerzials.',
+      es: 'PLS facilita el número de plazas solo de los aparcamientos adheridos; la ciudad de Zúrich aporta sus ubicaciones. El [catálogo municipal](https://data.stadt-zuerich.ch/dataset/parkleitsystem) y el [aviso anterior de PLS](https://www.pls-zh.ch/impressum.jsp) indican CC0 para los datos RSS, no para el diseño, los gráficos ni las fotos de la web. Para un uso comercial, comprueba con [PLS](https://www.parkleitsystem.ch/impressum) las condiciones del canal de datos que vayas a utilizar.',
     },
   },
   swiss_weather_forecast: {

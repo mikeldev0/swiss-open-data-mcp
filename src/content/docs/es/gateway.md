@@ -5,22 +5,27 @@ section: Conceptos
 order: 4
 ---
 
-En `{liteUrl}` solo las herramientas básicas tienen un esquema propio. Para las demás, usa la pasarela.
+Si la herramienta aparece en `{liteUrl}` y conoces sus argumentos, llámala directamente. Si ya conoces la operación de la pasarela, llama a `swiss_query_source` con `source`, `operation` y `params`. No hace falta buscarla antes.
 
-## Ruta corta
+## ¿Sabes qué necesitas, pero no qué acción usar?
 
-Llama a `swiss_find_actions` con una pregunta en lenguaje natural. Cada ficha incluye la acción, qué devuelve, su cobertura, actualidad y fuente, y cómo ejecutarla:
+Busca con `swiss_find_actions`. Este ejemplo usa «Firmenregister», el término alemán para registro mercantil:
 
 {findExample}
 
-Si no es una herramienta básica, la ficha indica cómo usar `swiss_query_source` con `source` y `operation`.
+La búsqueda devuelve hasta tres fichas de acciones por defecto (hasta diez con `limit`). Mira el campo `call.tool` de la ficha elegida:
 
-## Ruta detallada
+- **Herramienta directa** (por ejemplo, `swiss_departures`): si no conoces sus argumentos, consulta el campo `inputSchema` de esa herramienta en `tools/list`. Después, llámala directamente.
+- **Pasarela** (`swiss_query_source`): reutiliza `call.source` y `call.operation`. Si necesitas el esquema de parámetros, pasa primero esos dos valores a `swiss_describe_source`. Ejecuta la operación con sus argumentos en `params`.
 
-1. `swiss_find_sources` ordena las fuentes por tema. Pasa `browse: true` para ver todas las coincidencias.
-2. `swiss_describe_source` muestra el enlace, las condiciones y los esquemas de cada operación.
-3. `swiss_query_source` ejecuta la operación:
+La ficha indica cómo ejecutar una acción; todavía no has consultado ninguna empresa.
+
+## ¿No sabes qué fuentes hay?
+
+1. Busca por tema con `swiss_find_sources`. Devuelve hasta cinco coincidencias; con `browse: true` obtienes todas las que cumplen tus filtros.
+2. Comprueba `status`. Una entrada `catalogue_only`, como Lobbywatch, es un enlace de referencia: no se puede consultar desde el MCP. Con `live_only: true` solo verás fuentes con herramientas u operaciones disponibles. No significa que los datos sean recientes.
+3. Si la entrada incluye `tools`, usa la herramienta indicada. Si incluye `operations`, pasa el campo `id` como `source` a `swiss_describe_source` para ver los esquemas de parámetros. Después ejecuta la operación elegida con `swiss_query_source`:
 
 {queryExample}
 
-Se aplican el mismo esquema y los mismos límites que en `{fullUrl}`. Cada [ficha de acción]({docs}/actions/) muestra ambas variantes.
+Una misma acción tiene el mismo esquema y los mismos límites en Lite y en `{fullUrl}`. Su [ficha]({docs}/actions/) muestra cómo llamarla; las herramientas principales se invocan igual en ambos.

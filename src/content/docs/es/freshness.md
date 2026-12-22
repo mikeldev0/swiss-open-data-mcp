@@ -1,23 +1,29 @@
 ---
 title: 'Actualidad y citas'
-description: 'Cada resultado indica de dónde proceden los datos, qué zona cubren y cómo de recientes son.'
+description: 'Cómo saber cuándo se observó un dato y citar la fuente que lo publicó.'
 section: Conceptos
 order: 5
 ---
 
-Todas las acciones devuelven la misma estructura:
+Las herramientas que consultan una fuente devuelven los datos junto con su procedencia, como en este ejemplo. Las herramientas de descubrimiento describen el catálogo y no tienen por qué devolver esos campos.
 
 {envelope}
 
 ## Actualidad
 
-| Etiqueta    | Significado                                                                     |
-| ----------- | ------------------------------------------------------------------------------- |
-| `live`      | Consulta en tiempo real al proveedor, como las salidas.                         |
-| `published` | Publicación oficial, como el cambio medio mensual o una entrada de un registro. |
-| `estimated` | Cálculo o estimación, como el amanecer o una tarifa orientativa.                |
+| Etiqueta    | Significado                                                                                                            |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `live`      | Fuente pensada para informar de la situación actual; algunas lecturas pueden ser antiguas.                             |
+| `published` | Valor publicado o última lectura disponible cuando una fuente en directo avisa de que sus datos están desactualizados. |
+| `estimated` | Cálculo o estimación, como la hora del amanecer o una tarifa orientativa.                                              |
+
+Fíjate en cuándo se hizo la medición, no en cuándo hiciste la consulta. En la caché, `fetched_at` indica cuándo recuperó los datos el servidor. Si no consta cuándo se midió un dato, se desconoce su antigüedad. Ten en cuenta `stale_reason` si aparece: cada fuente tiene su propio umbral.
 
 {observationGuide}
+
+### Aparcamientos de Zúrich: ejemplo ficticio, no son datos en directo
+
+Imagina que consultas a las 10:00 UTC. El aparcamiento A notificó 8 plazas a las 09:55 (`published_utc`, `stale: false`); el último dato de B fue de 2 plazas a las 05:00 (`stale: true`). Puedes decir: «A notificó 8 plazas a las 09:55; no sabemos cuántas quedan ahora en B». Aunque el resultado indique `live`, una página puede contener solo lecturas antiguas: la lectura reciente puede estar en otra parte de la fuente.
 
 ## Cobertura
 

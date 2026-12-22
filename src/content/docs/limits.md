@@ -1,25 +1,32 @@
 ---
 title: Limits and errors
 description: Bounds that keep the server fast and fair, and what an agent sees when a call fails.
+searchTerms: HTTP 200 400 403 405 413 429 503 Retry-After
 section: Concepts
 order: 6
 ---
 
 ## Limits
 
-| Limit                | Value                                                                      |
-| -------------------- | -------------------------------------------------------------------------- |
-| Requests per IP      | {rateLimit} per minute, then `429` with `Retry-After: {retryAfterSeconds}` |
-| Request body         | {requestKiB} KiB, then `413`                                               |
-| Provider answer time | {providerSeconds} s (STAT-TAB table queries: {tableQuerySeconds} s)        |
-| Provider response    | {providerMB} MB (federal vote files: {voteFileMB} MB)                      |
-| Result size          | {resultChars} characters                                                   |
+| Limit                        | Value                                                               |
+| ---------------------------- | ------------------------------------------------------------------- |
+| Configured requests per IP   | {rateLimit} per minute                                              |
+| Request body                 | {requestKiB} KiB, then `413`                                        |
+| Provider answer time         | {providerSeconds} s (STAT-TAB table queries: {tableQuerySeconds} s) |
+| Provider response            | {providerMB} MB (federal vote files: {voteFileMB} MB)               |
+| Serialized structured result | {resultChars} UTF-16 code units                                     |
+
+The four public MCP profiles share this allowance. If several clients connect from the same IP address, their requests count together. [Cloudflare](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) applies the limit approximately at each location, not as an exact worldwide quota per person. On HTTP 429, wait for the time in the returned `Retry-After` header (currently {retryAfterSeconds} seconds).
 
 The timeout applies to each provider request, not the whole tool call. Journey searches may retry transient failures; the fare quote itself is never retried.
 
-Results also cap how many items they return; each action's `limit` parameter shows its range.
+The result limit counts the length of `JSON.stringify(structuredContent)` in JavaScript, not bytes transferred over HTTP. The JSON-RPC envelope and the text copy also take up space.
 
-- A `total_matching_records` or `total_count` of `null` means the source gives no reliable total: where the action takes `offset`, page until fewer rows than `limit` come back.
+## Pagination
+
+Check the selected action’s input schema. Some actions accept neither `limit` nor `offset`; others accept only `limit`, and the allowed ranges vary. A `null` value for `total_matching_records` or `total_count` means the source gives no reliable total.
+
+For example, [`swiss_alemannic_wikipedia`](/docs/actions/swiss_alemannic_wikipedia/) accepts `limit` from 1 to 10 and `offset` from 0 to 1000. With `limit: 10`, request offsets 0, 10, 20 and so on. Stop if a page has fewer than 10 items, or after offset 1000. If that last page is full and the total is unknown, more matches may exist: do not request offset 1010 or report the result as complete.
 
 ## HTTP errors
 

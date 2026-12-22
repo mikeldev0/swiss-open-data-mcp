@@ -5,22 +5,27 @@ section: Concepts
 order: 4
 ---
 
-On `{liteUrl}` only the core tools have their own schema. Everything else is one or two calls away.
+If the tool is listed on `{liteUrl}` and you know its arguments, call it directly. If you already know the gateway operation, call `swiss_query_source` with its `source`, `operation` and `params`. No discovery call is required.
 
-## The short path
+## Know the task, but not the action?
 
-Call `swiss_find_actions` with the question in plain words. Each card names the action, what it answers, its coverage, freshness and source, and how to call it:
+Search with `swiss_find_actions`. This example searches for the commercial register using the German word “Firmenregister”:
 
 {findExample}
 
-For an action that is not a core tool, the card points to `swiss_query_source` with its `source` and `operation`.
+The finder returns up to three action cards by default (up to ten with `limit`). Check `call.tool` on your chosen card:
 
-## The long path
+- **Direct tool** (for example, `swiss_departures`): look up that tool’s `inputSchema` in `tools/list` if you need its arguments, then call it directly.
+- **Gateway** (`swiss_query_source`): reuse `call.source` and `call.operation`. If you need the parameter schema, pass those two values to `swiss_describe_source` first. Run the operation with the arguments in `params`.
 
-1. `swiss_find_sources` ranks sources for a topic. Pass `browse: true` to list every matching source.
-2. `swiss_describe_source` shows a source's link, terms and each operation with its parameter schema.
-3. `swiss_query_source` runs one operation:
+The card describes how to run an action; it is not a company lookup result.
+
+## Don’t know which sources exist?
+
+1. Search by topic with `swiss_find_sources`. It returns up to five matches; `browse: true` returns all matches, without dropping your filters.
+2. Check `status`. A `catalogue_only` entry such as Lobbywatch is a reference link, not something you can query here. Use `live_only: true` for sources with callable tools or operations; this says nothing about the age of their data.
+3. If the entry lists `tools`, use the named tool. For `operations`, pass the entry’s `id` as `source` to `swiss_describe_source` to see the parameter schemas, then run the chosen operation with `swiss_query_source`:
 
 {queryExample}
 
-The parameters are validated against the same schema as on `{fullUrl}`, with the same limits. Each [action page](/docs/actions/) shows both forms.
+Lite and `{fullUrl}` use the same schema and limits for an action. Its [action page](/docs/actions/) shows how to call it; core tools use the same direct call on both endpoints.

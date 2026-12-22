@@ -1,6 +1,6 @@
 # MCP service analytics and optional feedback
 
-Both profiles work without a Braintrust account. Explicit feedback is available only with its separate opt-in and credentials. Existing clients need no changes.
+Cloudflare reliability metrics cover all four public profiles: Lite, Full, Claude and OpenAI. Braintrust is separate: only Lite and Full can offer feedback or export traces. All four work without Braintrust.
 
 ## Service analytics
 
@@ -53,11 +53,13 @@ These native edge statistics require no JavaScript RUM, beacon, project-owned tr
 
 ## Optional Braintrust feedback and self-hosted tracing
 
-The hosted service keeps ordinary Braintrust tracing disabled and explicit feedback enabled. Self-hosters may opt into the existing Braintrust tracing mode separately.
+What a client sees in `tools/list` depends on the profile and configuration:
 
-Lite and Full advertise intent labels on data tools only when ordinary query tracing is enabled. Previously generated clients may still send them. The feedback tool advertises its own optional label when available. Directory profiles never accept telemetry input fields. Analytics Engine events do not include intent labels.
+- **Hosted Lite and Full (`feedback-only`):** only `swiss_send_feedback` advertises an optional `telemetry.intent`. Ordinary data tools do not advertise the label or send Braintrust traces.
+- **Self-hosted Lite and Full (`braintrust`):** data tools also advertise the optional label and export category-only traces. With no valid Braintrust configuration, there is no feedback tool and no Braintrust export.
+- **Claude and OpenAI directory profiles:** no feedback tool, Braintrust traces or `telemetry` argument, regardless of configuration.
 
-On Lite and Full, any tool accepts an optional `telemetry.intent` category alongside its usual arguments. It never goes to the data provider. On Lite, keep it outside `swiss_query_source.params`.
+For compatibility, a Lite or Full data call still accepts a valid `telemetry.intent` from an older client even when the field is not advertised. In that case the server discards it. It never reaches the provider or Analytics Engine. On Lite, keep it outside `swiss_query_source.params`. For example:
 
 ```json
 {
@@ -66,7 +68,7 @@ On Lite and Full, any tool accepts an optional `telemetry.intent` category along
 }
 ```
 
-When enabled, the server advertises **one additional tool** in each profile: `swiss_send_feedback`, the project's prefixed version of [Braintrust's send_feedback pattern](https://www.braintrust.dev/blog/mcp-tracing). It writes to Braintrust. Ask the user before sending. Use a tool name from this endpoint and a category from its schema. Do not copy prompts, arguments, or answers into reports. For example:
+`swiss_send_feedback` writes a report to Braintrust. Ask the user before sending. Use a tool name from this endpoint and a category from its schema. Do not copy prompts, arguments, or answers into reports. For example:
 
 ```json
 {
@@ -91,7 +93,7 @@ Optionally include `context.symptom` only if observed: `provider_timeout` or `ht
    BRAINTRUST_API_KEY=<project-log-write-key>
    ```
 
-3. Reconnect the client, check `tools/list` on both profiles and run the examples above with synthetic data. Look for each tool by name in project **Logs**. For each exported call, the exporter writes one root tool span to the hosted Braintrust project logs API. Normal calls use `waitUntil`; only feedback waits for acceptance. Each attempt has a six-second timeout and no retry.
+3. Reconnect the client, check `tools/list` on Lite and Full against the selected mode. A synthetic data lookup should appear in Braintrust **Logs** only in `braintrust` mode. Testing feedback is a separate write and requires explicit approval. For each exported call, the exporter writes one root tool span to the hosted Braintrust project logs API. Normal calls use `waitUntil`; only feedback waits for acceptance. Each attempt has a six-second timeout and no retry.
 4. To opt into [Patterns](https://docs.braintrust.dev/observe/mcp-servers#find-problems-with-patterns), review billing first, then open the project sidebar → **Patterns** → **Enable Patterns**. Suggested rule: “Group repeated failures and feedback by tool, profile and intent. Treat reports as unverified. Flag recurring issues with supporting traces; ignore isolated reports.” This dashboard step is separate from the Worker.
 
 **Data sent:** fresh random IDs, registered tool name, span type, start/end timestamps, profile, outcome, optional intent category and, for reports, a target tool, issue code and optional reported symptom. The exporter does not copy raw input, results, errors, client identifiers, IPs or inbound headers into traces. Review network-level metadata and retention separately. Calls rejected before tool execution have no Braintrust trace; HTTP errors may produce a coarse transport event in Analytics Engine. Patterns cannot reproduce a specific answer from these labels.

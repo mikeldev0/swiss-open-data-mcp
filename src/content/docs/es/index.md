@@ -1,6 +1,6 @@
 ---
 title: 'Introducción'
-description: 'Un servidor MCP gratuito para consultar datos públicos suizos con su fuente y grado de actualidad. La herramienta opcional de feedback envía un informe.'
+description: 'Un servidor MCP gratuito para consultar datos públicos suizos. Encuentra la acción que necesitas y consulta su fuente. El envío de comentarios es opcional.'
 section: Primeros pasos
 order: 1
 ---
@@ -11,15 +11,14 @@ Swiss Open Data MCP es un servidor del [Model Context Protocol](https://modelcon
 
 - **{actions} acciones** probadas con sus proveedores públicos. Consulta [todas las acciones]({docs}/actions/).
 - **Lite y Full** comparten catálogo: `{liteUrl}` ofrece {tools} herramientas de lectura y `{fullUrl}`, {fullTools}. [Cómo elegir]({docs}/endpoints/).
-- **Una fuente por respuesta**, con enlace, cobertura y una etiqueta: `live`, `published` o `estimated`. Más sobre [actualidad y citas]({docs}/freshness/).
+- **Cómo citar un resultado.** Cuando consultes datos de un proveedor, usa la información de fuente, cobertura y actualidad que acompañe al resultado. Una ficha del catálogo describe una acción o una fuente; no es una medición. Más sobre [actualidad y citas]({docs}/freshness/).
 
 ## Inicio rápido
 
-Añade el servidor con el comando MCP de tu agente. En Claude Code:
+- **Aplicación de chat:** abre la guía de [Claude]({docs}/install/#claude), [ChatGPT]({docs}/install/#chatgpt) o [Meta Muse]({docs}/install/#meta-muse). No necesitas usar la terminal.
+- **Agente de programación:** sigue los pasos para conectar [Claude Code]({docs}/install/#claude-code) o [Codex]({docs}/install/#codex) desde la terminal. La [guía de instalación]({docs}/install/) incluye los demás clientes.
 
-{quickStart}
-
-Prueba con «¿Qué trenes salen de Zürich HB en los próximos minutos?». La [guía de instalación]({docs}/install/) incluye los demás agentes.
+Una vez conectado, prueba con «¿Qué trenes salen de Zürich HB en los próximos minutos?».
 
 ## Para agentes
 

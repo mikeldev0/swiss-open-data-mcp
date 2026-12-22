@@ -1,6 +1,7 @@
 ---
 title: 'Installazione nell’agente'
 description: 'Scegli un connettore per Claude, ChatGPT o Meta Muse oppure configura Lite o Full nel tuo agente di programmazione.'
+searchTerms: installare configurare collegare
 section: Primi passi
 order: 2
 ---
@@ -31,13 +32,15 @@ Se il tuo spazio di lavoro [consente server MCP personalizzati]({chatgptSetup}),
 {chatgptUrl}
 ```
 
-Leggi l’avviso. Se accetti, scegli **Create as a plugin** e verifica gli strumenti. Il server annuncia {chatgptTools} strumenti di sola lettura. Questa procedura non pubblica il plugin nella directory.
+1. Leggi l’avviso. Se accetti, scegli **Create as a plugin** e verifica gli strumenti rilevati. Questo endpoint offre {chatgptTools} strumenti di sola lettura.
+2. Scegli **Install**. Installare il plugin personalizzato non lo pubblica nella directory pubblica.
+3. Apri una nuova chat, digita `@`, seleziona **Swiss Open Data MCP** e [verifica la connessione cercando Berna](#verifica-la-connessione).
 
 {chatApps}
 
 ## Agenti di programmazione
 
-Usa `{liteUrl}` tramite Streamable HTTP, senza intestazioni né credenziali. Scegli [Full]({docs}/endpoints/) (`{fullUrl}`) in alternativa solo se il client carica gli strumenti su richiesta.
+Usa `{liteUrl}` tramite Streamable HTTP, senza chiave API né intestazioni HTTP personalizzate. Scegli [Full]({docs}/endpoints/) (`{fullUrl}`) in alternativa solo se il client carica gli strumenti su richiesta.
 
 Se hai già un file JSON o YAML, aggiungi solo la voce `swiss-open-data`.
 

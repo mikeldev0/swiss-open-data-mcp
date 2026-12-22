@@ -32,8 +32,8 @@ export interface Agent {
 // Shared verbatim by the install prompt and every translation of the setup guide.
 export const setup = {
   antigravity: 'agy mcp add --type http swiss-open-data {url}',
+  opencode: 'opencode mcp add swiss-open-data --global --url {url}',
   opencodeList: 'opencode mcp list',
-  remote: '"swiss-open-data": { "type": "remote", "url": "{url}" }',
   http: '"swiss-open-data": { "type": "http", "url": "{url}" }',
   cursor: '"swiss-open-data": { "url": "{url}" }',
   claw: 'openclaw mcp add swiss-open-data --url {url} --transport streamable-http',
@@ -52,7 +52,7 @@ export const agents = [
     docs: 'https://code.claude.com/docs/en/mcp',
     inspect: ['claude --version', 'claude mcp list'],
     add: `run \`${setup.claude}\``,
-    full: 'Tool Search is on: it is on by default and off only when ENABLE_TOOL_SEARCH is "false" in your environment or in the "env" block of your Claude Code settings. Check both; if either says false, or you cannot tell, Tool Search is off.',
+    full: 'the current session actually defers MCP tool definitions: check /context for (deferred) or (loaded on-demand) MCP tools and rule out an alwaysLoad override on this server. ENABLE_TOOL_SEARCH alone is not proof: model support, permissions and auto thresholds can cause eager loading.',
     reload: 'Tell me to start a new Claude Code session (or run /mcp) so the server is loaded.',
   },
   {
@@ -62,10 +62,8 @@ export const agents = [
     name: 'OpenCode',
     docs: 'https://opencode.ai/docs/mcp-servers/',
     inspect: ['opencode --version', setup.opencodeList],
-    // `opencode mcp add` 2.4.5 writes mcp.servers, which its own `mcp list` ignores; the
-    // documented shape below connects.
-    add: `in your global opencode.json (usually ~/.config/opencode/opencode.json), add ${setup.remote} inside the top-level "mcp" object, keeping valid JSON; then check that \`${setup.opencodeList}\` shows it connected`,
-    full: 'Code Mode is on: the "codemode" setting in your global or project opencode.json is absent or true (it defaults to true). If it is false, or your version has no Code Mode, it is off.',
+    add: `run \`${setup.opencode}\` and confirm \`${setup.opencodeList}\` shows swiss-open-data connected. The documented v2 config uses "mcp.servers". Only on 2.4.5, if the CLI has written the entry there but the list ignores it, move that single entry directly under "mcp" in the same file and check again; do not copy it`,
+    full: 'this version supports Code Mode and the effective global/project configuration for swiss-open-data uses it: check the server-specific codemode setting and that the current agent can use execute. If tools are exposed directly or you cannot verify the effective mode, use the smaller endpoint.',
     reload: 'Tell me to restart OpenCode so the server is loaded.',
   },
   {
@@ -107,9 +105,9 @@ export const agents = [
     tested: false,
     logo: '/agents/vscode.png',
     name: 'VS Code (Copilot)',
-    docs: 'https://code.visualstudio.com/docs/copilot/customization/mcp-servers',
+    docs: 'https://code.visualstudio.com/docs/agent-customization/mcp-servers',
     inspect: ['code --version'],
-    add: `run the command palette action "MCP: Open User Configuration" (or edit the user-profile mcp.json) and add ${setup.http} inside the top-level "servers" object, keeping valid JSON; then check it with "MCP: List Servers"`,
+    add: `use the Command Palette: "MCP: Add Server" → HTTP → {url} → ID swiss-open-data → personal scope. Alternatively merge one entry under "servers" in the user-profile mcp.json: ${setup.http}. Check swiss-open-data in "MCP: List Servers"`,
     reload:
       'Tell me to start the server from "MCP: List Servers" (or reload the window) and open a new chat in agent mode.',
   },
@@ -168,7 +166,7 @@ export const agents = [
 
 export type AgentId = (typeof agents)[number]['id'];
 
-const fill = (text: string, url: string) => text.replace('{url}', url);
+const fill = (text: string, url: string) => text.replaceAll('{url}', url);
 
 /** Chat apps connect through custom connectors; the rest run a shell or edit a config file. */
 export const isChatApp = (agent: Agent): boolean => agent.check !== undefined;

@@ -17,7 +17,7 @@ Thanks for helping. Issues and pull requests are welcome.
 ## Making a change
 
 - Keep each pull request to one change, with tests for success and failure paths. Mock providers.
-- Git hooks install with `npm ci`: staged files are linted and formatted on commit, messages are checked with commitlint, and lint, type checks and tests run before each push. CI runs the full `npm run verify`.
+- Git hooks install with `npm ci`: staged files are linted and formatted on commit, messages are checked with commitlint, and lint, type checks and tests run before each push. [CI](.github/workflows/ci.yml) runs the full `npm run verify` and a separate dry-run for the isolated Muse review Worker.
 - Use [Conventional Commit](https://www.conventionalcommits.org/) subjects in English.
 
 ## Adding a data source
@@ -26,6 +26,8 @@ Thanks for helping. Issues and pull requests are welcome.
 2. **Implement and register once.** For a new source, add one descriptor in the relevant domain with its ID, category, name, URL and operation map. For another operation at an existing source, extend its map. Keep optional search hints in the same descriptor; operation-specific hints use the operation key, not the public tool name. Keep an existing source's historical ordering; a new source does not need an ordinal. Use [`operation()`](src/mcp/sources/operation.ts) with a fixed HTTPS endpoint, bounded Zod input, provider normalization, coverage, freshness, citation and a reviewed public example. See the [Zefix operation](src/mcp/sources/zefix.ts) and its [descriptor](src/mcp/sources/descriptors/government.ts). Compatible federal [point layers](src/mcp/sources/point-layer.ts) belong in the existing allowlist instead of a new tool.
 3. **Translate and test.** Add the action's public copy to [the reference translations](src/i18n/reference.ts) for all six languages. Test a real question, empty results, bad input and provider failure. Verify one real public response and its units; only redistribute fixtures when licensed, otherwise mark them synthetic. Run `npm run verify`.
 4. **Verify what is exposed.** Full lists the named tool. Lite can reach it through `swiss_describe_source` and `swiss_query_source`; the two paths must return the same data and citations. Documentation, catalogue status and site counts are derived. For example, Zefix's reviewed input uses `swiss_company_lookup` on Full and `zefix/search` through Lite. Adding a source does **not** make it a standalone Lite tool or add it to Claude, OpenAI or the isolated Muse review. Keep [profile approval](src/mcp/directory.ts) and any [provider-specific HTTP policy](src/mcp/provider-policy.ts) explicit.
+
+**Provider responses are a separate boundary from tool arguments.** The [HTTP client](src/mcp/http.ts) checks the response status, bounds the body and parses JSON. The `T` in `api<T>()` describes the expected shape to TypeScript; it does not check the provider's fields. Validate the fields your adapter relies on before using them. For example, the [forecast schema](src/mcp/sources/forecast.ts) checks timestamps, units and readings when the [forecast cache](src/mcp/forecast-cache.ts) reads a new response. Downstream code uses those parsed values without checking them again.
 
 ## Translations
 

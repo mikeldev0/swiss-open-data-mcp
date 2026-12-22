@@ -3,7 +3,14 @@ import { fileURLToPath } from 'node:url';
 import type { Loader, LoaderContext } from 'astro/loaders';
 import { claudeListing } from '@root/site.config';
 import { llmsFullPath } from '@/constants/docs';
-import { maxRequestBytes, maxResultChars, mcpRetryAfterSeconds } from '@/constants/mcp';
+import {
+  maxRequestBytes,
+  maxResultChars,
+  mcpAccept,
+  mcpRetryAfterSeconds,
+  preferredProtocol,
+  supportedProtocols,
+} from '@/constants/mcp';
 import {
   maxProviderBytes,
   maxVoteFileBytes,
@@ -36,7 +43,13 @@ import { labelTableCells } from '@/lib/table-labels';
 /** One docs page: its sidebar data and its Markdown body (without the title block). */
 interface Page {
   id: string;
-  data: { title: string; description: string; section: string; order: number };
+  data: {
+    title: string;
+    description: string;
+    section: string;
+    order: number;
+    searchTerms?: string;
+  };
   body: string;
   /** Markdown only the twin carries, above the body; the page shows it another way. */
   facts?: string;
@@ -71,6 +84,16 @@ async function facts(
     docs: localePath(locale, '/docs'),
     llmsFull: localePath(locale, llmsFullPath),
     liteUrl,
+    acceptedMcpMedia: mcpAccept,
+    preferredProtocol,
+    supportedProtocols: supportedProtocols.map((version) => `\`${version}\``).join(', '),
+    handshakeMessages: [
+      '```text',
+      `{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"${preferredProtocol}","capabilities":{},"clientInfo":{"name":"docs","version":"1"}}}`,
+      '{"jsonrpc":"2.0","method":"notifications/initialized"}',
+      '{"jsonrpc":"2.0","id":2,"method":"tools/list"}',
+      '```',
+    ].join('\n'),
     quickStart: command(setup.claude),
     codexStart: command(setup.codex),
     trainRecording: recordingSection(train, locale),

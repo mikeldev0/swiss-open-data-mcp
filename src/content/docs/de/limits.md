@@ -1,25 +1,32 @@
 ---
 title: 'Grenzen und Fehler'
 description: 'Welche Grenzen den Dienst schützen und was der Agent bei einem Fehler erhält.'
+searchTerms: HTTP 200 400 403 405 413 429 503 Retry-After
 section: Grundlagen
 order: 6
 ---
 
 ## Grenzen
 
-| Grenze                     | Wert                                                                        |
-| -------------------------- | --------------------------------------------------------------------------- |
-| Anfragen pro IP            | {rateLimit} pro Minute, danach `429` mit `Retry-After: {retryAfterSeconds}` |
-| Anfrageinhalt              | {requestKiB} KiB, danach `413`                                              |
-| Wartezeit auf den Anbieter | {providerSeconds} s (STAT-TAB-Tabellenabfragen: {tableQuerySeconds} s)      |
-| Antwort des Anbieters      | {providerMB} MB (Dateien zu eidgenössischen Abstimmungen: {voteFileMB} MB)  |
-| Ergebnisgrösse             | {resultChars} Zeichen                                                       |
+| Grenze                                 | Wert                                                                       |
+| -------------------------------------- | -------------------------------------------------------------------------- |
+| Konfigurierte Anfragen pro IP          | {rateLimit} pro Minute                                                     |
+| Anfrageinhalt                          | {requestKiB} KiB, danach `413`                                             |
+| Wartezeit auf den Anbieter             | {providerSeconds} s (STAT-TAB-Tabellenabfragen: {tableQuerySeconds} s)     |
+| Antwort des Anbieters                  | {providerMB} MB (Dateien zu eidgenössischen Abstimmungen: {voteFileMB} MB) |
+| Serialisiertes strukturiertes Ergebnis | {resultChars} UTF-16-Codeeinheiten                                         |
+
+Die vier öffentlichen MCP-Profile teilen sich dieses Kontingent. Greifen mehrere Clients über dieselbe IP-Adresse zu, zählen ihre Anfragen zusammen. [Cloudflare](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) wendet den Grenzwert an jedem Standort näherungsweise an. Es gibt keine exakte weltweite Quote pro Person. Bei HTTP 429 warte so lange, wie es der Antwortheader `Retry-After` angibt (derzeit {retryAfterSeconds} Sekunden).
 
 Die Wartezeit gilt pro Anfrage an den Anbieter, nicht für den gesamten Tool-Aufruf. Bei vorübergehenden Fehlern kann die Verbindungssuche wiederholt werden, die Preisanfrage selbst jedoch nicht.
 
-Der Parameter `limit` einer Aktion bestimmt, wie viele Einträge sie liefern kann.
+Für die Ergebnisgrösse zählt JavaScript die Länge von `JSON.stringify(structuredContent)`, nicht die per HTTP übertragenen Bytes. Die JSON-RPC-Hülle und die Textkopie benötigen zusätzlich Platz.
 
-- Ist `total_matching_records` oder `total_count` gleich `null`, liefert die Quelle keine verlässliche Gesamtzahl: Bietet die Aktion `offset`, blättere weiter, bis weniger Zeilen als `limit` zurückkommen.
+## Ergebnisse seitenweise abrufen
+
+Prüfe das Eingabeschema der gewählten Aktion. Manche Aktionen akzeptieren weder `limit` noch `offset`, andere nur `limit`. Die zulässigen Wertebereiche unterscheiden sich. Steht bei `total_matching_records` oder `total_count` der Wert `null`, liefert die Quelle keine verlässliche Gesamtzahl.
+
+Beispiel: [`swiss_alemannic_wikipedia`](/de/docs/actions/swiss_alemannic_wikipedia/) erlaubt `limit` von 1 bis 10 und `offset` von 0 bis 1000. Mit `limit: 10` beginne bei Offset 0, dann 10, 20 und so weiter. Höre auf, sobald eine Seite weniger als 10 Einträge enthält, spätestens aber nach Offset 1000. Ist diese letzte Seite voll und die Gesamtzahl unbekannt, kann es weitere Treffer geben. Frage nicht nach Offset 1010 und bezeichne das Ergebnis nicht als vollständig.
 
 ## HTTP-Fehler
 

@@ -1,6 +1,7 @@
 ---
 title: 'Installation im Agenten'
 description: 'Wähle einen Connector für Claude, ChatGPT oder Meta Muse oder richte Lite oder Full in deinem Coding-Agenten ein.'
+searchTerms: installieren einrichten verbinden
 section: Erste Schritte
 order: 2
 ---
@@ -31,13 +32,15 @@ Wenn dein Arbeitsbereich [eigene MCP-Server erlaubt]({chatgptSetup}), öffne in 
 {chatgptUrl}
 ```
 
-Lies den Warnhinweis. Wenn du einverstanden bist, wähle **Create as a plugin** und prüfe die Tools. Der Server meldet {chatgptTools} Lesetools. Das Plugin wird dadurch nicht im öffentlichen Verzeichnis veröffentlicht.
+1. Lies den Warnhinweis. Wenn du einverstanden bist, wähle **Create as a plugin** und prüfe die gefundenen Tools. Dieser Endpunkt meldet {chatgptTools} Lesetools.
+2. Wähle **Install**. Damit installierst du das eigene Plugin, ohne es im öffentlichen Verzeichnis zu veröffentlichen.
+3. Öffne einen neuen Chat, tippe `@`, wähle **Swiss Open Data MCP** und [prüfe die Verbindung mit der Suche nach Bern](#verbindung-prüfen).
 
 {chatApps}
 
 ## Coding-Agenten
 
-Nutze `{liteUrl}` über Streamable HTTP ohne eigene Header oder Zugangsdaten. Verwende stattdessen [Full]({docs}/endpoints/) (`{fullUrl}`) nur, wenn dein Client Tools bei Bedarf lädt.
+Nutze `{liteUrl}` über Streamable HTTP ohne API-Schlüssel oder eigene HTTP-Header. Verwende stattdessen [Full]({docs}/endpoints/) (`{fullUrl}`) nur, wenn dein Client Tools bei Bedarf lädt.
 
 Hast du schon eine JSON- oder YAML-Datei, ergänze nur den Eintrag `swiss-open-data`.
 

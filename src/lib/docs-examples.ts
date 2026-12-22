@@ -5,7 +5,7 @@ import { actions } from '@/mcp/sources';
 
 export const findCompany = {
   name: findActionsTool,
-  arguments: { query: 'swiss_company_lookup', limit: 3 },
+  arguments: { query: 'Firmenregister', limit: 3 },
 };
 
 const examples = new Map<string, RequestExample>();

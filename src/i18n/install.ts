@@ -11,26 +11,37 @@ const config = (key: string, entry: string) => jsonBlock({ [key]: parseJson(`{${
 
 // Share commands and config across all locales. Each item is one Markdown paragraph or code block.
 const steps: Record<AgentId, (string | Record<Locale, string>)[]> = {
-  'claude-code': [block('sh', setup.claude)],
+  'claude-code': [
+    {
+      en: 'Check `claude mcp list` first; add `swiss-open-data` only once. Use Lite unless `/context` in this session shows deferred or on-demand MCP tools and this server is not set to `alwaysLoad`. A Tool Search setting alone does not guarantee deferral.',
+      de: 'Prüfe zuerst `claude mcp list` und füge `swiss-open-data` nur einmal hinzu. Nutze Lite, ausser `/context` zeigt in dieser Sitzung verzögert oder bei Bedarf geladene MCP-Tools und für diesen Server gilt nicht `alwaysLoad`. Die Tool-Search-Einstellung allein reicht nicht aus.',
+      fr: 'Vérifiez d’abord `claude mcp list` pour ne pas ajouter deux fois `swiss-open-data`. Gardez Lite sauf si `/context` indique que les outils MCP de cette session sont chargés à la demande et que ce serveur n’utilise pas `alwaysLoad`. Le réglage Tool Search ne suffit pas.',
+      it: 'Verifica prima `claude mcp list` per non aggiungere due volte `swiss-open-data`. Usa Lite a meno che `/context` indichi che gli strumenti MCP della sessione vengono caricati su richiesta e che il server non usi `alwaysLoad`. L’impostazione Tool Search da sola non basta.',
+      rm: 'Controlla l’emprim `claude mcp list` per betg agiuntar duas giadas `swiss-open-data`. Dovra Lite, nun che `/context` mussia che la sesida chargia ils utensils MCP sin dumonda e che `alwaysLoad` na valia betg per quest server. L’opziun Tool Search suletta na basta betg.',
+      es: 'Comprueba primero `claude mcp list` para no añadir `swiss-open-data` dos veces. Usa Lite salvo que `/context` muestre herramientas MCP diferidas o cargadas bajo demanda en esta sesión y el servidor no tenga `alwaysLoad`. El ajuste de Tool Search por sí solo no basta.',
+    },
+    block('sh', setup.claude),
+    block('sh', 'claude mcp list'),
+  ],
   opencode: [
     {
-      en: 'In your global `opencode.json` (usually `~/.config/opencode/opencode.json`), add the entry under `mcp`.',
-      de: 'Füge den Eintrag in deiner globalen `opencode.json` (meist `~/.config/opencode/opencode.json`) unter `mcp` hinzu.',
-      fr: 'Dans le fichier global `opencode.json` (en général `~/.config/opencode/opencode.json`), ajoutez cette entrée sous `mcp`.',
-      it: 'Nel file globale `opencode.json` (di solito `~/.config/opencode/opencode.json`), aggiungi la voce sotto `mcp`.',
-      rm: 'En la datoteca globala `opencode.json` (per ordinari `~/.config/opencode/opencode.json`) agiunta questa endata sut `mcp`.',
-      es: 'En el archivo global de OpenCode, normalmente `~/.config/opencode/opencode.json`, añade la entrada dentro de `mcp`.',
+      en: 'Check `opencode mcp list` first. If the server is absent, add it with the v2 CLI. Use Full only when this server’s effective `codemode` is enabled and the agent can use `execute`; otherwise use Lite.',
+      de: 'Prüfe zuerst `opencode mcp list`. Fehlt der Server, füge ihn mit der v2-CLI hinzu. Nutze Full nur, wenn `codemode` für diesen Server tatsächlich aktiv ist und der Agent `execute` nutzen kann; sonst Lite.',
+      fr: 'Consultez d’abord `opencode mcp list`. Si le serveur est absent, ajoutez-le avec la CLI v2. N’utilisez Full que si `codemode` est actif pour ce serveur et que l’agent peut utiliser `execute` ; sinon, gardez Lite.',
+      it: 'Controlla prima `opencode mcp list`. Se manca il server, aggiungilo con la CLI v2. Usa Full solo se `codemode` è attivo per questo server e l’agente può usare `execute`; altrimenti scegli Lite.',
+      rm: 'Controlla l’emprim `opencode mcp list`. Sche il server manca, agiunta el cun la CLI v2. Dovra Full mo sche `codemode` è activ per quest server e l’agent po duvrar `execute`; uschiglio dovra Lite.',
+      es: 'Comprueba primero `opencode mcp list`. Si el servidor no figura, añádelo con la CLI v2. Usa Full solo si `codemode` está activo para este servidor y el agente puede usar `execute`; de lo contrario, usa Lite.',
     },
-    config('mcp', setup.remote),
-    {
-      en: 'Check that the server appears as connected:',
-      de: 'Prüfe, ob der Server verbunden ist:',
-      fr: 'Vérifiez que le serveur est connecté :',
-      it: 'Verifica che il server sia connesso:',
-      rm: 'Controlla sche la connexiun cun il server funcziuna:',
-      es: 'Comprueba que el servidor figure como conectado:',
-    },
+    block('sh', setup.opencode),
     block('sh', setup.opencodeList),
+    {
+      en: 'The list should show `swiss-open-data` as connected. The v2 CLI uses `mcp.servers`. Only on 2.4.5, if the CLI wrote the entry there but the list ignores it, move that single entry directly under `mcp` in the same file and check again. Do not copy it.',
+      de: 'Die Liste sollte `swiss-open-data` als verbunden anzeigen. Die v2-CLI verwendet `mcp.servers`. Nur bei 2.4.5: Hat die CLI den Eintrag dort angelegt, aber die Liste ignoriert ihn, verschiebe nur diesen Eintrag in derselben Datei direkt unter `mcp` und prüfe erneut. Nicht kopieren.',
+      fr: 'La liste doit indiquer que `swiss-open-data` est connecté. La CLI v2 utilise `mcp.servers`. En 2.4.5 uniquement, si la CLI y a écrit l’entrée mais que la liste l’ignore, déplacez cette seule entrée directement sous `mcp` dans le même fichier et vérifiez à nouveau. Ne la dupliquez pas.',
+      it: 'La lista deve mostrare `swiss-open-data` connesso. La CLI v2 usa `mcp.servers`. Solo nella 2.4.5, se la CLI vi ha scritto la voce ma la lista la ignora, sposta solo quella voce direttamente sotto `mcp` nello stesso file e controlla di nuovo. Non duplicarla.',
+      rm: 'La glista duess mussar che `swiss-open-data` è collià. La CLI v2 dovra `mcp.servers`. Mo per la versiun 2.4.5: sche la CLI ha scrit l’endata là, ma la glista na la mussa betg, sposta mo questa endata directamain sut `mcp` en la medema datoteca e controlla anc ina giada. Na la copiescha betg.',
+      es: 'La lista debe mostrar `swiss-open-data` conectado. La CLI v2 usa `mcp.servers`. Solo en 2.4.5, si la CLI ha escrito ahí la entrada pero la lista la ignora, mueve únicamente esa entrada directamente bajo `mcp` en el mismo archivo y vuelve a comprobarlo. No la dupliques.',
+    },
   ],
   codex: [block('sh', setup.codex)],
   antigravity: [block('sh', setup.antigravity)],
@@ -47,12 +58,12 @@ const steps: Record<AgentId, (string | Record<Locale, string>)[]> = {
   ],
   vscode: [
     {
-      en: 'Run «MCP: Open User Configuration» from the command palette or open your user profile’s `mcp.json`. Add the entry under `servers`.',
-      de: 'Öffne «MCP: Open User Configuration» und füge den Eintrag unter `servers` hinzu.',
-      fr: 'Ouvrez « MCP: Open User Configuration » et ajoutez cette entrée sous `servers`.',
-      it: 'Apri «MCP: Open User Configuration» e aggiungi la voce sotto `servers`.',
-      rm: 'Avra «MCP: Open User Configuration» ed agiunta questa endata sut `servers`.',
-      es: 'Abre «MCP: Open User Configuration» y añade la entrada dentro de `servers`.',
+      en: 'In the Command Palette, choose **MCP: Add Server** → **HTTP**. Enter `{url}`, name it `swiss-open-data` and choose personal scope. Alternatively, merge the entry below into your user `mcp.json`; do not use both methods.',
+      de: 'Wähle in der Befehlspalette **MCP: Add Server** → **HTTP**. Gib `{url}` und den Namen `swiss-open-data` ein und wähle den persönlichen Bereich. Alternativ kannst du den Eintrag unten in deine Benutzer-`mcp.json` einfügen. Nutze nur eine Methode.',
+      fr: 'Dans la palette de commandes, choisissez **MCP: Add Server** → **HTTP**. Saisissez `{url}`, nommez le serveur `swiss-open-data` et choisissez la portée personnelle. Sinon, ajoutez l’entrée ci-dessous à votre `mcp.json` utilisateur ; ne combinez pas les deux méthodes.',
+      it: 'Nella tavolozza dei comandi seleziona **MCP: Add Server** → **HTTP**. Inserisci `{url}`, assegna il nome `swiss-open-data` e scegli l’ambito personale. In alternativa integra la voce qui sotto nel tuo `mcp.json` utente; non usare entrambi i metodi.',
+      rm: 'En la paletta da cumonds tscherna **MCP: Add Server** → **HTTP**. Endatescha `{url}`, numna il server `swiss-open-data` e tscherna la configuraziun persunala. Sco alternativa, agiunta l’endata qua sut a tia datoteca `mcp.json` d’utilisader; na dovra betg tuttas duas metodas.',
+      es: 'En la paleta de comandos elige **MCP: Add Server** → **HTTP**. Introduce `{url}`, usa `swiss-open-data` como identificador y elige el ámbito personal. Como alternativa, integra la entrada de abajo en tu `mcp.json` de usuario; no uses ambos métodos.',
     },
     config('servers', setup.http),
     {

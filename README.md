@@ -56,11 +56,23 @@ Switzerland publishes a lot of useful public data, but every provider has its ow
 
 **Or add it by hand** (1 minute):
 
-**Claude Code**
+**Claude Code** — First check `claude mcp list`; add the server only if missing. Use Lite unless `/context` confirms deferred or on-demand MCP tools in the current session and this server does not have an `alwaysLoad` override. The Tool Search setting alone does not prove that tools are deferred.
 
 ```bash
 claude mcp add --transport http --scope user swiss-open-data https://swissdatamcp.ch/mcp
+claude mcp list
 ```
+
+**OpenCode v2** — Check `opencode mcp list` first. Use Full only when this server’s effective Code Mode is active and the agent can use `execute`. Otherwise keep Lite:
+
+```bash
+opencode mcp add swiss-open-data --global --url https://swissdatamcp.ch/mcp
+opencode mcp list
+```
+
+Look for one connected `swiss-open-data` server. The [v2 CLI](https://opencode.ai/docs/mcp-servers/#config) writes to `mcp.servers`. Only on 2.4.5, if it wrote the entry there but the list ignores it, move that single entry directly under `mcp` in the same file and check again. Do not copy it or change other servers.
+
+**VS Code (Copilot)** — In the Command Palette, choose **MCP: Add Server** → **HTTP**. Enter `https://swissdatamcp.ch/mcp`, ID `swiss-open-data`, and choose personal scope. Alternatively, merge the server entry under `servers` in the user-profile `mcp.json`. Use **MCP: List Servers** to check the connection; do not add a second copy.
 
 **Codex CLI**
 
@@ -98,10 +110,10 @@ Both share the same validators, adapters and limits. The six-second timeout appl
 | ---------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
 | Claude Code                  | 2.1.341                                 | Tested on a clean profile and on re-install (one entry)                                                                                                                  | **Tested in a real session**: Tool Search loaded `swiss_departures` on demand and answered with its source |
 | Codex CLI                    | 0.174.0                                 | Tested on a clean profile and on re-install                                                                                                                              | Documented (`codex features list`), not tested end to end                                                  |
-| OpenCode                     | 2.4.5                                   | Tested (documented `opencode.json` edit; `opencode mcp add --global` writes a key its own `mcp list` ignores)                                                            | Documented (Code Mode), not tested                                                                         |
+| OpenCode                     | 2.4.5                                   | Tested with the 2.4.5 workaround above; the current v2 CLI path is documented, not retested here                                                                         | Documented (Code Mode), not tested                                                                         |
 | Google Antigravity (`agy`)   | 1.5.25                                  | Tested on a clean profile and on re-install                                                                                                                              | Documented (lazy by default), not tested                                                                   |
 | Hermes Agent                 | 0.18.0                                  | Tested (`config.yaml` edit; `hermes mcp add` asks an interactive question)                                                                                               | Not used: the prompt always picks `/mcp`                                                                   |
-| VS Code (Copilot)            | not installed                           | Documented only (user `mcp.json`, `servers` with `type: "http"`)                                                                                                         | Not used: virtual tools are experimental, so the prompt picks `/mcp`                                       |
+| VS Code (Copilot)            | not installed                           | Documented only (guided HTTP setup or user `mcp.json`)                                                                                                                   | Not used: virtual tools are experimental, so the prompt picks `/mcp`                                       |
 | Grok Build (formerly Cursor) | not installed                           | Documented only (`~/.cursor/mcp.json`)                                                                                                                                   | Not used: no documented on-demand loading                                                                  |
 | OpenClaw                     | 2026.3.8 installed has no `mcp` command | Documented only (`openclaw mcp add … --transport streamable-http`, newer versions)                                                                                       | Not used: no documented setting                                                                            |
 | Grok Bot                     | Not tested here                         | [Official remote HTTPS setup](https://docs.grok.com/grok-bot/computer-and-apps): add by URL or on desktop via Connect apps → Add a custom connector; team policies apply | Not used                                                                                                   |
@@ -137,7 +149,7 @@ Tools on Lite. Full exposes the individual actions instead of the source gateway
 | `swiss_departures`, `swiss_transport_connections` | Departures, trip planning, via stops and arrival-time search                                   |
 | `swiss_catalog_search`                            | Search opendata.swiss, Zürich, Basel, St. Gallen, Basel-Landschaft, Thurgau and SBB catalogues |
 | `swiss_open_dataset_records`                      | Read records from an Opendatasoft portal or the Zürich CKAN DataStore                          |
-| `swiss_find_actions`                              | Find the right action; returns up to 3 short cards                                             |
+| `swiss_find_actions`                              | Find matching actions; 3 cards by default, up to 10 with `limit`                               |
 | `swiss_find_sources`                              | Search the source directory                                                                    |
 | `swiss_describe_source`                           | One source's link, terms, operations and JSON Schemas                                          |
 | `swiss_query_source`                              | Run one operation of a live source                                                             |
@@ -207,7 +219,8 @@ To deploy:
 
 1. Set `siteUrl` in [`site.config.ts`](site.config.ts) to your public address (the hosted instance uses `https://swissdatamcp.ch`). Canonical links, hreflang, the sitemap and `llms.txt` all use it.
 2. If you fork the project, change the custom domain in `wrangler.jsonc` and give each rate limiter a distinct `namespace_id` unique in your account. Forks without Email Routing can omit `send_email` and `FEEDBACK_EMAIL_LIMITER`.
-3. Run `npx wrangler login`, then `npm run deploy`.
+3. For reliability metrics, keep the `MCP_METRICS` binding and set its `dataset` in `wrangler.jsonc` to an Analytics Engine dataset in your own Cloudflare account. To run without these metrics, remove the `MCP_METRICS` entry from `analytics_engine_datasets`. Neither option requires Braintrust or Workers request logs. The [operator runbook](docs/telemetry.md#service-analytics) covers event fields, retention and rollback.
+4. Run `npx wrangler login`, then `npm run deploy`.
 
 For a production incident, see the [Worker rollback runbook](docs/worker-rollback.md).
 
@@ -224,13 +237,16 @@ src/
 │   ├── server.ts         # Tool registration, annotations and error policy
 │   ├── tools/            # Core and gateway tools
 │   └── sources/          # Source descriptors and operations behind swiss_query_source
-├── pages/                # [...locale].astro composes the home page; /mcp, /mcp/full, /health, /llms.txt, /robots.txt
-├── layouts/Layout.astro  # Head, SEO metadata and Header
-├── components/           # One component per section (Hero, Tools, Connect, Faq…) and its items
+├── pages/                # Astro pages and routes, including /mcp (Lite), /mcp/full, /mcp/claude, /mcp/openai
+├── layouts/              # Page shells for the site and documentation
+├── components/           # Astro components for the landing page and docs
+├── content/docs/         # Public guides: English at the root, translations in locale folders
 ├── i18n/                 # Locales and typed translations
 └── lib/                  # Build-time facts, install prompt and client enhancement
-test/                     # Vitest by domain (mcp, site) with recorded provider fixtures
-docs/                     # Showcase notes and the script that renders the README demo GIF
+public/                   # Static assets served as-is, including brand images and favicons
+docs/                     # Maintainer and operator docs, including the rollback runbook
+scripts/                  # Build and media scripts
+test/                     # Vitest suites and provider fixtures
 ```
 
 | Command          | What it does                                                       |
@@ -242,7 +258,7 @@ docs/                     # Showcase notes and the script that renders the READM
 | `npm run smoke`  | Run the reviewed docs examples against production (`SMOKE_URL`)    |
 | `npm run format` | Prettier                                                           |
 
-Husky runs lint-staged on commit, commitlint on the message, and lint, type checks and tests before each push. Tests replay recorded provider responses, so CI never calls a live API. The Smoke workflow runs `npm run smoke` daily and on demand to catch providers that reject the deployment, which recorded responses cannot.
+Husky runs lint-staged on commit, commitlint on the message, and lint, type checks and tests before each push. The [Verify workflow](.github/workflows/ci.yml) runs `npm run verify` for the public Worker, then checks the isolated Muse review Worker separately with `npx wrangler deploy --dry-run --config wrangler.muse-review.jsonc`. Neither dry-run deploys. The Verify tests use provider fixtures. The Smoke workflow runs `npm run smoke` daily and on demand to catch providers that reject the deployment, which recorded responses cannot.
 
 > [!NOTE]
 > Contributions are welcome, especially new Swiss sources. See [ways to make a first contribution](CONTRIBUTING.md#your-first-contribution). Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) first. Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
@@ -255,7 +271,7 @@ The service does not store a query history or log query contents. It forwards on
 
 The four hosted public MCP endpoints send technical events to Cloudflare Workers Analytics Engine for reliability diagnostics. We record executed registered read-only tool calls and HTTP errors, not every request. Successful calls are counted only to measure error rates and latency, not for marketing or visitor tracking. Successful protocol initialization, tools/list and settings requests, and SDK validation failures that return HTTP 200 without executing a registered tool, are not recorded. Each event contains its kind (tool or transport), registered tool name where applicable, server-owned catalogue source identifier where resolved, public MCP profile, fixed outcome and error category (including upstream failure class), elapsed milliseconds, endpoint HTTP status and upstream HTTP status when supplied. Cloudflare attaches the timestamp. The dataset does not contain prompts, arguments, result data, query text, IP addresses, request headers, caller or request identifiers, request URLs, intent labels or error text. Cloudflare retains the events for [three months](https://developers.cloudflare.com/analytics/analytics-engine/limits/) and [may sample them](https://developers.cloudflare.com/analytics/analytics-engine/sampling/); access to query these events is restricted to authorized account analytics readers. The isolated Muse review Worker and ordinary website requests are not included. Eligible calls to the public MCP endpoints, including those from website demos or personal Muse connectors, are included. Cloudflare infrastructure, upstream providers and clients may separately process or retain network metadata under their own policies.
 
-Explicit feedback goes to Braintrust EU with the target tool, issue category, optional symptom and intent labels, timing, profile and a random report ID. The operator may receive the tool, issue, reported symptom, time and report ID by email. Self-hosters can opt into [category-only Braintrust traces and feedback](docs/telemetry.md). Neither endpoint requires telemetry to work.
+On hosted Lite and Full, explicitly approved feedback goes to Braintrust EU with the target tool, issue category, optional symptom and intent labels, timing, profile and a random report ID. The operator may receive the tool, issue, reported symptom, time and report ID by email. Self-hosters can opt into [category-only Braintrust traces and feedback](docs/telemetry.md). The Claude and OpenAI directory profiles do not offer feedback or Braintrust tracing.
 
 > [!WARNING]
 > Do not send sensitive information. For transport, use public stop names or IDs rather than private addresses or coordinates. [Opendata.ch](https://transport.opendata.ch/privacy.html) keeps complete request URLs for 30 days and publishes lists of requested station boards and connections for 35 days without linking them to callers. Check the original source before relying on time-sensitive data.

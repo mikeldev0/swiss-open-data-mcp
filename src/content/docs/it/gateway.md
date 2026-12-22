@@ -5,22 +5,27 @@ section: Concetti
 order: 4
 ---
 
-Su `{liteUrl}` solo gli strumenti principali hanno uno schema proprio. Per gli altri usa il gateway.
+Se lo strumento è elencato su `{liteUrl}` e ne conosci gli argomenti, chiamalo direttamente. Se conosci già l’operazione del gateway, chiama `swiss_query_source` con `source`, `operation` e `params`. Non occorre prima effettuare una ricerca.
 
-## Percorso breve
+## Conosci il compito ma non l’azione?
 
-Chiama `swiss_find_actions` con una domanda in linguaggio naturale. Ogni scheda indica l’azione, cosa restituisce, copertura, aggiornamento, fonte e modalità di chiamata:
+Cerca con `swiss_find_actions`. Questo esempio usa «Firmenregister», il termine tedesco per registro di commercio:
 
 {findExample}
 
-Se l’azione non è uno strumento principale, la scheda indica come usare `swiss_query_source` con `source` e `operation`.
+La ricerca restituisce fino a tre schede di azioni per impostazione predefinita (fino a dieci con `limit`). Leggi il campo `call.tool` della scheda scelta:
 
-## Percorso dettagliato
+- **Strumento diretto** (ad esempio `swiss_departures`): se non conosci gli argomenti, consulta il campo `inputSchema` dello strumento in `tools/list`. Poi chiama direttamente lo strumento.
+- **Gateway** (`swiss_query_source`): riutilizza `call.source` e `call.operation`. Se ti serve lo schema dei parametri, passa prima questi due valori a `swiss_describe_source`. Esegui l’operazione con gli argomenti in `params`.
 
-1. `swiss_find_sources` ordina le fonti per argomento. Usa `browse: true` per vedere tutti i risultati.
-2. `swiss_describe_source` mostra il link, le condizioni e gli schemi dei parametri di ogni operazione.
-3. `swiss_query_source` esegue l’operazione:
+La scheda indica come chiamare un’azione; non è il risultato di una ricerca su un’impresa.
+
+## Quali fonti sono disponibili?
+
+1. Cerca per argomento con `swiss_find_sources`. Ottieni fino a cinque risultati; con `browse: true` ottieni tutti quelli che corrispondono ai tuoi filtri.
+2. Controlla `status`. Una voce `catalogue_only`, come Lobbywatch, è un link di riferimento: non puoi interrogarla tramite l’MCP. Con `live_only: true` ottieni solo fonti con strumenti o operazioni disponibili, indipendentemente da quanto siano recenti i dati.
+3. Se la voce contiene `tools`, usa lo strumento indicato. Se contiene `operations`, passa il suo `id` come `source` a `swiss_describe_source` per vedere gli schemi dei parametri. Esegui quindi l’operazione scelta con `swiss_query_source`:
 
 {queryExample}
 
-Si applicano gli stessi schemi e limiti di `{fullUrl}`. Ogni [scheda dell’azione]({docs}/actions/) mostra entrambe le forme.
+Per una stessa azione, Lite e `{fullUrl}` applicano lo stesso schema e gli stessi limiti. La [scheda dell’azione]({docs}/actions/) mostra come chiamarla; gli strumenti principali si chiamano allo stesso modo su entrambi.

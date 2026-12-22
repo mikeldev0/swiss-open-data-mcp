@@ -1,6 +1,7 @@
 ---
 title: 'Limitas e sbagls'
 description: 'Tge limitas che protegian il servetsch e tge che l’agent survegn sch’ina dumonda na reussescha betg.'
+searchTerms: HTTP 200 400 403 405 413 429 503 Retry-After
 section: Noziuns da basa
 order: 6
 ---
@@ -9,17 +10,23 @@ order: 6
 
 | Limita                          | Valur                                                                      |
 | ------------------------------- | -------------------------------------------------------------------------- |
-| Dumondas per IP                 | {rateLimit} per minuta, lura `429` cun `Retry-After: {retryAfterSeconds}`  |
+| Dumondas configuradas per IP    | {rateLimit} per minuta                                                     |
 | Cuntegn da la dumonda           | {requestKiB} KiB, lura `413`                                               |
 | Temp da resposta dal purschider | {providerSeconds} s (dumondas da tabellas STAT-TAB: {tableQuerySeconds} s) |
 | Resposta dal purschider         | {providerMB} MB (datotecas da votaziuns federalas: {voteFileMB} MB)        |
-| Grondezza dal resultat          | {resultChars} caracters                                                    |
+| Resultat structurà serialisà    | {resultChars} unitads da code UTF-16                                       |
+
+Ils quatter profils MCP publics partan questa quota. Sche plirs clients sa collian cun la medema adressa IP, vegnan lur dumondas dumbradas ensemen. [Cloudflare](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) applitgescha la limita en moda approximativa a mintga lieu, betg sco quota mundiala exacta per persuna. Tar HTTP 429, spetga uschè ditg sco inditgà en il champ da resposta `Retry-After` (actualmain {retryAfterSeconds} secundas).
 
 Il temp da spetga vala per mintga dumonda al purschider, betg per l’entira acziun. En cas da sbagls temporars po il server repeter la tschertga da colliaziuns, ma mai la dumonda dal pretsch.
 
-Il parameter `limit` da mintga acziun inditgescha quants elements ch’ella po returnar.
+Per la grondezza dal resultat quinta JavaScript la lunghezza da `JSON.stringify(structuredContent)`, betg ils bytes transmess via HTTP. La structura JSON-RPC e la copia en text dovran era plazza.
 
-- Sche `total_matching_records` u `total_count` è `null`, na dat la funtauna nagin total fidaivel: sche l’acziun accepta `offset`, va vinavant pagina per pagina enfin che vegnan damain lingias che `limit`.
+## Clamar ils resultats pagina per pagina
+
+Controllescha il schema d’entrada da l’acziun tschernida. Tschertas acziuns n’acceptan ni `limit` ni `offset`, autras acceptan mo `limit`. Las valurs lubidas varieschan. Sche `total_matching_records` u `total_count` è `null`, na dat la funtauna nagin total fidaivel.
+
+Per exempel accepta [`swiss_alemannic_wikipedia`](/rm/docs/actions/swiss_alemannic_wikipedia/) `limit` dad 1 fin 10 e `offset` da 0 fin 1000. Cun `limit: 10`, dumonda las paginas a las posiziuns 0, 10, 20 e vinavant. Chala cura ch’ina pagina ha main che 10 elements u suenter la posiziun 1000. Sche questa ultima pagina è plaina ed il total n’è betg enconuschent, poi dar ulteriurs resultats: na dumonda betg la posiziun 1010 e na preschenta betg la glista sco cumpletta.
 
 ## Sbagls HTTP
 
