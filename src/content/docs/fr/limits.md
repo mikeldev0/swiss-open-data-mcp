@@ -19,6 +19,8 @@ Le délai s’applique à chaque requête au fournisseur, pas à l’appel compl
 
 Le paramètre `limit` de chaque action indique le nombre d’éléments autorisé.
 
+- Si `total_matching_records` ou `total_count` vaut `null`, la source ne donne pas de total fiable : si l’action accepte `offset`, paginez jusqu’à recevoir moins de lignes que `limit`.
+
 ## Erreurs HTTP
 
 | État  | Motif                                                  |

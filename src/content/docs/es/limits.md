@@ -19,6 +19,8 @@ El tiempo máximo se aplica a cada petición al proveedor, no a toda la llamada.
 
 El parámetro `limit` de cada acción indica cuántos elementos puede devolver.
 
+- Si `total_matching_records` o `total_count` es `null`, la fuente no da un total fiable: si la acción admite `offset`, avanza de página hasta recibir menos filas que `limit`.
+
 ## Errores HTTP
 
 | Estado | Motivo                                                |

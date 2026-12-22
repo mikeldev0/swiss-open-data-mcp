@@ -19,6 +19,8 @@ Il tempo massimo vale per ogni richiesta al fornitore, non per l’intera chiama
 
 Il parametro `limit` di ogni azione indica quanti elementi può restituire.
 
+- Se `total_matching_records` o `total_count` è `null`, la fonte non fornisce un totale affidabile: se l’azione accetta `offset`, sfoglia le pagine finché arrivano meno righe di `limit`.
+
 ## Errori HTTP
 
 | Stato | Motivo                                          |

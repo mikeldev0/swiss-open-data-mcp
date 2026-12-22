@@ -19,6 +19,8 @@ Die Wartezeit gilt pro Anfrage an den Anbieter, nicht für den gesamten Tool-Auf
 
 Der Parameter `limit` einer Aktion bestimmt, wie viele Einträge sie liefern kann.
 
+- Ist `total_matching_records` oder `total_count` gleich `null`, liefert die Quelle keine verlässliche Gesamtzahl: Bietet die Aktion `offset`, blättere weiter, bis weniger Zeilen als `limit` zurückkommen.
+
 ## HTTP-Fehler
 
 | Status | Grund                                                 |
