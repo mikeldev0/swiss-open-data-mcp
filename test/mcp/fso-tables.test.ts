@@ -154,24 +154,73 @@ describe('FSO STAT-TAB tables', () => {
     },
   );
 
-  it('keeps the published symbol of a missing value', async () => {
+  it('labels array and map category indices identically', async () => {
+    const { dimension } = recorded.answer;
+    const sex = dimension.Geschlecht;
+    const index = Object.entries(sex.category.index)
+      .toSorted((a, b) => a[1] - b[1])
+      .map(([code]) => code);
     const answer = {
       ...recorded.answer,
-      value: [null, ...recorded.answer.value.slice(1)],
-      status: { '0': '...' },
+      dimension: {
+        ...dimension,
+        Geschlecht: { ...sex, category: { ...sex.category, index } },
+      },
     };
-    const client = await connect(
-      statTab(() => Response.json(answer)),
-      'full',
-    );
-    const read = await call(client, 'swiss_fso_read_table', { table, selection: lausanne });
-    const { rows } = dataOf<{ rows: Row[] }>(read);
-    expect(rows[0]).toMatchObject({ value: null, symbol: '...' });
-    expect(rows[3]).toEqual({
-      dimensions: expect.objectContaining({ Year: '2024', Sex: 'Female' }),
-      value: 74393,
-    });
+    const [map, array] = await Promise.all([
+      connect(statTab(), 'full'),
+      connect(
+        statTab(() => Response.json(answer)),
+        'full',
+      ),
+    ]);
+    const params = { table, selection: lausanne };
+    const expected = dataOf<{ rows: Row[] }>(await call(map, 'swiss_fso_read_table', params));
+    const actual = dataOf<{ rows: Row[] }>(await call(array, 'swiss_fso_read_table', params));
+    expect(actual).toEqual(expected);
+    expect(actual.rows.map(({ dimensions, value }) => [dimensions.Sex, value])).toEqual([
+      ['Male', 69890],
+      ['Female', 74270],
+      ['Male', 70480],
+      ['Female', 74393],
+    ]);
   });
+
+  it.each([
+    {
+      kind: 'per-cell map',
+      status: { '0': '...', '1': 'p' },
+      symbols: ['...', 'p', undefined, undefined],
+    },
+    {
+      kind: 'per-cell array',
+      status: ['...', 'p', '', ''],
+      symbols: ['...', 'p', undefined, undefined],
+    },
+    { kind: 'one marker for the table', status: 'e', symbols: ['e', 'e', 'e', 'e'] },
+  ])(
+    'preserves the published markers for null and numeric cells: $kind',
+    async ({ status, symbols }) => {
+      const answer = {
+        ...recorded.answer,
+        value: [null, ...recorded.answer.value.slice(1)],
+        status,
+      };
+      const client = await connect(
+        statTab(() => Response.json(answer)),
+        'full',
+      );
+      const read = await call(client, 'swiss_fso_read_table', { table, selection: lausanne });
+      const { rows } = dataOf<{ rows: Row[] }>(read);
+      expect(rows.map(({ symbol }) => symbol)).toEqual(symbols);
+      expect(rows[0]?.value).toBeNull();
+      expect(rows[1]?.value).toBe(74270);
+      expect(rows[3]).toMatchObject({
+        dimensions: expect.objectContaining({ Year: '2024', Sex: 'Female' }),
+        value: 74393,
+      });
+    },
+  );
 
   it('turns STAT-TAB failures into actionable errors', async () => {
     const timeout = Object.assign(new Error('timed out'), { name: 'TimeoutError' });

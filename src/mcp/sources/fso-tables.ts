@@ -44,11 +44,14 @@ interface TableData {
   size: number[];
   dimension: Record<
     string,
-    { label: string; category: { index: Record<string, number>; label: Record<string, string> } }
+    {
+      label: string;
+      category: { index: string[] | Record<string, number>; label?: Record<string, string> };
+    }
   >;
   value: (number | null)[];
-  /** The symbol STAT-TAB prints for a missing value, by cell position. */
-  status?: Record<string, string>;
+  /** Observation markers apply to numeric or missing values. */
+  status?: string | string[] | Record<number, string>;
 }
 
 const catalogue = 'https://dam-api.bfs.admin.ch/hub/api/dam/assets';
@@ -224,10 +227,11 @@ function buildQuery(meta: TableMetadata, selection: Selection) {
 function labelRows({ id, size, dimension, value, status }: TableData) {
   const axes = id.map((code) => {
     const { label, category } = dimension[code]!;
-    const codes = Object.keys(category.index).toSorted(
-      (a, b) => category.index[a]! - category.index[b]!,
-    );
-    return { label, values: codes.map((item) => category.label[item] ?? item) };
+    const { index } = category;
+    const codes = Array.isArray(index)
+      ? index
+      : Object.keys(index).toSorted((a, b) => index[a]! - index[b]!);
+    return { label, values: codes.map((item) => category.label?.[item] ?? item) };
   });
   const cells = axes.reduce((product, { values }) => product * values.length, 1);
   if (cells !== value.length || axes.some(({ values }, i) => values.length !== size[i]))
@@ -239,10 +243,11 @@ function labelRows({ id, size, dimension, value, status }: TableData) {
       rest = Math.floor(rest / values.length);
       return [label, item] as const;
     });
+    const symbol = typeof status === 'string' ? status : status?.[position];
     return {
       dimensions: Object.fromEntries(labels.toReversed()),
       value: cell,
-      ...(cell === null ? { symbol: status?.[position] ?? '' } : {}),
+      ...(symbol || cell === null ? { symbol: symbol ?? '' } : {}),
     };
   });
 }
