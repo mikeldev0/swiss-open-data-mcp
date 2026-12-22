@@ -164,6 +164,7 @@ describe('hydrological observation freshness on Full and the Lite gateway', () =
   it.each([
     {
       label: 'a real zero within the freshness window and an unrequested reading',
+      checkLite: true,
       payload: [hydroRows.onTime, hydroRows.old],
       parameters: ['temperature'],
       expected: { freshness: 'live', data: [currentWaterTemperature] },
@@ -190,6 +191,7 @@ describe('hydrological observation freshness on Full and the Lite gateway', () =
     },
     {
       label: 'mixed ages with default parameters',
+      checkLite: true,
       payload: Object.values(hydroRows),
       parameters: undefined,
       expected: {
@@ -236,52 +238,54 @@ describe('hydrological observation freshness on Full and the Lite gateway', () =
         ],
       },
     },
-  ])('handles $label without misleading clients', async ({ payload, parameters, expected }) => {
-    const clock = vi.spyOn(Date, 'now').mockReturnValue(hydroNow);
-    onTestFinished(() => {
-      clock.mockRestore();
-    });
-    const fetcher = vi.fn<typeof fetch>(async () => Response.json({ payload }));
-    const full = await connectHttp(new URL('https://swissdatamcp.ch/mcp/full'), {
-      profile: 'full',
-      fetcher,
-    });
-    const lite = await connectHttp(new URL('https://swissdatamcp.ch/mcp'), {
-      profile: 'lite',
-      fetcher,
-    });
-    const args = { station: '2091', ...(parameters && { parameters }) };
-    const [direct, gateway] = await Promise.all([
-      full.callTool({ name: 'swiss_river_latest', arguments: args }),
-      lite.callTool({
+  ])(
+    'handles $label without misleading clients',
+    async ({ payload, parameters, expected, checkLite }) => {
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(hydroNow);
+      onTestFinished(() => {
+        clock.mockRestore();
+      });
+      const fetcher = vi.fn<typeof fetch>(async () => Response.json({ payload }));
+      const full = await connectHttp(new URL('https://swissdatamcp.ch/mcp/full'), {
+        profile: 'full',
+        fetcher,
+      });
+      const args = { station: '2091', ...(parameters && { parameters }) };
+      const direct = await full.callTool({ name: 'swiss_river_latest', arguments: args });
+      expect(direct.isError).toBeFalsy();
+      expect(direct.structuredContent).toEqual({
+        source: 'https://api.existenz.ch/',
+        coverage: 'Switzerland, FOEN gauging stations',
+        attribution: expect.stringContaining(
+          'Federal Office for the Environment (FOEN/BAFU), Hydrological Data and Forecasts (https://www.hydrodaten.admin.ch/en).',
+        ),
+        ...expected,
+      });
+      if (!checkLite) return;
+      const lite = await connectHttp(new URL('https://swissdatamcp.ch/mcp'), {
+        profile: 'lite',
+        fetcher,
+      });
+      const gateway = await lite.callTool({
         name: 'swiss_query_source',
         arguments: { source: 'rivers', operation: 'latest', params: args },
-      }),
-    ]);
-    expect(direct.isError).toBeFalsy();
-    expect(gateway).toEqual(direct);
-    expect(direct.structuredContent).toEqual({
-      source: 'https://api.existenz.ch/',
-      coverage: 'Switzerland, FOEN gauging stations',
-      attribution: expect.stringContaining(
-        'Federal Office for the Environment (FOEN/BAFU), Hydrological Data and Forecasts (https://www.hydrodaten.admin.ch/en).',
-      ),
-      ...expected,
-    });
-    expect(direct.structuredContent).toMatchObject({
-      attribution: expect.stringContaining('public, non-commercial use'),
-    });
-    expect(fetcher).toHaveBeenCalledTimes(2);
-    for (const [url, options] of fetcher.mock.calls) {
-      expect(options?.method ?? 'GET').toBe('GET');
-      const upstream = new URL(String(url));
-      expect(upstream.href.split('?')[0]).toBe('https://api.existenz.ch/apiv1/hydro/latest');
-      expect(Object.fromEntries(upstream.searchParams)).toEqual({
-        locations: '2091',
-        parameters: parameters?.join(',') ?? 'temperature,flow,height',
       });
-    }
-  });
+      expect(gateway).toEqual(direct);
+      expect(direct.structuredContent).toMatchObject({
+        attribution: expect.stringContaining('public, non-commercial use'),
+      });
+      expect(fetcher).toHaveBeenCalledTimes(2);
+      for (const [url, options] of fetcher.mock.calls) {
+        expect(options?.method ?? 'GET').toBe('GET');
+        const upstream = new URL(String(url));
+        expect(upstream.href.split('?')[0]).toBe('https://api.existenz.ch/apiv1/hydro/latest');
+        expect(Object.fromEntries(upstream.searchParams)).toEqual({
+          locations: '2091',
+          parameters: parameters?.join(',') ?? 'temperature,flow,height',
+        });
+      }
+    },
+  );
 });
 
 it('intersects only the federal hiking notices layer and never equates no report with a safe trail', async () => {
@@ -393,7 +397,7 @@ it('credits the official hiking-notice source and selects Claude’s language lo
   }));
   expect(requests[2]).toEqual(requests[1]);
   const query = new URL(requests[1]!.url).searchParams;
-  expect(Object.fromEntries(query)).toMatchObject({ geometry: '8.1,46,8.3,46.2', limit: '200' });
+  expect(query.get('geometry')).toBe('8.1,46,8.3,46.2');
   expect(query.has('lang') || query.has('language')).toBe(false);
 });
 

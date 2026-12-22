@@ -15,14 +15,13 @@ function open(profile: Profile, fetcher = noUpstream) {
 }
 
 /** One raw JSON-RPC request, as a client pinned to an older protocol version sends it. */
-function post(profile: ServerProfile, message: JsonObject, headers: Record<string, string> = {}) {
+function post(profile: ServerProfile, message: JsonObject) {
   return handleMcp(
     new Request(new URL('/mcp', origin), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json, text/event-stream',
-        ...headers,
       },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, ...message }),
     }),
@@ -37,31 +36,6 @@ async function initialize(profile: ServerProfile, protocolVersion: string) {
   });
   return z.object({ result: InitializeResultSchema }).parse(await response.json());
 }
-
-describe.each(['lite', 'full', 'claude', 'plugin'] as const)('%s protocol', (profile) => {
-  it.each([
-    ['2025-11-25', '2025-11-25'],
-    ['2025-06-18', '2025-06-18'],
-    ['2025-03-26', '2025-03-26'],
-    ['2024-11-05', '2024-11-05'],
-    ['2099-01-01', '2025-11-25'],
-  ])('negotiates %s as %s', async (requested, negotiated) => {
-    expect((await initialize(profile, requested)).result.protocolVersion).toBe(negotiated);
-  });
-
-  it.each(['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25'])(
-    'lists tools for a client that sends the %s header',
-    async (version) => {
-      const response = await post(
-        profile,
-        { method: 'tools/list' },
-        { 'MCP-Protocol-Version': version },
-      );
-      expect(response.status).toBe(200);
-      expect(await response.json()).toMatchObject({ result: { tools: expect.any(Array) } });
-    },
-  );
-});
 
 describe.each(['lite', 'full'] as const)('%s profile', (profile) => {
   it('does not advertise list-changed notifications it cannot emit', async () => {

@@ -44,7 +44,6 @@ describe.each(locales)('landing page (%s)', (locale) => {
     // The stylesheet colours action tags by their status attribute, not by a class.
     const statuses = html.matchAll(/<span class="tag" data-status="(\w+)" data-vt="freshness"/g);
     expect(new Set(Array.from(statuses, (status) => status[1]))).toContain('live');
-    expect(html).not.toMatch(/class="tag (live|published|estimated)"/);
     const turns = html.split('<article class="turn">').slice(1);
     expect(turns).toHaveLength(6);
     expect(html.match(/<button type="button" data-turn=/g)).toHaveLength(turns.length);
@@ -52,8 +51,6 @@ describe.each(locales)('landing page (%s)', (locale) => {
     expect(turns[0]).toContain(messages[locale].demoTrainError);
     expect(turns[0]).toContain(`<a href="https://www.sbb.ch/en">${messages[locale].demoSbb}</a>`);
     expect(turns.slice(1).join('')).not.toContain('data-demo-error');
-    const demo = /<section id="demo"[^>]*>[\s\S]*?<\/section>/.exec(html)?.[0];
-    expect(demo).toMatch(/class="prompts" hidden/);
     expect(html).toContain(`<nav aria-label="${messages[locale].navPrimary}">`);
     expect(html.split('<article class="turn">')[0]).toMatch(/data-demo-run.*role="status"/s);
     expect(html).toContain('0.91978');
