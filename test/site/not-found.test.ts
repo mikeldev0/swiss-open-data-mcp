@@ -21,20 +21,7 @@ it('carries every language, each with links to its own pages', async () => {
   }
 });
 
-type MenuElement = Pick<
-  HTMLElement,
-  | 'addEventListener'
-  | 'dataset'
-  | 'dispatchEvent'
-  | 'focus'
-  | 'getAttribute'
-  | 'hasAttribute'
-  | 'removeAttribute'
-  | 'setAttribute'
-  | 'toggleAttribute'
->;
-
-function menuElement(attributes: Record<string, string> = {}): MenuElement {
+function menuElement(attributes: Record<string, string> = {}) {
   const values = new Map(Object.entries(attributes));
   return Object.assign(new EventTarget(), {
     dataset: {} as DOMStringMap,
@@ -73,7 +60,7 @@ it('initializes the actual 404 menu closed and restores focus after Escape', asy
   const document = new EventTarget();
   vi.stubGlobal('document', document);
   try {
-    foldingMenu(button as HTMLButtonElement, panel as HTMLElement);
+    foldingMenu(button as EventTarget as HTMLButtonElement, panel as EventTarget as HTMLElement);
     expect(button.hasAttribute('inert')).toBe(false);
     expect(panel.dataset['collapsible']).toBe('');
     expect(button.getAttribute('aria-expanded')).toBe('false');
