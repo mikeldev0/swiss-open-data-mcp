@@ -1,3 +1,4 @@
+import { swissTimeZone } from '@/constants/swiss';
 import type { demoLabels } from '@/lib/demo';
 import { parkingFreshness, type DemoResult } from '@/lib/demo-query';
 import { parkingBar, profileFacts, voteBars, type Bar } from '@/lib/demo-visual';
@@ -6,7 +7,7 @@ type Labels = ReturnType<typeof demoLabels>;
 type Rows<Kind extends DemoResult['kind']> = Extract<DemoResult, { kind: Kind }>['rows'];
 
 function formatted(value: Date, locale: string, options: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat(locale, { timeZone: 'Europe/Zurich', ...options }).format(value);
+  return new Intl.DateTimeFormat(locale, { timeZone: swissTimeZone, ...options }).format(value);
 }
 
 /** A label followed by a Swiss date and time, with its time zone. */

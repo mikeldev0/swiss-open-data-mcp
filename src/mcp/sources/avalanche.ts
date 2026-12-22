@@ -1,3 +1,4 @@
+import { avalancheBulletinBase } from '@/constants/providers';
 import { type JsonValue } from '@/lib/json';
 import { z } from 'zod';
 import { InputError } from '@/mcp/http';
@@ -128,9 +129,7 @@ export const avalancheBulletin = operation(
   { ...coords, language: bulletinLanguage.default('en') },
   async (api, { latitude, longitude, language }) => {
     // Official v3 GeoJSON includes the warning areas, so no coordinates leave the server.
-    const feed = await api<Collection>(
-      `https://aws.slf.ch/api/bulletin/caaml/v3/${language}/geojson`,
-    );
+    const feed = await api<Collection>(`${avalancheBulletinBase}v3/${language}/geojson`);
     if (feed.type !== 'FeatureCollection') throw new Error('Invalid SLF response');
     const matches = feed.features.filter((feature) =>
       covers([longitude, latitude], feature.geometry),

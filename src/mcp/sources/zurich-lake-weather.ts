@@ -1,10 +1,10 @@
+import { zurichLakeWeatherBase } from '@/constants/providers';
 import { type JsonValue } from '@/lib/json';
 import { z } from 'zod';
 import { DataNotice } from '@/mcp/result';
 import { SourceUnavailableError } from '@/mcp/http';
 import { operation } from '@/mcp/sources/operation';
 
-const api = 'https://tecdottir.metaodi.ch/weather';
 const dataset = 'https://data.stadt-zuerich.ch/dataset/sid_wapo_wetterstationen';
 /** The 10-minute values arrive in batches; the newest was 62 to 95 minutes old on 2026-12-21. */
 const staleAfterMs = 3 * 60 * 60_000;
@@ -61,7 +61,7 @@ async function latest(
   call: (url: string) => Promise<JsonValue>,
   station: Station,
 ): Promise<Observation> {
-  const [row] = measurements.parse(await call(`${api}/${station}`)).result;
+  const [row] = measurements.parse(await call(`${zurichLakeWeatherBase}/${station}`)).result;
   if (row?.station !== station) throw new Error('Unexpected station');
   const measured = Date.parse(row.timestamp);
   if (measured > Date.now())

@@ -2,10 +2,11 @@
 // Romansh uses Rumantsch Grischun. Corrections from native speakers are welcome.
 // `{tools}`, `{actions}`, `{fullTools}`, `{live}` and `{sources}` are replaced with counts from the
 // running server when the page is built.
+import { siteName } from '@root/site.config';
 import type { Locale } from '@/i18n/locales';
 
 const en = {
-  docTitle: 'Swiss Open Data MCP · Swiss train times, maps and weather',
+  docTitle: `${siteName} · Swiss train times, maps and weather`,
   meta: 'Ask Claude Code or Codex about Swiss train times, addresses and weather. This free MCP server links each answer to its source. No API key needed.',
   skip: 'Skip to content',
   themeToggle: 'Switch light or dark theme',
@@ -118,7 +119,7 @@ const en = {
   actionsTitle: 'What your agent can look up',
   actionsP: '{actions} actions from one tested catalogue. Municipal data covers only its own city.',
   faqTitle: 'Questions',
-  f1q: 'What is Swiss Open Data MCP?',
+  f1q: `What is ${siteName}?`,
   f1a: 'A free, open-source Model Context Protocol server. It lets agents such as Claude Code, Codex or OpenCode look up Swiss public data: timetables, places, accessible toilets and dog areas in Basel, SNB statistics, weather, rivers and open-data catalogues.',
   f2q: 'Is it free, and do I need an API key?',
   f2a: 'It is free and MIT-licensed, with no account or API key. We do not save a query history, but sources may keep the requests they receive. Opendata.ch keeps full transport request URLs for 30 days and lists requested boards and routes without caller identity for 35 days. Use public stops instead of private addresses or coordinates. Optional reports to Braintrust via swiss_send_feedback require your explicit approval.',
@@ -147,7 +148,7 @@ export type Messages = Record<MessageKey, string>;
 export const messages: Record<Locale, Messages> = {
   en,
   de: {
-    docTitle: 'Swiss Open Data MCP · Fahrpläne, Karten und Wetter der Schweiz',
+    docTitle: `${siteName} · Fahrpläne, Karten und Wetter der Schweiz`,
     meta: 'Zugverbindungen, Adressen und Wetter in der Schweiz mit Claude Code oder Codex abfragen. Kostenloser MCP-Server mit Quellenlinks, ohne API-Schlüssel.',
     skip: 'Zum Inhalt springen',
     themeToggle: 'Helles oder dunkles Design wechseln',
@@ -261,7 +262,7 @@ export const messages: Record<Locale, Messages> = {
     actionsP:
       '{actions} Aktionen aus einem geprüften Katalog. Städtische Daten gelten nur für ihre Stadt.',
     faqTitle: 'Fragen',
-    f1q: 'Was ist Swiss Open Data MCP?',
+    f1q: `Was ist ${siteName}?`,
     f1a: 'Ein kostenloser Open-Source-Server für das Model Context Protocol. Agenten wie Claude Code, Codex oder OpenCode schlagen damit Schweizer Behördendaten nach: Fahrpläne, Orte, rollstuhlgängige Toiletten und Hundezonen in Basel, SNB-Statistiken, Wetter, Flüsse und Open-Data-Kataloge.',
     f2q: 'Ist es kostenlos, und brauche ich einen API-Schlüssel?',
     f2a: 'Das Angebot ist kostenlos und MIT-lizenziert. Du brauchst weder ein Konto noch einen API-Schlüssel. Wir speichern keinen Abfrageverlauf, aber die Datenquellen können Anfragen aufbewahren. Opendata.ch speichert vollständige Transport-Anfrage-URLs 30 Tage und listet abgefragte Haltestellentafeln und Verbindungen 35 Tage lang ohne Zuordnung zu den Anfragenden. Verwende öffentliche Haltestellen statt privater Adressen oder Koordinaten. Freiwillige Meldungen an Braintrust über swiss_send_feedback erfordern deine ausdrückliche Zustimmung.',
@@ -284,7 +285,7 @@ export const messages: Record<Locale, Messages> = {
     support: 'Spendier mir einen Kaffee',
   },
   fr: {
-    docTitle: 'Swiss Open Data MCP · Trains, cartes et météo en Suisse',
+    docTitle: `${siteName} · Trains, cartes et météo en Suisse`,
     meta: 'Consultez les horaires de train, les adresses et la météo en Suisse avec Claude Code ou Codex. Ce serveur MCP gratuit cite ses sources, sans clé API.',
     skip: 'Aller au contenu',
     themeToggle: 'Passer au thème clair ou sombre',
@@ -398,7 +399,7 @@ export const messages: Record<Locale, Messages> = {
     actionsP:
       '{actions} actions issues d’un seul catalogue testé. Les données communales ne couvrent que leur ville.',
     faqTitle: 'Questions',
-    f1q: 'Qu’est-ce que Swiss Open Data MCP ?',
+    f1q: `Qu’est-ce que ${siteName} ?`,
     f1a: 'Un serveur Model Context Protocol gratuit et open source. Il permet à des agents comme Claude Code, Codex ou OpenCode de consulter des données publiques suisses : horaires, lieux, toilettes accessibles et zones pour chiens à Bâle, statistiques de la BNS, météo, rivières et catalogues de données ouvertes.',
     f2q: 'Est-ce gratuit, et faut-il une clé API ?',
     f2a: 'Le service est gratuit et sous licence MIT, sans compte ni clé API. Nous ne conservons pas d’historique des requêtes, mais leurs destinataires peuvent les conserver. Opendata.ch garde les URL complètes des requêtes de transport pendant 30 jours et publie les tableaux horaires et trajets demandés pendant 35 jours, sans les associer aux personnes qui les ont demandés. Utilisez des arrêts publics plutôt que des adresses privées ou des coordonnées. L’envoi facultatif d’un rapport à Braintrust via swiss_send_feedback requiert votre accord explicite.',
@@ -422,7 +423,7 @@ export const messages: Record<Locale, Messages> = {
     support: 'Offrez-moi un café',
   },
   it: {
-    docTitle: 'Swiss Open Data MCP · Treni, carte e meteo in Svizzera',
+    docTitle: `${siteName} · Treni, carte e meteo in Svizzera`,
     meta: 'Consulta orari dei treni, indirizzi e meteo in Svizzera con Claude Code o Codex. Questo server MCP gratuito cita le fonti e non richiede una chiave API.',
     skip: 'Vai al contenuto',
     themeToggle: 'Cambia tema chiaro o scuro',
@@ -536,7 +537,7 @@ export const messages: Record<Locale, Messages> = {
     actionsP:
       '{actions} azioni da un unico catalogo testato. I dati comunali coprono solo la propria città.',
     faqTitle: 'Domande',
-    f1q: 'Che cos’è Swiss Open Data MCP?',
+    f1q: `Che cos’è ${siteName}?`,
     f1a: 'Un server Model Context Protocol gratuito e open source. Permette ad agenti come Claude Code, Codex o OpenCode di consultare dati pubblici svizzeri: orari, luoghi, bagni accessibili e aree per cani a Basilea, statistiche della BNS, meteo, fiumi e cataloghi di dati aperti.',
     f2q: 'È gratuito, e serve una chiave API?',
     f2a: 'Il servizio è gratuito e con licenza MIT. Non servono un account o una chiave API. Non salviamo una cronologia, ma le fonti possono conservare le richieste ricevute. Opendata.ch conserva per 30 giorni gli URL completi delle richieste di trasporto e per 35 giorni pubblica i tabelloni e i collegamenti richiesti senza associarli a chi li ha consultati. Usa fermate pubbliche invece di indirizzi privati o coordinate. L’invio facoltativo di un rapporto a Braintrust tramite swiss_send_feedback richiede il tuo consenso esplicito.',
@@ -560,7 +561,7 @@ export const messages: Record<Locale, Messages> = {
     support: 'Offrimi un caffè',
   },
   rm: {
-    docTitle: 'Swiss Open Data MCP · Trens, chartas ed aura en Svizra',
+    docTitle: `${siteName} · Trens, chartas ed aura en Svizra`,
     meta: 'Dumonda Claude Code u Codex davart uraris dals trens, adressas e l’aura en Svizra. Quest server MCP gratuit inditgescha las funtaunas. Senza clav API.',
     skip: 'Siglir al cuntegn',
     themeToggle: 'Midar tema cler u stgir',
@@ -674,7 +675,7 @@ export const messages: Record<Locale, Messages> = {
     actionsP:
       '{actions} acziuns d’in sulet catalog testà. Datas communalas cuvran mo lur atgna citad.',
     faqTitle: 'Dumondas',
-    f1q: 'Tge è Swiss Open Data MCP?',
+    f1q: `Tge è ${siteName}?`,
     f1a: 'In server Model Context Protocol gratuit ed open source. El permetta ad agents sco Claude Code, Codex u OpenCode da tschertgar datas publicas svizras: urari, lieus, tualettas accessiblas e zonas per chauns a Basilea, statisticas da la BNS, aura, flums e catalogs da datas avertas.',
     f2q: 'È quai gratuit, e dovri jau ina clav API?',
     f2a: 'Il servetsch è gratuit e sut licenza MIT. Ti na dovras ni in conto ni ina clav API. Nus na memorisain nagina cronologia da las dumondas, ma las funtaunas pon conservar las dumondas ch’ellas survegnan. Opendata.ch conserva ils URLs cumplets da las dumondas da transport per 30 dis e publitgescha las tavlas d’urari e colliaziuns dumandadas per 35 dis, senza las colliar cun las persunas. Dovra fermadas publicas enstagl d’adressas privatas u coordinatas. Trametter in rapport facultativ a Braintrust via swiss_send_feedback dovra tes consentiment explicit.',
@@ -698,7 +699,7 @@ export const messages: Record<Locale, Messages> = {
     support: 'Ma pajai in caffè',
   },
   es: {
-    docTitle: 'Swiss Open Data MCP · Trenes, mapas y tiempo en Suiza',
+    docTitle: `${siteName} · Trenes, mapas y tiempo en Suiza`,
     meta: 'Consulta horarios de trenes, direcciones y el tiempo en Suiza con Claude Code o Codex. Este servidor MCP gratuito cita las fuentes. No necesitas clave de API.',
     skip: 'Saltar al contenido',
     themeToggle: 'Cambiar tema claro u oscuro',
@@ -812,7 +813,7 @@ export const messages: Record<Locale, Messages> = {
     actionsP:
       '{actions} acciones de un único catálogo probado. Los datos municipales solo cubren su ciudad.',
     faqTitle: 'Preguntas',
-    f1q: '¿Qué es Swiss Open Data MCP?',
+    f1q: `¿Qué es ${siteName}?`,
     f1a: 'Un servidor Model Context Protocol gratuito y de código abierto. Permite a agentes como Claude Code, Codex u OpenCode consultar datos públicos suizos: horarios, lugares, baños accesibles y zonas caninas en Basilea, estadísticas del BNS, tiempo, ríos y catálogos de datos abiertos.',
     f2q: '¿Es gratis? ¿Necesito una clave de API?',
     f2a: 'Es gratis y tiene licencia MIT. No necesitas cuenta ni clave de API. No guardamos un historial de consultas, pero las fuentes pueden conservar las peticiones que reciben. Opendata.ch conserva durante 30 días las URL completas de las consultas de transporte y publica durante 35 días los paneles y trayectos consultados sin asociarlos a quien hizo la consulta. Usa paradas públicas en vez de direcciones privadas o coordenadas. El envío de comentarios a Braintrust mediante swiss_send_feedback es opcional y requiere tu permiso explícito.',

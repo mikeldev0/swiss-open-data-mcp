@@ -2,7 +2,7 @@ import type { JsonObject } from '@/lib/json';
 import observed from '@test/fixtures/zurich-forecast.json';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ForecastCache, forecastUrl, type ForecastStorage } from '@/mcp/forecast-cache';
-import { providerTimeoutMs } from '@/mcp/provider-policy';
+import { providerTimeoutMs } from '@/constants/providers';
 import { hourlyForecast, selectHours } from '@/mcp/sources/forecast';
 import { findActions } from '@/mcp/discovery';
 import { call, connectHttp } from '@test/helpers';
@@ -51,7 +51,7 @@ type ForecastProfile = (typeof profiles)[number];
 
 function open(profile: ForecastProfile, fetcher: typeof fetch) {
   const cache = new ForecastCache(memoryCache(), fetcher);
-  const path = { ...endpointPath, plugin: '/mcp/openai', claude: '/mcp/claude' }[profile];
+  const path = endpointPath[profile];
   return connectHttp(new URL(path, 'https://swiss-mcp.test'), {
     profile,
     fetcher,

@@ -1,6 +1,6 @@
 import type { JsonObject } from '@/lib/json';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { maxProviderBytes } from '@/mcp/provider-policy';
+import { maxProviderBytes } from '@/constants/providers';
 import type { Fetcher } from '@/mcp/http';
 import { call, connectHttp } from '@test/helpers';
 

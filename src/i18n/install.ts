@@ -1,3 +1,4 @@
+import { httpAccessPath } from '@root/site.config';
 import { localePath, type Locale } from '@/i18n/locales';
 import { setup, type AgentId } from '@/lib/agents';
 import { parseJson } from '@/lib/json';
@@ -124,6 +125,6 @@ export function installStep(id: AgentId, locale: Locale, url: string): string {
     .join('\n\n')
     .replace('{connector}', setup.connector)
     .replace('{home}', localePath(locale, '/'))
-    .replace('{httpAccess}', `${localePath(locale, '/')}#http-access`)
+    .replace('{httpAccess}', localePath(locale, httpAccessPath))
     .replaceAll('{url}', url);
 }

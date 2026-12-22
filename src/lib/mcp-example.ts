@@ -1,5 +1,5 @@
 import { isJsonArray, isJsonObject, parseJson, type JsonObject, type JsonValue } from '@/lib/json';
-import { maxResultChars } from '@/mcp/result';
+import { maxResultChars, mcpAccept, mcpProtocolHeader, preferredProtocol } from '@/constants/mcp';
 import { readBoundedBody } from '@/mcp/http';
 import { endpointPath, queryTool, type Profile } from '@/mcp/names';
 
@@ -78,8 +78,8 @@ export async function readExample({ profile, params }: RequestExample, fetcher: 
     signal: AbortSignal.timeout(exampleTimeout(params)),
     headers: {
       'Content-Type': 'application/json',
-      Accept: 'application/json, text/event-stream',
-      'MCP-Protocol-Version': '2025-11-25',
+      Accept: mcpAccept,
+      [mcpProtocolHeader]: preferredProtocol,
     },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params }),
   });

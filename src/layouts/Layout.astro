@@ -1,6 +1,6 @@
 ---
 import { getAbsoluteLocaleUrl } from 'astro:i18n';
-import { repositoryUrl } from '@root/site.config';
+import { repositoryUrl, siteName, sitemapPath } from '@root/site.config';
 import type { Messages } from '@/i18n/messages';
 import { languageTags, locales, ogLocales, type Locale } from '@/i18n/locales';
 import { faq, tools } from '@/lib/facts';
@@ -19,8 +19,7 @@ interface Props {
 const { locale, text } = Astro.props;
 const canonical = getAbsoluteLocaleUrl(locale);
 const ogImage = new URL('/og-swiss-data-flag.png', Astro.site).href;
-const ogImageAlt =
-  'Swiss Open Data MCP: Swiss public data for your agent. A sample chat finds an accessible toilet at Andreasplatz 3 in Basel.';
+const ogImageAlt = `${siteName}: Swiss public data for your agent. A sample chat finds an accessible toilet at Andreasplatz 3 in Basel.`;
 const home = getAbsoluteLocaleUrl('en');
 const siteId = `${home}#website`;
 const sourceId = `${home}#source-code`;
@@ -29,7 +28,7 @@ const structuredData = {
   '@graph': [
     {
       '@type': 'SoftwareApplication',
-      name: 'Swiss Open Data MCP',
+      name: siteName,
       url: canonical,
       description: text.meta,
       inLanguage: languageTags[locale],
@@ -53,13 +52,13 @@ const structuredData = {
     {
       '@type': 'WebSite',
       '@id': siteId,
-      name: 'Swiss Open Data MCP',
+      name: siteName,
       url: home,
     },
     {
       '@type': 'SoftwareSourceCode',
       '@id': sourceId,
-      name: 'Swiss Open Data MCP',
+      name: siteName,
       codeRepository: repositoryUrl,
       license: 'https://opensource.org/license/mit',
       programmingLanguage: 'TypeScript',
@@ -80,7 +79,7 @@ const structuredData = {
     ))}
     <link rel="alternate" hreflang="x-default" href={home} />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Swiss Open Data MCP" />
+    <meta property="og:site_name" content={siteName} />
     <meta property="og:title" content={text.docTitle} />
     <meta property="og:description" content={text.meta} />
     <meta property="og:url" content={canonical} />
@@ -97,7 +96,7 @@ const structuredData = {
     <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image:alt" content={ogImageAlt} />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="sitemap" href={sitemapPath} />
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <ThemeScript />
     <PageTransitions />

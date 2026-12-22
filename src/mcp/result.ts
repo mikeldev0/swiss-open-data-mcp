@@ -1,8 +1,7 @@
+import { maxResultChars } from '@/constants/mcp';
 import type { JsonValue } from '@/lib/json';
 import type { Freshness } from '@/mcp/sources/operation';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-
-export const maxResultChars = 100_000;
 
 /** Coverage, freshness and any required source credit sent with an action result. */
 export interface Provenance {

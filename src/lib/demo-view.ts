@@ -1,3 +1,4 @@
+import { mcpRetryAfterSeconds } from '@/constants/mcp';
 import { readDemoLabels, type demoLabels } from '@/lib/demo';
 import { readJsonAttribute } from '@/lib/json';
 import {
@@ -155,7 +156,7 @@ export function enableDemo(chat: HTMLElement): void {
       const fallback = turn.querySelector<HTMLTemplateElement>('template[data-demo-error]');
       if (error instanceof DemoRateLimitError) {
         next = 'limited';
-        window.setTimeout(() => setState('idle'), 60_000);
+        window.setTimeout(() => setState('idle'), mcpRetryAfterSeconds * 1000);
       } else if (fallback) {
         status.replaceChildren(fallback.content.cloneNode(true));
       } else {

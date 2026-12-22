@@ -1,4 +1,5 @@
 ---
+import { llmsFullPath } from '@/constants/docs';
 import type { MarkdownHeading } from 'astro';
 import { docsText } from '@/i18n/docs';
 import { localePath, type Locale } from '@/i18n/locales';
@@ -12,7 +13,7 @@ interface Props {
 
 const { locale, path, headings } = Astro.props;
 const docs = docsText[locale];
-const allPages = localePath(locale, '/llms-full.txt');
+const allPages = localePath(locale, llmsFullPath);
 ---
 
 <aside class="docs-toc" id="docs-toc" aria-label={docs.toc}>

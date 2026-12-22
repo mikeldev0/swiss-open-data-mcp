@@ -2,14 +2,14 @@ import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import type { Loader, LoaderContext } from 'astro/loaders';
 import { claudeListing } from '@root/site.config';
-import { maxRequestBytes } from '@/mcp/handler';
+import { llmsFullPath } from '@/constants/docs';
+import { maxRequestBytes, maxResultChars, mcpRetryAfterSeconds } from '@/constants/mcp';
 import {
   maxProviderBytes,
   maxVoteFileBytes,
   providerTimeoutMs,
   tableQueryTimeoutMs,
-} from '@/mcp/provider-policy';
-import { maxResultChars } from '@/mcp/result';
+} from '@/constants/providers';
 import { endpointPath } from '@/mcp/names';
 import { findCompany, queryCompany } from '@/lib/docs-examples';
 import { docsText } from '@/i18n/docs';
@@ -69,7 +69,7 @@ async function facts(
   return {
     home: localePath(locale, '/'),
     docs: localePath(locale, '/docs'),
-    llmsFull: localePath(locale, '/llms-full.txt'),
+    llmsFull: localePath(locale, llmsFullPath),
     liteUrl,
     quickStart: command(setup.claude),
     codexStart: command(setup.codex),
@@ -101,8 +101,8 @@ async function facts(
       .map(guide)
       .join('\n\n'),
     chatApps: agents.filter(isChatApp).map(guide).join('\n\n'),
-    claudeUrl: new URL('/mcp/claude', site).href,
-    chatgptUrl: new URL('/mcp/openai', site).href,
+    claudeUrl: new URL(endpointPath.claude, site).href,
+    chatgptUrl: new URL(endpointPath.plugin, site).href,
     claudeListing,
     chatgptSetup:
       'https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt',
@@ -111,6 +111,7 @@ async function facts(
     claudeListed: 30,
     chatgptSubmittedVersion: '2.0.0',
     rateLimit: await rateLimit(root),
+    retryAfterSeconds: String(mcpRetryAfterSeconds),
     requestKiB: String(maxRequestBytes / 1024),
     providerSeconds: String(providerTimeoutMs / 1000),
     tableQuerySeconds: String(tableQueryTimeoutMs / 1000),

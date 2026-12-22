@@ -1,5 +1,5 @@
 ---
-import { claudeListing } from '@root/site.config';
+import { claudeListing, httpAccessId } from '@root/site.config';
 import type { Locale } from '@/i18n/locales';
 import type { Messages } from '@/i18n/messages';
 import LucideIcon from '@/icons/LucideIcon.astro';
@@ -101,7 +101,7 @@ const switching = options
   {agents.map((agent) => (
     <InstallItem agent={agent} text={text} />
   ))}
-  <details id="http-access" class="http-access">
+  <details id={httpAccessId} class="http-access">
     <summary>
       {text.httpAccessH}
       <LucideIcon name="chevron-down" />

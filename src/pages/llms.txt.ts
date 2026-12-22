@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getAbsoluteLocaleUrl } from 'astro:i18n';
-import { repositoryUrl } from '@root/site.config';
+import { repositoryUrl, siteName } from '@root/site.config';
+import { docsSearchPath, llmsFullPath } from '@/constants/docs';
 import { stripTags } from '@/lib/text';
 import { locales } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
@@ -13,7 +14,7 @@ import { faq, localize, tools } from '@/lib/facts';
 /** A plain-text map of the server for language models (https://llmstxt.org). */
 export const GET: APIRoute = async ({ site }) => {
   const text = localize(messages.en);
-  const body = `# Swiss Open Data MCP
+  const body = `# ${siteName}
 
 > ${text.meta}
 
@@ -47,8 +48,8 @@ ${(await guideSections())
   .flatMap((section) => section.pages)
   .map((page) => `- [${page.data.title}](${new URL(markdownPath(pagePath(page)), site).href})`)
   .join('\n')}
-- [Every docs page in one file](${new URL('/llms-full.txt', site).href})
-- [Search index](${new URL('/docs/search.json', site).href}): JSON with each page's title, section, description, address and headings
+- [Every docs page in one file](${new URL(llmsFullPath, site).href})
+- [Search index](${new URL(docsSearchPath, site).href}): JSON with each page's title, section, description, address and headings
 
 ## Pages
 

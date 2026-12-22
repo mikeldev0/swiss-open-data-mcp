@@ -1,3 +1,4 @@
+import { baselDatasetApi } from '@/constants/providers';
 import { baselLive } from '@/mcp/sources/basel-live';
 import { metresBetween, type Point } from '@/mcp/sources/distance';
 import { z } from 'zod';
@@ -13,7 +14,6 @@ import {
 import { coords, resultLimit } from '@/mcp/schema';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
-const basel = 'https://data.bs.ch/api/explore/v2.1/catalog/datasets';
 const coverage = 'Basel-Stadt only (Basel, Riehen, Bettingen)';
 const radius = z.number().int().min(100).max(5000).default(1000);
 const toiletInput = {
@@ -43,7 +43,7 @@ async function nearby<Row extends Nearby>(
 ): Promise<{ rows: Row[]; total: number | null }> {
   const point = `geom'POINT(${near.longitude} ${near.latitude})'`;
   const { results, total_count } = await api<{ results: Row[]; total_count?: number }>(
-    `${basel}/${dataset}/records`,
+    `${baselDatasetApi}/${dataset}/records`,
     {
       where: `within_distance(geo_point_2d, ${point}, ${near.radius_m}m) and ${filter}`,
       order_by: `distance(geo_point_2d, ${point})`,

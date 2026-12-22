@@ -1,3 +1,4 @@
+import { alemannicWikipediaUrl } from '@/constants/providers';
 import { listedActions, type Action } from '@/mcp/sources';
 import type { Operation } from '@/mcp/sources/operation';
 import { directoryPointLayerOperation } from '@/mcp/sources/point-layer';
@@ -169,7 +170,7 @@ const expandedEntries = new Map<string, Entry>([
     'swiss_alemannic_wikipedia',
     {
       title: 'Find Alemannic Wikipedia articles',
-      citation: 'https://als.wikipedia.org/',
+      citation: alemannicWikipediaUrl,
       attribution:
         'Alemannic Wikipedia contributors (CC BY-SA). Public titles and links only, not official geographic records.',
     },

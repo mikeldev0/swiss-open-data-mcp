@@ -1,7 +1,7 @@
 ---
 import BrandIcon from '@/icons/BrandIcon.astro';
 import { version } from '@root/package.json';
-import { authorUrl, repositoryUrl, supportUrl } from '@root/site.config';
+import { authorUrl, repositoryUrl, siteName, supportUrl } from '@root/site.config';
 import type { Locale } from '@/i18n/locales';
 import type { Messages } from '@/i18n/messages';
 import LucideIcon from '@/icons/LucideIcon.astro';
@@ -51,7 +51,7 @@ const columns = [
     <div class="foot-brand">
       <a class="brand" href="#main">
         <BrandIcon />
-        Swiss Open Data MCP
+        {siteName}
       </a>
       <p>{text.footer}</p>
       <a class="support" href={supportUrl}>

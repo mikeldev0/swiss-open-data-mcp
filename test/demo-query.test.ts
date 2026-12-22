@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { demoFreshness, DemoRateLimitError, queryDemo } from '@/lib/demo-query';
 import { handleMcp } from '@/mcp/handler';
 import { readExample } from '@/lib/mcp-example';
-import { maxResultChars, result as makeResult } from '@/mcp/result';
+import { maxResultChars } from '@/constants/mcp';
+import { result as makeResult } from '@/mcp/result';
 
 const callback = (data: JsonValue, metadata: JsonObject = {}) =>
   vi.fn<typeof fetch>(async () =>

@@ -1,3 +1,4 @@
+import { energyChartsPriceUrl, energyChartsSource } from '@/constants/providers';
 import { InputError, ProviderHttpError, SourceUnavailableError, type Api } from '@/mcp/http';
 import { operation } from '@/mcp/sources/operation';
 import { checkRange, dateRange } from '@/mcp/sources/society-filters';
@@ -51,8 +52,6 @@ export function summarizePrices({ unix_seconds: times, price, unit }: Prices) {
   };
 }
 
-export const energyChartsSource = 'https://api.energy-charts.info/';
-
 export function energyChartsUnavailable(message: string) {
   return new SourceUnavailableError(message, energyChartsSource, 'Provider');
 }
@@ -74,7 +73,7 @@ async function readPrices(api: Api, start?: string, end?: string) {
   const wait = Math.ceil((retryAt - Date.now()) / 1000);
   if (wait > 0) throw energyChartsThrottled(wait);
   try {
-    return await api<Prices>(energyChartsSource + 'price', { bzn: 'CH', start, end });
+    return await api<Prices>(energyChartsPriceUrl, { bzn: 'CH', start, end });
   } catch (error) {
     if (!(error instanceof ProviderHttpError) || error.status !== 429) throw error;
     if (error.retryAfterSeconds) retryAt = Date.now() + error.retryAfterSeconds * 1000;

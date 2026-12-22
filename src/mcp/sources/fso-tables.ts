@@ -1,3 +1,4 @@
+import { fsoCatalogueHost, statTabApiBase, statTabOrigin } from '@/constants/providers';
 import { z } from 'zod';
 import {
   InputError,
@@ -54,8 +55,7 @@ interface TableData {
   status?: string | string[] | Record<number, string>;
 }
 
-const catalogue = 'https://dam-api.bfs.admin.ch/hub/api/dam/assets';
-const pxweb = 'https://www.pxweb.bfs.admin.ch';
+const catalogue = `https://${fsoCatalogueHost}/hub/api/dam/assets`;
 const cubeArticleModel = 900033;
 /** Keeps a labelled answer well inside the result limit. */
 const maxCells = 200;
@@ -74,10 +74,11 @@ const words = z
   .max(100)
   .regex(/^[\p{L}\p{N}][\p{L}\p{N} '’().,/-]*$/u, 'Use plain words');
 
-const tableUrl = (lang: string, id: string) => `${pxweb}/api/v1/${lang}/${id}/${id}.px`;
-const tablePage = (lang: string, id: string) => `${pxweb}/pxweb/${lang}/${id}/${id}/${id}.px`;
+const tableUrl = (lang: string, id: string) => `${statTabApiBase}${lang}/${id}/${id}.px`;
+const tablePage = (lang: string, id: string) =>
+  `${statTabOrigin}/pxweb/${lang}/${id}/${id}/${id}.px`;
 const unavailable = (message: string) =>
-  new SourceUnavailableError(message, `${pxweb}/pxweb/`, 'Provider');
+  new SourceUnavailableError(message, `${statTabOrigin}/pxweb/`, 'Provider');
 
 /** The error to throw for a failed STAT-TAB call; `badRequest` explains a rejected table or query. */
 function statTabError(error: unknown, badRequest: Error) {
@@ -152,7 +153,9 @@ async function searchTables(api: Api, query: string, lang: string, limit: number
     .filter(
       ({ shop, links }) =>
         tablePattern.test(shop.orderNr) &&
-        links.some(({ rel, href }) => rel === 'related' && href.startsWith(`${pxweb}/pxweb/`)),
+        links.some(
+          ({ rel, href }) => rel === 'related' && href.startsWith(`${statTabOrigin}/pxweb/`),
+        ),
     )
     .slice(0, limit)
     .map(({ shop, bfs, description }) => ({
@@ -294,7 +297,7 @@ export const fsoTables = {
         'Find FSO STAT-TAB statistics tables by topic words (no places or years), or list one table’s dimensions and value codes for read_table.',
       ...statTab,
       citationFor: ({ table: id, language: lang }) =>
-        id ? tablePage(lang, id) : `${pxweb}/pxweb/${lang}/`,
+        id ? tablePage(lang, id) : `${statTabOrigin}/pxweb/${lang}/`,
     },
     {
       query: words.optional(),

@@ -1,10 +1,10 @@
+import { providerTimeoutMs } from '@/constants/providers';
 import {
   bodyLimit,
   edgeCache,
   postTimeouts,
   providerAccept,
   providerLanguage,
-  providerTimeoutMs,
   providerUserAgent,
   zurichDownloadRedirect,
   type Format,
