@@ -2,7 +2,7 @@
 import BrandIcon from '@/icons/BrandIcon.astro';
 import { version } from '@root/package.json';
 import { authorUrl, repositoryUrl, siteName, supportUrl } from '@root/site.config';
-import type { Locale } from '@/i18n/locales';
+import { localePath, type Locale } from '@/i18n/locales';
 import type { Messages } from '@/i18n/messages';
 import LucideIcon from '@/icons/LucideIcon.astro';
 import SwissCrossIcon from '@/icons/SwissCrossIcon.astro';
@@ -31,7 +31,7 @@ const columns = [
   {
     title: text.footUse,
     links: [
-      { label: text.navInstall, href: '#install' },
+      { label: text.navInstall, href: localePath(locale, '/#install') },
       { label: text.footEndpoints, href: docsPath('endpoints', locale) },
       { label: docsText[locale].privacy, href: docsPath('privacy', locale) },
       { label: 'llms.txt', href: '/llms.txt', code: true },

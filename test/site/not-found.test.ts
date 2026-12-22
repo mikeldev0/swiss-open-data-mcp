@@ -17,6 +17,13 @@ it('carries every language, each with links to its own pages', async () => {
     expect(parts[i]).toContain(notFoundText[locale].title);
     expect(parts[i]).toContain(`class="not-found-home" href="${localePath(locale, '/')}"`);
     expect(parts[i]).toContain(`href="${docsPath('actions', locale)}"`);
+    const footer = /<\/main>\s*(<footer class="bottom"[^>]*>[\s\S]*?<\/footer>)/.exec(
+      parts[i] ?? '',
+    )?.[1];
+    expect(parts[i]?.match(/<footer\b/g)).toHaveLength(1);
+    expect(footer).toContain(`href="${localePath(locale, '/#install')}"`);
+    expect(footer).toContain(`href="${docsPath('endpoints', locale)}"`);
+    expect(footer).toContain(`href="${docsPath('privacy', locale)}"`);
   }
 });
 

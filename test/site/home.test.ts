@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { actionPath, docsPath } from '@/lib/docs';
 import { messages } from '@/i18n/messages';
 import Home from '@/pages/[...locale].astro';
-import { languageTags, locales, ogLocales } from '@/i18n/locales';
+import { languageTags, localePath, locales, ogLocales } from '@/i18n/locales';
 
 const container = await AstroContainer.create({ astroConfig: { site: siteUrl } });
 
@@ -32,6 +32,9 @@ describe.each(locales)('landing page (%s)', (locale) => {
     expect(html).toContain('swiss_zurich_waste_calendar');
     expect(html).toContain(`href="${docsPath('', locale)}"`);
     const footer = /<footer class="bottom"[^>]*>[\s\S]*?<\/footer>/.exec(html)?.[0];
+    expect(html.match(/<footer\b/g)).toHaveLength(1);
+    expect(html).toMatch(/<\/main>\s*<footer class="bottom"/);
+    expect(footer).toContain(`href="${localePath(locale, '/#install')}"`);
     expect(footer).toContain(`href="${docsPath('endpoints', locale)}"`);
     expect(footer).toContain(messages[locale].footEndpoints);
     expect(footer).toContain(`href="${docsPath('privacy', locale)}"`);
