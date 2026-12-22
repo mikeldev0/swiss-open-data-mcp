@@ -44,6 +44,20 @@ describe('source discovery through the registered MCP tool', () => {
   });
 
   it.each([
+    'Next departure from Bern',
+    'Nächste Abfahrt Bern',
+    'prochain départ Genève',
+    'Prossima partenza Bellinzona',
+    'Proximas partenzas Turitg',
+    'Próxima salida de Berna',
+  ])('finds the departure board and its source for %s', async (query) => {
+    expect((await find({ query }))[0]?.id).toBe('transport');
+    const actions = await call(client, 'swiss_find_actions', { query, limit: 1 });
+    expect(actions.structuredContent?.data).toMatchObject([{ action: 'swiss_departures' }]);
+  });
+
+  it.each([
+    'Firmenregister',
     'Find a company by UID',
     'Firma im Handelsregister suchen',
     'Trouver une entreprise par sa raison sociale',

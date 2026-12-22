@@ -153,7 +153,7 @@ On `/mcp/full` these are named tools. On `/mcp`, discover the extra actions with
 
 ### More ways to query public data
 
-- **Company lookup:** Use `zefix.search` (full tool: `swiss_company_lookup`) with an exact, case-sensitive legal name such as `Swisscom AG` or a UID such as `CHE-102.753.938` or `CHE102753938`. The Federal Commercial Registry Office’s published active-entity extract on LINDAS is not a certified register extract. An empty result does not prove a company does not exist.
+- **Company lookup:** Use `zefix.search` (full tool: `swiss_company_lookup`) with an exact, case-sensitive legal name such as `Swisscom AG` or a UID such as `CHE-102.753.938` or `CHE102753938`. The Federal Commercial Registry Office’s published active-entity extract on LINDAS is not a certified register extract. On a miss, the data array stays empty and the response includes a hint to verify the full registered name or UID at [Zefix](https://www.zefix.admin.ch/); it does not prove a company does not exist.
 - **Catalogues:** page through CKAN or Opendatasoft results. Use the supported portal filters, and select, compare or sort Opendatasoft fields by their published types. No raw query expressions are accepted.
 - **Everyday and geography:** filter published waste calendars and shared vehicles; search federal maps by type and area; look up the official municipality code on a specified date. A municipality match is not a procedure or a registration service.
 - **Environment:** choose measurement variables and dates where the source publishes them. Seismic events are observations, not forecasts or alerts.

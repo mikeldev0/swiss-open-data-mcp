@@ -4,7 +4,9 @@ Both profiles work without a Braintrust account. By default no trace leaves the 
 
 ## For clients
 
-Any tool accepts an optional `telemetry.intent` category alongside its usual arguments. It never goes to the data provider. On Lite, keep it outside `swiss_query_source.params`.
+Lite and Full advertise intent labels on data tools only when ordinary query tracing is enabled. Previously generated clients may still send them. The feedback tool advertises its own optional label when available. Directory profiles never accept telemetry.
+
+On Lite and Full, any tool accepts an optional `telemetry.intent` category alongside its usual arguments. It never goes to the data provider. On Lite, keep it outside `swiss_query_source.params`.
 
 ```json
 {

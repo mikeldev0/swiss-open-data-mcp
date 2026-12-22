@@ -6,7 +6,7 @@ import {
   supportedProtocols,
 } from '@/constants/mcp';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
-import { parseJson } from '@/lib/json';
+import { isJsonObject, parseJson, type JsonValue } from '@/lib/json';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { readBoundedBody, type Api, type Fetcher } from '@/mcp/http';
 import type { Tracer } from '@/mcp/telemetry';
@@ -57,27 +57,32 @@ function protocolError(code: number, message: string): Response {
 }
 
 /** Negotiate only revisions this stateless, unbatched endpoint implements. */
+function initializeBody(message: unknown) {
+  if (!isInitializeRequest(message)) return undefined;
+  if (supportedProtocols.includes(message.params.protocolVersion)) return message;
+  return { ...message, params: { ...message.params, protocolVersion: preferredProtocol } };
+}
+
 function transportMessage(request: Request, body: string) {
-  let message: unknown;
+  let message: JsonValue;
   try {
     message = parseJson(body);
   } catch {
     // Let the SDK return its usual media-type and JSON parse errors for malformed bodies.
     return {};
   }
-  if (isInitializeRequest(message)) {
-    if (supportedProtocols.includes(message.params.protocolVersion)) return { parsedBody: message };
-    return {
-      parsedBody: { ...message, params: { ...message.params, protocolVersion: preferredProtocol } },
-    };
-  }
+  const initialize = initializeBody(message);
+  if (initialize) return { parsedBody: initialize };
   const protocol = request.headers.get(mcpProtocolHeader);
   if (protocol !== null && !supportedProtocols.includes(protocol))
     return protocolError(
       -32000,
       `Unsupported MCP protocol version; use ${supportedProtocols.join(' or ')}`,
     );
-  return { parsedBody: message };
+  return {
+    parsedBody: message,
+    toolCall: isJsonObject(message) && message.method === 'tools/call',
+  };
 }
 
 function guardResponse(request: Request) {
@@ -116,6 +121,7 @@ export async function handleMcp(request: Request, context: McpContext = {}): Pro
 
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
   const server = makeServer(context.fetcher, context.profile, context.tracer, {
+    toolCall: message.toolCall === true,
     forecast: context.forecast,
     signal: request.signal,
   });

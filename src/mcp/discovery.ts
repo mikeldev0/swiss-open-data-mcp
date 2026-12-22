@@ -4,9 +4,11 @@ import { actions, type Action } from '@/mcp/sources';
 
 // Short intent phrases, not translations of entire source records. New sources are searchable
 // by id/name/category/tool/operation without adding an alias. Romansh uses the site's copy.
+// Single-word departure terms are specific enough to match without the station name.
+const departureTerms =
+  'departure|departures|abfahrt|abfahrten|départ|départs|partenza|partenze|partenzas|próxima salida|próximas salidas';
 const aliases: Readonly<Record<string, string>> = {
-  transport:
-    'train timetable|train departures|next train|bus schedule|zugabfahrten|fahrplan|horaire train|départs|orario treni|partenze treno|salidas de tren|horario autobús|traffic public|tren',
+  transport: `train timetable|train departures|next train|bus schedule|zugabfahrten|fahrplan|horaire train|orario treni|partenze treno|salidas de tren|horario autobús|traffic public|tren|${departureTerms}`,
   slf: 'snow conditions|snowpack|schneelage|enneigement|avalanche|avalanches|avalanche danger|lawinenbulletin|lawinengefahr|danger d’avalanche|pericolo valanghe|valanghe|lavinas|privel da lavinas|aludes|avalanchas|alud',
   rivers:
     'river flow|river level|water temperature|abfluss|pegel|wassertemperatur|débit rivière|niveau rivière|portata fiume|livello fiume|caudal río|nivel río|Aare|Rhône|Rhine|Rhein',
@@ -23,7 +25,7 @@ const aliases: Readonly<Record<string, string>> = {
   'energy-charts':
     'spot price|electricity price|strompreis|prix électricité|prezzo elettricità|precio electricidad|precio de la electricidad',
   zefix:
-    'zefix|company|companies|commercial register|legal name|uid|handelsregister|firmenname|firma|unternehmen|registre du commerce|raison sociale|entreprise|registro di commercio|ragione sociale|azienda|register da commerzi|interpresa|registro mercantil|razón social|empresa',
+    'zefix|company|companies|commercial register|legal name|uid|handelsregister|firmenregister|firmenname|firma|unternehmen|registre du commerce|raison sociale|entreprise|registro di commercio|ragione sociale|azienda|register da commerzi|interpresa|registro mercantil|razón social|empresa',
   parliament: 'parliamentary motion|parlament|parlement|parlamento|moción',
   'shared-mobility':
     'bike sharing|shared bikes|leihvelo|vélo partagé|bici condivisa|bicicleta compartida',
@@ -69,8 +71,7 @@ const actionAliases: Readonly<Record<string, string>> = {
     'arrival board|station arrivals|arrivals|ankunft|ankünfte|arrivées|arrivi|llegadas',
   swiss_transport_locations:
     'station id|stop id|nearby stops|nearest station|nearest stop|gare la plus proche|nächste haltestelle|parada más cercana|stazione più vicina',
-  swiss_departures:
-    'train|trains|tram|trams|bus|buses|timetable|departure|departures|bus schedule|zugabfahrten|fahrplan|abfahrten|nächster zug|wann fährt|abfahrtstafel|horaire train|départs|orario treni|partenze treno|prossime partenze|salidas de tren|horario autobús|próximas salidas|próximo tren|trenes salen|tren',
+  swiss_departures: `train|trains|tram|trams|bus|buses|timetable|bus schedule|zugabfahrten|fahrplan|nächster zug|wann fährt|abfahrtstafel|horaire train|orario treni|partenze treno|prossime partenze|salidas de tren|horario autobús|próximo tren|trenes salen|tren|${departureTerms}`,
   swiss_transport_connections:
     'connection|connections|train journey|route from|train from|train to|how do i get from|comment aller de|comment se rendre de|come arrivo da|wie komme ich von|verbindung|itinéraire|correspondance|collegamento|itinerario|conexión|cómo llego de|cómo voy de|come vado da|co vegn jau da|traffic public',
   swiss_basel_toilets: toiletTerms,

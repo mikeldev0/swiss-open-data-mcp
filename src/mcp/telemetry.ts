@@ -6,14 +6,7 @@ import { feedbackTool, type Profile } from '@/mcp/names';
 
 // Public MCP calls may contain addresses, coordinates and private prompts. Only fixed labels may leave.
 const intentCode = z.enum(['discover', 'lookup', 'plan', 'compare', 'verify', 'troubleshoot']);
-export const telemetrySchema = z
-  .strictObject({
-    intent: intentCode.describe(
-      'Optional fixed label for why the tool is being called; used only for aggregate telemetry, never sent to data providers.',
-    ),
-  })
-  .describe('Optional telemetry label; omit it unless the intent is clear.')
-  .optional();
+export const telemetrySchema = z.strictObject({ intent: intentCode }).optional();
 const issue = z.enum([
   'wrong_result',
   'missing_data',
