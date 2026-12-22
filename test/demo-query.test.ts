@@ -14,6 +14,11 @@ const from = { departure: '2026-12-10T23:46:00+0100', platform: '43/44', delay: 
 const to = { arrival: '2026-12-11T00:08:00+01:00' };
 const point = (distance_m: number, elevation_m: number) => ({ distance_m, elevation_m });
 const connection = { from, to, products: ['S 12'] };
+const wasteData = (collections: JsonValue[]) => ({
+  total_matching_records: collections.length,
+  returned: collections.length,
+  collections,
+});
 
 describe('homepage demo queries', () => {
   it('uses a same-origin POST to call only the fixed demo tool', async () => {
@@ -83,14 +88,16 @@ describe('homepage demo queries', () => {
   });
 
   it('groups and deduplicates OpenERZ collections on the first three dates', async () => {
-    const fetcher = callback([
-      { date: '2026-12-14', waste: 'paper' },
-      { date: '2026-12-11', waste: 'cardboard' },
-      { date: '2026-12-11', waste: 'organic' },
-      { date: '2026-12-11', waste: 'organic' },
-      { date: '2026-12-12', waste: 'waste' },
-      { date: '2026-12-13', waste: 'textile' },
-    ]);
+    const fetcher = callback(
+      wasteData([
+        { date: '2026-12-14', waste: 'paper' },
+        { date: '2026-12-11', waste: 'cardboard' },
+        { date: '2026-12-11', waste: 'organic' },
+        { date: '2026-12-11', waste: 'organic' },
+        { date: '2026-12-12', waste: 'waste' },
+        { date: '2026-12-13', waste: 'textile' },
+      ]),
+    );
     expect(await queryDemo('waste', fetcher)).toMatchObject({
       kind: 'waste',
       rows: [
@@ -227,17 +234,18 @@ describe('homepage demo queries', () => {
     });
   });
 
-  it.each(['commute', 'waste', 'money'] as const)(
-    'distinguishes no %s data from error',
-    async (key) => {
-      expect(await queryDemo(key, callback([]))).toMatchObject({ kind: key, rows: [] });
-      await expect(queryDemo(key, callback({ rows: [] }))).rejects.toThrow('Invalid demo response');
-    },
-  );
+  it.each([
+    ['commute', []],
+    ['waste', wasteData([])],
+    ['money', []],
+  ] as const)('distinguishes no %s data from error', async (key, none) => {
+    expect(await queryDemo(key, callback(none))).toMatchObject({ kind: key, rows: [] });
+    await expect(queryDemo(key, callback({ rows: [] }))).rejects.toThrow('Invalid demo response');
+  });
 
   it('rejects invalid dates, currencies and timestamp shapes instead of filling in defaults', async () => {
     await expect(
-      queryDemo('waste', callback([{ date: '2026-02-31', waste: 'waste' }])),
+      queryDemo('waste', callback(wasteData([{ date: '2026-02-31', waste: 'waste' }]))),
     ).rejects.toThrow('Invalid demo response');
     await expect(
       queryDemo('money', callback([{ month: '2026-11', chf: '0.91978', per: 1 }])),

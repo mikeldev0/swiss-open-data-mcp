@@ -22,6 +22,11 @@ interface FoodProduct {
   };
 }
 
+interface WasteCalendar {
+  _metadata?: { total_count?: number };
+  result: { date: string; waste_type: string }[];
+}
+
 const nutrientNames = [
   'energy-kcal',
   'fat',
@@ -72,12 +77,16 @@ export const society = {
           throw new InputError('Specify a supported OpenERZ region or postcode.');
         const from = start ?? todayInZurich();
         checkRange(from, end);
-        return (
-          await api<{ result: { date: string; waste_type: string }[] }>(
-            'https://openerz.metaodi.ch/api/calendar.json',
-            { zip, region, area, types: waste_type, start: from, end, sort: 'date', offset, limit },
-          )
-        ).result.map((r) => ({ date: r.date, waste: r.waste_type }));
+        const { _metadata, result } = await api<WasteCalendar>(
+          'https://openerz.metaodi.ch/api/calendar.json',
+          { zip, region, area, types: waste_type, start: from, end, sort: 'date', offset, limit },
+        );
+        const collections = result.map((r) => ({ date: r.date, waste: r.waste_type }));
+        return {
+          total_matching_records: _metadata?.total_count ?? null,
+          returned: collections.length,
+          collections,
+        };
       },
     ),
   },

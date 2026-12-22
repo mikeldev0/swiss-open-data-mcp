@@ -44,7 +44,11 @@ it.each([
       source,
       attribution: expect.stringMatching(/Entsorgung \+ Recycling Zürich.*CC0/),
       freshness: 'published',
-      data: [{ date: '2026-12-18', waste: kind }],
+      data: {
+        total_matching_records: 2,
+        returned: 1,
+        collections: [{ date: '2026-12-18', waste: kind }],
+      },
     });
     expect(JSON.parse(result.content[0]!.text)).toEqual(result.structuredContent);
     expect(fetcher.mock.calls.map(([url]) => url)).toEqual([`${source}/download/${slug}_2026.csv`]);
@@ -69,7 +73,17 @@ it('rejects unsupported types, private free text and ranges crossing a calendar 
 it('distinguishes no pickups in a covered interval from a postcode not covered by the file', async () => {
   const client = await clientFor(async () => new Response(csv));
   const empty = await call(client, tool, { ...args, start: '2026-12-19', end: '2026-12-20' });
-  expect(empty.structuredContent?.data).toEqual([]);
+  expect(empty.structuredContent?.data).toEqual({
+    total_matching_records: 0,
+    returned: 0,
+    collections: [],
+  });
+  const pastEnd = await call(client, tool, { ...args, offset: 5 });
+  expect(pastEnd.structuredContent?.data).toEqual({
+    total_matching_records: 2,
+    returned: 0,
+    collections: [],
+  });
   const outside = await call(client, tool, { ...args, zip: '9999' });
   expect(outside.isError).toBe(true);
   expect(outside.content[0]?.text).toContain('no published entries for that postcode');

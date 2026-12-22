@@ -6,7 +6,7 @@ import { findActionsTool } from '@/mcp/names';
 function empty(data: JsonValue) {
   return isJsonArray(data)
     ? data.length === 0
-    : isJsonObject(data) && data['status'] === 'no_exact_forecast';
+    : isJsonObject(data) && (data['returned'] === 0 || data['status'] === 'no_exact_forecast');
 }
 
 function statusFor(result: JsonObject, catalogue: boolean) {
