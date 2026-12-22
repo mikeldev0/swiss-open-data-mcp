@@ -24,6 +24,9 @@ const securityHeaders = {
 const plain = (body: string, status: number, headers?: HeadersInit) =>
   new Response(body, { status, headers: { ...securityHeaders, ...headers } });
 
+const rateLimiterUnavailable = () =>
+  plain('Rate limiter unavailable', 503, { 'Retry-After': '60' });
+
 async function rateLimited(request: Request, limiter?: RateLimit): Promise<boolean> {
   if (!limiter) return false;
   const key = request.headers.get('CF-Connecting-IP') ?? 'unknown';
@@ -36,7 +39,7 @@ async function rateLimitResponse(request: Request, limiter?: RateLimit) {
       ? plain('Rate limit exceeded', 429, { 'Retry-After': '60' })
       : undefined;
   } catch {
-    return plain('Rate limiter unavailable', 503, { 'Retry-After': '60' });
+    return rateLimiterUnavailable();
   }
 }
 
@@ -80,6 +83,16 @@ function guardResponse(request: Request) {
   if (request.method !== 'POST')
     return new Response(null, { status: 405, headers: { Allow: 'POST', ...securityHeaders } });
   return undefined;
+}
+
+/** Hosted public routes require a live limiter; direct fixtures may deliberately omit it. */
+export async function handlePublicMcp(
+  request: Request,
+  context: McpContext & { rateLimiter: RateLimit | undefined },
+): Promise<Response> {
+  return context.rateLimiter
+    ? handleMcp(request, context)
+    : (guardResponse(request) ?? rateLimiterUnavailable());
 }
 
 /** Stateless Streamable HTTP endpoint: one server per request, JSON responses, bounded body. */
