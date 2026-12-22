@@ -250,7 +250,7 @@ The [MIT licence](LICENSE) covers only the code. Each data source keeps its own 
 The default server stores no queries and has logging turned off. It forwards only the relevant input to the upstream provider. The hosted service does not trace ordinary queries. Explicit feedback goes to Braintrust EU with the target tool, issue category, optional symptom and intent labels, timing, profile and a random report ID. The operator may receive the tool, issue, reported symptom, time and report ID by email. Self-hosters can opt into [category-only Braintrust traces and feedback](docs/telemetry.md). Neither endpoint requires telemetry to work.
 
 > [!WARNING]
-> Do not send sensitive information. Check the original source before relying on live departures or other time-sensitive data.
+> Do not send sensitive information. For transport, use public stop names or IDs rather than private addresses or coordinates. [Opendata.ch](https://transport.opendata.ch/privacy.html) keeps complete request URLs for 30 days and publishes lists of requested station boards and connections for 35 days without linking them to callers. Check the original source before relying on time-sensitive data.
 
 ## Support
 

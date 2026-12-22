@@ -21,6 +21,9 @@ describe.each(locales)('landing page (%s)', (locale) => {
     expect(graph[0].inLanguage).toBe(languageTags[locale]);
     expect(graph[0].isBasedOn['@id']).toBe(graph[3]['@id']);
     expect(graph[1].mainEntity).toHaveLength(3);
+    const privacyAnswer = graph[1].mainEntity[1].acceptedAnswer.text;
+    expect(privacyAnswer).toContain('Opendata.ch');
+    expect(html).toContain(`<dd>${privacyAnswer}</dd>`);
     expect(graph[2]).toMatchObject({ '@type': 'WebSite', url: `${siteUrl}/` });
     expect(graph[3]).toMatchObject({ '@type': 'SoftwareSourceCode' });
     expect(html).toContain(`property="og:locale" content="${ogLocales[locale]}"`);

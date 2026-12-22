@@ -23,6 +23,8 @@ Ist der Server schon verbunden, kannst du diesen Schritt überspringen. Sonst f�
 
 Für eine Reise zwischen zwei Bahnhöfen verwende [`swiss_transport_connections`]({docs}/actions/swiss_transport_connections/). Für die Abfahrtstafel eines Bahnhofs genügt [`swiss_departures`]({docs}/actions/swiss_departures/).
 
+Verwende öffentliche Haltestellennamen oder Haltestellen-IDs statt privater Adressen oder Koordinaten. [Opendata.ch](https://transport.opendata.ch/privacy.html) speichert die vollständigen Anfrage-URLs samt Parametern 30 Tage lang. Die abgefragten Haltestellentafeln und Verbindungen veröffentlicht der Dienst 35 Tage lang, ohne sie den Anfragenden zuzuordnen. Das Zugbeispiel fragt immer dieselben öffentlichen Haltestellen ab: Zürich HB und Winterthur.
+
 {trainRecording}
 
 Eine Ankunft kurz nach Mitternacht kann auf den nächsten Tag fallen. Achte deshalb auch auf das Datum. Fehlt die Verspätungsangabe, liegt keine Meldung vor. Das heisst nicht, dass der Zug pünktlich ist.
