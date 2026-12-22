@@ -60,6 +60,8 @@ describe.each(['lite', 'full'] as const)('MCP telemetry: %s', (profile) => {
       expect(instructions.includes('explicit user approval')).toBe(mode !== 'off');
       expect(instructions.includes('optional intent labels')).toBe(mode === 'braintrust');
       const { tools } = await client.listTools();
+      const readTool = tools.find((tool) => tool.name === 'swiss_departures');
+      expect(Boolean(readTool?.inputSchema.properties?.['telemetry'])).toBe(mode === 'braintrust');
       const readOnly = profile === 'lite' ? counts.tools : counts.fullTools;
       const withFeedback =
         profile === 'lite' ? counts.toolsWithFeedback : counts.fullToolsWithFeedback;

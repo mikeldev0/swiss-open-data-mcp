@@ -115,7 +115,11 @@ export function makeServer(
   fetcher: Fetcher = fetch,
   profile: ServerProfile = 'lite',
   configuredTracer?: Tracer,
-  runtime: { forecast?: Api['forecast'] | undefined; signal?: AbortSignal } = {},
+  runtime: {
+    forecast?: Api['forecast'] | undefined;
+    signal?: AbortSignal;
+    toolCall?: boolean;
+  } = {},
 ): McpServer {
   const directory = isDirectoryProfile(profile);
   const setup = profiles[profile];
@@ -143,7 +147,8 @@ export function makeServer(
     // Widened so the SDK's conditional callback type resolves; handler keeps the precise type.
     const schema = z.strictObject({
       ...(inputSchema as z.ZodRawShape),
-      ...(directory ? {} : { telemetry: telemetrySchema }),
+      // Old clients can still send the validated label; advertise it only when recorded.
+      ...(!directory && (tracer?.observe || runtime.toolCall) && { telemetry: telemetrySchema }),
     });
     const entry = reviewed?.get(name);
     const annotations = {
