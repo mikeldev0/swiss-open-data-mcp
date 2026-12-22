@@ -185,7 +185,7 @@ For several hours in one call, pass `{"locality":"Zürich","hour":15,"end_hour":
 
 The [MET Norway terms](https://docs.api.met.no/doc/TermsOfService) apply to the whole application, not each client or deployment. Use one live egress Worker and one named Durable Object for this application. Local tests and a separate preview must use synthetic fixtures, with no production binding or direct MET requests. An independent Worker namespace has a separate counter and is not an allowed second live egress under the same application identity. Versions of the live Worker must retain the same namespace and object name.
 
-The full directory, including sources without a live integration, is in [`src/mcp/catalog.ts`](src/mcp/catalog.ts). The [agent guide](https://swissdatamcp.ch/llms.txt) lists the available endpoints, tools and actions.
+The full directory, including sources without a live integration, is derived from [typed source descriptors](src/mcp/sources/descriptors/). The [agent guide](https://swissdatamcp.ch/llms.txt) lists the available endpoints, tools and actions.
 
 > [!NOTE]
 > Not covered: full-text legal search, municipality-specific procedures, Supersaver fares or availability, and provider feeds that require separate credentials or data-use permission.
@@ -223,7 +223,7 @@ src/
 │   ├── catalog.ts        # Source directory (live or catalogue_only)
 │   ├── server.ts         # Tool registration, annotations and error policy
 │   ├── tools/            # Core and gateway tools
-│   └── sources/          # Operations behind swiss_query_source
+│   └── sources/          # Source descriptors and operations behind swiss_query_source
 ├── pages/                # [...locale].astro composes the home page; /mcp, /mcp/full, /health, /llms.txt, /robots.txt
 ├── layouts/Layout.astro  # Head, SEO metadata and Header
 ├── components/           # One component per section (Hero, Tools, Connect, Faq…) and its items
