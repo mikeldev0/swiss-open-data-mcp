@@ -1,11 +1,12 @@
 import type { JsonObject } from '@/lib/json';
 import { ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { McpError, type CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { McpError } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { sources } from '@/mcp/catalog';
 import { publicCitation, result, toolError } from '@/mcp/http';
 import type { Registry } from '@/mcp/server';
 import { term } from '@/mcp/schema';
+import { failure } from '@/mcp/tool-failure';
 import { findActions, findSources } from '@/mcp/discovery';
 import { actions, listedActions, type Action } from '@/mcp/sources';
 import {
@@ -98,16 +99,11 @@ function registerResources({ server }: Registry): void {
   );
 }
 
-interface ActionErrors {
-  onFailure: (error: Error | undefined, source: string) => CallToolResult;
-  citeSelectedSource?: boolean;
-}
-
 async function runAction(
   action: Action,
   api: Registry['api'],
   params: ActionParams,
-  errors: ActionErrors,
+  citeSelectedSource = false,
 ) {
   const source = citation(action, params);
   try {
@@ -123,10 +119,7 @@ async function runAction(
     });
   } catch (error) {
     // Public MCP errors link to the fixed catalogue citation, not to a lookup's arguments.
-    return errors.onFailure(
-      error instanceof Error ? error : undefined,
-      errors.citeSelectedSource ? source : citation(action),
-    );
+    return failure(error, citeSelectedSource ? source : citation(action));
   }
 }
 
@@ -145,10 +138,10 @@ function howToCall(action: Action, profile: Profile) {
 export function registerAction(
   { tool, api }: Registry,
   action: Action,
-  errors: ActionErrors,
+  citeSelectedSource = false,
 ): void {
   tool(action.tool, action.description, action.input.shape, (params) =>
-    runAction(action, api, params, errors),
+    runAction(action, api, params, citeSelectedSource),
   );
 }
 
@@ -174,7 +167,7 @@ export function registerActionFinder({ tool }: Registry, profile: Profile): void
   );
 }
 
-export function registerGateway(registry: Registry, errors: ActionErrors): void {
+export function registerGateway(registry: Registry): void {
   const { tool, api } = registry;
   tool(
     findTool,
@@ -229,7 +222,7 @@ export function registerGateway(registry: Registry, errors: ActionErrors): void 
       if (!action) return toolError(`Unknown operation. Call ${describeTool} for "${source}".`);
       const parsed = action.input.safeParse(params);
       if (!parsed.success) return toolError(z.prettifyError(parsed.error));
-      return runAction(action, api, parsed.data, errors);
+      return runAction(action, api, parsed.data);
     },
   );
   registerResources(registry);

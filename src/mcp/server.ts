@@ -8,14 +8,7 @@ import {
 import { z } from 'zod';
 import { version } from '@root/package.json';
 import { directoryTools, isDirectoryProfile, type DirectoryProfile } from '@/mcp/directory';
-import {
-  createApi,
-  InputError,
-  SourceUnavailableError,
-  toolError,
-  type Api,
-  type Fetcher,
-} from '@/mcp/http';
+import { createApi, type Api, type Fetcher } from '@/mcp/http';
 import {
   closedWorldTools,
   feedbackTool,
@@ -26,6 +19,7 @@ import {
 import { listedActions } from '@/mcp/sources';
 import { registerFeedback, telemetrySchema, type Tracer } from '@/mcp/telemetry';
 import { registerCatalog } from '@/mcp/tools/catalog';
+import { failure } from '@/mcp/tool-failure';
 import { registerAction, registerActionFinder, registerGateway } from '@/mcp/tools/gateway';
 
 /** What each tool module needs: a read-only tool registrar, the provider client and the server. */
@@ -40,9 +34,6 @@ export interface Registry {
   server: McpServer;
 }
 
-/** Provider errors safe to show verbatim; anything else gets a generic message. */
-const publicError =
-  /^Provider HTTP \d{3}$|^Provider response exceeds size limit$|^Result too large; lower the limit$/;
 export type ServerProfile = Profile | DirectoryProfile;
 
 const instructions: Record<ReturnType<typeof instructionsProfile>, string> = {
@@ -64,19 +55,6 @@ const instructions: Record<ReturnType<typeof instructionsProfile>, string> = {
     'Cite the source link, coverage and freshness of each result.',
   ].join(' '),
 };
-
-function failure(error: Error | undefined, source?: string): CallToolResult {
-  if (error instanceof InputError || error instanceof SourceUnavailableError)
-    return toolError(error.message);
-  const message = error?.message ?? '';
-  const text = publicError.test(message)
-    ? message
-    : 'The upstream data could not be retrieved. Retry later or visit the source directly.';
-  return toolError(source ? `${text.replace(/\.$/, '')}. Source: ${source}` : text);
-}
-
-const actionErrors = { onFailure: failure };
-const directoryErrors = { ...actionErrors, citeSelectedSource: true };
 
 function tracerNotice(tracer?: Tracer) {
   let notice = '';
@@ -113,8 +91,7 @@ function registerDirectory(
   openAiTools: (() => Tool)[],
 ) {
   const baseProfile = instructionsProfile(profile);
-  for (const { action } of directoryTools[profile].values())
-    registerAction(registry, action, directoryErrors);
+  for (const { action } of directoryTools[profile].values()) registerAction(registry, action, true);
   registerOpenAiDiscovery(registry.server, baseProfile, openAiTools);
 }
 
@@ -180,7 +157,7 @@ export function makeServer(
           // The SDK validated both fields; only provider arguments reach the handler.
           result = await handler(args as Parameters<typeof handler>[0]);
         } catch (error) {
-          result = failure(error instanceof Error ? error : undefined);
+          result = failure(error);
         }
         if (!directory)
           tracer?.observe?.({
@@ -203,10 +180,10 @@ export function makeServer(
   if (directory) {
     registerDirectory(registry, profile, openAiTools);
   } else {
-    for (const action of listedActions[profile]) registerAction(registry, action, actionErrors);
+    for (const action of listedActions[profile]) registerAction(registry, action);
     registerCatalog(registry);
     registerActionFinder(registry, profile);
-    if (profile === 'lite') registerGateway(registry, actionErrors);
+    if (profile === 'lite') registerGateway(registry);
     if (tracer) registerFeedback(server, tracer, profile, names);
   }
   // Registering tools/resources/prompts makes the SDK advertise listChanged; the
