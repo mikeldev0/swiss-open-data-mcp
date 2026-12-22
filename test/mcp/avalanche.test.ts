@@ -52,6 +52,12 @@ it('extracts the same Davos warning on both profiles without sending coordinates
   expect(provider).toHaveBeenCalledTimes(2);
 });
 
+it('rejects a provider document with the wrong collection type even if its features look valid', async () => {
+  const result = await full({ ...fixture.body, type: 'Feature' });
+  expect(result.isError).toBe(true);
+  expect(result.structuredContent).toBeUndefined();
+});
+
 it('keeps distinct periods, elevation, aspects, subdivisions and the actual fallback language', async () => {
   const dangerRatings = [
     {

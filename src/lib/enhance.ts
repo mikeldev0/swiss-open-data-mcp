@@ -18,7 +18,7 @@ function useCurrentOrigin(): void {
   const field = document.querySelector<HTMLInputElement>('#endpoint');
   const manual = document.querySelector('#manual-json');
   if (field) field.value = installTextForOrigin(field.defaultValue, origin);
-  if (manual) manual.textContent = installTextForOrigin(manual.textContent ?? '', origin);
+  if (manual) manual.textContent = installTextForOrigin(manual.textContent, origin);
   for (const prompt of document.querySelectorAll<HTMLTextAreaElement>('[data-agent-prompt]')) {
     prompt.value = installTextForOrigin(prompt.defaultValue, origin);
   }

@@ -65,9 +65,7 @@ async function copy(button: HTMLButtonElement, feedback: HTMLElement | null): Pr
   const target = document.getElementById(button.dataset['copy'] ?? '');
   if (!target) return;
   try {
-    await navigator.clipboard.writeText(
-      isField(target) ? target.value : (target.textContent ?? ''),
-    );
+    await navigator.clipboard.writeText(isField(target) ? target.value : target.textContent);
     report(button, feedback, true);
   } catch {
     // Clipboard access can be refused; select the text so the user can copy it.

@@ -84,7 +84,7 @@ const bulletin = z.object({
   avalancheProblems: z.array(problem).optional(),
 });
 interface Collection {
-  type: 'FeatureCollection';
+  type?: JsonValue;
   features: { geometry: JsonValue; properties: JsonValue }[];
 }
 

@@ -44,7 +44,7 @@ function enter(turn: HTMLElement): void {
 
 /** Screen readers keep the full question while only the visual copy is typed. */
 async function typeQuestion(question: HTMLElement, signal: AbortSignal) {
-  const full = question.textContent?.trim() ?? '';
+  const full = question.textContent.trim();
   const spoken = Object.assign(document.createElement('span'), {
     className: 'sr',
     textContent: full,
@@ -68,6 +68,8 @@ async function typeQuestion(question: HTMLElement, signal: AbortSignal) {
 }
 
 async function replay(turn: HTMLElement, signal: AbortSignal): Promise<void> {
+  // Read the live signal at each checkpoint; another task can abort while we wait.
+  const aborted = () => signal.aborted;
   const question = turn.querySelector<HTMLElement>('.q')!;
   const details = turn.querySelector<HTMLDetailsElement>('.reasoning')!;
   const initiallyOpen = details.open;
@@ -82,17 +84,17 @@ async function replay(turn: HTMLElement, signal: AbortSignal): Promise<void> {
   turn.dataset['replay'] = 'typing';
   show(question);
   await typeQuestion(question, signal);
-  if (signal.aborted) return;
+  if (aborted()) return;
   turn.dataset['replay'] = 'tool';
   details.open = true;
   show(details);
   // A beat to read the recorded tool input, never a simulated upstream operation.
   await wait(1000);
-  if (signal.aborted) return;
+  if (aborted()) return;
   delete turn.dataset['replay'];
   revealAnswer(turn);
   await wait(1100);
-  if (!signal.aborted) details.open = initiallyOpen;
+  if (!aborted()) details.open = initiallyOpen;
 }
 
 export function demoPresentation(chat: HTMLElement) {

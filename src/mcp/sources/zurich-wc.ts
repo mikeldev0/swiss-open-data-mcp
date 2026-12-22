@@ -125,11 +125,15 @@ interface Publication {
   stale?: true;
 }
 
+// The Workers runtime supplies CacheStorage, but it can be absent in local runtimes.
+const openFeedCache = (storage?: CacheStorage | null) =>
+  storage?.open('zueri-wc-v2').catch(() => undefined);
+
 /** Cache public layers, never caller parameters. Expired data must not outlive a slow refresh. */
 export async function zurichFeed(api: Api, accessible: boolean): Promise<Publication> {
   const group = accessible ? 'accessible' : 'all';
   const key = `${siteUrl}/zueri-wc/${group}`;
-  const cache = await globalThis.caches?.open('zueri-wc-v2').catch(() => undefined);
+  const cache = await openFeedCache(globalThis.caches);
   const hit = cache && (await cachedFeed(cache, key, accessible).catch(() => undefined));
   if (hit && Date.now() - hit.fetchedAt < freshSeconds * 1000) return hit;
 

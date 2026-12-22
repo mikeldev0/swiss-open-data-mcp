@@ -17,7 +17,10 @@ export function themeToggle(): void {
     }
   };
   button.addEventListener('click', () => {
-    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches)
+    if (
+      typeof document.startViewTransition !== 'function' ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
       return apply();
     // The new theme grows as a circle from the button until it covers the farthest corner.
     const { left, top, width, height } = button.getBoundingClientRect();

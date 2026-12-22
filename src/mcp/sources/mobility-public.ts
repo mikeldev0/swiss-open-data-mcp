@@ -2,9 +2,15 @@ import { z } from 'zod';
 import { coords, resultLimit } from '@/mcp/schema';
 import { operation } from '@/mcp/sources/operation';
 
+interface VehicleAttributes {
+  provider_name: string;
+  vehicle_type: string[];
+  available: boolean;
+}
+
 interface Vehicle {
   geometry: { x: number; y: number };
-  attributes: { provider_name: string; vehicle_type: string[]; available: boolean };
+  attributes?: VehicleAttributes | null;
 }
 
 const nearbyEndpoint = 'https://api.sharedmobility.ch/v1/sharedmobility/identify';
@@ -57,7 +63,10 @@ export const sharedMobilityNearby = operation(
       geometryFormat: 'esrijson',
     });
     return rows
-      .filter(({ attributes }) => attributes?.available === true)
+      .filter(
+        (row): row is Vehicle & { attributes: VehicleAttributes } =>
+          row.attributes?.available === true,
+      )
       .slice(0, limit)
       .map(({ geometry, attributes }) => ({
         provider: attributes.provider_name,

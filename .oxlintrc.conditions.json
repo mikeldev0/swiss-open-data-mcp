@@ -1,0 +1,12 @@
+{
+  "plugins": ["typescript"],
+  "categories": { "correctness": "off" },
+  "ignorePatterns": [".claude/skills/"],
+  "options": { "typeAware": true },
+  "rules": {
+    "typescript/no-unnecessary-condition": [
+      "error",
+      { "allowConstantLoopConditions": "only-allowed-literals" }
+    ]
+  }
+}
