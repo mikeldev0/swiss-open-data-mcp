@@ -15,11 +15,10 @@ Swiss Open Data MCP is a [Model Context Protocol](https://modelcontextprotocol.i
 
 ## Quick start
 
-Add the server to your agent with its own MCP command. For Claude Code:
+- **Chat app:** open the setup guide for [Claude]({docs}/install/#claude), [ChatGPT]({docs}/install/#chatgpt) or [Meta Muse]({docs}/install/#meta-muse). No terminal needed.
+- **Coding client:** follow the command-line instructions for [Claude Code]({docs}/install/#claude-code) or [Codex]({docs}/install/#codex). The [installation guide]({docs}/install/) covers other clients.
 
-{quickStart}
-
-Then ask a question, for example _What leaves Zürich HB in the next few minutes?_ [Install](/docs/install/) covers the other agents.
+Once connected, ask: _What trains leave Zürich HB in the next few minutes?_
 
 ## For agents
 

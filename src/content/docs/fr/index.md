@@ -15,11 +15,10 @@ Swiss Open Data MCP est un serveur [Model Context Protocol](https://modelcontext
 
 ## Démarrage rapide
 
-Ajoutez le serveur avec la commande MCP de votre agent. Pour Claude Code :
+- **Application de chat :** suivez le guide pour [Claude]({docs}/install/#claude), [ChatGPT]({docs}/install/#chatgpt) ou [Meta Muse]({docs}/install/#meta-muse). Pas besoin de terminal.
+- **Agent de programmation :** suivez les instructions en ligne de commande pour [Claude Code]({docs}/install/#claude-code) ou [Codex]({docs}/install/#codex). Le [guide d’installation]({docs}/install/) présente les autres clients.
 
-{quickStart}
-
-Demandez par exemple « Quels trains partent de Zürich HB dans les prochaines minutes ? ». Le [guide d’installation]({docs}/install/) couvre les autres agents.
+Une fois la connexion établie, demandez par exemple : « Quels trains partent de Zürich HB dans les prochaines minutes ? »
 
 ## Pour les agents
 

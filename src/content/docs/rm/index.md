@@ -15,11 +15,10 @@ Swiss Open Data MCP è in server per il [Model Context Protocol](https://modelco
 
 ## Cumenzar svelt
 
-Agiunta il server cun il cumond MCP da tes agent. Per Claude Code:
+- **App da chat:** suonda il mussavia per [Claude]({docs}/install/#claude), [ChatGPT]({docs}/install/#chatgpt) u [Meta Muse]({docs}/install/#meta-muse). Ti na dovras nagin terminal.
+- **Agent da programmar:** suonda las instrucziuns per il terminal per [Claude Code]({docs}/install/#claude-code) u [Codex]({docs}/install/#codex). Per ils auters clients, guarda il [mussavia d’installaziun]({docs}/install/).
 
-{quickStart}
-
-Dumonda per exempel: «Tge trens partan da Zürich HB las proximas minutas?» Il [mussavia d’installaziun]({docs}/install/) declera ils auters agents.
+Suenter la connexiun, dumonda per exempel: «Tge trens partan da Zürich HB las proximas minutas?»
 
 ## Per agents
 
