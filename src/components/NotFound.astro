@@ -1,5 +1,6 @@
 ---
 import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
 import { docsPath } from '@/lib/docs';
 import { docsText } from '@/i18n/docs';
 import { localePath, type Locale } from '@/i18n/locales';
@@ -102,3 +103,4 @@ const home = localePath(locale, '/');
     </ul>
   </section>
 </main>
+<Footer text={text} locale={locale} />

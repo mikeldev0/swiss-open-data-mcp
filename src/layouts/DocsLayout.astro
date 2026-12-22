@@ -10,6 +10,7 @@ import CopyButton from '@/components/CopyButton.astro';
 import DocsContents from '@/components/DocsContents.astro';
 import ExampleRunner from '@/components/ExampleRunner.astro';
 import DocsHeader from '@/components/DocsHeader.astro';
+import Footer from '@/components/Footer.astro';
 import DocsNav from '@/components/DocsNav.astro';
 import KeepPlace from '@/components/KeepPlace.astro';
 import HeadBase from '@/components/HeadBase.astro';
@@ -126,6 +127,7 @@ const structuredData = {
       </main>
       <DocsContents locale={locale} path={path} headings={toc} />
     </div>
+    <Footer text={text} locale={locale} />
     {toc.length > 0 && (
       <dialog class="docs-sheet toc-sheet" aria-labelledby="toc-heading">
         <form method="dialog">

@@ -7,6 +7,8 @@ import { faq, tools } from '@/lib/facts';
 import KeepPlace from '@/components/KeepPlace.astro';
 import HeadBase from '@/components/HeadBase.astro';
 import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import LucideIcon from '@/icons/LucideIcon.astro';
 import PageTransitions from '@/components/PageTransitions.astro';
 import ThemeScript from '@/components/ThemeScript.astro';
 import '@/styles/global.css';
@@ -104,6 +106,10 @@ const structuredData = {
   <body>
     <Header locale={locale} text={text} />
     <slot />
+    <Footer text={text} locale={locale} />
+    <button class="to-top away" type="button" aria-label={text.toTop} hidden>
+      <LucideIcon name="arrow-up" />
+    </button>
     <KeepPlace />
   </body>
 </html>
