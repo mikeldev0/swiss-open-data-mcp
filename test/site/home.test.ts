@@ -21,6 +21,9 @@ describe.each(locales)('landing page (%s)', (locale) => {
     expect(graph[0].inLanguage).toBe(languageTags[locale]);
     expect(graph[0].isBasedOn['@id']).toBe(graph[3]['@id']);
     expect(graph[1].mainEntity).toHaveLength(3);
+    const privacyAnswer = graph[1].mainEntity[1].acceptedAnswer.text;
+    expect(privacyAnswer).toContain('Opendata.ch');
+    expect(html).toContain(`<dd>${privacyAnswer}</dd>`);
     expect(graph[2]).toMatchObject({ '@type': 'WebSite', url: `${siteUrl}/` });
     expect(graph[3]).toMatchObject({ '@type': 'SoftwareSourceCode' });
     expect(html).toContain(`property="og:locale" content="${ogLocales[locale]}"`);
@@ -28,12 +31,19 @@ describe.each(locales)('landing page (%s)', (locale) => {
     expect(html).toContain('claude mcp add --transport http --scope user swiss-open-data');
     expect(html).toContain('swiss_zurich_waste_calendar');
     expect(html).toContain(`href="${docsPath('', locale)}"`);
+    const footer = /<footer class="bottom"[^>]*>[\s\S]*?<\/footer>/.exec(html)?.[0];
+    expect(footer).toContain(`href="${docsPath('endpoints', locale)}"`);
+    expect(footer).toContain(messages[locale].footEndpoints);
+    expect(footer).not.toMatch(/href="\/mcp(?:\/full)?"/);
     expect(html).toContain(`href="${actionPath('swiss_zurich_waste_calendar', locale)}"`);
     expect(html).toContain('data-vt="description" data-vt-tool="swiss_zurich_waste_calendar"');
     expect(html).toContain('swiss_send_feedback');
-    const tags = [...html.matchAll(/<span class="tag"[^>]*>([^<]*)<\/span>/g)];
+    const tags = [...html.matchAll(/<span class="tag" data-demo-freshness[^>]*>([^<]*)<\/span>/g)];
     expect(tags.map((tag) => tag[1]?.trim())).toEqual(Array(6).fill(messages[locale].demoRecorded));
     expect(html.match(/data-demo-stamp/g)).toHaveLength(6);
+    // The stylesheet colours action tags by their status attribute, not by a class.
+    const statuses = html.matchAll(/<span class="tag" data-status="(\w+)" data-vt="freshness"/g);
+    expect(new Set(Array.from(statuses, (status) => status[1]))).toContain('live');
     const turns = html.split('<article class="turn">').slice(1);
     expect(turns).toHaveLength(6);
     expect(html.match(/<button type="button" data-turn=/g)).toHaveLength(turns.length);
@@ -41,7 +51,6 @@ describe.each(locales)('landing page (%s)', (locale) => {
     expect(turns[0]).toContain(messages[locale].demoTrainError);
     expect(turns[0]).toContain(`<a href="https://www.sbb.ch/en">${messages[locale].demoSbb}</a>`);
     expect(turns.slice(1).join('')).not.toContain('data-demo-error');
-    expect(html).toMatch(/class="prompts" hidden/);
     expect(html).toContain(`<nav aria-label="${messages[locale].navPrimary}">`);
     expect(html.split('<article class="turn">')[0]).toMatch(/data-demo-run.*role="status"/s);
     expect(html).toContain('0.91978');

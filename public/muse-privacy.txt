@@ -30,15 +30,16 @@ to the source needed to answer each request:
 - OpenPLZ: postcode or locality filter, page and page size.
 - Swiss federal geoportal (geo.admin.ch): search terms, search category,
   count, optional bounds and language, or exact coordinates for place and
-  elevation queries. Trail notices use the area and limit; language is
-  selected locally. Map layers receive the point, derived bounds and layer
-  (solar roof or building zone).
+  elevation queries. Trail notices use the area and a fixed result cap; the
+  requested limit and language are applied locally. Map layers receive the
+  point, derived bounds and layer (solar roof or building zone).
 - The geoportal verifies published stop IDs. The Opendata.ch Transport API
   receives only verified stop IDs, timetable options and the result limit,
   not names, free text, addresses or coordinates.
 - Swiss shared mobility data service: coordinates, radius, offset and
   optional provider and vehicle filters. Basel-Stadt: coordinates,
-  radius, filters and limit for public toilets and dog areas.
+  radius, filters and a fixed page size for public toilets and dog areas;
+  the requested limit is applied locally.
 - MeteoSwiss datasets are fetched as public files; station, variable and
   location filters stay local. The WSL SLF bulletin feed receives the
   language, not the location. Sunrise-Sunset.org receives coordinates,

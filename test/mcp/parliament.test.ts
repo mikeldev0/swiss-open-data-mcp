@@ -64,3 +64,22 @@ it.each(['full', 'lite'] as const)(
     expect(JSON.parse(result.content[0]?.text ?? 'null')).toEqual(result.structuredContent);
   },
 );
+
+it.each([
+  { name: 'bare array', d: [business], total: null, returned: 1 },
+  { name: 'missing count', d: { results: [business] }, total: null, returned: 1 },
+  { name: 'empty count', d: { results: [business], __count: '' }, total: null, returned: 1 },
+  { name: 'numeric count', d: { results: [business], __count: 21 }, total: 21, returned: 1 },
+  { name: 'numeric zero', d: { results: [], __count: 0 }, total: 0, returned: 0 },
+])('keeps the OData total separate from one page with $name', async ({ d, total, returned }) => {
+  const client = await connect(async () => Response.json({ d }), 'full');
+  const result = await call(client, 'swiss_parliament_search', {
+    query: 'AHV',
+    offset: 20,
+    limit: 1,
+  });
+  expect(result.structuredContent?.data).toMatchObject({
+    total_matching_records: total,
+    returned,
+  });
+});

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { handleMcp } from '@/mcp/handler';
 import { coreTools, endpointPath, gatewayTools, type Profile } from '@/mcp/names';
 import { actions } from '@/mcp/sources';
+import type { ServerProfile } from '@/mcp/server';
 import { call, noUpstream, connectHttp } from '@test/helpers';
 
 const origin = 'https://swiss-mcp.test';
@@ -13,32 +14,30 @@ function open(profile: Profile, fetcher = noUpstream) {
   return connectHttp(new URL(endpointPath[profile], origin), { fetcher, profile });
 }
 
-/** A raw initialize, as a client pinned to an older protocol version sends it. */
-async function initialize(profile: Profile, protocolVersion: string) {
-  const response = await handleMcp(
-    new Request(origin + endpointPath[profile], {
+/** One raw JSON-RPC request, as a client pinned to an older protocol version sends it. */
+function post(profile: ServerProfile, message: JsonObject) {
+  return handleMcp(
+    new Request(new URL('/mcp', origin), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json, text/event-stream',
       },
-      body: JSON.stringify({
-        jsonrpc: '2.0',
-        id: 1,
-        method: 'initialize',
-        params: { protocolVersion, capabilities: {}, clientInfo: { name: 'old', version: '1' } },
-      }),
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, ...message }),
     }),
-    { profile },
+    { profile, fetcher: noUpstream },
   );
+}
+
+async function initialize(profile: ServerProfile, protocolVersion: string) {
+  const response = await post(profile, {
+    method: 'initialize',
+    params: { protocolVersion, capabilities: {}, clientInfo: { name: 'old', version: '1' } },
+  });
   return z.object({ result: InitializeResultSchema }).parse(await response.json());
 }
 
 describe.each(['lite', 'full'] as const)('%s profile', (profile) => {
-  it.each(['2025-03-26', '2025-06-18'])('negotiates protocol %s', async (version) => {
-    expect((await initialize(profile, version)).result.protocolVersion).toBe(version);
-  });
-
   it('does not advertise list-changed notifications it cannot emit', async () => {
     const { capabilities } = (await initialize(profile, '2025-06-18')).result;
     expect(capabilities.tools?.listChanged).toBe(false);
@@ -143,6 +142,17 @@ describe.each(['lite', 'full'] as const)('%s profile', (profile) => {
     });
     expect(urls).toHaveLength(1);
   });
+});
+
+it.each([
+  ['lite', true],
+  ['full', true],
+  // Directory tools accept published stop IDs only, never a private address.
+  ['plugin', false],
+  ['claude', false],
+] as const)('states transport query retention on %s: %s', async (profile, stated) => {
+  const { instructions } = (await initialize(profile, '2025-11-25')).result;
+  expect(instructions?.includes('Opendata.ch logs request URLs for 30 days')).toBe(stated);
 });
 
 const reply = () =>

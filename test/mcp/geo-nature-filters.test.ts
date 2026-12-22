@@ -1,10 +1,10 @@
 import type { JsonObject, JsonValue } from '@/lib/json';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { createApi } from '@/mcp/http';
 import { local } from '@/mcp/sources/local';
-import { nature, meteoRow } from '@/mcp/sources/nature';
+import { meteoRow, nature } from '@/mcp/sources/nature';
 import { places } from '@/mcp/sources/places';
-import type { ResultData } from '@/mcp/http';
+import type { ResultData } from '@/mcp/result';
 import type { Operation } from '@/mcp/sources/operation';
 import { call, connectHttp } from '@test/helpers';
 
@@ -51,22 +51,23 @@ describe('optional filters keep upstream requests narrow', () => {
     });
   });
   it('asks Basel for Eurokey sites without losing its wheelchair and proximity constraints', async () => {
+    const site = {
+      bezeichnung: 'WC Test',
+      typ: 'rollstuhlgängig',
+      status: 'offen',
+      gebuehr: 'kostenlos',
+      eurokey: true,
+      distance_m: 123.4,
+    };
     const { query, data } = await run(
       local.basel.toilets_nearby,
       { latitude: 47.55, longitude: 7.59, eurokey_only: true, limit: 1 },
       {
         total_count: 9,
-        results: [
-          {
-            bezeichnung: 'WC Test',
-            typ: 'rollstuhlgängig',
-            status: 'offen',
-            gebuehr: 'kostenlos',
-            eurokey: true,
-            geo_point_2d: { lat: 47.551, lon: 7.591 },
-            distance_m: 123.4,
-          },
-        ],
+        results: Array.from({ length: 9 }, (_, i) => ({
+          ...site,
+          geo_point_2d: { lat: 47.551 + i / 1000, lon: 7.591 },
+        })),
       },
     );
     expect(query.get('where')).toMatch(/within_distance.*rollstuhlgängig.*eurokey = true/);
@@ -80,14 +81,6 @@ describe('optional filters keep upstream requests narrow', () => {
         'wind_kmh',
       ]),
     ).toEqual({ station: 'BER', time_utc: '202612102310', temperature_c: 0 });
-  });
-  it('requests only the selected hydrological measurements', async () => {
-    const { query } = await run(
-      nature.rivers.latest,
-      { station: '2091', parameters: ['flow'] },
-      { payload: [] },
-    );
-    expect(query.get('parameters')).toBe('flow');
   });
   it('counts Swiss records within dates without retrieving records or coordinates', async () => {
     const op = nature.gbif.species_count;
@@ -138,6 +131,163 @@ describe('optional filters keep upstream requests narrow', () => {
   );
 });
 
+const hydroNow = Date.parse('2026-12-21T12:00:00Z');
+const hydroRows = {
+  onTime: { par: 'temperature', val: 0, timestamp: hydroNow / 1000 - 30 * 60 },
+  old: { par: 'flow', val: 246.31, timestamp: hydroNow / 1000 - 30 * 60 - 1 },
+  future: { par: 'height', val: 245.18, timestamp: hydroNow / 1000 + 1 },
+};
+const currentWaterTemperature = {
+  parameter: 'temperature',
+  value: 0,
+  unit: '°C',
+  time: '2026-12-21T11:30:00.000Z',
+};
+const staleWaterFlow = {
+  parameter: 'flow',
+  value: 246.31,
+  unit: 'm³/s',
+  time: '2026-12-21T11:29:59.000Z',
+  stale: true,
+};
+const noReading = (parameter: string, unit: string) => ({
+  parameter,
+  value: null,
+  unit,
+  time: null,
+});
+const noTemperature = noReading('temperature', '°C');
+const noFlow = noReading('flow', 'm³/s');
+const noHeight = noReading('height', 'm above sea level');
+
+describe('hydrological observation freshness on Full and the Lite gateway', () => {
+  it.each([
+    {
+      label: 'a real zero within the freshness window and an unrequested reading',
+      checkLite: true,
+      payload: [hydroRows.onTime, hydroRows.old],
+      parameters: ['temperature'],
+      expected: { freshness: 'live', data: [currentWaterTemperature] },
+    },
+    {
+      label: 'an old measurement',
+      payload: [hydroRows.old],
+      parameters: ['flow'],
+      expected: {
+        freshness: 'published',
+        data: [staleWaterFlow],
+        stale_reason: 'Older than 30 minutes; do not present as current: flow.',
+      },
+    },
+    {
+      label: 'a future measurement',
+      payload: [hydroRows.future],
+      parameters: ['height'],
+      expected: {
+        freshness: 'published',
+        data: [noHeight],
+        stale_reason: 'No valid observation (missing, invalid or future-dated): height.',
+      },
+    },
+    {
+      label: 'mixed ages with default parameters',
+      checkLite: true,
+      payload: Object.values(hydroRows),
+      parameters: undefined,
+      expected: {
+        freshness: 'published',
+        data: [currentWaterTemperature, staleWaterFlow, noHeight],
+        stale_reason:
+          'Older than 30 minutes; do not present as current: flow. No valid observation (missing, invalid or future-dated): height.',
+      },
+    },
+    {
+      label: 'no measurements',
+      payload: [],
+      parameters: ['flow', 'height'],
+      expected: {
+        freshness: 'published',
+        data: [noFlow, noHeight],
+        stale_reason: 'No valid observation (missing, invalid or future-dated): flow, height.',
+      },
+    },
+    {
+      label: 'an invalid row and a recent row',
+      payload: [hydroRows.onTime, { ...hydroRows.old, val: 'invalid' }],
+      parameters: ['temperature', 'flow'],
+      expected: { freshness: 'live', data: [currentWaterTemperature, noFlow] },
+    },
+    {
+      label: 'fresh flow and level at a station without a temperature sensor',
+      payload: [
+        { ...hydroRows.old, timestamp: hydroNow / 1000 },
+        { ...hydroRows.future, timestamp: hydroNow / 1000 },
+      ],
+      parameters: undefined,
+      expected: {
+        freshness: 'live',
+        data: [
+          { parameter: 'flow', value: 246.31, unit: 'm³/s', time: '2026-12-21T12:00:00.000Z' },
+          {
+            parameter: 'height',
+            value: 245.18,
+            unit: 'm above sea level',
+            time: '2026-12-21T12:00:00.000Z',
+          },
+          noTemperature,
+        ],
+      },
+    },
+  ])(
+    'handles $label without misleading clients',
+    async ({ payload, parameters, expected, checkLite }) => {
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(hydroNow);
+      onTestFinished(() => {
+        clock.mockRestore();
+      });
+      const fetcher = vi.fn<typeof fetch>(async () => Response.json({ payload }));
+      const full = await connectHttp(new URL('https://swissdatamcp.ch/mcp/full'), {
+        profile: 'full',
+        fetcher,
+      });
+      const args = { station: '2091', ...(parameters && { parameters }) };
+      const direct = await full.callTool({ name: 'swiss_river_latest', arguments: args });
+      expect(direct.isError).toBeFalsy();
+      expect(direct.structuredContent).toEqual({
+        source: 'https://api.existenz.ch/',
+        coverage: 'Switzerland, FOEN gauging stations',
+        attribution: expect.stringContaining(
+          'Federal Office for the Environment (FOEN/BAFU), Hydrological Data and Forecasts (https://www.hydrodaten.admin.ch/en).',
+        ),
+        ...expected,
+      });
+      if (!checkLite) return;
+      const lite = await connectHttp(new URL('https://swissdatamcp.ch/mcp'), {
+        profile: 'lite',
+        fetcher,
+      });
+      const gateway = await lite.callTool({
+        name: 'swiss_query_source',
+        arguments: { source: 'rivers', operation: 'latest', params: args },
+      });
+      expect(gateway).toEqual(direct);
+      expect(direct.structuredContent).toMatchObject({
+        attribution: expect.stringContaining('public, non-commercial use'),
+      });
+      expect(fetcher).toHaveBeenCalledTimes(2);
+      for (const [url, options] of fetcher.mock.calls) {
+        expect(options?.method ?? 'GET').toBe('GET');
+        const upstream = new URL(String(url));
+        expect(upstream.href.split('?')[0]).toBe('https://api.existenz.ch/apiv1/hydro/latest');
+        expect(Object.fromEntries(upstream.searchParams)).toEqual({
+          locations: '2091',
+          parameters: parameters?.join(',') ?? 'temperature,flow,height',
+        });
+      }
+    },
+  );
+});
+
 it('intersects only the federal hiking notices layer and never equates no report with a safe trail', async () => {
   const op = places['geo-layers'].trail_closures;
   const input = { bbox: [8.1, 46, 8.3, 46.2], language: 'fr' };
@@ -161,8 +311,11 @@ it('intersects only the federal hiking notices layer and never equates no report
     layers: 'all:ch.astra.wanderland-sperrungen_umleitungen',
     geometryType: 'esriGeometryEnvelope',
     tolerance: '0',
+    limit: '200',
   });
   expect(data).toMatchObject({
+    total_matching_records: 1,
+    returned: 1,
     notice: expect.stringMatching(/can disagree; neither confirms reopening/),
     notices: [
       {
@@ -181,10 +334,39 @@ it('intersects only the federal hiking notices layer and never equates no report
   expect(op.input.safeParse({ bbox: [6, 46, 9, 47] }).success).toBe(false);
 });
 
-it('credits the same official hiking-notice source in Full and Claude', async () => {
-  const fixture = { results: [] };
-  const fetcher = vi.fn(async () => Response.json(fixture));
-  const point = { bbox: [8.1, 46, 8.3, 46.2] };
+it.each([
+  { found: 38, total: 38 },
+  { found: 200, total: null },
+])('never presents 5 of $found trail notices as the whole list', async ({ found, total }) => {
+  const results = Array.from({ length: found }, (_, id) => ({ featureId: id, attributes: {} }));
+  const { data } = await run(
+    places['geo-layers'].trail_closures,
+    { bbox: [8.1, 46, 8.3, 46.2] },
+    { results },
+  );
+  expect(data).toMatchObject({
+    total_matching_records: total,
+    returned: 5,
+    notices: results.slice(0, 5).map(({ featureId: id }) => ({ id })),
+  });
+});
+
+it('credits the official hiking-notice source and selects Claude’s language locally', async () => {
+  const fixture = {
+    results: [
+      {
+        featureId: 2101705,
+        attributes: {
+          title_en: 'Stockalperweg',
+          title_fr: 'Stockalperweg',
+          reason_en: 'Trail impassable',
+          reason_fr: 'Chemin impraticable',
+        },
+      },
+    ],
+  };
+  const fetcher = vi.fn<typeof fetch>(async () => Response.json(fixture));
+  const point = { bbox: [8.1, 46, 8.3, 46.2], limit: 3 };
   const full = await connectHttp(new URL('https://test.example/mcp/full'), {
     profile: 'full',
     fetcher,
@@ -200,8 +382,23 @@ it('credits the same official hiking-notice source in Full and Claude', async ()
       /Federal Roads Office FEDRO and cantons.*hiking trail closures/,
     ),
   });
-  expect(await call(claude, 'swiss_trail_closures', point)).toEqual(result);
-  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(await call(claude, 'swiss_trail_closures', { ...point, language: 'en' })).toEqual(result);
+  expect(result.structuredContent).toMatchObject({
+    data: { notices: [{ reason: 'Trail impassable' }] },
+  });
+  const french = await call(claude, 'swiss_trail_closures', { ...point, language: 'fr' });
+  expect(french.structuredContent).toMatchObject({
+    data: { notices: [{ reason: 'Chemin impraticable' }] },
+  });
+  expect(fetcher).toHaveBeenCalledTimes(3);
+  const requests = fetcher.mock.calls.map(([url, init]) => ({
+    url: String(url),
+    headers: Object.fromEntries(new Headers(init?.headers)),
+  }));
+  expect(requests[2]).toEqual(requests[1]);
+  const query = new URL(requests[1]!.url).searchParams;
+  expect(query.get('geometry')).toBe('8.1,46,8.3,46.2');
+  expect(query.has('lang') || query.has('language')).toBe(false);
 });
 
 it('ranks stations by distance after canton filtering, excluding missing positions', async () => {

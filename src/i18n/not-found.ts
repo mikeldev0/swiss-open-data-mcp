@@ -1,9 +1,10 @@
 // Copy of the page for unknown addresses.
+import { siteName } from '@root/site.config';
 import type { Locale } from '@/i18n/locales';
 
 const en = {
   docTitle: 'Page not found',
-  description: 'This address does not exist on Swiss Open Data MCP.',
+  description: `This address does not exist on ${siteName}.`,
   title: 'Page not found.',
   titleSub: 'The data is still here.',
   /** Text before and after the endpoint, which stays as code. */
@@ -20,7 +21,7 @@ export const notFoundText: Record<Locale, typeof en> = {
   en,
   de: {
     docTitle: 'Seite nicht gefunden',
-    description: 'Diese Adresse gibt es bei Swiss Open Data MCP nicht.',
+    description: `Diese Adresse gibt es bei ${siteName} nicht.`,
     title: 'Seite nicht gefunden.',
     titleSub: 'Die Daten sind noch da.',
     leadBefore: 'Diese Adresse gibt es nicht. Der MCP-Endpunkt ist',
@@ -33,7 +34,7 @@ export const notFoundText: Record<Locale, typeof en> = {
   },
   fr: {
     docTitle: 'Page introuvable',
-    description: 'Cette adresse n’existe pas sur Swiss Open Data MCP.',
+    description: `Cette adresse n’existe pas sur ${siteName}.`,
     title: 'Page introuvable.',
     titleSub: 'Les données sont toujours là.',
     leadBefore: 'Cette adresse n’existe pas. Le point d’accès MCP est',
@@ -46,7 +47,7 @@ export const notFoundText: Record<Locale, typeof en> = {
   },
   it: {
     docTitle: 'Pagina non trovata',
-    description: 'Questo indirizzo non esiste su Swiss Open Data MCP.',
+    description: `Questo indirizzo non esiste su ${siteName}.`,
     title: 'Pagina non trovata.',
     titleSub: 'I dati sono ancora qui.',
     leadBefore: 'Questo indirizzo non esiste. L’endpoint MCP è',
@@ -59,7 +60,7 @@ export const notFoundText: Record<Locale, typeof en> = {
   },
   rm: {
     docTitle: 'Pagina betg chattada',
-    description: 'Questa adressa n’exista betg sin Swiss Open Data MCP.',
+    description: `Questa adressa n’exista betg sin ${siteName}.`,
     title: 'Pagina betg chattada.',
     titleSub: 'Las datas èn anc qua.',
     leadBefore: 'Questa adressa n’exista betg. Il punct d’access MCP è',
@@ -72,7 +73,7 @@ export const notFoundText: Record<Locale, typeof en> = {
   },
   es: {
     docTitle: 'Página no encontrada',
-    description: 'Esta dirección no existe en Swiss Open Data MCP.',
+    description: `Esta dirección no existe en ${siteName}.`,
     title: 'Página no encontrada.',
     titleSub: 'Los datos siguen aquí.',
     leadBefore: 'Esta dirección no existe. El endpoint MCP está en',

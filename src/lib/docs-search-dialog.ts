@@ -1,4 +1,5 @@
 // The search dialog: loads /docs/search.json on first open and ranks it with searchDocs().
+import { docsSearchPath } from '@/constants/docs';
 import { isJsonArray, isJsonObject, parseJson, type JsonValue } from '@/lib/json';
 import { searchDocs, type SearchEntry } from '@/lib/docs-search';
 
@@ -38,7 +39,7 @@ async function fetchIndex(url: string): Promise<SearchEntry[] | undefined> {
 }
 
 /** Share one index per page, never replacing a newer language’s request on failure. */
-export async function loadIndex(url = '/docs/search.json'): Promise<SearchEntry[] | undefined> {
+export async function loadIndex(url = docsSearchPath): Promise<SearchEntry[] | undefined> {
   if (index?.url !== url) index = { url, pending: fetchIndex(url).catch(() => undefined) };
   const request = index;
   const entries = await request.pending;
@@ -113,11 +114,9 @@ function open(parts: Parts): void {
   void render(parts);
 }
 
-/** ⌘K or Ctrl K anywhere, or / outside a text field, opens the search. */
+/** ⌘K or Ctrl K opens the search without taking over character keys. */
 function isShortcut(event: KeyboardEvent): boolean {
-  if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) return true;
-  const typing = event.target instanceof HTMLElement && event.target.closest('input, textarea');
-  return event.key === '/' && !typing;
+  return event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey);
 }
 
 function dialogParts(): Parts | undefined {

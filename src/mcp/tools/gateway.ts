@@ -1,11 +1,12 @@
 import type { JsonObject } from '@/lib/json';
 import { ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { McpError, type CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { McpError } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { sources } from '@/mcp/catalog';
-import { publicCitation, result, toolError } from '@/mcp/http';
+import { publicCitation, result, toolError } from '@/mcp/result';
 import type { Registry } from '@/mcp/server';
 import { term } from '@/mcp/schema';
+import { failure } from '@/mcp/tool-failure';
 import { findActions, findSources } from '@/mcp/discovery';
 import { actions, listedActions, type Action } from '@/mcp/sources';
 import {
@@ -98,13 +99,11 @@ function registerResources({ server }: Registry): void {
   );
 }
 
-type OnFailure = (error: unknown, source: string) => CallToolResult;
-
 async function runAction(
   action: Action,
   api: Registry['api'],
   params: ActionParams,
-  onFailure?: OnFailure,
+  citeSelectedSource = false,
 ) {
   const source = citation(action, params);
   try {
@@ -119,8 +118,8 @@ async function runAction(
       ...(attribution && { attribution }),
     });
   } catch (error) {
-    if (!onFailure) throw error;
-    return onFailure(error, source);
+    // Public MCP errors link to the fixed catalogue citation, not to a lookup's arguments.
+    return failure(error, citeSelectedSource ? source : citation(action));
   }
 }
 
@@ -139,10 +138,10 @@ function howToCall(action: Action, profile: Profile) {
 export function registerAction(
   { tool, api }: Registry,
   action: Action,
-  onFailure?: OnFailure,
+  citeSelectedSource = false,
 ): void {
   tool(action.tool, action.description, action.input.shape, (params) =>
-    runAction(action, api, params, onFailure),
+    runAction(action, api, params, citeSelectedSource),
   );
 }
 

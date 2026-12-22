@@ -1,3 +1,4 @@
+import { fsoCatalogueHost, statTabApiBase, statTabOrigin } from '@/constants/providers';
 import { z } from 'zod';
 import {
   InputError,
@@ -44,15 +45,17 @@ interface TableData {
   size: number[];
   dimension: Record<
     string,
-    { label: string; category: { index: Record<string, number>; label: Record<string, string> } }
+    {
+      label: string;
+      category: { index: string[] | Record<string, number>; label?: Record<string, string> };
+    }
   >;
   value: (number | null)[];
-  /** The symbol STAT-TAB prints for a missing value, by cell position. */
-  status?: Record<string, string>;
+  /** Observation markers apply to numeric or missing values. */
+  status?: string | string[] | Record<number, string>;
 }
 
-const catalogue = 'https://dam-api.bfs.admin.ch/hub/api/dam/assets';
-const pxweb = 'https://www.pxweb.bfs.admin.ch';
+const catalogue = `https://${fsoCatalogueHost}/hub/api/dam/assets`;
 const cubeArticleModel = 900033;
 /** Keeps a labelled answer well inside the result limit. */
 const maxCells = 200;
@@ -71,23 +74,25 @@ const words = z
   .max(100)
   .regex(/^[\p{L}\p{N}][\p{L}\p{N} '’().,/-]*$/u, 'Use plain words');
 
-const tableUrl = (lang: string, id: string) => `${pxweb}/api/v1/${lang}/${id}/${id}.px`;
-const tablePage = (lang: string, id: string) => `${pxweb}/pxweb/${lang}/${id}/${id}/${id}.px`;
+const tableUrl = (lang: string, id: string) => `${statTabApiBase}${lang}/${id}/${id}.px`;
+const tablePage = (lang: string, id: string) =>
+  `${statTabOrigin}/pxweb/${lang}/${id}/${id}/${id}.px`;
 const unavailable = (message: string) =>
-  new SourceUnavailableError(message, `${pxweb}/pxweb/`, 'Provider');
+  new SourceUnavailableError(message, `${statTabOrigin}/pxweb/`, 'Provider');
 
-function failStatTab(error: unknown, badRequest: Error): never {
-  if (!(error instanceof ProviderHttpError)) throw error;
+/** The error to throw for a failed STAT-TAB call; `badRequest` explains a rejected table or query. */
+function statTabError(error: unknown, badRequest: Error) {
+  if (!(error instanceof ProviderHttpError)) return error;
   if (error.status === 429)
-    throw unavailable('STAT-TAB HTTP 429: its limit is 50 calls per 15 seconds. Retry shortly.');
-  throw error.status === 400 || error.status === 404 ? badRequest : error;
+    return unavailable('STAT-TAB HTTP 429: its limit is 50 calls per 15 seconds. Retry shortly.');
+  return error.status === 400 || error.status === 404 ? badRequest : error;
 }
 
 async function readMetadata(api: Api, id: string, lang: string) {
   try {
     return await api<TableMetadata>(tableUrl(lang, id));
   } catch (error) {
-    failStatTab(
+    throw statTabError(
       error,
       new InputError(
         `STAT-TAB has no table ${id} in language "${lang}". Check the ID with find_table, or try language "de".`,
@@ -148,7 +153,9 @@ async function searchTables(api: Api, query: string, lang: string, limit: number
     .filter(
       ({ shop, links }) =>
         tablePattern.test(shop.orderNr) &&
-        links.some(({ rel, href }) => rel === 'related' && href.startsWith(`${pxweb}/pxweb/`)),
+        links.some(
+          ({ rel, href }) => rel === 'related' && href.startsWith(`${statTabOrigin}/pxweb/`),
+        ),
     )
     .slice(0, limit)
     .map(({ shop, bfs, description }) => ({
@@ -224,10 +231,11 @@ function buildQuery(meta: TableMetadata, selection: Selection) {
 function labelRows({ id, size, dimension, value, status }: TableData) {
   const axes = id.map((code) => {
     const { label, category } = dimension[code]!;
-    const codes = Object.keys(category.index).toSorted(
-      (a, b) => category.index[a]! - category.index[b]!,
-    );
-    return { label, values: codes.map((item) => category.label[item] ?? item) };
+    const { index } = category;
+    const codes = Array.isArray(index)
+      ? index
+      : Object.keys(index).toSorted((a, b) => index[a]! - index[b]!);
+    return { label, values: codes.map((item) => category.label?.[item] ?? item) };
   });
   const cells = axes.reduce((product, { values }) => product * values.length, 1);
   if (cells !== value.length || axes.some(({ values }, i) => values.length !== size[i]))
@@ -239,10 +247,11 @@ function labelRows({ id, size, dimension, value, status }: TableData) {
       rest = Math.floor(rest / values.length);
       return [label, item] as const;
     });
+    const symbol = typeof status === 'string' ? status : status?.[position];
     return {
       dimensions: Object.fromEntries(labels.toReversed()),
       value: cell,
-      ...(cell === null ? { symbol: status?.[position] ?? '' } : {}),
+      ...(symbol || cell === null ? { symbol: symbol ?? '' } : {}),
     };
   });
 }
@@ -261,7 +270,7 @@ async function readTable(api: Api, id: string, lang: string, selection: Selectio
       throw unavailable(
         'STAT-TAB is still computing this uncached query. Repeat the same call in about 30 seconds; finished queries are cached.',
       );
-    failStatTab(error, unavailable('STAT-TAB rejected this selection.'));
+    throw statTabError(error, unavailable('STAT-TAB rejected this selection.'));
   }
   return {
     table: id,
@@ -288,7 +297,7 @@ export const fsoTables = {
         'Find FSO STAT-TAB statistics tables by topic words (no places or years), or list one table’s dimensions and value codes for read_table.',
       ...statTab,
       citationFor: ({ table: id, language: lang }) =>
-        id ? tablePage(lang, id) : `${pxweb}/pxweb/${lang}/`,
+        id ? tablePage(lang, id) : `${statTabOrigin}/pxweb/${lang}/`,
     },
     {
       query: words.optional(),

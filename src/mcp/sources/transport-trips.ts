@@ -14,9 +14,13 @@ import { transportBase, transportModes } from '@/mcp/sources/transport-options';
 const itineraryNumber = z.number().int().min(1).max(6);
 const defaultSearchLimit = 3;
 const tripParams = {
-  from: term.describe('Origin: stop name or ID, address, or WGS84 latitude,longitude'),
-  to: term.describe('Destination: stop name or ID, address, or WGS84 latitude,longitude'),
-  via: z.array(term).max(2).optional().describe('Up to two intermediate stops, in order'),
+  from: term.describe(
+    'Origin: prefer a public stop name or ID. Also accepts an address or WGS84 latitude,longitude.',
+  ),
+  to: term.describe(
+    'Destination: prefer a public stop name or ID. Also accepts an address or WGS84 latitude,longitude.',
+  ),
+  via: z.array(term).max(2).optional().describe('Up to two intermediate public stops, in order'),
   date: isoDate.optional().describe('Swiss local date (YYYY-MM-DD); supply with time'),
   time: z
     .string()
@@ -173,6 +177,11 @@ function summarizeFare(providerQuote: JsonValue) {
   return {
     fare: {
       binding: false,
+      environment: 'integration',
+      usage_notice:
+        'OJP Fare beta uses integration data, not production prices. Do not use these amounts to budget or buy tickets. The Transport API may reuse a route price for a week.',
+      environment_source: 'https://data.opentransportdata.swiss/en/dataset/ojpfare',
+      official_ticket_url: 'https://www.sbb.ch/en/offers/point-to-point-ticket',
       currency,
       product,
       passenger: 'adult',
@@ -215,7 +224,7 @@ export const tripOperations = {
     {
       tool: 'swiss_transport_fare',
       description:
-        'Look up a non-binding Swiss adult point-to-point fare for one itinerary; no saver fares or seat availability.',
+        'Look up a Swiss adult point-to-point OJP integration test fare, not for budgeting or buying; no saver fares or seat availability.',
       coverage: 'Switzerland',
       freshness: 'estimated',
       citation: 'https://transport.opendata.ch/docs.html#fare',

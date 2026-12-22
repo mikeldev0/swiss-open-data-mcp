@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { markdownMediaType } from '@/constants/docs';
 import { docsText } from '@/i18n/docs';
 import { defaultLocale, locales, localeParam, type Locale } from '@/i18n/locales';
 import { actionDocs, docsPath, type ActionDoc } from '@/lib/docs';
@@ -46,7 +47,7 @@ export const localePaths = () =>
 
 /** A Markdown twin, served as text so agents can read or fetch it. */
 export const markdownResponse = (body: string | undefined) =>
-  new Response(body ?? '', { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } });
+  new Response(body ?? '', { headers: { 'Content-Type': `${markdownMediaType}; charset=utf-8` } });
 
 /** A single reading list per language, so the pager never crosses locale boundaries. */
 export async function localizedPages() {

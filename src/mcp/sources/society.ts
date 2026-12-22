@@ -1,3 +1,4 @@
+import { alemannicWikipediaUrl, openFoodFactsUrl } from '@/constants/providers';
 import { z } from 'zod';
 import { InputError } from '@/mcp/http';
 import { resultLimit, term } from '@/mcp/schema';
@@ -89,12 +90,12 @@ export const society = {
         coverage: 'Products listed in Open Food Facts',
         freshness: 'published',
         attributionFor: ({ barcode }) =>
-          `Open Food Facts and its contributors. Database: ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/); individual contents: DbCL 1.0 (https://opendatacommons.org/licenses/dbcl/1-0/). Product: https://world.openfoodfacts.org/product/${barcode}.`,
+          `Open Food Facts and its contributors. Database: ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/); individual contents: DbCL 1.0 (https://opendatacommons.org/licenses/dbcl/1-0/). Product: ${openFoodFactsUrl}product/${barcode}.`,
       },
       { barcode: z.string().regex(/^\d{8,14}$/), include_allergens: z.boolean().default(false) },
       async (api, { barcode, include_allergens }) => {
         const { product: p } = await api<FoodProduct>(
-          `https://world.openfoodfacts.org/api/v2/product/${barcode}.json`,
+          `${openFoodFactsUrl}api/v2/product/${barcode}.json`,
           {
             fields:
               'code,product_name,brands,nutrition_grades,nutriments' +
@@ -136,7 +137,7 @@ export const society = {
             searchinfo?: { totalhits?: number };
             search: { title: string; pageid: number }[];
           };
-        }>('https://als.wikipedia.org/w/api.php', {
+        }>(`${alemannicWikipediaUrl}w/api.php`, {
           action: 'query',
           list: 'search',
           srsearch: query,
@@ -146,10 +147,10 @@ export const society = {
         });
         const articles = result.search.map((d) => ({
           title: d.title,
-          link: `https://als.wikipedia.org/?curid=${d.pageid}`,
+          link: `${alemannicWikipediaUrl}?curid=${d.pageid}`,
         }));
         return {
-          total_matching_records: result.searchinfo?.totalhits ?? articles.length,
+          total_matching_records: result.searchinfo?.totalhits ?? null,
           returned: articles.length,
           articles,
         };

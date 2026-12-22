@@ -7,13 +7,13 @@ order: 6
 
 ## Límites
 
-| Límite                            | Valor                                                                     |
-| --------------------------------- | ------------------------------------------------------------------------- |
-| Solicitudes por IP                | {rateLimit} por minuto; después, `429` con `Retry-After: 60`              |
-| Cuerpo de la solicitud            | {requestKiB} KiB; después, `413`                                          |
-| Tiempo de respuesta del proveedor | {providerSeconds} s (consultas de tablas STAT-TAB: {tableQuerySeconds} s) |
-| Respuesta del proveedor           | {providerMB} MB (archivos de votaciones federales: {voteFileMB} MB)       |
-| Tamaño del resultado              | {resultChars} caracteres                                                  |
+| Límite                            | Valor                                                                         |
+| --------------------------------- | ----------------------------------------------------------------------------- |
+| Solicitudes por IP                | {rateLimit} por minuto; después, `429` con `Retry-After: {retryAfterSeconds}` |
+| Cuerpo de la solicitud            | {requestKiB} KiB; después, `413`                                              |
+| Tiempo de respuesta del proveedor | {providerSeconds} s (consultas de tablas STAT-TAB: {tableQuerySeconds} s)     |
+| Respuesta del proveedor           | {providerMB} MB (archivos de votaciones federales: {voteFileMB} MB)           |
+| Tamaño del resultado              | {resultChars} caracteres                                                      |
 
 El tiempo máximo se aplica a cada petición al proveedor, no a toda la llamada. La búsqueda de trayectos puede reintentarse ante fallos transitorios, pero nunca se repite la petición de tarifa.
 

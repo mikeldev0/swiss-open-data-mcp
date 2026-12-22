@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { loadIndex } from '@/lib/docs-search-dialog';
+import { loadIndex, searchDialog } from '@/lib/docs-search-dialog';
 import { searchDocs, type SearchEntry } from '@/lib/docs-search';
 import { actionPhrases } from '@/mcp/discovery';
 import { actions } from '@/mcp/sources';
@@ -109,6 +109,36 @@ it.each([
   expect(searchDocs(entries, word).map((p) => p.title)).toContain(tool);
 });
 
+it('only consumes the two modified search shortcuts, not printable keys', () => {
+  const part = new EventTarget();
+  // Already open so these assertions only measure which global keys the dialog consumes.
+  const dialog = Object.assign(new EventTarget(), { open: true, querySelector: () => part });
+  const doc = Object.assign(new EventTarget(), {
+    querySelector: (selector: string) => (selector === '.docs-search' ? dialog : part),
+  });
+  vi.stubGlobal('document', doc);
+  try {
+    searchDialog();
+    for (const [key, ctrlKey, metaKey, consumed] of [
+      ['/', false, false, false],
+      ['k', false, false, false],
+      ['/', true, false, false],
+      ['k', true, false, true],
+      ['K', false, true, true],
+    ] as const) {
+      const event = Object.assign(new Event('keydown', { cancelable: true }), {
+        key,
+        ctrlKey,
+        metaKey,
+      });
+      doc.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(consumed);
+    }
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
 it('retries failed index loads and shares the successful request', async () => {
   const request = vi
     .fn()
@@ -157,6 +187,6 @@ it('indexes a third-level installer heading without changing its localized path'
   const response = await searchIndex({ props: { locale: 'es' } } as Parameters<
     typeof searchIndex
   >[0]);
-  const entries = (await response.json()) as SearchEntry[];
+  const entries = await response.json<SearchEntry[]>();
   expect(searchDocs(entries, 'Meta Muse')[0]?.path).toBe('/es/docs/install/');
 });

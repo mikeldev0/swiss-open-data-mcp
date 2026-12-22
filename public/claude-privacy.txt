@@ -13,8 +13,10 @@ window. Only the arguments needed to query each source are sent onward:
 
 - The Swiss federal geoportal receives geographical search terms,
   filters or coordinates for geographic and elevation lookups. For
-  forecasts it resolves the supplied public municipality name. Trail
-  notices use the requested map bounds and language.
+  forecasts it resolves the supplied public municipality name. For trail
+  notices the geoportal receives the requested map bounds and a fixed result
+  cap. The Worker applies the requested result limit and selects the notice
+  language locally.
 - MET Norway receives rounded municipality coordinates. The service
   caches provider forecasts by coordinates to respect usage limits;
   the cache contains public model data, not account or chat information.

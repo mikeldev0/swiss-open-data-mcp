@@ -108,12 +108,12 @@ export const actionPurposes: Record<string, Record<Locale, string>> = {
     es: 'Rutas en transporte público',
   },
   swiss_transport_fare: {
-    en: 'Adult fare estimate',
-    de: 'Richtpreis für Erwachsene',
-    fr: 'Tarif adulte indicatif',
-    it: 'Tariffa indicativa per adulti',
-    rm: 'Pretsch indicativ per creschids',
-    es: 'Tarifa orientativa de adulto',
+    en: 'Adult fare test data',
+    de: 'Tarif-Testdaten für Erwachsene',
+    fr: 'Tarifs de test pour adultes',
+    it: 'Tariffe di test per adulti',
+    rm: 'Tariffas da test per creschids',
+    es: 'Tarifas de prueba para adultos',
   },
   swiss_shared_mobility_nearby: {
     en: 'Nearby shared vehicles',
@@ -496,11 +496,11 @@ const summaries: Translations = {
     es: 'Planifica trayectos en transporte público en Suiza por hora de salida o llegada.',
   },
   swiss_transport_fare: {
-    de: 'Unverbindlichen Streckenpreis für Erwachsene abfragen, ohne Sparbillette oder Sitzplatzverfügbarkeit.',
-    fr: 'Obtenir un tarif indicatif adulte pour un trajet, hors billets dégriffés et disponibilité des places.',
-    it: 'Consulta un prezzo indicativo per adulti per una tratta, senza biglietti risparmio né disponibilità di posti.',
-    rm: 'Consultescha in pretsch indicativ per creschids per in traject, senza bigliets da spargn u disponibilitad da plazzas.',
-    es: 'Consulta una tarifa orientativa de adulto para un trayecto, sin billetes de ahorro ni disponibilidad de plazas.',
+    de: 'Testtarif für Erwachsene aus der OJP-Integrationsumgebung für eine Strecke, nicht für die Budgetplanung oder den Billettkauf; ohne Sparbillette oder Sitzplatzverfügbarkeit.',
+    fr: 'Tarif de test adulte de l’environnement d’intégration OJP pour un trajet, à ne pas utiliser pour établir un budget ou acheter un billet ; hors billets dégriffés et disponibilité des places.',
+    it: 'Tariffa di prova per adulti dall’ambiente di integrazione OJP per una tratta, da non usare per fare un preventivo o acquistare biglietti; senza biglietti risparmio né disponibilità di posti.',
+    rm: 'Tariffa da test per creschids da l’ambient d’integraziun OJP per in traject, betg per far in budget u cumprar bigliets; senza bigliets da spargn u disponibilitad da plazzas.',
+    es: 'Tarifa de prueba para adultos del entorno de integración OJP para un trayecto, no apta para presupuestar ni comprar billetes; sin billetes de ahorro ni disponibilidad de plazas.',
   },
   swiss_shared_mobility_nearby: {
     de: 'Verfügbare Sharing-Fahrzeuge oder Stationen in der Nähe finden, optional nach Anbieter-ID und Fahrzeugtyp.',
@@ -587,11 +587,11 @@ const summaries: Translations = {
     es: 'Busca estaciones de aforo de la OFEV por nombre, río o lago.',
   },
   swiss_river_latest: {
-    de: 'Aktuelle Wassertemperatur, Abflussmenge und Wasserstand an einer BAFU-Messstation abrufen.',
-    fr: 'Consulter la dernière température de l’eau, le débit et le niveau à une station de l’OFEV.',
-    it: 'Consulta temperatura, portata e livello dell’acqua più recenti di una stazione UFAM.',
-    rm: 'Consultescha la temperatura, il deflussiun ed il nivel actual da l’aua tar ina staziun da l’UFAM.',
-    es: 'Consulta los últimos datos de temperatura, caudal y nivel del agua en una estación de la OFEV.',
+    de: 'Aktuelle Wassertemperatur, Abflussmenge und Wasserstand an einer BAFU-Messstation abrufen. Alte und fehlende Messungen werden ausgewiesen.',
+    fr: 'Consulter la dernière température de l’eau, le débit et le niveau à une station de l’OFEV. Les mesures anciennes ou manquantes sont signalées.',
+    it: 'Consulta temperatura, portata e livello dell’acqua più recenti di una stazione UFAM. Le misure vecchie o mancanti sono segnalate.',
+    rm: 'Consultescha la temperatura, il deflussiun ed il nivel actual da l’aua tar ina staziun da l’UFAM. Mesiraziuns veglias u che mancan vegnan inditgadas.',
+    es: 'Consulta los últimos datos de temperatura, caudal y nivel del agua en una estación de la OFEV. Se indican las mediciones antiguas o ausentes.',
   },
   swiss_species_count: {
     de: 'GBIF-Beobachtungen in der Schweiz nach Taxonschlüssel zählen, ohne Fundkoordinaten.',
@@ -622,18 +622,18 @@ const summaries: Translations = {
     es: 'Busca asuntos del Parlamento federal por título o por número de expediente, por ejemplo 19.050.',
   },
   swiss_federal_vote_results: {
-    de: 'Resultate eidgenössischer Volksabstimmungen seit 1981 für einen Abstimmungstag: Ja-Anteil, Stimmbeteiligung und Ergebnis jeder Vorlage, national und pro Kanton.',
-    fr: 'Résultats des votations populaires fédérales depuis 1981 pour un jour de scrutin : part de oui, participation et issue de chaque objet, au niveau national et par canton.',
-    it: 'Risultati delle votazioni popolari federali dal 1981 per un giorno di voto: quota di sì, partecipazione ed esito di ogni oggetto, a livello nazionale e per Cantone.',
-    rm: 'Resultats da las votaziuns dal pievel federalas dapi il 1981 per in di da votaziun: part da gea, participaziun e resultat da mintga project, naziunal e per chantun.',
-    es: 'Resultados de las votaciones populares federales desde 1981 para una jornada: porcentaje de sí, participación y resultado de cada objeto, a nivel nacional y por cantón.',
+    de: 'Resultate eidgenössischer Volksabstimmungen seit 1981: nationale, kantonale und kommunale Resultate je Vorlage. Wenn beide Filter gesetzt sind, muss die Gemeinde im Abstimmungsdatensatz zum gewählten Kanton gehören.',
+    fr: 'Résultats des votations fédérales depuis 1981 : résultats nationaux, cantonaux et communaux par objet. Si les deux filtres sont renseignés, la commune doit relever du canton sélectionné dans les résultats publiés.',
+    it: 'Risultati delle votazioni federali dal 1981: risultati nazionali, cantonali e comunali per oggetto. Se si specificano entrambi i filtri, il comune deve appartenere al Cantone selezionato nei risultati pubblicati.',
+    rm: 'Resultats da las votaziuns federalas dapi il 1981: resultats naziunals, chantunals e communals per project. Sche omadus filters vegnan inditgads, sto la vischnanca appartegnair al chantun tschernì tenor la publicaziun.',
+    es: 'Resultados de las votaciones federales desde 1981: resultados nacionales, cantonales y municipales por objeto. Si usas ambos filtros, el municipio debe figurar en el cantón seleccionado en los resultados publicados.',
   },
   swiss_crypto_quote: {
-    de: 'Neuesten Coinbase-Referenzkurs und die 24-Stunden-Änderung einer Kryptowährung nach Coin-ID und Währung abrufen.',
-    fr: 'Consulter le dernier cours de référence Coinbase d’une cryptomonnaie et sa variation sur 24 heures, par identifiant et devise.',
-    it: 'Consulta l’ultimo prezzo di riferimento Coinbase di una criptovaluta e la variazione in 24 ore, per ID e valuta.',
-    rm: 'Consultescha l’ultim pretsch da referenza da Coinbase d’ina criptovaluta e la midada en 24 uras, tenor ID e valuta.',
-    es: 'Consulta el último precio de referencia de Coinbase de una criptomoneda y su variación en 24 horas, por ID y divisa.',
+    de: 'Neuesten Coinbase-Referenzkurs und die 24-Stunden-Änderung einer Kryptowährung nach Coinbase-Kürzel und Währung abrufen.',
+    fr: 'Consulter le dernier cours de référence Coinbase d’une cryptomonnaie et sa variation sur 24 heures, par symbole Coinbase et devise.',
+    it: 'Consulta l’ultimo prezzo di riferimento Coinbase di una criptovaluta e la variazione in 24 ore, per simbolo Coinbase e valuta.',
+    rm: 'Consultescha l’ultim pretsch da referenza da Coinbase d’ina criptovaluta e la midada en 24 uras, tenor simbol da Coinbase e valuta.',
+    es: 'Consulta el último precio de referencia de Coinbase de una criptomoneda y su variación en 24 horas, por símbolo de Coinbase y divisa.',
   },
   swiss_bitcoin_chf: {
     de: 'Bitcoin-Preis in Schweizer Franken.',
@@ -781,6 +781,13 @@ const terms: Translations = {
     it: 'Centri dei comuni svizzeri; previsione globale di MET Norway, non una misura di MeteoSvizzera',
     rm: 'Centers da vischnancas svizras; previsiun globala da MET Norway, betg ina mesiraziun da MeteoSvizra',
     es: 'Centros de municipios suizos; previsión global de MET Norway, no una observación de MeteoSwiss',
+  },
+  'FSO municipality number; the municipality must be listed under the selected canton, if any.': {
+    de: 'BFS-Gemeindenummer; wenn ein Kanton gewählt ist, muss die Gemeinde darin aufgeführt sein.',
+    fr: 'Numéro OFS de la commune ; si un canton est sélectionné, la commune doit y figurer.',
+    it: 'Numero UST del comune; se si seleziona un Cantone, il comune deve figurare in quel Cantone.',
+    rm: 'Numer UFS da la vischnanca; sch’in chantun è tschernì, sto la vischnanca esser inditgada en quel.',
+    es: 'Número de municipio de la OFS; si indicas un cantón, el municipio debe figurar en él.',
   },
   'Municipality name, optionally with canton as returned by the geocoder, e.g. Zürich (ZH).': {
     de: 'Gemeindename, optional mit dem Kanton aus der Ortssuche, z. B. Zürich (ZH).',
@@ -1080,19 +1087,62 @@ const terms: Translations = {
     rm: 'Parlament federal',
     es: 'Parlamento federal',
   },
-  'Global market': {
-    de: 'Weltmarkt',
-    fr: 'Marché mondial',
-    it: 'Mercato globale',
-    rm: 'Martgà mundial',
-    es: 'Mercado mundial',
+  'Global market, Coinbase reference price': {
+    de: 'Weltmarkt, Coinbase-Referenzkurs',
+    fr: 'Marché mondial, cours de référence Coinbase',
+    it: 'Mercato globale, quotazione di riferimento Coinbase',
+    rm: 'Martgà mundial, quotaziun da referenza da Coinbase',
+    es: 'Mercado mundial, cotización de referencia de Coinbase',
   },
-  'Global market, quoted in CHF': {
-    de: 'Weltmarkt, in CHF',
-    fr: 'Marché mondial, en CHF',
-    it: 'Mercato globale, in CHF',
-    rm: 'Martgà mundial, en CHF',
-    es: 'Mercado mundial, en CHF',
+  'Global market, Coinbase reference price in CHF': {
+    de: 'Weltmarkt, Coinbase-Referenzkurs in CHF',
+    fr: 'Marché mondial, cours de référence Coinbase en CHF',
+    it: 'Mercato globale, quotazione di riferimento Coinbase in CHF',
+    rm: 'Martgà mundial, quotaziun da referenza da Coinbase en CHF',
+    es: 'Mercado mundial, cotización de referencia de Coinbase en CHF',
+  },
+  'Coinbase ticker, e.g. BTC or BCH. The legacy IDs btc-bitcoin and eth-ethereum also work.': {
+    de: 'Coinbase-Kürzel, z. B. BTC oder BCH. Die bisherigen IDs btc-bitcoin und eth-ethereum funktionieren ebenfalls.',
+    fr: 'Symbole Coinbase, par exemple BTC ou BCH. Les anciens identifiants btc-bitcoin et eth-ethereum fonctionnent aussi.',
+    it: 'Simbolo Coinbase, per esempio BTC o BCH. Funzionano anche gli identificativi precedenti btc-bitcoin ed eth-ethereum.',
+    rm: 'Simbol da Coinbase, per exempel BTC u BCH. Ils identificaturs anteriurs btc-bitcoin ed eth-ethereum funcziunan era.',
+    es: 'Símbolo de Coinbase, p. ej. BTC o BCH. También sirven los identificadores anteriores btc-bitcoin y eth-ethereum.',
+  },
+  'Switzerland, federal popular votes since 1981': {
+    de: 'Schweiz, eidgenössische Volksabstimmungen seit 1981',
+    fr: 'Suisse, votations populaires fédérales depuis 1981',
+    it: 'Svizzera, votazioni popolari federali dal 1981',
+    rm: 'Svizra, votaziuns federalas dal pievel dapi il 1981',
+    es: 'Suiza, votaciones populares federales desde 1981',
+  },
+  'WGS84; use with longitude instead of LV95': {
+    de: 'WGS84; zusammen mit longitude anstelle von LV95 verwenden',
+    fr: 'WGS84 ; à utiliser avec longitude à la place de LV95',
+    it: 'WGS84; da usare con longitude al posto di LV95',
+    rm: 'WGS84; duvrar cun longitude empè da LV95',
+    es: 'WGS84; se usa con longitude en lugar de LV95',
+  },
+  'LV95 metres; use with northing instead of WGS84': {
+    de: 'LV95 in Metern; zusammen mit northing anstelle von WGS84 verwenden',
+    fr: 'Mètres LV95 ; à utiliser avec northing à la place de WGS84',
+    it: 'Metri LV95; da usare con northing al posto di WGS84',
+    rm: 'Meters LV95; duvrar cun northing empè da WGS84',
+    es: 'Metros LV95; se usa con northing en lugar de WGS84',
+  },
+  'Ordered points along the route, each {latitude, longitude} or {easting, northing}. Straight segments join them, so follow the trail for trail figures.':
+    {
+      de: 'Punkte entlang der Route in ihrer Reihenfolge, je {latitude, longitude} oder {easting, northing}. Sie werden gerade verbunden; für Werte zu einem Weg müssen sie dem Weg folgen.',
+      fr: 'Points ordonnés le long de l’itinéraire, chacun {latitude, longitude} ou {easting, northing}. Des segments droits les relient : suivez le sentier pour obtenir ses valeurs.',
+      it: 'Punti ordinati lungo il percorso, ciascuno {latitude, longitude} o {easting, northing}. Sono uniti da segmenti rettilinei: per i dati di un sentiero, devono seguirne il tracciato.',
+      rm: 'Puncts en successiun per lung da la ruta, mintgin {latitude, longitude} u {easting, northing}. Els vegnan colliads cun lingias directas; per valurs d’ina senda ston els suandar la senda.',
+      es: 'Puntos ordenados a lo largo de la ruta, cada uno {latitude, longitude} o {easting, northing}. Se unen con tramos rectos, así que sigue el sendero para obtener sus cifras.',
+    },
+  'How many evenly spaced profile points to return': {
+    de: 'Anzahl gleichmässig verteilter Profilpunkte in der Antwort',
+    fr: 'Nombre de points du profil, régulièrement espacés, à renvoyer',
+    it: 'Numero di punti del profilo equidistanti da restituire',
+    rm: 'Dumber da puncts dal profil a distanzas regularas che vegnan returnads',
+    es: 'Número de puntos del perfil, equidistantes, que se devuelven',
   },
   'Swiss municipalities covered by OpenERZ': {
     de: 'Von OpenERZ erfasste Schweizer Gemeinden',
@@ -1199,26 +1249,27 @@ const terms: Translations = {
     rm: 'Cun coordinatas returna station mo fermadas, all era adressas vischinas',
     es: 'Con coordenadas, station solo devuelve paradas; all incluye direcciones cercanas',
   },
-  'Origin: stop name or ID, address, or WGS84 latitude,longitude': {
-    de: 'Start: Haltestellenname oder ID, Adresse oder WGS84-Breite,Länge',
-    fr: 'Départ : nom ou ID d’arrêt, adresse ou latitude,longitude WGS84',
-    it: 'Partenza: nome o ID fermata, indirizzo o latitudine,longitudine WGS84',
-    rm: 'Partenza: num u ID da la fermada, adressa u ladezza,lungezza WGS84',
-    es: 'Origen: nombre o ID de parada, dirección o latitud,longitud WGS84',
+  'Origin: prefer a public stop name or ID. Also accepts an address or WGS84 latitude,longitude.': {
+    de: 'Start: Bevorzugt den Namen oder die ID einer öffentlichen Haltestelle verwenden. Auch Adresse oder WGS84-Breite,Länge möglich.',
+    fr: 'Départ : privilégiez le nom ou l’identifiant d’un arrêt public. Une adresse ou la latitude,longitude WGS84 sont aussi acceptées.',
+    it: 'Partenza: preferisci il nome o l’ID di una fermata pubblica. Accetta anche un indirizzo o latitudine,longitudine WGS84.',
+    rm: 'Partenza: preferescha il num u l’ID d’ina fermada publica. Accepta er in’adressa u ladezza,lungezza WGS84.',
+    es: 'Origen: usa preferiblemente el nombre o ID de una parada pública. También admite una dirección o latitud,longitud WGS84.',
   },
-  'Destination: stop name or ID, address, or WGS84 latitude,longitude': {
-    de: 'Ziel: Haltestellenname oder ID, Adresse oder WGS84-Breite,Länge',
-    fr: 'Destination : nom ou ID d’arrêt, adresse ou latitude,longitude WGS84',
-    it: 'Destinazione: nome o ID fermata, indirizzo o latitudine,longitudine WGS84',
-    rm: 'Destinaziun: num u ID da la fermada, adressa u ladezza,lungezza WGS84',
-    es: 'Destino: nombre o ID de parada, dirección o latitud,longitud WGS84',
-  },
-  'Up to two intermediate stops, in order': {
-    de: 'Bis zu zwei Zwischenhalte in Reihenfolge',
-    fr: 'Jusqu’à deux arrêts intermédiaires dans l’ordre',
-    it: 'Fino a due fermate intermedie in ordine',
-    rm: 'Fin a duas fermadas intermediaras en urden',
-    es: 'Hasta dos paradas intermedias en orden',
+  'Destination: prefer a public stop name or ID. Also accepts an address or WGS84 latitude,longitude.':
+    {
+      de: 'Ziel: Bevorzugt den Namen oder die ID einer öffentlichen Haltestelle verwenden. Auch Adresse oder WGS84-Breite,Länge möglich.',
+      fr: 'Destination : privilégiez le nom ou l’identifiant d’un arrêt public. Une adresse ou la latitude,longitude WGS84 sont aussi acceptées.',
+      it: 'Destinazione: preferisci il nome o l’ID di una fermata pubblica. Accetta anche un indirizzo o latitudine,longitudine WGS84.',
+      rm: 'Destinaziun: preferescha il num u l’ID d’ina fermada publica. Accepta er in’adressa u ladezza,lungezza WGS84.',
+      es: 'Destino: usa preferiblemente el nombre o ID de una parada pública. También admite una dirección o latitud,longitud WGS84.',
+    },
+  'Up to two intermediate public stops, in order': {
+    de: 'Bis zu zwei öffentliche Zwischenhalte in Reihenfolge',
+    fr: 'Jusqu’à deux arrêts publics intermédiaires dans l’ordre',
+    it: 'Fino a due fermate pubbliche intermedie in ordine',
+    rm: 'Fin a duas fermadas publicas intermediaras en urden',
+    es: 'Hasta dos paradas públicas intermedias en orden',
   },
   'Swiss local date (YYYY-MM-DD); supply with time': {
     de: 'Schweizer Datum (YYYY-MM-DD), mit time angeben',
@@ -1424,22 +1475,22 @@ export const coinbaseNote: Record<Locale, string> = {
 const cryptoQuoteNote: Record<Locale, string> = {
   en:
     coinbaseNote.en +
-    ' The first part of `coin_id` is the ticker Coinbase prices, such as `btc` in `btc-bitcoin`; check `symbol` in the result.',
+    ' Use the Coinbase ticker in `coin_id`, such as `BCH`. The legacy IDs `btc-bitcoin` and `eth-ethereum` are also accepted.',
   de:
     coinbaseNote.de +
-    ' Der erste Teil von `coin_id` ist das Kürzel, das Coinbase bewertet, etwa `btc` in `btc-bitcoin`; prüfe `symbol` im Ergebnis.',
+    ' Gib als `coin_id` das Coinbase-Kürzel an, etwa `BCH`. Die bisherigen IDs `btc-bitcoin` und `eth-ethereum` werden weiterhin akzeptiert.',
   fr:
     coinbaseNote.fr +
-    ' La première partie de `coin_id` est le symbole coté par Coinbase, par exemple `btc` dans `btc-bitcoin` ; vérifiez `symbol` dans le résultat.',
+    ' Utilisez le symbole Coinbase dans `coin_id`, par exemple `BCH`. Les anciens identifiants `btc-bitcoin` et `eth-ethereum` restent acceptés.',
   it:
     coinbaseNote.it +
-    ' La prima parte di `coin_id` è il simbolo quotato da Coinbase, per esempio `btc` in `btc-bitcoin`; controlla `symbol` nel risultato.',
+    ' Usa il simbolo Coinbase in `coin_id`, per esempio `BCH`. Gli identificativi precedenti `btc-bitcoin` e `eth-ethereum` sono ancora accettati.',
   rm:
     coinbaseNote.rm +
-    ' La emprima part da `coin_id` è il simbol che Coinbase quotescha, per exempel `btc` en `btc-bitcoin`; controllescha `symbol` en il resultat.',
+    ' Inditgescha il simbol da Coinbase en `coin_id`, per exempel `BCH`. Ils identificaturs anteriurs `btc-bitcoin` ed `eth-ethereum` vegnan anc acceptads.',
   es:
     coinbaseNote.es +
-    ' La primera parte de `coin_id` es el símbolo que cotiza Coinbase, por ejemplo `btc` en `btc-bitcoin`; comprueba `symbol` en el resultado.',
+    ' Usa el símbolo de Coinbase en `coin_id`, por ejemplo `BCH`. Se siguen admitiendo los identificadores anteriores `btc-bitcoin` y `eth-ethereum`.',
 };
 
 // Use undated examples where a historical result would be misleading.

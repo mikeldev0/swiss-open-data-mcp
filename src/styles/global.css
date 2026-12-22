@@ -1243,14 +1243,21 @@ h1 span::selection {
   color: var(--ink);
   text-decoration-color: currentColor;
 }
-.tag.live {
+.tag[data-status='live'] {
   color: var(--ok);
 }
-.tag.published {
+.tag[data-status='published'] {
   color: var(--info);
 }
-.tag.estimated {
+.tag:is([data-status='estimated'], [data-status='stale'], [data-status='mixed']) {
   color: var(--warn);
+}
+.demo-reading {
+  display: block;
+  font-size: 12px;
+}
+.demo-notice {
+  overflow-wrap: anywhere;
 }
 .actions {
   list-style: none;

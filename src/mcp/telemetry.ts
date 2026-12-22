@@ -1,6 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { discardBody, toolError, type Fetcher } from '@/mcp/http';
+import { discardBody, type Fetcher } from '@/mcp/http';
+import { toolError } from '@/mcp/result';
 import { feedbackTool, type Profile } from '@/mcp/names';
 
 // Public MCP calls may contain addresses, coordinates and private prompts. Only fixed labels may leave.

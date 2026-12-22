@@ -1,3 +1,4 @@
+import { fedlexOrigin, fedlexSparqlFormat, fedlexSparqlUrl } from '@/constants/providers';
 import { z } from 'zod';
 import { isoDate, resultLimit } from '@/mcp/schema';
 import { fsoTables } from '@/mcp/sources/fso-tables';
@@ -7,7 +8,6 @@ interface SparqlRows<K extends string> {
   results: { bindings: Record<K, { value: string }>[] };
 }
 
-const fedlex = 'https://fedlex.data.admin.ch';
 const elcom = 'https://energy.ld.admin.ch/elcom/electricityprice';
 const financing = 'https://disseminate.stats.swiss/rest/data/CH1.COU,DF_COU_HEALTH_FINANCING,1.0.0';
 const lawLanguage = z.enum(['de', 'fr', 'it', 'rm', 'en']).default('de');
@@ -38,7 +38,7 @@ export const officialData = {
       },
       async (api, { identifier, language }) => {
         const match = eliPattern.test(identifier)
-          ? `VALUES ?act { <${new URL(identifier, fedlex).href}> }`
+          ? `VALUES ?act { <${new URL(identifier, fedlexOrigin).href}> }`
           : `?act j:historicalLegalId "${identifier}".`;
         const query = `PREFIX j: <http://data.legilux.public.lu/resource/ontology/jolux#>
           SELECT DISTINCT ?act ?sr ?title ?date WHERE { ${match}
@@ -46,8 +46,8 @@ export const officialData = {
             FILTER(STRENDS(STR(?expression),"/${language}")) ?expression j:title ?title .
           } ORDER BY DESC(?date) ?act LIMIT 20`;
         const { results } = await api<SparqlRows<'act' | 'sr' | 'title' | 'date'>>(
-          `${fedlex}/sparqlendpoint`,
-          { query, format: 'application/sparql-results+json' },
+          fedlexSparqlUrl,
+          { query, format: fedlexSparqlFormat },
         );
         return results.bindings.map(({ act, sr, title, date }) => ({
           eli: act.value,
@@ -77,11 +77,11 @@ export const officialData = {
           ? `FILTER(?date <= "${through}"^^<http://www.w3.org/2001/XMLSchema#date>)`
           : '';
         const query = `PREFIX j: <http://data.legilux.public.lu/resource/ontology/jolux#>
-          SELECT DISTINCT ?version ?date WHERE { ?version j:isMemberOf <${new URL(eli, fedlex).href}>; j:dateApplicability ?date . ${constraint} }
+          SELECT DISTINCT ?version ?date WHERE { ?version j:isMemberOf <${new URL(eli, fedlexOrigin).href}>; j:dateApplicability ?date . ${constraint} }
           ORDER BY DESC(?date) ?version LIMIT ${limit}`;
-        const { results } = await api<SparqlRows<'version' | 'date'>>(`${fedlex}/sparqlendpoint`, {
+        const { results } = await api<SparqlRows<'version' | 'date'>>(fedlexSparqlUrl, {
           query,
-          format: 'application/sparql-results+json',
+          format: fedlexSparqlFormat,
         });
         return results.bindings.map(({ version, date }) => ({
           source: version.value,

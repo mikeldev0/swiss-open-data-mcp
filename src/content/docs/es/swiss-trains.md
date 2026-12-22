@@ -23,6 +23,8 @@ Si ya has conectado el servidor, sáltate este paso. Si no, ejecuta el comando d
 
 Para un trayecto entre dos estaciones, usa [`swiss_transport_connections`]({docs}/actions/swiss_transport_connections/). Si solo quieres ver el panel de salidas de una estación, usa [`swiss_departures`]({docs}/actions/swiss_departures/).
 
+Usa nombres o identificadores de paradas públicas en vez de direcciones privadas o coordenadas. [Opendata.ch](https://transport.opendata.ch/privacy.html) conserva durante 30 días las URL completas de las consultas, incluidos sus parámetros. Publica durante 35 días las listas de paneles y trayectos consultados sin asociarlas a quien hizo la consulta. La demo de trenes siempre consulta las mismas paradas públicas: Zürich HB y Winterthur.
+
 {trainRecording}
 
 Si el tren llega poco después de medianoche, la llegada puede ser al día siguiente. Fíjate también en la fecha. Que falte el dato del retraso significa que el proveedor no lo ha comunicado, no que el tren vaya puntual.

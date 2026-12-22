@@ -32,7 +32,9 @@ describe('core tools', () => {
 
     const failed = await call(client, 'swiss_departures', { station: 'Zürich HB', limit: 1 });
     expect(failed.isError).toBe(true);
-    expect(failed.content[0]?.text).toBe('Provider HTTP 429');
+    expect(failed.content[0]?.text).toBe(
+      'Provider HTTP 429. Source: https://transport.opendata.ch/',
+    );
   });
 
   it('elevation asks the federal height service in LV95', async () => {

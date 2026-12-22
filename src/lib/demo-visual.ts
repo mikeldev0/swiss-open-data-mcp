@@ -17,13 +17,13 @@ interface CarPark {
   total: number | null;
 }
 
-export function parkingBars(rows: readonly CarPark[], labels: Labels): Bar[] {
-  return rows.map(({ name, free, total }) => ({
+export function parkingBar({ name, free, total }: CarPark, labels: Labels): Bar {
+  return {
     label: name,
     percent: free !== null && total ? Math.min(100, (free / total) * 100) : null,
     value: `${[free ?? '—', total].filter((part) => part !== null).join(' / ')} ${labels.free}`,
     tone: 'good',
-  }));
+  };
 }
 
 interface Vote {

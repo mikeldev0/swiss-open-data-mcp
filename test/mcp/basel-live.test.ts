@@ -1,5 +1,5 @@
 import type { baselLive } from '@/mcp/sources/basel-live';
-import type { DataNotice } from '@/mcp/http';
+import type { DataNotice } from '@/mcp/result';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { findActions } from '@/mcp/discovery';
 import { call, connect, connectHttp, noUpstream } from '@test/helpers';

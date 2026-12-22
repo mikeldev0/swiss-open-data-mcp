@@ -7,11 +7,12 @@ One Astro 7 project on Cloudflare Workers: four public MCP endpoints, a static m
 - Implement the smallest complete change. Prefer clear algorithms and names over abstractions. Keep helpers beside their domain. Extract a module to clarify a flow or share repeated logic, not to hit a line count. Preserve existing contracts. Check dynamic registrations, generated docs and external callers before removing code.
 - Keep the MCP server framework-free in `src/mcp/`. The `/mcp` and `/mcp/full` routes pass the request, rate limiter and tracer to `handleMcp`. The full route selects the full profile. The directory routes `/mcp/openai` and `/mcp/claude` only expose reviewed actions without a tracer, feedback or generic gateway.
 - When a schema or registration changes, compare `tools/list`, validation and a representative call across Lite, Full and both directories. Keep preview operations opt-in. Describe when to use a tool and how it differs from nearby choices. Test discovery with a realistic user question.
-- Transport safeguards live in `src/mcp/handler.ts`, the provider client in `src/mcp/http.ts`, tool registration and error policy in `src/mcp/server.ts`.
+- Transport safeguards live in `src/mcp/handler.ts`, the provider client in `src/mcp/http.ts`, per-provider rules in `src/mcp/provider-policy.ts`, MCP result shapes in `src/mcp/result.ts`, tool registration in `src/mcp/server.ts` and error policy in `src/mcp/tool-failure.ts`.
 - Keep the tool list short; it is loaded into every agent's context. Add a long-tail source as an operation in `src/mcp/sources/`, not as a new tool. Its catalogue status becomes `live` automatically. Tool names use the `swiss_` prefix.
 - The directory of sources is not a list of working integrations. Add an operation only after you have verified it against the public endpoint. Never replace a failed response with made-up data.
 - Import through the aliases in `tsconfig.json`, never with relative paths: `@/` is `src/` (`@/components/Hero.astro`, `@/lib/docs`, `@/mcp/http`), `@test/` is `test/` and `@root/` is the project root (`@root/site.config`).
-- Validate external input with Zod at tool boundaries (`.strict()` objects for operations), not again in trusted code. Type provider responses with explicit interfaces passed to `api<T>()`. Avoid `any`; keep casts to the SDK boundary and explain them.
+- Keep genuinely shared constants in domain-specific modules under `src/constants/` (or an existing cohesive domain module such as `site.config.ts`). Keep single-use values beside the behavior they describe; avoid global barrels and moving every literal. Only use environment variables for deployment-specific configuration, not fixed protocol contracts or provider rules.
+- Validate external input once with Zod at tool boundaries (`.strict()` objects for operations); do not repeat guards for guarantees already established by the validated schema or concrete type. Type provider responses with explicit interfaces passed to `api<T>()`. Keep casts to the SDK boundary and explain them.
 - Keep provider hosts fixed, secrets out of Git and user data out of logs. Keep the time, body, result and rate limits. Inject `fetch` for deterministic tests.
 
 ## Documentation
@@ -34,9 +35,10 @@ One Astro 7 project on Cloudflare Workers: four public MCP endpoints, a static m
 
 - Node 24 (`nvm use 24`, see `.nvmrc`). Prefer existing tools. Pin necessary dependencies exactly, commit the lockfile and install with `npm ci`.
 - Oxlint enforces cyclomatic complexity ≤ 10, block depth ≤ 3, parameters ≤ 4, nested callbacks ≤ 3 and zero warnings. Do not relax type or lint checks. Name helpers after their purpose rather than splitting only to satisfy the linter.
+- `any` is an error. `unknown` is right for caught errors and external data; narrow or validate it before use. Lint is type-aware, so `npm run lint` generates the Worker and Astro types first; type-aware rules skip `.astro` files.
 - Test observable success and failure paths in `test/` with deterministic provider fixtures. Extend an existing case rather than repeating it; identify the remaining coverage before removing a test.
 - Before a change is ready, run `npm run verify` (lint, format check, `astro check`, Vitest, build and Worker dry-run). CI checks; it never rewrites or deploys.
-- Keep commits atomic, in English, with Conventional Commit subjects. Husky enforces this: `pre-commit` runs lint-staged (oxlint and Prettier on staged files), `commit-msg` runs commitlint, and `pre-push` runs lint, `astro check` and tests (CI also builds and dry-runs the Worker).
+- Keep commits atomic, in English, with Conventional Commit subjects. Husky enforces this: `pre-commit` runs lint-staged (oxlint and Prettier on staged files), `commit-msg` runs commitlint, and `pre-push` runs lint, `astro check` and tests (CI also builds and dry-runs the Worker). Before publishing through a connector or other path that bypasses Git hooks, run `sh .husky/pre-push` from the repository root and report any check the environment prevents; do not assume the hook ran. The CI Verify workflow must also pass before merging.
 
 ## Development server
 

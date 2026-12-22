@@ -147,12 +147,14 @@ describe('bounded provider filters', () => {
   it('pages Wikipedia and prices the ticker of a bounded coin ID in the chosen currency', async () => {
     const time = String(Math.floor(Date.now() / 1000) - 60);
     const api = provider(
-      { query: { search: [] } },
+      { query: { search: [{ title: 'Stadt', pageid: 42 }] } },
       {
         data: { base: 'ETH', currency: 'EUR', prices: [{ price: '12', time }] },
       },
     );
-    await run(society['als-wikipedia'].search, { query: 'Stadt', offset: 3 }, api);
+    expect(
+      await run(society['als-wikipedia'].search, { query: 'Stadt', offset: 3 }, api),
+    ).toMatchObject({ total_matching_records: null, returned: 1 });
     expect(query(api.mock.calls[0]?.[0])).toMatchObject({ sroffset: '3' });
     expect(
       await run(society.coinbase.ticker, { coin_id: 'eth-ethereum', quote: 'EUR' }, api),

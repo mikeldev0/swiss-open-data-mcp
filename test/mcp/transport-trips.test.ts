@@ -49,7 +49,9 @@ describe('public transport connections', () => {
     const client = await connect(fetcher);
     const result = await call(client, 'swiss_transport_connections', query);
     expect(result.isError).toBe(true);
-    expect(result.content[0]?.text).toBe('Provider HTTP 504');
+    expect(result.content[0]?.text).toBe(
+      'Provider HTTP 504. Source: https://transport.opendata.ch/',
+    );
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
 
@@ -66,6 +68,29 @@ describe('public transport connections', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
+  it.each(['lite', 'full'] as const)(
+    'does not retry a non-Error rejection even if it is named TimeoutError (%s)',
+    async (profile) => {
+      const fetcher = vi
+        .fn<typeof fetch>()
+        .mockRejectedValue({ name: 'TimeoutError', message: 'private upstream detail' });
+      const client = await connect(fetcher, profile);
+      const result =
+        profile === 'lite'
+          ? await call(client, 'swiss_query_source', {
+              source: 'transport',
+              operation: 'connections',
+              params: query,
+            })
+          : await call(client, 'swiss_transport_connections', query);
+      expect(result.isError).toBe(true);
+      expect(result.content[0]?.text).toBe(
+        'The upstream data could not be retrieved. Retry later or visit the source directly. Source: https://transport.opendata.ch/',
+      );
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    },
+  );
+
   it('releases a refused response without losing Retry-After or exposing cleanup errors', async () => {
     const cancel = vi.fn(async () => {
       throw new TypeError('stream closed');
@@ -80,7 +105,9 @@ describe('public transport connections', () => {
     const client = await connectHttp(new URL('https://test.example/mcp'), { fetcher });
     const result = await call(client, 'swiss_transport_connections', query);
     expect(result.isError).toBe(true);
-    expect(result.content[0]?.text).toBe('Provider HTTP 503');
+    expect(result.content[0]?.text).toBe(
+      'Provider HTTP 503. Source: https://transport.opendata.ch/',
+    );
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(cancel).toHaveBeenCalledTimes(1);
   });
@@ -144,7 +171,7 @@ describe('public transport connections', () => {
   });
 });
 
-describe('non-binding fare for one itinerary', () => {
+describe('integration test fare for one itinerary', () => {
   it('POSTs the full provider object for only the selected itinerary', async () => {
     const other = { ...connection, products: ['IR 26'] };
     const fetcher = vi
@@ -166,6 +193,12 @@ describe('non-binding fare for one itinerary', () => {
       itinerary: { ...summary, itinerary_id: expect.stringMatching(/^[a-f0-9]{64}$/) },
       fare: {
         binding: false,
+        environment: 'integration',
+        usage_notice: expect.stringMatching(
+          /not production prices.*not use.*budget or buy.*for a week/i,
+        ),
+        environment_source: 'https://data.opentransportdata.swiss/en/dataset/ojpfare',
+        official_ticket_url: 'https://www.sbb.ch/en/offers/point-to-point-ticket',
         passenger: 'adult',
         currency: 'CHF',
         product: 'Streckenbillett',
@@ -294,10 +327,19 @@ it.each([
       profile,
       fetcher,
     });
-    const direct = (await client.listTools()).tools.some(
+    const direct = (await client.listTools()).tools.find(
       ({ name }) => name === 'swiss_transport_fare',
     );
-    expect(direct).toBe(profile === 'full');
+    expect(Boolean(direct)).toBe(profile === 'full');
+    const found = await call(client, 'swiss_find_actions', { query: 'swiss_transport_fare' });
+    expect(found.structuredContent?.data).toEqual([
+      expect.objectContaining({
+        action: 'swiss_transport_fare',
+        purpose: expect.stringContaining(
+          'adult point-to-point OJP integration test fare, not for budgeting or buying; no saver fares or seat availability.',
+        ),
+      }),
+    ]);
     const params = {
       ...query,
       date: '2026-12-14',
@@ -317,9 +359,20 @@ it.each([
           params: fareParams,
         });
     expect(res.structuredContent).toMatchObject({
-      data: { itinerary: summary, fare: { second_class: { full: 42, half_fare: 21 } } },
+      data: {
+        itinerary: summary,
+        fare: {
+          binding: false,
+          environment: 'integration',
+          usage_notice: expect.stringMatching(/not production prices.*not use.*budget or buy/i),
+          environment_source: 'https://data.opentransportdata.swiss/en/dataset/ojpfare',
+          official_ticket_url: 'https://www.sbb.ch/en/offers/point-to-point-ticket',
+          second_class: { full: 42, half_fare: 21 },
+        },
+      },
       source: 'https://transport.opendata.ch/docs.html#fare',
     });
+    expect(JSON.parse(res.content[0]!.text)).toEqual(res.structuredContent);
     const [searchUrl, fareSearchUrl, fareUrl] = fetcher.mock.calls.map(([url]) => String(url));
     expect(fareSearchUrl).toBe(searchUrl);
     const searchQuery = new URL(fareSearchUrl!).searchParams;

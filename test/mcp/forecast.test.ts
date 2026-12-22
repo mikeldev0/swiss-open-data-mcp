@@ -2,7 +2,7 @@ import type { JsonObject } from '@/lib/json';
 import observed from '@test/fixtures/zurich-forecast.json';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ForecastCache, forecastUrl, type ForecastStorage } from '@/mcp/forecast-cache';
-import { providerTimeoutMs } from '@/mcp/http';
+import { providerTimeoutMs } from '@/constants/providers';
 import { hourlyForecast, selectHours } from '@/mcp/sources/forecast';
 import { findActions } from '@/mcp/discovery';
 import { call, connectHttp } from '@test/helpers';
@@ -51,7 +51,7 @@ type ForecastProfile = (typeof profiles)[number];
 
 function open(profile: ForecastProfile, fetcher: typeof fetch) {
   const cache = new ForecastCache(memoryCache(), fetcher);
-  const path = { ...endpointPath, plugin: '/mcp/openai', claude: '/mcp/claude' }[profile];
+  const path = endpointPath[profile];
   return connectHttp(new URL(path, 'https://swiss-mcp.test'), {
     profile,
     fetcher,
@@ -426,7 +426,7 @@ it('surfaces HTTP 203 as a product-version warning, never forecast data or anoth
   );
 });
 
-const officialRedirect = (headers: HeadersInit = {}): Response =>
+const officialRedirect = (headers: Record<string, string> = {}): Response =>
   new Response(null, {
     status: 307,
     headers: { Location: forecastUrl + '/?lon=8&lat=47', ...headers },

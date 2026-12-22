@@ -60,7 +60,7 @@ export function attachExample(block: HTMLElement, code: Element) {
   output.id = code.id + '-result';
   run.setAttribute('aria-controls', output.id);
   run.setAttribute('aria-describedby', code.id);
-  run.addEventListener('click', async () => {
+  const execute = async () => {
     if (run.hasAttribute('aria-disabled') || exampleId(code.textContent) !== id) return;
     run.setAttribute('aria-disabled', 'true');
     output.hidden = true;
@@ -82,6 +82,7 @@ export function attachExample(block: HTMLElement, code: Element) {
     } finally {
       run.removeAttribute('aria-disabled');
     }
-  });
+  };
+  run.addEventListener('click', () => void execute());
   block.appendChild(view);
 }

@@ -1,101 +1,41 @@
+import { mcpRetryAfterSeconds } from '@/constants/mcp';
 import { readDemoLabels, type demoLabels } from '@/lib/demo';
 import { readJsonAttribute } from '@/lib/json';
-import { DemoRateLimitError, queryDemo, type DemoKey, type DemoResult } from '@/lib/demo-query';
-import { parkingBars, profileFacts, voteBars, type Bar } from '@/lib/demo-visual';
+import {
+  demoFreshness,
+  DemoRateLimitError,
+  queryDemo,
+  type DemoKey,
+  type DemoResult,
+} from '@/lib/demo-query';
+import { dated, tableRows } from '@/lib/demo-rows';
+import { profileFacts } from '@/lib/demo-visual';
 import { demoPresentation } from '@/lib/motion';
 import { drawProfile, readProfile } from '@/lib/profile-chart';
 
 type Labels = ReturnType<typeof demoLabels>;
 const keys: DemoKey[] = ['commute', 'parking', 'hike', 'waste', 'votes', 'money'];
 
-function formatted(value: Date, locale: string, options: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat(locale, { timeZone: 'Europe/Zurich', ...options }).format(value);
-}
+function showProvenance(turn: HTMLElement, result: DemoResult, labels: Labels, locale: string) {
+  const tag = turn.querySelector<HTMLElement>('[data-demo-freshness]')!;
+  const freshness = demoFreshness(result);
+  tag.dataset['status'] = freshness;
+  tag.textContent = labels[freshness];
 
-function row(values: string[], label = false): HTMLTableRowElement {
-  const tr = document.createElement('tr');
-  for (const [i, value] of values.entries()) {
-    const cell = document.createElement(label && i === 0 ? 'th' : 'td');
-    if (label && i === 0) cell.setAttribute('scope', 'row');
-    cell.textContent = value;
-    tr.appendChild(cell);
-  }
-  return tr;
-}
+  const { staleReason, fetchedAt } = result.provenance;
+  const notice = turn.querySelector<HTMLElement>('[data-demo-notice]')!;
+  notice.textContent = staleReason ?? '';
+  notice.hidden = !staleReason;
 
-function barRow({ label, percent, value, tone }: Bar): HTMLTableRowElement {
-  const tr = row([label, ''], true);
-  const bar = document.createElement('span');
-  bar.className = 'bar';
-  bar.dataset['tone'] = tone;
-  bar.setAttribute('aria-hidden', 'true');
-  bar.hidden = percent === null;
-  const fill = document.createElement('span');
-  fill.style.width = `${percent ?? 0}%`;
-  bar.appendChild(fill);
-  const text = document.createElement('span');
-  text.textContent = value;
-  for (const part of [bar, text]) tr.cells[1]?.appendChild(part);
-  return tr;
-}
+  const fetched = turn.querySelector<HTMLTimeElement>('[data-demo-fetched]')!;
+  fetched.hidden = !fetchedAt;
+  fetched.dateTime = fetchedAt ?? '';
+  fetched.textContent = fetchedAt ? dated(labels.fetchedAt, fetchedAt, locale) : '';
 
-function tableRows(result: DemoResult, locale: string, labels: Labels): HTMLTableRowElement[] {
-  if (result.kind === 'commute') {
-    const time = (stamp: string) =>
-      formatted(new Date(stamp), locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-    return result.rows.map((trip) => {
-      const tr = row([time(trip.departs), time(trip.arrives), trip.train, trip.platform ?? '—']);
-      if (trip.delay !== null && trip.delay > 0) {
-        const late = document.createElement('small');
-        late.textContent = '+' + String(trip.delay) + '′';
-        tr.cells[0]?.appendChild(late);
-      }
-      return tr;
-    });
-  }
-  if (result.kind === 'parking') return parkingBars(result.rows, labels).map(barRow);
-  if (result.kind === 'votes') return voteBars(result.rows, labels, locale).map(barRow);
-  if (result.kind === 'hike')
-    return profileFacts(result.rows[0]!, labels, locale).rows.map((pair) => row([...pair], true));
-  if (result.kind === 'waste') {
-    const words = new Map([
-      ['waste', labels.bags],
-      ['cardboard', labels.cardboard],
-      ['organic', labels.organic],
-    ]);
-    return result.rows.map((entry) =>
-      row(
-        [
-          formatted(new Date(entry.date), locale, {
-            weekday: 'short',
-            day: 'numeric',
-            month: 'short',
-            timeZone: 'UTC',
-          }),
-          entry.waste.map((kind) => words.get(kind) ?? kind).join(' · '),
-        ],
-        true,
-      ),
-    );
-  }
-  const rate = result.rows[0];
-  return rate
-    ? [
-        row([rate.per, 'CHF ' + rate.chf], true),
-        row(
-          [
-            labels.month,
-            formatted(new Date(rate.month + '-01T00:00:00Z'), locale, {
-              month: 'long',
-              year: 'numeric',
-              timeZone: 'UTC',
-            }),
-          ],
-          true,
-        ),
-        row([labels.by, labels.snb], true),
-      ]
-    : [];
+  const stamp = turn.querySelector<HTMLTimeElement>('[data-demo-stamp]')!;
+  stamp.dateTime = new Date().toISOString();
+  stamp.textContent = dated(labels.checked, stamp.dateTime, locale);
+  return [labels[freshness], stamp.textContent, staleReason].filter(Boolean).join(' · ');
 }
 
 function showResult(turn: HTMLElement, result: DemoResult, labels: Labels, locale: string) {
@@ -112,19 +52,51 @@ function showResult(turn: HTMLElement, result: DemoResult, labels: Labels, local
   }
   empty.hidden = rows.length > 0;
   turn.querySelector('table')!.hidden = rows.length === 0;
-  const stamp = turn.querySelector<HTMLElement>('[data-demo-stamp]')!;
-  stamp.textContent =
-    labels.checked +
-    ' ' +
-    formatted(new Date(), locale, {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZoneName: 'short',
-    });
-  return rows.length ? stamp.textContent : labels.empty;
+  const provenance = showProvenance(turn, result, labels, locale);
+  return rows.length ? provenance : labels.empty + ' · ' + provenance;
+}
+
+/** The topic buttons: which one is pressed, the line under it and the sideways scroll. */
+function topicStrip(controls: HTMLElement, topics: HTMLButtonElement[]) {
+  const strip = controls.querySelector<HTMLElement>('.topics')!;
+  let chosen = 0;
+  /** One indicator glides under the active topic instead of each topic toggling its own line. */
+  function placeIndicator() {
+    const active = topics[chosen]!;
+    controls.style.setProperty('--topic-x', `${active.offsetLeft}px`);
+    controls.style.setProperty('--topic-w', `${active.offsetWidth}px`);
+    controls.style.setProperty('--topic-y', `${active.offsetTop + active.offsetHeight}px`);
+  }
+  /** On phones the topics scroll sideways; the fade says there are more to the right. */
+  function hintMore() {
+    const rest = strip.scrollWidth - strip.clientWidth - strip.scrollLeft;
+    strip.toggleAttribute('data-more', rest > 1);
+  }
+  /** A new layout moves the line at once; only choosing a topic glides. */
+  function followLayout() {
+    delete controls.dataset['indicator'];
+    placeIndicator();
+    void controls.offsetWidth;
+    controls.dataset['indicator'] = '';
+    hintMore();
+  }
+  strip.addEventListener('scroll', hintMore, { passive: true });
+  // A late font resizes the topics, not the full-width row, so watch both.
+  const layout = new ResizeObserver(followLayout);
+  for (const element of [controls, ...topics]) layout.observe(element);
+
+  return {
+    follow: followLayout,
+    choose(index: number) {
+      chosen = index;
+      for (const [i, button] of topics.entries())
+        button.setAttribute('aria-pressed', String(i === index));
+      placeIndicator();
+      // Bring a topic that is partly out of the strip into view, without moving the page.
+      const { offsetLeft, offsetWidth } = topics[index]!;
+      strip.scrollTo({ left: offsetLeft - (strip.clientWidth - offsetWidth) / 2 });
+    },
+  };
 }
 
 /** HTML keeps the dated examples if JavaScript is unavailable. Requests are click-only. */
@@ -132,7 +104,6 @@ export function enableDemo(chat: HTMLElement): void {
   const turns = [...chat.querySelectorAll<HTMLElement>('.turn')];
   const topics = [...chat.querySelectorAll<HTMLButtonElement>('[data-turn]')];
   const controls = chat.querySelector<HTMLElement>('.prompts')!;
-  const strip = controls.querySelector<HTMLElement>('.topics')!;
   const run = controls.querySelector<HTMLButtonElement>('[data-demo-run]')!;
   const notice = controls.querySelector<HTMLElement>('[role="status"]')!;
   const labels = readDemoLabels(readJsonAttribute(chat.dataset['labels']));
@@ -140,6 +111,12 @@ export function enableDemo(chat: HTMLElement): void {
   const locale = chat.dataset['locale']!;
   const presentation = demoPresentation(chat);
   let selected = 0;
+  const strip = topicStrip(controls, topics);
+  const select = (index: number) => {
+    selected = index;
+    for (const [i, turn] of turns.entries()) turn.hidden = i !== index;
+    strip.choose(index);
+  };
   type State = 'idle' | 'loading' | 'limited';
   let state: State = 'idle';
 
@@ -153,42 +130,11 @@ export function enableDemo(chat: HTMLElement): void {
     else run.removeAttribute('aria-disabled');
   };
 
-  /** One indicator glides under the active topic instead of each topic toggling its own line. */
-  function placeIndicator() {
-    const active = topics[selected]!;
-    controls.style.setProperty('--topic-x', `${active.offsetLeft}px`);
-    controls.style.setProperty('--topic-w', `${active.offsetWidth}px`);
-    controls.style.setProperty('--topic-y', `${active.offsetTop + active.offsetHeight}px`);
-  }
-  /** A new layout moves the line at once; only choosing a topic glides. */
-  function followLayout() {
-    delete controls.dataset['indicator'];
-    placeIndicator();
-    void controls.offsetWidth;
-    controls.dataset['indicator'] = '';
-    hintMore();
-  }
-  function select(index: number) {
-    selected = index;
-    for (const [i, turn] of turns.entries()) turn.hidden = i !== index;
-    for (const [i, button] of topics.entries())
-      button.setAttribute('aria-pressed', String(i === index));
-    placeIndicator();
-    // Bring a topic that is partly out of the strip into view, without moving the page.
-    const { offsetLeft, offsetWidth } = topics[index]!;
-    strip.scrollTo({ left: offsetLeft - (strip.clientWidth - offsetWidth) / 2 });
-  }
-  /** On phones the topics scroll sideways; the fade says there are more to the right. */
-  function hintMore() {
-    const rest = strip.scrollWidth - strip.clientWidth - strip.scrollLeft;
-    strip.toggleAttribute('data-more', rest > 1);
-  }
   const check = async () => {
     if (state !== 'idle') return;
     presentation.stop();
     const turn = turns[selected]!;
-    const tag = turn.querySelector<HTMLElement>('[data-freshness]')!;
-    const freshness = tag.dataset['freshness']!;
+    const tag = turn.querySelector<HTMLElement>('[data-demo-freshness]')!;
     const status = turn.querySelector<HTMLElement>('[role="status"]')!;
     status.classList.remove('sr');
     status.textContent = '';
@@ -198,21 +144,19 @@ export function enableDemo(chat: HTMLElement): void {
     try {
       const result = await queryDemo(keys[selected]!);
       const message = showResult(turn, result, labels, locale);
-      tag.classList.add(freshness);
-      tag.textContent = tag.dataset['label']!;
       presentation.reveal(turn);
-      // The visible provenance is non-live; announce the checked time without repeating it visually.
+      // Announce the same facts without duplicating them visually.
       status.classList.add('sr');
       status.textContent = message;
     } catch (error) {
-      if (tag.classList.contains(freshness)) {
-        tag.classList.remove(freshness);
+      if (tag.dataset['status'] && tag.dataset['status'] !== 'stale') {
+        tag.dataset['status'] = 'previous';
         tag.textContent = labels.previous;
       }
       const fallback = turn.querySelector<HTMLTemplateElement>('template[data-demo-error]');
       if (error instanceof DemoRateLimitError) {
         next = 'limited';
-        window.setTimeout(() => setState('idle'), 60_000);
+        window.setTimeout(() => setState('idle'), mcpRetryAfterSeconds * 1000);
       } else if (fallback) {
         status.replaceChildren(fallback.content.cloneNode(true));
       } else {
@@ -232,11 +176,8 @@ export function enableDemo(chat: HTMLElement): void {
   }
   for (const figure of chat.querySelectorAll<HTMLElement>('.profile')) readProfile(figure, locale);
   run.addEventListener('click', () => void check());
-  controls.hidden = false;
-  strip.addEventListener('scroll', hintMore, { passive: true });
   select(0);
-  followLayout();
-  // A late font resizes the topics, not the full-width row, so watch both.
-  const layout = new ResizeObserver(followLayout);
-  for (const element of [controls, ...topics]) layout.observe(element);
+  strip.follow();
+  // Last step: without it, the inline script in Demo.astro unfolds every recorded example.
+  chat.dataset['ready'] = '';
 }

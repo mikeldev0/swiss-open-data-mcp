@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { InputError, result } from '@/mcp/http';
+import { InputError } from '@/mcp/http';
+import { result } from '@/mcp/result';
 import type { Registry } from '@/mcp/server';
 import { datasetId, resultLimit, term } from '@/mcp/schema';
 import { datastoreBase, readZurichDataset } from '@/mcp/tools/catalog-ckan';
@@ -64,7 +65,7 @@ function odsDatasetLink(base: string, id: string): string | undefined {
 }
 
 function matching<T>(total: number | undefined, datasets: T[]) {
-  return { total_matching_records: total ?? datasets.length, returned: datasets.length, datasets };
+  return { total_matching_records: total ?? null, returned: datasets.length, datasets };
 }
 
 export function registerCatalog({ tool, api }: Registry): void {

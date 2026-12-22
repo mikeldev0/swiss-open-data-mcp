@@ -1,14 +1,15 @@
 import { readdir, readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import type { Loader, LoaderContext } from 'astro/loaders';
 import { claudeListing } from '@root/site.config';
-import { maxRequestBytes } from '@/mcp/handler';
+import { llmsFullPath } from '@/constants/docs';
+import { maxRequestBytes, maxResultChars, mcpRetryAfterSeconds } from '@/constants/mcp';
 import {
   maxProviderBytes,
-  maxResultChars,
   maxVoteFileBytes,
   providerTimeoutMs,
   tableQueryTimeoutMs,
-} from '@/mcp/http';
+} from '@/constants/providers';
 import { endpointPath } from '@/mcp/names';
 import { findCompany, queryCompany } from '@/lib/docs-examples';
 import { docsText } from '@/i18n/docs';
@@ -68,7 +69,7 @@ async function facts(
   return {
     home: localePath(locale, '/'),
     docs: localePath(locale, '/docs'),
-    llmsFull: localePath(locale, '/llms-full.txt'),
+    llmsFull: localePath(locale, llmsFullPath),
     liteUrl,
     quickStart: command(setup.claude),
     codexStart: command(setup.codex),
@@ -100,8 +101,8 @@ async function facts(
       .map(guide)
       .join('\n\n'),
     chatApps: agents.filter(isChatApp).map(guide).join('\n\n'),
-    claudeUrl: new URL('/mcp/claude', site).href,
-    chatgptUrl: new URL('/mcp/openai', site).href,
+    claudeUrl: new URL(endpointPath.claude, site).href,
+    chatgptUrl: new URL(endpointPath.plugin, site).href,
     claudeListing,
     chatgptSetup:
       'https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt',
@@ -110,6 +111,7 @@ async function facts(
     claudeListed: 30,
     chatgptSubmittedVersion: '2.0.0',
     rateLimit: await rateLimit(root),
+    retryAfterSeconds: String(mcpRetryAfterSeconds),
     requestKiB: String(maxRequestBytes / 1024),
     providerSeconds: String(providerTimeoutMs / 1000),
     tableQuerySeconds: String(tableQueryTimeoutMs / 1000),
@@ -182,26 +184,50 @@ function actionPages(locale: Locale): Page[] {
   ];
 }
 
+/** Reads every page first, then swaps the store at once, so a reload never serves half of it. */
+async function loadDocs(context: LoaderContext): Promise<void> {
+  const entries: Parameters<LoaderContext['store']['set']>[0][] = [];
+  for (const locale of locales) {
+    const pages = [...(await guides(context, locale)), ...actionPages(locale)];
+    for (const page of pages) {
+      const id = `${locale}/${page.id}`;
+      const data = await context.parseData({ id, data: { ...page.data, locale, slug: page.id } });
+      entries.push({
+        id,
+        data,
+        body: markdownPage(page.data.title, page.data.description, page.facts ?? '', page.body),
+        rendered: page.rendered ?? labelled(await context.renderMarkdown(page.body)),
+      });
+    }
+  }
+  context.store.clear();
+  for (const entry of entries) context.store.set(entry);
+}
+
+/** `astro dev` only: the loader reads guides itself, so it also has to watch them. */
+function watchGuides(context: LoaderContext): void {
+  const { config, logger, watcher } = context;
+  if (!watcher) return;
+  const dir = fileURLToPath(new URL(guidesDir, config.root));
+  // One reload at a time, so an older one cannot finish last.
+  let reloading = Promise.resolve();
+  const reload = (path: string) => {
+    if (!path.startsWith(dir) || !path.endsWith('.md')) return;
+    reloading = reloading
+      .then(() => loadDocs(context))
+      .catch((error: unknown) => logger.error(`Failed to reload the guides: ${String(error)}`));
+  };
+  watcher.add(dir);
+  watcher.on('change', reload).on('add', reload).on('unlink', reload);
+}
+
 /** The docs collection: hand-written guides plus one generated page per action. */
 export function docsLoader(): Loader {
   return {
     name: 'docs-loader',
     async load(context) {
-      const { store, parseData, renderMarkdown } = context;
-      store.clear();
-      for (const locale of locales) {
-        const pages = [...(await guides(context, locale)), ...actionPages(locale)];
-        for (const page of pages) {
-          const id = `${locale}/${page.id}`;
-          const data = await parseData({ id, data: { ...page.data, locale, slug: page.id } });
-          store.set({
-            id,
-            data,
-            body: markdownPage(page.data.title, page.data.description, page.facts ?? '', page.body),
-            rendered: page.rendered ?? labelled(await renderMarkdown(page.body)),
-          });
-        }
-      }
+      await loadDocs(context);
+      watchGuides(context);
     },
   };
 }

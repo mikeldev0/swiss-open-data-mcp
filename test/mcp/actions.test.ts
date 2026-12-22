@@ -170,6 +170,9 @@ describe('action finder', () => {
   });
 });
 
+const sign = (lat: number) => ({ geo_point_2d: { lat, lon: 7.5845 }, distance_m: 987 });
+const page = (rows: number) => Array.from({ length: rows }, (_, i) => sign(47.5 + i / 1000));
+
 describe('Basel nearby actions', () => {
   it('filter by distance with validated numbers and report an empty result as such', async () => {
     const urls: URL[] = [];
@@ -205,31 +208,64 @@ describe('Basel nearby actions', () => {
     expect(urls).toHaveLength(1);
   });
 
-  it('map records to plain fields with rounded distances', async () => {
+  it.each([
+    { label: 'an un-full page without a provider count', body: { results: page(1) }, total: 1 },
+    { label: 'a full page without a provider count', body: { results: page(100) }, total: null },
+    {
+      label: 'more matches than one page holds',
+      body: { total_count: 101, results: page(100) },
+      total: null,
+    },
+  ])('counts Basel places honestly for $label', async ({ body, total }) => {
+    let url: URL | undefined;
+    const client = await connect(async (input) => {
+      url = new URL(String(input));
+      return Response.json(body);
+    }, 'full');
+    const res = await call(client, 'swiss_basel_toilets', {
+      latitude: 47.55,
+      longitude: 7.59,
+      limit: 1,
+    });
+    expect(res.structuredContent?.data).toMatchObject({
+      total_matching_records: total,
+      returned: 1,
+    });
+    expect(url?.searchParams.get('limit')).toBe('100');
+  });
+
+  it('counts unique dog areas and maps the nearest limited result', async () => {
+    const firstSign = {
+      geo_point_2d: { lat: 47.5556, lon: 7.5845 },
+      distance_m: 987.46,
+      hs_beschreibung: 'eingezäuntes Freilauf-Hundeareal',
+      hs_beschraenkung: 'ganzjährig',
+      hs_bemerkung: null,
+    };
     const client = await connect(
       async () =>
         Response.json({
-          total_count: 7,
+          total_count: 3,
           results: [
-            {
-              geo_point_2d: { lat: 47.5556, lon: 7.5845 },
-              distance_m: 987.46,
-              hs_beschreibung: 'eingezäuntes Freilauf-Hundeareal',
-              hs_beschraenkung: 'ganzjährig',
-              hs_bemerkung: null,
-            },
+            firstSign,
+            firstSign,
+            { ...firstSign, geo_point_2d: { lat: 47.556, lon: 7.585 }, distance_m: 1040 },
           ],
         }),
       'full',
     );
-    const res = await call(client, 'swiss_basel_dog_areas', { latitude: 47.55, longitude: 7.59 });
+    const res = await call(client, 'swiss_basel_dog_areas', {
+      latitude: 47.55,
+      longitude: 7.59,
+      limit: 1,
+    });
     expect(res.structuredContent).toMatchObject({
       source: 'https://data.bs.ch/explore/dataset/100023/',
       freshness: 'published',
       attribution: expect.stringContaining('Geodaten Kanton Basel-Stadt, Kantonales Veterinäramt'),
     });
     expect(res.structuredContent?.data).toEqual({
-      total_matching_records: 7,
+      total_matching_records: 2,
       returned: 1,
       dog_areas: [
         {
@@ -322,27 +358,73 @@ describe('SNB actions', () => {
     expect(unknown.isError).toBe(true);
     expect(unknown.content[0]?.text).toMatch(/does not publish/);
     failing = true;
-    expect((await rate('EUR')).content[0]?.text).toBe('Provider HTTP 503');
+    expect((await rate('EUR')).content[0]?.text).toBe(
+      'Provider HTTP 503. Source: https://data.snb.ch/en/topics/ziredev/cube/devkum',
+    );
   });
 
-  it('joins the price index with annual inflation by month', async () => {
-    const client = await connect(async () =>
-      Response.json({
-        timeseries: [
-          series('plkopr{LD2010100}', [['2026-10', 101.68]]),
-          series('plkopr{VVP}', [['2026-10', 1.456]]),
+  it.each([
+    {
+      case: 'the published base',
+      header: [{ dim: 'Overview', dimItem: 'National index – December 2025 = 100' }],
+      base: 'December 2025 = 100',
+    },
+    {
+      case: 'a revised base with the same series key',
+      header: [{ dim: 'Overview', dimItem: 'National index – December 2030 = 100' }],
+      base: 'December 2030 = 100',
+    },
+    { case: 'no base metadata', header: undefined, base: null },
+    {
+      case: 'an unrecognized base label',
+      header: [{ dim: 'Overview', dimItem: 'National index' }],
+      base: null,
+    },
+  ])(
+    'keeps index and annual variation together with $case in Full and Lite',
+    async ({ header, base }) => {
+      const fetcher = async (_url: string | URL | Request) =>
+        Response.json({
+          timeseries: [
+            { ...series('plkopr{LD2010100}', [['2026-10', 101.6823]]), header },
+            series('plkopr{VVP}', [['2026-10', 1.4560530018059716]]),
+          ],
+        });
+      const direct = await connectHttp(new URL('https://swiss-mcp.test/mcp/full'), {
+        profile: 'full',
+        fetcher,
+      });
+      const gateway = await connectHttp(new URL('https://swiss-mcp.test/mcp'), {
+        profile: 'lite',
+        fetcher,
+      });
+      const params = { from_month: '2026-10', to_month: '2026-10' };
+      const [full, lite] = await Promise.all([
+        call(direct, 'swiss_consumer_prices', params),
+        call(gateway, 'swiss_query_source', {
+          source: 'snb',
+          operation: 'consumer_prices',
+          params,
+        }),
+      ]);
+      const source = 'https://data.snb.ch/en/topics/uvo/cube/plkopr';
+      expect(full.structuredContent).toEqual({
+        source,
+        coverage: 'Switzerland',
+        freshness: 'published',
+        data: [
+          {
+            month: '2026-10',
+            index: 101.6823,
+            index_unit: 'index points',
+            index_base: base === null ? null : { label: base, source },
+            inflation_percent: 1.4560530018059716,
+          },
         ],
-      }),
-    );
-    const res = await call(client, 'swiss_query_source', {
-      source: 'snb',
-      operation: 'consumer_prices',
-      params: {},
-    });
-    expect(res.structuredContent?.data).toEqual([
-      { month: '2026-10', index: 101.68, inflation_percent: 1.456 },
-    ]);
-  });
+      });
+      expect(lite).toEqual(full);
+    },
+  );
 
   it('computes the first month of the window', () => {
     expect(monthsAgo(3, new Date('2026-12-10'))).toBe('2026-10');

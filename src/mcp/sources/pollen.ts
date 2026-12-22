@@ -1,5 +1,7 @@
+import { pollenFilesBase } from '@/constants/providers';
 import { z } from 'zod';
-import { DataNotice, InputError, type Api } from '@/mcp/http';
+import { DataNotice } from '@/mcp/result';
+import { InputError, type Api } from '@/mcp/http';
 import { coords } from '@/mcp/schema';
 import { metresBetween, type Point } from '@/mcp/sources/distance';
 import { operation } from '@/mcp/sources/operation';
@@ -9,8 +11,7 @@ import {
   type StationMeta,
 } from '@/mcp/sources/weather-stations';
 
-const pollenFiles = 'https://data.geo.admin.ch/ch.meteoschweiz.ogd-pollen';
-const stationUrl = `${pollenFiles}/ogd-pollen_meta_stations.csv`;
+const stationUrl = `${pollenFilesBase}/ogd-pollen_meta_stations.csv`;
 /** The hourly network publishes about 20 minutes after each hour; allow a few missed runs. */
 const staleAfterMs = 3 * 60 * 60_000;
 
@@ -138,7 +139,7 @@ function staleness(latestTime: string) {
 async function stationPollen(api: Api, station: StationMeta & { distance_m?: number }) {
   const code = station.station.toLowerCase();
   if (!/^[a-z]{3}$/.test(code)) throw new Error('Unexpected MeteoSwiss pollen station code');
-  const csv = await api(`${pollenFiles}/${code}/ogd-pollen_${code}_h_now.csv`, {}, 'text');
+  const csv = await api(`${pollenFilesBase}/${code}/ogd-pollen_${code}_h_now.csv`, {}, 'text');
   const summary = summarize(readHourly(csv, station.station));
   const { point, ...identity } = station;
   const meta = {

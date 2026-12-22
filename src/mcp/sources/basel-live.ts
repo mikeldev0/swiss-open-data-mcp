@@ -1,11 +1,12 @@
+import { baselDatasetApi, baselParkingDatasetId, baselRhineDatasetId } from '@/constants/providers';
 import { z } from 'zod';
-import { DataNotice, SourceUnavailableError, type Api, type Params } from '@/mcp/http';
+import { DataNotice } from '@/mcp/result';
+import { SourceUnavailableError, type Api, type Params } from '@/mcp/http';
 import { coords } from '@/mcp/schema';
 import { metresBetween, optionalPoint, type Point } from '@/mcp/sources/distance';
 import { operation } from '@/mcp/sources/operation';
 
-const records = (dataset: string) =>
-  `https://data.bs.ch/api/explore/v2.1/catalog/datasets/${dataset}/records`;
+const records = (dataset: string) => `${baselDatasetApi}/${dataset}/records`;
 const coverage = 'Basel-Stadt only (Basel, Riehen, Bettingen)';
 const minuteMs = 60_000;
 // BAFU publishes 5-minute readings with a delay of about 20 minutes.
@@ -13,7 +14,7 @@ const rhineStaleAfterMs = 60 * minuteMs;
 // The car park guidance system updates every minute.
 const parkingStaleAfterMs = 30 * minuteMs;
 
-const rhineDataset = 'https://data.bs.ch/explore/dataset/100089/';
+const rhineDataset = `https://data.bs.ch/explore/dataset/${baselRhineDatasetId}/`;
 const rhineReading = z.object({
   timestamp: z.iso.datetime({ offset: true }),
   abfluss: z.number().nullable(),
@@ -24,7 +25,7 @@ const rhineReading = z.object({
 const rhineSeries = z.object({ results: z.array(rhineReading) });
 
 async function rhineRows(api: Api, params: Params) {
-  return rhineSeries.parse(await api(records('100089'), params)).results;
+  return rhineSeries.parse(await api(records(baselRhineDatasetId), params)).results;
 }
 
 interface CarPark {
@@ -171,7 +172,7 @@ const parking = operation(
       'Free spaces in Basel public car parks (Parkhäuser) now, optionally nearest to a point; car parks without a recent update are flagged stale.',
     coverage,
     freshness: 'live',
-    citation: 'https://data.bs.ch/explore/dataset/100088/',
+    citation: `https://data.bs.ch/explore/dataset/${baselParkingDatasetId}/`,
     attribution:
       'Parkhäuser Basel-Stadt, Parkleitsystem Basel, via Open Data Basel-Stadt (CC BY 4.0: https://creativecommons.org/licenses/by/4.0/). Fields selected and renamed; stale flag added by this server.',
   },
@@ -182,7 +183,7 @@ const parking = operation(
   },
   async (api, { latitude, longitude, limit }) => {
     const here = optionalPoint(latitude, longitude);
-    const { results } = await api<{ results: CarPark[] }>(records('100088'), {
+    const { results } = await api<{ results: CarPark[] }>(records(baselParkingDatasetId), {
       order_by: 'title',
       limit: 100,
     });

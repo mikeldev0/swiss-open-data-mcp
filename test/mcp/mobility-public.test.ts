@@ -19,12 +19,14 @@ it('forwards both SFOE filters as distinct keys and preserves the raw offset', a
     ]);
     expect(query.get('offset')).toBe('1');
     expect(query.get('Geometry')).toBe('8.54,47.38');
-    return Response.json(
-      [false, true].map((available) => ({
+    return Response.json([
+      {},
+      { attributes: null },
+      ...[false, true].map((available) => ({
         geometry: { x: 8.54, y: 47.38 },
         attributes: { available, vehicle_type: ['E-Scooter'], provider_name: 'Dott' },
       })),
-    );
+    ]);
   });
   expect(await nearby.run(api, params)).toEqual([
     { provider: 'Dott', vehicle: ['E-Scooter'], available: true, latitude: 47.38, longitude: 8.54 },

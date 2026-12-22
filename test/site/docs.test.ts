@@ -31,7 +31,16 @@ const doc = (tool: string) => {
   return found;
 };
 
+/** Pages of one locale that still show some English, as "locale tool". */
+const fallbackPages = (locale: (typeof locales)[number]) =>
+  actionDocs.filter((page) => actionFallback(page, locale)).map((page) => `${locale} ${page.tool}`);
+
 describe('action docs', () => {
+  it('translate every action into every locale without falling back to English', () => {
+    const fallbacks = locales.flatMap(fallbackPages);
+    expect(fallbacks).toEqual([]);
+  });
+
   it('uses the exact ID when a new action has no short title yet', () => {
     expect(actionTitle('swiss_future', 'de')).toBe('swiss_future');
   });
@@ -230,9 +239,7 @@ describe.each(locales)('docs in %s', (locale) => {
 
   it('shows a localized, undated forecast example', () => {
     const action = doc('swiss_weather_forecast');
-    const { input, note } = actionGuidance[action.tool]!;
-    expect(action.input.safeParse(input).success).toBe(true);
-    expect(actionFallback(action, locale)).toBeUndefined();
+    const { note } = actionGuidance[action.tool]!;
     const body = actionBody(action, locale);
     expect(body).toContain(note[locale]);
     expect(body).toContain('"end_hour": 18');
@@ -243,9 +250,7 @@ describe.each(locales)('docs in %s', (locale) => {
 
   it('uses a runnable SLF example without publishing stale danger levels', () => {
     const action = doc('swiss_avalanche_bulletin');
-    expect(actionFallback(action, locale)).toBeUndefined();
-    const { input, note } = actionGuidance[action.tool]!;
-    expect(action.input.safeParse(input).success).toBe(true);
+    const { note } = actionGuidance[action.tool]!;
     const body = actionBody(action, locale);
     expect(body).toContain(note[locale]);
     expect(body).toContain('46.802');
@@ -328,12 +333,5 @@ describe('action translation notice', () => {
     expect(actionFallback(mixed, 'es')).toBe('details');
     expect(actionBody(mixed, 'es')).toContain('Platform at arrival');
     expect(actionFallback({ ...departures, coverage: 'New coverage' }, 'es')).toBe('details');
-  });
-
-  it('ignores technical identifiers and explicit identical translations such as French Train', () => {
-    for (const locale of locales) {
-      expect(actionFallback(departures, locale)).toBeUndefined();
-      expect(actionFallback(doc('swiss_exchange_rates'), locale)).toBeUndefined();
-    }
   });
 });

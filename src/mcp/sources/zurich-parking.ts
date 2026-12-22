@@ -1,10 +1,10 @@
+import { zurichParkingFeed } from '@/constants/providers';
 import { z } from 'zod';
-import { DataNotice } from '@/mcp/http';
+import { DataNotice } from '@/mcp/result';
 import { coords } from '@/mcp/schema';
 import { metresBetween, optionalPoint, type Point } from '@/mcp/sources/distance';
 import { operation } from '@/mcp/sources/operation';
 
-const feed = 'https://www.pls-zh.ch/plsFeed/rss';
 /** The feed time is the last report of a car park; quiet car parks can go a while unchanged. */
 const staleAfterMs = 3 * 60 * 60_000;
 
@@ -146,7 +146,7 @@ export const zurichParking = {
     },
     async (api, { latitude, longitude, only_open, limit }) => {
       const here = optionalPoint(latitude, longitude);
-      const all = readParkingFeed(await api(feed, {}, 'text'));
+      const all = readParkingFeed(await api(zurichParkingFeed, {}, 'text'));
       const current = all.filter((park) => !park.stale);
       const matching = only_open
         ? current.filter((park) => park.status === 'open' && park.free !== null)

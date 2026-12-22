@@ -154,6 +154,15 @@ export const votes = {
 
 const labelKeys = {
   checked: 'demoChecked',
+  publishedAt: 'demoPublishedAt',
+  fetchedAt: 'demoFetchedAt',
+  stale: 'demoStale',
+  mixed: 'demoMixed',
+  unverified: 'demoUnverified',
+  noDate: 'demoNoDate',
+  live: 'live',
+  published: 'published',
+  estimated: 'estimated',
   previous: 'demoPrevious',
   loading: 'demoLoading',
   empty: 'demoEmpty',

@@ -1,9 +1,10 @@
+import { baselDatasetApi } from '@/constants/providers';
 import { baselLive } from '@/mcp/sources/basel-live';
 import { metresBetween, type Point } from '@/mcp/sources/distance';
 import { z } from 'zod';
 import { zurichFeed, type ZurichToilet } from '@/mcp/sources/zurich-wc';
+import { CachedData } from '@/mcp/result';
 import {
-  CachedData,
   isProviderTimeout,
   ProviderBodyError,
   ProviderHttpError,
@@ -13,7 +14,6 @@ import {
 import { coords, resultLimit } from '@/mcp/schema';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
-const basel = 'https://data.bs.ch/api/explore/v2.1/catalog/datasets';
 const coverage = 'Basel-Stadt only (Basel, Riehen, Bettingen)';
 const radius = z.number().int().min(100).max(5000).default(1000);
 const toiletInput = {
@@ -28,6 +28,9 @@ interface Nearby {
   distance_m: number;
 }
 
+/** The most records Opendatasoft returns in one page. */
+const nearbyPageSize = 100;
+
 /**
  * Records of one Basel dataset within `radius_m` of a point, nearest first. The filter is built
  * only from validated numbers and fixed field names, never from free text.
@@ -37,24 +40,27 @@ async function nearby<Row extends Nearby>(
   dataset: string,
   near: { latitude: number; longitude: number; radius_m: number; limit: number },
   filter: string,
-): Promise<{ rows: Row[]; total: number }> {
+): Promise<{ rows: Row[]; total: number | null }> {
   const point = `geom'POINT(${near.longitude} ${near.latitude})'`;
   const { results, total_count } = await api<{ results: Row[]; total_count?: number }>(
-    `${basel}/${dataset}/records`,
+    `${baselDatasetApi}/${dataset}/records`,
     {
       where: `within_distance(geo_point_2d, ${point}, ${near.radius_m}m) and ${filter}`,
       order_by: `distance(geo_point_2d, ${point})`,
       select: `*, distance(geo_point_2d, ${point}) as distance_m`,
-      limit: near.limit,
+      limit: nearbyPageSize,
     },
   );
   // Some places carry two identical signs; keep one per position.
   const seen = new Set<string>();
-  const rows = results.filter(({ geo_point_2d: p }) => {
+  const places = results.filter(({ geo_point_2d: p }) => {
     const key = `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
     return !seen.has(key) && Boolean(seen.add(key));
   });
-  return { rows, total: total_count ?? rows.length };
+  // The total counts places, so it is only known when every matching record was fetched.
+  const complete =
+    total_count === undefined ? results.length < nearbyPageSize : total_count <= results.length;
+  return { rows: places.slice(0, near.limit), total: complete ? places.length : null };
 }
 
 const place = ({ geo_point_2d: p, distance_m }: Nearby) => ({
@@ -93,20 +99,24 @@ function zurichUnavailable(reason: ZurichFailure) {
   );
 }
 
-function failZurichProvider(error: unknown): never {
-  if (error instanceof ProviderHttpError)
-    throw new SourceUnavailableError(`Provider HTTP ${error.status}.`, zurichToiletSource);
-  if (error instanceof ProviderBodyError && error.kind === 'too_large')
-    throw new SourceUnavailableError('Provider response exceeds size limit.', zurichToiletSource);
-  if (
-    error instanceof SyntaxError ||
-    error instanceof ProviderBodyError ||
-    error instanceof z.ZodError
-  )
-    throw zurichUnavailable('invalid_data');
-  // An untyped workerd fetch or stream failure is not proof of a deadline.
-  if (isProviderTimeout(error)) throw zurichUnavailable('timeout');
-  throw zurichUnavailable('network');
+async function readZurichFeed(api: Api, accessibleOnly: boolean) {
+  try {
+    return await zurichFeed(api, accessibleOnly);
+  } catch (error) {
+    if (error instanceof ProviderHttpError)
+      throw new SourceUnavailableError(`Provider HTTP ${error.status}.`, zurichToiletSource);
+    if (error instanceof ProviderBodyError && error.kind === 'too_large')
+      throw new SourceUnavailableError('Provider response exceeds size limit.', zurichToiletSource);
+    if (
+      error instanceof SyntaxError ||
+      error instanceof ProviderBodyError ||
+      error instanceof z.ZodError
+    )
+      throw zurichUnavailable('invalid_data');
+    // An untyped workerd fetch or stream failure is not proof of a deadline.
+    if (isProviderTimeout(error)) throw zurichUnavailable('timeout');
+    throw zurichUnavailable('network');
+  }
 }
 
 function nearbyZurichToilets(
@@ -148,9 +158,7 @@ export const local = {
       },
       toiletInput,
       async (api, { latitude, longitude, radius_m, accessible_only, limit }) => {
-        const { feed, fetchedAt, stale } = await zurichFeed(api, accessible_only).catch(
-          failZurichProvider,
-        );
+        const { feed, fetchedAt, stale } = await readZurichFeed(api, accessible_only);
         const rows = nearbyZurichToilets(feed, { lat: latitude, lon: longitude }, radius_m, limit);
         if (fetchedAt === undefined) return rows;
         const warning = stale

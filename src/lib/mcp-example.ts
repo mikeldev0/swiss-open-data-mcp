@@ -1,6 +1,11 @@
 import { isJsonArray, isJsonObject, parseJson, type JsonObject, type JsonValue } from '@/lib/json';
+import { maxResultChars, mcpAccept, mcpProtocolHeader, preferredProtocol } from '@/constants/mcp';
 import { readBoundedBody } from '@/mcp/http';
-import { endpointPath, type Profile } from '@/mcp/names';
+import { endpointPath, queryTool, type Profile } from '@/mcp/names';
+
+// Results repeat the serialized JSON in structuredContent and text content. Either copy
+// costs up to 3 UTF-8 bytes per UTF-16 code unit, including text escaping, plus the RPC envelope.
+const maxExampleResponseBytes = maxResultChars * 2 * 3 + 1024;
 
 export type RequestExample = {
   profile: Profile;
@@ -14,6 +19,15 @@ const slowTools: Readonly<Record<string, number>> = {
   // Table metadata (6 s), then a query STAT-TAB may compute for 25 s.
   swiss_fso_read_table: 32_000,
 };
+
+function exampleTimeout({ name, arguments: args }: RequestExample['params']) {
+  // Lite routes the same STAT-TAB operation through the generic gateway.
+  const action =
+    name === queryTool && args['source'] === 'bfs' && args['operation'] === 'read_table'
+      ? 'swiss_fso_read_table'
+      : name;
+  return slowTools[action] ?? 8000;
+}
 
 export class DemoRateLimitError extends Error {
   constructor() {
@@ -61,11 +75,11 @@ export async function readExample({ profile, params }: RequestExample, fetcher: 
     referrerPolicy: 'origin',
     redirect: 'error',
     cache: 'no-store',
-    signal: AbortSignal.timeout(slowTools[params.name] ?? 8000),
+    signal: AbortSignal.timeout(exampleTimeout(params)),
     headers: {
       'Content-Type': 'application/json',
-      Accept: 'application/json, text/event-stream',
-      'MCP-Protocol-Version': '2025-11-25',
+      Accept: mcpAccept,
+      [mcpProtocolHeader]: preferredProtocol,
     },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params }),
   });
@@ -73,7 +87,7 @@ export async function readExample({ profile, params }: RequestExample, fetcher: 
   if (response.status !== 200) throw new Error('Demo request failed');
   const reader = response.body?.getReader();
   if (!reader) invalid();
-  const body = await readBoundedBody(reader, 100_000);
+  const body = await readBoundedBody(reader, maxExampleResponseBytes);
   if (body === null) invalid();
   return unpack(parseJson(body));
 }

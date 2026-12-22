@@ -1,9 +1,11 @@
 import { z } from 'zod';
+import type { JsonValue } from '@/lib/json';
 import { InputError, type Api } from '@/mcp/http';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
 interface Series {
   metadata: { key: string; unit?: string };
+  header?: JsonValue;
   values: { date: string; value: number }[];
 }
 
@@ -50,6 +52,20 @@ function monthWindow({ months, from_month: from, to_month: to }: Window) {
 }
 const snb = { coverage: 'Switzerland', freshness: 'published' } as const;
 
+const cpiCitation = 'https://data.snb.ch/en/topics/uvo/cube/plkopr';
+const cpiHeader = z.array(z.object({ dim: z.string(), dimItem: z.string() }));
+const cpiBasePattern =
+  /^National index [–—-] ((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4} = 100)$/;
+
+function publishedCpiBase(series: Series | undefined) {
+  // The SNB retains its historical series key when it rebases the index.
+  // Read the label from the same observation response, never from that key.
+  const header = cpiHeader.safeParse(series?.header).data;
+  const label = header?.find(({ dim }) => dim === 'Overview')?.dimItem;
+  const base = label?.trim().match(cpiBasePattern)?.[1];
+  return base ? { label: base, source: cpiCitation } : null;
+}
+
 export const economy = {
   snb: {
     exchange_rates: operation(
@@ -85,16 +101,20 @@ export const economy = {
         tool: 'swiss_consumer_prices',
         description: 'Get the Swiss consumer price index and annual inflation by month.',
         ...snb,
-        citation: 'https://data.snb.ch/en/topics/uvo/cube/plkopr',
+        citation: cpiCitation,
       },
       monthly,
       async (api, window) => {
         const { from, to, n } = monthWindow(window);
         const series = await cube(api, 'plkopr', from, to);
+        const level = series.find(({ metadata }) => metadata.key === 'EPB@SNB.plkopr{LD2010100}');
+        const index_base = publishedCpiBase(level);
         const inflation = new Map(pick(series, 'VVP').map(({ date, value }) => [date, value]));
-        return recent(pick(series, 'LD2010100'), n).map(({ date, value }) => ({
+        return recent(level?.values ?? [], n).map(({ date, value }) => ({
           month: date,
           index: value,
+          index_unit: 'index points',
+          index_base,
           inflation_percent: inflation.get(date),
         }));
       },

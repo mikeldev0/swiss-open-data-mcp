@@ -1,14 +1,15 @@
+import { swissTimeZone } from '@/constants/swiss';
 import { z } from 'zod';
 import { coords, isoDate } from '@/mcp/schema';
-import { DataNotice, InputError, SourceUnavailableError } from '@/mcp/http';
+import { DataNotice } from '@/mcp/result';
+import { InputError, SourceUnavailableError } from '@/mcp/http';
 import { searchLocations } from '@/mcp/sources/location-search';
 import { geoSearchDocs } from '@/mcp/geo';
 import { operation } from '@/mcp/sources/operation';
 import { todayInZurich } from '@/mcp/sources/swiss-date';
 
-const timezone = 'Europe/Zurich';
 const civilTime = new Intl.DateTimeFormat('sv-SE', {
-  timeZone: timezone,
+  timeZone: swissTimeZone,
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',
@@ -159,7 +160,7 @@ export const hourlyForecast = operation(
     return {
       ...selectHours(properties.timeseries, when, hour, end_hour),
       locality: place.label,
-      timezone,
+      timezone: swissTimeZone,
       date: when,
       hour,
       provider: 'Norwegian Meteorological Institute (MET Norway) / Locationforecast',
