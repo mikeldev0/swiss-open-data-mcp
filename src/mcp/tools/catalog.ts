@@ -64,7 +64,7 @@ function odsDatasetLink(base: string, id: string): string | undefined {
 }
 
 function matching<T>(total: number | undefined, datasets: T[]) {
-  return { total_matching_records: total ?? datasets.length, returned: datasets.length, datasets };
+  return { total_matching_records: total ?? null, returned: datasets.length, datasets };
 }
 
 export function registerCatalog({ tool, api }: Registry): void {

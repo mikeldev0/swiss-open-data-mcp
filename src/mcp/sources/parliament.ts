@@ -17,6 +17,9 @@ interface Business {
 const odataDate = (value: string) =>
   new Date(Number(/-?\d+/.exec(value)?.[0])).toISOString().slice(0, 10);
 
+const pageTotal = z
+  .union([z.number(), z.string().regex(/^\d+$/).transform(Number)])
+  .pipe(z.int().nonnegative());
 const numericId = z.number().int().min(1).max(2147483647).optional();
 const searchParams = {
   query: term.optional(),
@@ -77,7 +80,7 @@ export const searchBusiness = operation(
   },
   searchParams,
   async (api, input) => {
-    const { d } = await api<{ d: Business[] | { results: Business[]; __count?: string } }>(
+    const { d } = await api<{ d: Business[] | { results: Business[]; __count?: string | number } }>(
       'https://ws.parlament.ch/odata.svc/Business',
       {
         $filter: businessFilter(input),
@@ -91,10 +94,9 @@ export const searchBusiness = operation(
     );
     const businesses = Array.isArray(d) ? d : d.results;
     const business = businesses.map(businessSummary);
+    const total = pageTotal.safeParse(Array.isArray(d) ? undefined : d['__count']);
     return {
-      total_matching_records: Array.isArray(d)
-        ? business.length
-        : Number(d['__count'] ?? business.length),
+      total_matching_records: total.data ?? null,
       returned: business.length,
       business,
     };

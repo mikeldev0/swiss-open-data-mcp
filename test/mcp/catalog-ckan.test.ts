@@ -80,6 +80,27 @@ describe('Zürich CKAN dataset records', () => {
     },
   );
 
+  it('keeps the returned rows when the DataStore does not report a total', async () => {
+    const client = await connect(async (input) =>
+      Response.json(
+        String(input).includes('/package_show')
+          ? recorded.package_show
+          : { success: true, result: { records: [{ Wert: '31.59' }] } },
+      ),
+    );
+    const res = await call(client, 'swiss_open_dataset_records', {
+      portal: 'zurich',
+      dataset,
+      limit: 1,
+      offset: 20,
+    });
+    expect(res.structuredContent?.data).toMatchObject({
+      total_matching_records: null,
+      returned: 1,
+      records: [{ Wert: '31.59' }],
+    });
+  });
+
   it.each([
     [{ resource: metadataJson }, 'Resource has no DataStore table'],
     [{ resource: '00000000-0000-4000-8000-000000000000' }, 'not part of this dataset'],

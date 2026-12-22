@@ -37,7 +37,7 @@ async function nearby<Row extends Nearby>(
   dataset: string,
   near: { latitude: number; longitude: number; radius_m: number; limit: number },
   filter: string,
-): Promise<{ rows: Row[]; total: number }> {
+): Promise<{ rows: Row[]; total: number | null }> {
   const point = `geom'POINT(${near.longitude} ${near.latitude})'`;
   const { results, total_count } = await api<{ results: Row[]; total_count?: number }>(
     `${basel}/${dataset}/records`,
@@ -54,7 +54,7 @@ async function nearby<Row extends Nearby>(
     const key = `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
     return !seen.has(key) && Boolean(seen.add(key));
   });
-  return { rows, total: total_count ?? rows.length };
+  return { rows, total: total_count ?? null };
 }
 
 const place = ({ geo_point_2d: p, distance_m }: Nearby) => ({
