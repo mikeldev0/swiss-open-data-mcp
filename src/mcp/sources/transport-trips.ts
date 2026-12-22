@@ -106,12 +106,6 @@ async function summarize({ from, to, duration, transfers, products, sections }: 
 
 const retryDelaysMs = [200, 400] as const;
 
-function transientFailure(error: unknown) {
-  if (error instanceof ProviderHttpError)
-    return !error.hasRetryAfter && [502, 503, 504].includes(error.status);
-  return error instanceof TypeError || isProviderTimeout(error);
-}
-
 // Retry only the fixed GET. Inspect the returned data and request any fare outside this loop.
 async function requestConnections(api: Api, query: Params) {
   for (let attempt = 0; ; attempt++) {
@@ -119,7 +113,12 @@ async function requestConnections(api: Api, query: Params) {
       return await api<{ connections: Connection[] }>(`${transportBase}/connections`, query);
     } catch (error) {
       const delay = retryDelaysMs[attempt];
-      if (delay === undefined || !transientFailure(error)) throw error;
+      if (delay === undefined) throw error;
+      const retryable =
+        error instanceof ProviderHttpError
+          ? !error.hasRetryAfter && [502, 503, 504].includes(error.status)
+          : error instanceof TypeError || isProviderTimeout(error);
+      if (!retryable) throw error;
       await new Promise((resolve) => setTimeout(resolve, delay));
     }
   }
@@ -195,8 +194,7 @@ function summarizeFare(providerQuote: JsonValue) {
   };
 }
 
-function fareError(error: unknown): FareReason {
-  if (!(error instanceof ProviderHttpError)) return 'price_unavailable';
+function fareError(error: ProviderHttpError): FareReason {
   if (error.status === 400 || error.status === 404) return 'fare_not_offered';
   if (error.status === 429 || error.status === 503) return 'fare_temporarily_unavailable';
   return 'price_unavailable';
@@ -208,7 +206,9 @@ async function fetchFare(api: Api, connection: Connection) {
     return summarizeFare(await api.postJson(`${transportBase}/fare`, connection));
   } catch (error) {
     // A fare quota/network or provider error must not discard the itinerary.
-    return unavailableFare(fareError(error));
+    return unavailableFare(
+      error instanceof ProviderHttpError ? fareError(error) : 'price_unavailable',
+    );
   }
 }
 

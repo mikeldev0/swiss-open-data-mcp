@@ -99,7 +99,7 @@ function registerResources({ server }: Registry): void {
 }
 
 interface ActionErrors {
-  onFailure: (error: unknown, source: string) => CallToolResult;
+  onFailure: (error: Error | undefined, source: string) => CallToolResult;
   citeSelectedSource?: boolean;
 }
 
@@ -123,7 +123,10 @@ async function runAction(
     });
   } catch (error) {
     // Public MCP errors link to the fixed catalogue citation, not to a lookup's arguments.
-    return errors.onFailure(error, errors.citeSelectedSource ? source : citation(action));
+    return errors.onFailure(
+      error instanceof Error ? error : undefined,
+      errors.citeSelectedSource ? source : citation(action),
+    );
   }
 }
 

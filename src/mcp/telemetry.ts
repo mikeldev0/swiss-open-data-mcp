@@ -101,6 +101,7 @@ function eventFor({ tool, profile, telemetry, outcome, start, report }: Trace) {
 
 /** No SDK auto-instrumentation: it would capture the very inputs and results we omit. */
 export function createTracer(
+  // oxlint-disable-next-line swiss-mcp/no-explicit-unknown -- Cloudflare bindings are unvalidated until both configuration schemas parse them.
   env: unknown,
   waitUntil: (task: Promise<boolean | void>) => void,
   fetcher: Fetcher = fetch,

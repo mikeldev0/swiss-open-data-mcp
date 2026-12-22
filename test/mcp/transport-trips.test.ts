@@ -68,6 +68,29 @@ describe('public transport connections', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
+  it.each(['lite', 'full'] as const)(
+    'does not retry a non-Error rejection even if it is named TimeoutError (%s)',
+    async (profile) => {
+      const fetcher = vi
+        .fn<typeof fetch>()
+        .mockRejectedValue({ name: 'TimeoutError', message: 'private upstream detail' });
+      const client = await connect(fetcher, profile);
+      const result =
+        profile === 'lite'
+          ? await call(client, 'swiss_query_source', {
+              source: 'transport',
+              operation: 'connections',
+              params: query,
+            })
+          : await call(client, 'swiss_transport_connections', query);
+      expect(result.isError).toBe(true);
+      expect(result.content[0]?.text).toBe(
+        'The upstream data could not be retrieved. Retry later or visit the source directly. Source: https://transport.opendata.ch/',
+      );
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    },
+  );
+
   it('releases a refused response without losing Retry-After or exposing cleanup errors', async () => {
     const cancel = vi.fn(async () => {
       throw new TypeError('stream closed');

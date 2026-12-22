@@ -55,6 +55,7 @@ function protocolError(code: number, message: string): Response {
 
 /** Negotiate only revisions this stateless, unbatched endpoint implements. */
 function transportMessage(request: Request, body: string) {
+  // oxlint-disable-next-line swiss-mcp/no-explicit-unknown -- The SDK guard validates the raw JSON-RPC object, including its open extension fields.
   let message: unknown;
   try {
     message = parseJson(body);

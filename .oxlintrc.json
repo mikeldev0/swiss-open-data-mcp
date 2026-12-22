@@ -1,5 +1,6 @@
 {
   "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "jsPlugins": ["./scripts/oxlint-plugin.mjs"],
   "categories": { "correctness": "error", "suspicious": "warn" },
   "ignorePatterns": [".claude/skills/"],
   "options": { "denyWarnings": true, "reportUnusedDisableDirectives": "error" },
@@ -9,6 +10,7 @@
     "max-params": ["error", { "max": 4 }],
     "max-nested-callbacks": ["error", { "max": 3 }],
     "typescript/no-explicit-any": "error",
+    "swiss-mcp/no-explicit-unknown": "error",
     "import/no-cycle": "error",
     "import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }]
   }

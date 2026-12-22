@@ -28,6 +28,7 @@ export class ProviderHttpError extends Error {
       this.retryAfterSeconds = Number(retryAfter);
   }
 }
+// oxlint-disable-next-line swiss-mcp/no-explicit-unknown -- Fetch and stream rejections can be any value; narrow once before reading the error name.
 export function isProviderTimeout(error: unknown) {
   return error instanceof Error && error.name === 'TimeoutError';
 }

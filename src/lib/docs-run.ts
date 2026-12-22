@@ -31,10 +31,15 @@ export async function runExample(id: string, fetcher: typeof fetch = fetch) {
   };
 }
 
-function failure(error: unknown) {
-  if (error instanceof DemoRateLimitError) return 'limited';
-  if (error instanceof ExampleToolError) return 'upstream';
-  return 'request';
+function showExampleFailure(error: Error | undefined, status: HTMLElement, output: HTMLElement) {
+  const toolError = error instanceof ExampleToolError ? error : undefined;
+  const message =
+    error instanceof DemoRateLimitError ? 'limited' : toolError ? 'upstream' : 'request';
+  status.textContent = status.dataset[message] ?? '';
+  if (toolError?.toolText) {
+    output.textContent = toolError.toolText;
+    output.hidden = false;
+  }
 }
 
 function checkedAt() {
@@ -74,11 +79,7 @@ export function attachExample(block: HTMLElement, code: Element) {
       output.textContent = result.json;
       output.hidden = false;
     } catch (error) {
-      status.textContent = text[failure(error)] ?? '';
-      if (error instanceof ExampleToolError && error.toolText) {
-        output.textContent = error.toolText;
-        output.hidden = false;
-      }
+      showExampleFailure(error instanceof Error ? error : undefined, status, output);
     } finally {
       run.removeAttribute('aria-disabled');
     }
