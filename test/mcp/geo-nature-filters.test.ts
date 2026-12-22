@@ -149,6 +149,15 @@ const staleWaterFlow = {
   time: '2026-12-21T11:29:59.000Z',
   stale: true,
 };
+const noReading = (parameter: string, unit: string) => ({
+  parameter,
+  value: null,
+  unit,
+  time: null,
+});
+const noTemperature = noReading('temperature', '°C');
+const noFlow = noReading('flow', 'm³/s');
+const noHeight = noReading('height', 'm above sea level');
 
 describe('hydrological observation freshness on Full and the Lite gateway', () => {
   it.each([
@@ -174,7 +183,7 @@ describe('hydrological observation freshness on Full and the Lite gateway', () =
       parameters: ['height'],
       expected: {
         freshness: 'published',
-        data: [],
+        data: [noHeight],
         stale_reason: 'No valid observation (missing, invalid or future-dated): height.',
       },
     },
@@ -184,7 +193,7 @@ describe('hydrological observation freshness on Full and the Lite gateway', () =
       parameters: undefined,
       expected: {
         freshness: 'published',
-        data: [currentWaterTemperature, staleWaterFlow],
+        data: [currentWaterTemperature, staleWaterFlow, noHeight],
         stale_reason:
           'Older than 30 minutes; do not present as current: flow. No valid observation (missing, invalid or future-dated): height.',
       },
@@ -195,7 +204,7 @@ describe('hydrological observation freshness on Full and the Lite gateway', () =
       parameters: ['flow', 'height'],
       expected: {
         freshness: 'published',
-        data: [],
+        data: [noFlow, noHeight],
         stale_reason: 'No valid observation (missing, invalid or future-dated): flow, height.',
       },
     },
@@ -203,10 +212,27 @@ describe('hydrological observation freshness on Full and the Lite gateway', () =
       label: 'an invalid row and a recent row',
       payload: [hydroRows.onTime, { ...hydroRows.old, val: 'invalid' }],
       parameters: ['temperature', 'flow'],
+      expected: { freshness: 'live', data: [currentWaterTemperature, noFlow] },
+    },
+    {
+      label: 'fresh flow and level at a station without a temperature sensor',
+      payload: [
+        { ...hydroRows.old, timestamp: hydroNow / 1000 },
+        { ...hydroRows.future, timestamp: hydroNow / 1000 },
+      ],
+      parameters: undefined,
       expected: {
-        freshness: 'published',
-        data: [currentWaterTemperature],
-        stale_reason: 'No valid observation (missing, invalid or future-dated): flow.',
+        freshness: 'live',
+        data: [
+          { parameter: 'flow', value: 246.31, unit: 'm³/s', time: '2026-12-21T12:00:00.000Z' },
+          {
+            parameter: 'height',
+            value: 245.18,
+            unit: 'm above sea level',
+            time: '2026-12-21T12:00:00.000Z',
+          },
+          noTemperature,
+        ],
       },
     },
   ])('handles $label without misleading clients', async ({ payload, parameters, expected }) => {

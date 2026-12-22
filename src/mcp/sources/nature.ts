@@ -110,7 +110,7 @@ async function latestRiverReadings(api: Api, station: string, requested: HydroPa
     await api(`${hydro}/latest`, { locations: station, parameters: requested.join(',') }),
   );
   const now = Date.now();
-  const data = payload.flatMap((row) => {
+  const readings = payload.flatMap((row) => {
     const { data: reading } = hydroReading.safeParse(row);
     if (!reading || !requested.includes(reading.par)) return [];
     const timestamp = reading.timestamp * 1000;
@@ -125,15 +125,28 @@ async function latestRiverReadings(api: Api, station: string, requested: HydroPa
       },
     ];
   });
-  const missing = requested.filter((parameter) => !data.some((row) => row.parameter === parameter));
-  const stale = data.filter((row) => row.stale).map((row) => row.parameter);
+  // Many stations lack a sensor, so a missing parameter alone does not make fresh readings stale.
+  const missing = requested.filter(
+    (parameter) => !readings.some((row) => row.parameter === parameter),
+  );
+  const data = [
+    ...readings,
+    ...missing.map((parameter) => ({
+      parameter,
+      value: null,
+      unit: hydroUnits[parameter],
+      time: null,
+    })),
+  ];
+  const stale = readings.filter((row) => row.stale).map((row) => row.parameter);
+  if (readings.length && !stale.length) return data;
   const notices = [
     stale.length &&
       `Older than ${hydroFreshMinutes} minutes; do not present as current: ${stale.join(', ')}.`,
     missing.length &&
       `No valid observation (missing, invalid or future-dated): ${missing.join(', ')}.`,
   ].filter(Boolean);
-  return notices.length ? new DataNotice(data, notices.join(' ')) : data;
+  return new DataNotice(data, notices.join(' '));
 }
 
 export const nature = {
