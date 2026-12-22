@@ -341,7 +341,9 @@ describe('SNB actions', () => {
     expect(unknown.isError).toBe(true);
     expect(unknown.content[0]?.text).toMatch(/does not publish/);
     failing = true;
-    expect((await rate('EUR')).content[0]?.text).toBe('Provider HTTP 503');
+    expect((await rate('EUR')).content[0]?.text).toBe(
+      'Provider HTTP 503. Source: https://data.snb.ch/en/topics/ziredev/cube/devkum',
+    );
   });
 
   it('joins the price index with annual inflation by month', async () => {

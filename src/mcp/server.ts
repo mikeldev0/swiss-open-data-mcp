@@ -75,6 +75,9 @@ function failure(error: unknown, source?: string): CallToolResult {
   return toolError(source ? `${text.replace(/\.$/, '')}. Source: ${source}` : text);
 }
 
+const actionErrors = { onFailure: failure };
+const directoryErrors = { ...actionErrors, citeSelectedSource: true };
+
 function tracerNotice(tracer?: Tracer) {
   let notice = '';
   if (tracer)
@@ -111,7 +114,7 @@ function registerDirectory(
 ) {
   const baseProfile = instructionsProfile(profile);
   for (const { action } of directoryTools[profile].values())
-    registerAction(registry, action, failure);
+    registerAction(registry, action, directoryErrors);
   registerOpenAiDiscovery(registry.server, baseProfile, openAiTools);
 }
 
@@ -200,10 +203,10 @@ export function makeServer(
   if (directory) {
     registerDirectory(registry, profile, openAiTools);
   } else {
-    for (const action of listedActions[profile]) registerAction(registry, action);
+    for (const action of listedActions[profile]) registerAction(registry, action, actionErrors);
     registerCatalog(registry);
     registerActionFinder(registry, profile);
-    if (profile === 'lite') registerGateway(registry);
+    if (profile === 'lite') registerGateway(registry, actionErrors);
     if (tracer) registerFeedback(server, tracer, profile, names);
   }
   // Registering tools/resources/prompts makes the SDK advertise listChanged; the
