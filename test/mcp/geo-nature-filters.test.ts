@@ -241,7 +241,9 @@ describe('hydrological observation freshness on Full and the Lite gateway', () =
       ),
       ...expected,
     });
-    expect(direct.structuredContent?.attribution).toContain('public, non-commercial use');
+    expect(direct.structuredContent).toMatchObject({
+      attribution: expect.stringContaining('public, non-commercial use'),
+    });
     expect(fetcher).toHaveBeenCalledTimes(2);
     for (const [url, options] of fetcher.mock.calls) {
       expect(options?.method ?? 'GET').toBe('GET');
