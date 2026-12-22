@@ -5,22 +5,22 @@ section: Concepts
 order: 4
 ---
 
-Sur `{liteUrl}`, seuls les outils de base disposent de leur propre schéma. Pour les autres, passez par la passerelle.
+Si l’outil figure sur `{liteUrl}` et que vous connaissez ses arguments, appelez-le directement. Si vous connaissez déjà l’opération de la passerelle, appelez `swiss_query_source` avec `source`, `operation` et `params`. Aucune recherche préalable n’est nécessaire.
 
-## Chemin court
+## Vous connaissez la tâche, mais pas l’action ?
 
-Appelez `swiss_find_actions` avec une question en langage naturel. Chaque fiche présente l’action, son rôle, sa couverture, l’actualité des données, leur source et la façon de l’appeler :
+Cherchez avec `swiss_find_actions`. Cet exemple utilise « Firmenregister », le terme allemand pour le registre du commerce :
 
 {findExample}
 
-Pour les actions hors outils de base, la fiche indique comment appeler `swiss_query_source` avec `source` et `operation`.
+La recherche renvoie jusqu’à trois fiches d’action par défaut (jusqu’à dix avec `limit`). Consultez le champ `call.tool` de la fiche retenue. S’il désigne un outil direct, appelez-le avec ses arguments. S’il indique `swiss_query_source`, reprenez `call.source` et `call.operation` et passez les arguments dans `params`. Si vous ne connaissez pas les paramètres attendus, interrogez d’abord `swiss_describe_source` pour cette source et cette opération. La fiche décrit une action, pas une entreprise du registre.
 
-## Chemin détaillé
+## Quelles sources sont disponibles ?
 
-1. `swiss_find_sources` classe les sources par sujet. Ajoutez `browse: true` pour voir toutes les correspondances.
-2. `swiss_describe_source` affiche le lien, les conditions et le schéma de chaque opération.
-3. `swiss_query_source` exécute l’opération :
+1. Cherchez par thème avec `swiss_find_sources`. L’outil renvoie jusqu’à cinq résultats ; `browse: true` renvoie tous ceux qui correspondent à vos filtres.
+2. Vérifiez `status`. Une entrée `catalogue_only`, comme Lobbywatch, offre un lien de référence ; elle ne peut pas être interrogée via le MCP. Avec `live_only: true`, vous ne retenez que les sources dotées d’un outil ou d’une opération, quelle que soit l’ancienneté des données.
+3. Si l’entrée contient `tools`, utilisez l’outil indiqué. Si elle contient `operations`, transmettez son `id` comme `source` à `swiss_describe_source` pour obtenir les schémas des paramètres. Exécutez ensuite l’opération choisie avec `swiss_query_source` :
 
 {queryExample}
 
-Les paramètres respectent le même schéma et les mêmes limites que sur `{fullUrl}`. Chaque [fiche d’action]({docs}/actions/) présente les deux méthodes.
+Une action utilise le même schéma et les mêmes limites sur Lite et `{fullUrl}`. Sa [fiche]({docs}/actions/) indique comment l’appeler ; l’appel d’un outil principal est identique sur les deux points d’accès.

@@ -1,6 +1,6 @@
 ---
 title: Introduction
-description: 'A free MCP server for Swiss public data. Each query returns a source and a freshness label. Optional feedback sends a report.'
+description: 'A free MCP server for Swiss public data. Discover available actions, then query their providers. Feedback is optional.'
 section: Get started
 order: 1
 ---
@@ -11,7 +11,7 @@ Swiss Open Data MCP is a [Model Context Protocol](https://modelcontextprotocol.i
 
 - **{actions} actions**, each tested against its public provider. See [all actions](/docs/actions/).
 - **Lite and Full** share a catalogue: `{liteUrl}` lists {tools} read-only tools, `{fullUrl}` lists {fullTools}. See [Endpoints](/docs/endpoints/).
-- **A source on every result.** Each answer carries its source link, its coverage and whether it is `live`, `published` or `estimated`. See [Freshness and citations](/docs/freshness/).
+- **Citing a result.** For provider data, use the source, coverage and freshness supplied with the result. A catalogue card describes an available action or source; it is not a measurement. See [Freshness and citations](/docs/freshness/).
 
 ## Quick start
 

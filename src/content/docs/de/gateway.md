@@ -5,22 +5,22 @@ section: Grundlagen
 order: 4
 ---
 
-Auf `{liteUrl}` haben nur die zentralen Tools ein eigenes Schema. Die anderen Aktionen erreichst du über das Gateway.
+Ist das Tool auf `{liteUrl}` aufgeführt und kennst du seine Argumente, rufe es direkt auf. Kennst du bereits die Gateway-Operation, rufe `swiss_query_source` mit `source`, `operation` und `params` auf. Eine Suche ist dann nicht nötig.
 
-## Kurzweg
+## Aufgabe bekannt, Aktion unbekannt?
 
-Rufe `swiss_find_actions` mit einer Frage in natürlicher Sprache auf. Jeder Treffer nennt die Aktion, das Ergebnis, die Abdeckung, die Aktualität, die Quelle und den passenden Aufruf:
+Suche mit `swiss_find_actions`. Dieses Beispiel sucht nach «Firmenregister»:
 
 {findExample}
 
-Gehört die Aktion nicht zu den zentralen Tools, verweist der Treffer auf `swiss_query_source` mit `source` und `operation`.
+Die Suche liefert standardmässig bis zu drei Aktionskarten (mit `limit` bis zu zehn). Lies `call.tool` auf der gewählten Karte. Nennt es ein direktes Tool, rufe dieses mit seinen Argumenten auf. Steht dort `swiss_query_source`, übernimm `call.source` und `call.operation` und übergib die Argumente in `params`. Fehlen dir die Angaben zu den Parametern, frage zuerst `swiss_describe_source` nach dieser Quelle und Operation. Die Karte beschreibt eine Aktion, keinen Firmeneintrag.
 
-## Schritt für Schritt
+## Welche Quellen gibt es?
 
-1. `swiss_find_sources` ordnet Quellen nach Thema. Mit `browse: true` erhältst du alle Treffer.
-2. `swiss_describe_source` zeigt Link, Bedingungen und Parameterschemas aller Operationen.
-3. `swiss_query_source` führt die Operation aus:
+1. Suche mit `swiss_find_sources` nach einem Thema. Du erhältst bis zu fünf Treffer; mit `browse: true` erhältst du alle Treffer für deine Filter.
+2. Prüfe `status`. Ein Eintrag mit `catalogue_only`, etwa Lobbywatch, ist ein weiterführender Link. Hier kannst du ihn nicht abfragen. `live_only: true` zeigt nur Quellen mit aufrufbaren Tools oder Operationen, unabhängig vom Alter der Daten.
+3. Unter `tools` kannst du ein genanntes Tool direkt aufrufen. Bei `operations` übergibst du die `id` des Eintrags als `source` an `swiss_describe_source`. Wähle anhand des Parameterschemas eine Operation und führe sie mit `swiss_query_source` aus:
 
 {queryExample}
 
-Es gelten dieselben Schemas und Grenzen wie auf `{fullUrl}`. Jede [Aktionsseite]({docs}/actions/) zeigt beide Aufrufe.
+Für eine Aktion gelten auf Lite und `{fullUrl}` dieselben Schemas und Grenzen. Die [Aktionsseite]({docs}/actions/) zeigt den Aufruf; zentrale Tools rufst du auf beiden Endpunkten gleich auf.
