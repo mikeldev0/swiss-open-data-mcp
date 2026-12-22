@@ -2,20 +2,17 @@ import { readJsonAttribute } from '@/lib/json';
 import { describe, expect, it } from 'vitest';
 import { messages } from '@/i18n/messages';
 import { demoLabels, hike, readDemoLabels, votes } from '@/lib/demo';
-import { parkingBars, plotProfile, profileReading, voteBars } from '@/lib/demo-visual';
+import { parkingBar, plotProfile, profileReading, voteBars } from '@/lib/demo-visual';
 
 const labels = demoLabels(messages.en);
 
 describe('visual demo answers', () => {
   it('draws no bar when a car park does not report its size', () => {
-    const [known, unknown, silent] = parkingBars(
-      [
-        { name: 'Aeschen', free: 40, total: 80 },
-        { name: 'Post Basel', free: 77, total: null },
-        { name: 'Messe', free: null, total: null },
-      ],
-      labels,
-    );
+    const [known, unknown, silent] = [
+      { name: 'Aeschen', free: 40, total: 80 },
+      { name: 'Post Basel', free: 77, total: null },
+      { name: 'Messe', free: null, total: null },
+    ].map((carPark) => parkingBar(carPark, labels));
     expect(known).toMatchObject({ percent: 50, value: '40 / 80 free' });
     expect(unknown).toMatchObject({ percent: null, value: '77 free' });
     expect(silent).toMatchObject({ percent: null, value: '— free' });

@@ -2,7 +2,7 @@
 import type { Locale } from '@/i18n/locales';
 import type { Messages } from '@/i18n/messages';
 import { commute, demoLabels, hike, money, parking, votes, waste } from '@/lib/demo';
-import { parkingBars, voteBars } from '@/lib/demo-visual';
+import { parkingBar, voteBars } from '@/lib/demo-visual';
 import LucideIcon from '@/icons/LucideIcon.astro';
 import DemoBars from '@/components/DemoBars.astro';
 import DemoProfile from '@/components/DemoProfile.astro';
@@ -100,7 +100,7 @@ const say = {
       </template>
     </DemoItem>
     <DemoItem call={say.parking} text={text} locale={intl}>
-      <DemoBars bars={parkingBars(parking.rows, labels)} />
+      <DemoBars bars={parking.rows.map((row) => parkingBar(row, labels))} />
     </DemoItem>
     <DemoItem call={say.hike} text={text} locale={intl}>
       <DemoProfile profile={hike.answer} labels={labels} locale={intl} note={text.hikeNote} />
