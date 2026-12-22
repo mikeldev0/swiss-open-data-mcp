@@ -1,6 +1,10 @@
 import { isJsonArray, isJsonObject, parseJson, type JsonObject, type JsonValue } from '@/lib/json';
-import { readBoundedBody } from '@/mcp/http';
+import { maxResultChars, readBoundedBody } from '@/mcp/http';
 import { endpointPath, queryTool, type Profile } from '@/mcp/names';
+
+// Results repeat the serialized JSON in structuredContent and text content. Either copy
+// costs up to 3 UTF-8 bytes per UTF-16 code unit, including text escaping, plus the RPC envelope.
+const maxExampleResponseBytes = maxResultChars * 2 * 3 + 1024;
 
 export type RequestExample = {
   profile: Profile;
@@ -82,7 +86,7 @@ export async function readExample({ profile, params }: RequestExample, fetcher: 
   if (response.status !== 200) throw new Error('Demo request failed');
   const reader = response.body?.getReader();
   if (!reader) invalid();
-  const body = await readBoundedBody(reader, 100_000);
+  const body = await readBoundedBody(reader, maxExampleResponseBytes);
   if (body === null) invalid();
   return unpack(parseJson(body));
 }

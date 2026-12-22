@@ -2,6 +2,8 @@ import type { JsonObject, JsonValue } from '@/lib/json';
 import { describe, expect, it, vi } from 'vitest';
 import { demoFreshness, DemoRateLimitError, queryDemo } from '@/lib/demo-query';
 import { handleMcp } from '@/mcp/handler';
+import { readExample } from '@/lib/mcp-example';
+import { maxResultChars, result as makeResult } from '@/mcp/http';
 
 const callback = (data: JsonValue, metadata: JsonObject = {}) =>
   vi.fn<typeof fetch>(async () =>
@@ -274,10 +276,54 @@ describe('homepage demo queries', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
-  it('rejects oversized responses and a failed fetch without retrying', async () => {
-    await expect(
-      queryDemo('commute', async () => new Response(' '.repeat(100_001))),
-    ).rejects.toThrow('Invalid demo response');
+  it.each([
+    { encoding: 'ASCII', text: 'a'.repeat(51_000) },
+    { encoding: 'multibyte UTF-8', text: 'Zürich – Rhône, 漢, 🏔️\n' + '漢'.repeat(99_800) },
+  ])('reads an RPC envelope for a valid $encoding tool result', async ({ text }) => {
+    const data = { notes: text };
+    const toolResult = makeResult('https://example.org/', data, {
+      coverage: 'Switzerland',
+      freshness: 'published',
+    });
+    const envelope = JSON.stringify({ jsonrpc: '2.0', id: 1, result: toolResult });
+    expect(new TextEncoder().encode(envelope).byteLength).toBeGreaterThan(100_000);
+    const decoded = await readExample(
+      { profile: 'full', params: { name: 'swiss_fso_read_table', arguments: {} } },
+      async () => new Response(envelope),
+    );
+    expect(decoded).toEqual(toolResult.structuredContent);
+  });
+
+  it('cancels before reading the end of an oversized RPC envelope', async () => {
+    const encoder = new TextEncoder();
+    const prefix = encoder.encode(
+      '{"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"data":[],"note":"',
+    );
+    const chunk = new Uint8Array(64_000).fill(120);
+    const payloadChunks = Math.ceil((maxResultChars * 3 * 2 + 1024) / chunk.length) + 2;
+    const suffix = encoder.encode('"}}}');
+    let sent = 0;
+    const cancel = vi.fn();
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        const part = sent++;
+        if (part === 0) controller.enqueue(prefix);
+        else if (part <= payloadChunks) controller.enqueue(chunk);
+        else {
+          controller.enqueue(suffix);
+          controller.close();
+        }
+      },
+      cancel,
+    });
+    await expect(queryDemo('commute', async () => new Response(body))).rejects.toThrow(
+      'Invalid demo response',
+    );
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(sent - 1).toBeLessThan(payloadChunks);
+  });
+
+  it('rejects a failed fetch without retrying', async () => {
     const fetcher = vi.fn<typeof fetch>().mockRejectedValue(new Error('offline'));
     await expect(queryDemo('waste', fetcher)).rejects.toThrow('offline');
     expect(fetcher).toHaveBeenCalledTimes(1);
