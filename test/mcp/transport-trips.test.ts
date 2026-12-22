@@ -49,7 +49,9 @@ describe('public transport connections', () => {
     const client = await connect(fetcher);
     const result = await call(client, 'swiss_transport_connections', query);
     expect(result.isError).toBe(true);
-    expect(result.content[0]?.text).toBe('Provider HTTP 504');
+    expect(result.content[0]?.text).toBe(
+      'Provider HTTP 504. Source: https://transport.opendata.ch/',
+    );
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
 
@@ -80,7 +82,9 @@ describe('public transport connections', () => {
     const client = await connectHttp(new URL('https://test.example/mcp'), { fetcher });
     const result = await call(client, 'swiss_transport_connections', query);
     expect(result.isError).toBe(true);
-    expect(result.content[0]?.text).toBe('Provider HTTP 503');
+    expect(result.content[0]?.text).toBe(
+      'Provider HTTP 503. Source: https://transport.opendata.ch/',
+    );
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(cancel).toHaveBeenCalledTimes(1);
   });

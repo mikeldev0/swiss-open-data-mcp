@@ -98,13 +98,16 @@ function registerResources({ server }: Registry): void {
   );
 }
 
-type OnFailure = (error: unknown, source: string) => CallToolResult;
+interface ActionErrors {
+  onFailure: (error: unknown, source: string) => CallToolResult;
+  citeSelectedSource?: boolean;
+}
 
 async function runAction(
   action: Action,
   api: Registry['api'],
   params: ActionParams,
-  onFailure?: OnFailure,
+  errors: ActionErrors,
 ) {
   const source = citation(action, params);
   try {
@@ -119,8 +122,8 @@ async function runAction(
       ...(attribution && { attribution }),
     });
   } catch (error) {
-    if (!onFailure) throw error;
-    return onFailure(error, source);
+    // Public MCP errors link to the fixed catalogue citation, not to a lookup's arguments.
+    return errors.onFailure(error, errors.citeSelectedSource ? source : citation(action));
   }
 }
 
@@ -139,10 +142,10 @@ function howToCall(action: Action, profile: Profile) {
 export function registerAction(
   { tool, api }: Registry,
   action: Action,
-  onFailure?: OnFailure,
+  errors: ActionErrors,
 ): void {
   tool(action.tool, action.description, action.input.shape, (params) =>
-    runAction(action, api, params, onFailure),
+    runAction(action, api, params, errors),
   );
 }
 
@@ -168,7 +171,7 @@ export function registerActionFinder({ tool }: Registry, profile: Profile): void
   );
 }
 
-export function registerGateway(registry: Registry): void {
+export function registerGateway(registry: Registry, errors: ActionErrors): void {
   const { tool, api } = registry;
   tool(
     findTool,
@@ -223,7 +226,7 @@ export function registerGateway(registry: Registry): void {
       if (!action) return toolError(`Unknown operation. Call ${describeTool} for "${source}".`);
       const parsed = action.input.safeParse(params);
       if (!parsed.success) return toolError(z.prettifyError(parsed.error));
-      return runAction(action, api, parsed.data);
+      return runAction(action, api, parsed.data, errors);
     },
   );
   registerResources(registry);
