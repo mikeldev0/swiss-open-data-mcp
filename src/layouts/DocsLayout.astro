@@ -23,6 +23,7 @@ import '@/styles/docs.css';
 
 interface Props {
   title: string;
+  heading: string;
   locale: Locale;
   slug: string;
   description: string;
@@ -32,7 +33,7 @@ interface Props {
   examples: string;
 }
 
-const { title, description, path, headings, locale, slug, examples } = Astro.props;
+const { title, heading, description, path, headings, locale, slug, examples } = Astro.props;
 const text = messages[locale];
 const isAction = slug.startsWith('actions/');
 const pageTitle = isAction ? actionTitle(title, locale) : title;
@@ -48,14 +49,15 @@ const docsHome = new URL(docsPath('', locale), Astro.site).href;
 const crumbs = [
   { name: siteName, item: homeUrl },
   { name: text.navDocs, item: docsHome },
-  ...(canonical === docsHome ? [] : [{ name: title, item: canonical }]),
+  ...(canonical === docsHome ? [] : [{ name: heading, item: canonical }]),
 ];
 const structuredData = {
   '@context': 'https://schema.org',
   '@graph': [
     {
       '@type': 'TechArticle',
-      headline: title,
+      headline: heading,
+      ...(isAction && { identifier: title }),
       description,
       url: canonical,
       inLanguage: languageTags[locale],

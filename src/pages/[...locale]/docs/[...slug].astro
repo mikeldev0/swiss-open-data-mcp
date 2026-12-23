@@ -9,6 +9,7 @@ import { docsText } from '@/i18n/docs';
 import {
   actionFallback,
   actionFreshnessLabel,
+  actionPurposes,
   actionSourceLabel,
   referenceLabel,
 } from '@/i18n/reference';
@@ -45,12 +46,14 @@ const text = docsText[locale];
 const path = pagePath(entry);
 const action = actionDocFor(entry);
 const fallback = action && actionFallback(action, locale);
+const purpose = action && actionPurposes[action.tool]?.[locale];
 ---
 
 <DocsLayout
   locale={locale}
   slug={slug}
   title={title}
+  heading={purpose ?? title}
   description={indexDescription(entry)}
   path={path}
   headings={headings}
@@ -59,13 +62,20 @@ const fallback = action && actionFallback(action, locale);
   <article class="doc" data-page={slug}>
     <div class="doc-head">
       <p class="doc-section">{section}</p>
-      {action ? (
-        <h1 class="doc-tool">
-          <code {...paired('name', action.tool)}>{action.tool}</code>
+      <div class="doc-heading">
+        <h1>
+          {action && !purpose ? (
+            <code {...paired('name', action.tool)}>{action.tool}</code>
+          ) : (
+            (purpose ?? title)
+          )}
         </h1>
-      ) : (
-        <h1>{title}</h1>
-      )}
+        {action && purpose && (
+          <code class="doc-tool-id" {...paired('name', action.tool)}>
+            {action.tool}
+          </code>
+        )}
+      </div>
       <div class="doc-actions">
         <CopyPage locale={locale} path={path} markdown={entry.body} />
         <button class="toc-trigger" aria-haspopup="dialog" hidden>

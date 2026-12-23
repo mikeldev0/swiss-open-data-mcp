@@ -186,12 +186,19 @@ body:has(dialog[open]) .to-top {
   letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
-.doc-tool code {
-  font-weight: 500;
-  font-size: 0.86em;
+.doc-heading {
+  min-width: 0;
+  max-width: 100%;
+}
+.doc-tool-id {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
 }
 /* Rounding every glyph can rewrap long IDs and inline code when JetBrains Mono arrives. */
-.doc-tool code,
+.doc-heading code,
 .prose :not(pre) > code {
   text-rendering: geometricPrecision;
 }
