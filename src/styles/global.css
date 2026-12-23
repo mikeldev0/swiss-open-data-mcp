@@ -407,6 +407,20 @@ h1 span::selection {
   font-size: 14px;
   color: var(--muted);
 }
+.feedback-note,
+.municipal-listings {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.feedback-note {
+  margin: 8px 0 0;
+}
+#demo > .intro {
+  margin-bottom: 8px;
+}
+.municipal-listings {
+  margin: 0 0 20px;
+}
 .facts li {
   display: flex;
   align-items: center;
@@ -1399,6 +1413,7 @@ h1 span::selection {
   }
   /* The install panel comes before the supporting facts, so its button is on the first screen. */
   .facts,
+  .feedback-note,
   .metrics {
     order: 2;
   }
@@ -1737,18 +1752,17 @@ h1 span::selection {
   #demo {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 640px);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     column-gap: 56px;
     align-items: start;
   }
   /* The pitch stays beside the conversation while it plays. */
-  #demo > h2,
-  #demo > .intro {
+  #demo > :is(h2, .intro, .municipal-listings) {
     grid-column: 1;
   }
   #demo > .chat {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
     width: 100%;
   }
 }

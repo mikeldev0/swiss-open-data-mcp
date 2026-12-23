@@ -3,7 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
 import csp from './scripts/csp';
 import { siteUrl } from './site.config';
-import { defaultLocale, languageTags, locales } from './src/i18n/locales';
+import { defaultLocale, languageTags, localePath, locales } from './src/i18n/locales';
 
 // The two subsets every family ships, so a page only downloads latin-ext when it needs it.
 const latin: [string, ...string[]] = [
@@ -61,6 +61,13 @@ const variableFont = (family: string, weight: string) => ({
 
 export default defineConfig({
   site: siteUrl,
+  // This old entry point opens a real example without redirecting unrelated missing pages.
+  redirects: Object.fromEntries(
+    locales.map((locale) => [
+      localePath(locale, '/docs/examples'),
+      localePath(locale, '/docs/swiss-trains/'),
+    ]),
+  ),
   // No sessions are used; this keeps the adapter from provisioning a KV namespace.
   session: false,
   // The site uses no astro:assets images, so skip the image runtime in the Worker.

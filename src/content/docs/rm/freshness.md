@@ -29,9 +29,9 @@ Imagina ina dumonda a las 10:00 UTC. La chasa da parcar A ha annunzià 8 plazzas
 
 Las funtaunas localas valan mo per lur territori, per exempel Basilea-Citad u la citad da Turitg. Na preschenta betg questas datas sco datas naziunalas.
 
-Il portal uffizial da datas avertas da Basilea-Citad [preschenta Swiss Open Data MCP](https://data.bs.ch/explore/assets/swiss-open-data-mcp/) sco exempel da reutilisaziun da sias datas davart las tualettas publicas. Il project è independent dal chantun.
+Il portal uffizial da datas avertas da Basilea-Citad [preschenta Swiss Open Data MCP]({baselReuseListing}) sco exempel da reutilisaziun da sias datas davart las tualettas publicas. Il project è independent dal chantun.
 
-Open Data Zürich enumerescha Swiss Open Data MCP sin sia [pagina davart ils servers MCP per il catalog da datas avertas da la citad](https://www.stadt-zuerich.ch/de/politik-und-verwaltung/statistik-und-daten/open-government-data/anwendungen/anwendungen-2026/ckan-mcp-server.html). Il project è independent da la citad.
+Open Data Zürich enumerescha Swiss Open Data MCP sin sia [pagina davart ils servers MCP per il catalog da datas avertas da la citad]({zurichCatalogueListing}). Il project è independent da la citad.
 
 ## Citar las funtaunas
 

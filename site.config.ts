@@ -8,3 +8,10 @@ export const claudeListing = 'https://claude.ai/directory/connectors/swiss-open-
 export const sitemapPath = '/sitemap-index.xml';
 export const httpAccessId = 'http-access';
 export const httpAccessPath = `/#${httpAccessId}`;
+
+/** Public listings of the project, not endorsements or data-provider endpoints. */
+export const municipalListings = {
+  zurichCatalogueListing:
+    'https://www.stadt-zuerich.ch/de/politik-und-verwaltung/statistik-und-daten/open-government-data/anwendungen/anwendungen-2026/ckan-mcp-server.html',
+  baselReuseListing: 'https://data.bs.ch/explore/assets/swiss-open-data-mcp/',
+};
