@@ -83,3 +83,17 @@ it.each([
     returned,
   });
 });
+
+it('links to the page in the requested language and decodes entities in titles', async () => {
+  const entry = { ...business, Title: 'Objectifs&nbsp;2030 &amp; climat' };
+  const client = await connect(async () => Response.json({ d: [entry] }), 'full');
+  const result = await call(client, 'swiss_parliament_search', { query: 'climat', language: 'FR' });
+  expect(result.structuredContent?.data).toMatchObject({
+    business: [
+      {
+        title: 'Objectifs 2030 & climat',
+        link: 'https://www.parlament.ch/fr/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=20190050',
+      },
+    ],
+  });
+});
