@@ -84,6 +84,17 @@ describe('source discovery through the registered MCP tool', () => {
     ]);
   });
 
+  it.each([
+    ['tiempo en Zúrich', 'swiss_weather_now'],
+    ['¿Cuánto tiempo en tren de Ginebra a Zermatt?', 'swiss_departures'],
+    ["prix de l'électricité Lausanne", 'swiss_electricity_spot_price'],
+    ['wo kann ich parkieren in Basel', 'swiss_basel_parking'],
+    ['Où se garer à Zurich ?', 'swiss_zurich_parking'],
+  ])('puts the right action first for %s', async (query, action) => {
+    const actions = await call(client, 'swiss_find_actions', { query });
+    expect(actions.structuredContent).toHaveProperty(['data', 0, 'action'], action);
+  });
+
   it('limits ranked results by default; browse lists all; filters stay active', async () => {
     const all = await find({ browse: true });
     const max = discoveryLimits.maxSourceMatches;
