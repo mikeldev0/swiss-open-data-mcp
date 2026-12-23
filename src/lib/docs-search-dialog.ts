@@ -12,15 +12,19 @@ interface Parts {
 
 let index: { url: string; pending: Promise<SearchEntry[] | undefined> } | undefined;
 
+const isDocsPath = (path: JsonValue | undefined): path is string =>
+  typeof path === 'string' && /^\/(?:[a-z]{2}\/)?docs\//.test(path);
+
 function searchEntry(value: JsonValue): SearchEntry | undefined {
   if (!isJsonObject(value)) return;
-  const { title, section, description, path, terms, phrases } = value;
+  const { title, label, section, description, path, terms, phrases } = value;
   if (typeof title !== 'string' || typeof section !== 'string' || typeof description !== 'string')
     return;
-  if (typeof path !== 'string' || !/^\/(?:[a-z]{2}\/)?docs\//.test(path)) return;
+  if (!isDocsPath(path)) return;
   if (!isJsonArray(terms) || !terms.every((term) => typeof term === 'string')) return;
   return {
     title,
+    ...(typeof label === 'string' && { label }),
     section,
     description,
     path,
@@ -55,9 +59,11 @@ function result(entry: SearchEntry, id: string): HTMLLIElement {
   link.href = entry.path;
   link.tabIndex = -1;
   const title = document.createElement('strong');
-  title.textContent = entry.title;
+  title.textContent = entry.label ?? entry.title;
   const meta = document.createElement('span');
-  meta.textContent = `${entry.section} · ${entry.description}`;
+  meta.textContent = [entry.label && entry.title, entry.section, entry.description]
+    .filter(Boolean)
+    .join(' · ');
   link.appendChild(title);
   link.appendChild(meta);
   item.appendChild(link);

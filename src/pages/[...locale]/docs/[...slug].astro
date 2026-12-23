@@ -10,7 +10,6 @@ import { docsText } from '@/i18n/docs';
 import {
   actionFallback,
   actionFreshnessLabel,
-  actionPurposes,
   actionSourceLabel,
   referenceLabel,
 } from '@/i18n/reference';
@@ -18,6 +17,7 @@ import { paired } from '@/lib/docs';
 import { exampleHints } from '@/lib/docs-examples';
 import {
   actionDocFor,
+  actionLabel,
   indexDescription,
   localizedPages,
   pagePath,
@@ -47,7 +47,7 @@ const text = docsText[locale];
 const path = pagePath(entry);
 const action = actionDocFor(entry);
 const fallback = action && actionFallback(action, locale);
-const purpose = action && actionPurposes[action.tool]?.[locale];
+const purpose = actionLabel(entry);
 ---
 
 <DocsLayout
@@ -124,13 +124,13 @@ const purpose = action && actionPurposes[action.tool]?.[locale];
       {previous && (
         <a href={pagePath(previous)} rel="prev">
           <small>{text.previous}</small>
-          <span>{previous.data.title}</span>
+          <span>{actionLabel(previous) ?? previous.data.title}</span>
         </a>
       )}
       {next && (
         <a href={pagePath(next)} rel="next">
           <small>{text.next}</small>
-          <span>{next.data.title}</span>
+          <span>{actionLabel(next) ?? next.data.title}</span>
         </a>
       )}
     </nav>
