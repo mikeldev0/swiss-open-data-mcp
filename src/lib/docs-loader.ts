@@ -212,9 +212,9 @@ const frontmatter = /^---\n[\s\S]*?\n---\n/;
 type Rendered = Awaited<ReturnType<LoaderContext['renderMarkdown']>>;
 
 /** Rendered Markdown whose table cells name their column, for the phone layout. */
-const labelled = (rendered: Rendered): Rendered => ({
+const labelled = (rendered: Rendered, locale: Locale): Rendered => ({
   ...rendered,
-  html: labelTableCells(rendered.html),
+  html: labelTableCells(rendered.html, docsText[locale].recording),
 });
 
 async function guides(context: LoaderContext, locale: Locale, rate: RateWindow): Promise<Page[]> {
@@ -229,7 +229,7 @@ async function guides(context: LoaderContext, locale: Locale, rate: RateWindow):
         'utf8',
       );
       const text = resolveFacts(raw, values, `${locale}/${file}`);
-      const rendered = labelled(await context.renderMarkdown(text));
+      const rendered = labelled(await context.renderMarkdown(text), locale);
       return {
         id: file.replace(/\.md$/, ''),
         data: rendered.metadata?.frontmatter as Page['data'],
@@ -285,7 +285,7 @@ async function loadDocs(context: LoaderContext): Promise<void> {
         id,
         data,
         body: markdownPage(page.data.title, page.data.description, page.facts ?? '', page.body),
-        rendered: page.rendered ?? labelled(await context.renderMarkdown(page.body)),
+        rendered: page.rendered ?? labelled(await context.renderMarkdown(page.body), locale),
       });
     }
   }

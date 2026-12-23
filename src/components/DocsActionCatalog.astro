@@ -1,0 +1,58 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { docsText } from '@/i18n/docs';
+import type { Locale } from '@/i18n/locales';
+import { catalogGroups } from '@/lib/docs';
+
+interface Props {
+  locale: Locale;
+  headings: MarkdownHeading[];
+}
+
+const { locale, headings } = Astro.props;
+const text = docsText[locale];
+const columns = [text.action, text.answers, text.freshness, text.coverage];
+// Reuse the Markdown heading IDs so the table of contents links to the same sections.
+const sectionIds = headings.filter((heading) => heading.depth === 2).map((heading) => heading.slug);
+---
+
+{catalogGroups(locale).map(({ label, rows }, index) => (
+  <section>
+    <h2 id={sectionIds[index]}>{label}</h2>
+    <div class="catalog-frame">
+      {/* Explicit roles preserve table navigation when rows become a CSS grid on phones. */}
+      <table class="catalog-table" role="table" aria-labelledby={sectionIds[index]}>
+        <thead role="rowgroup">
+          <tr role="row">
+            {columns.map((column) => (
+              <th role="columnheader" scope="col">
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {rows.map(({ tool, href, title, answer, freshness, status, coverage }) => (
+            <tr role="row">
+              <td role="cell">
+                <a class="catalog-link" href={href}>
+                  {title && <strong>{title}</strong>}
+                  <code>{tool}</code>
+                </a>
+              </td>
+              <td role="cell">{answer}</td>
+              <td role="cell" class="catalog-freshness">
+                <span class="tag" data-status={status}>
+                  {freshness}
+                </span>
+              </td>
+              <td role="cell" class="catalog-coverage">
+                {coverage}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+))}

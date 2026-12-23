@@ -1,25 +1,33 @@
-// Docs tables sit in a bordered frame that scrolls on overflow, so the table itself can fill
-// the frame's width. On phones a table reads as one card per row, so each cell carries its
-// column's name.
-
+// Markdown tables normally reflow to labelled rows on phones. Recorded results are data grids:
+// keep their column headers visible and scroll just the table if the data needs more space.
 const escapeAttribute = (text: string) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
 const plainText = (html: string) => html.replace(/<[^>]+>/g, '').trim();
 
-/** Wraps every table of rendered HTML in a .table-frame and labels each <td> with its column heading. */
-export function labelTableCells(html: string): string {
+function reflowTable(table: string): string {
+  const headings = [...table.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map((m) =>
+    plainText(m[1] ?? ''),
+  );
+  const labelled = table.replace(/<tr>([\s\S]*?)<\/tr>/g, (_row, cells: string) => {
+    let column = 0;
+    return `<tr>${cells.replace(/<td(?=[\s>])/g, () => {
+      const label = headings[column++] ?? '';
+      return `<td data-label="${escapeAttribute(label)}"`;
+    })}</tr>`;
+  });
+  return `<div class="table-frame">${labelled}</div>`;
+}
+
+/** Preserve native table navigation in the generated recording section of guides and action pages. */
+export function labelTableCells(html: string, recordingTitle?: string): string {
   if (!html.includes('<table')) return html;
-  return html.replace(/<table>[\s\S]*?<\/table>/g, (table) => {
-    const headings = [...table.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) =>
-      plainText(m[1] ?? ''),
-    );
-    const labelledTable = table.replace(/<tr>([\s\S]*?)<\/tr>/g, (_row, cells: string) => {
-      let column = 0;
-      const labelled = cells.replace(/<td(?=[\s>])/g, () => {
-        const label = headings[column++] ?? '';
-        return `<td data-label="${escapeAttribute(label)}"`;
-      });
-      return `<tr>${labelled}</tr>`;
-    });
-    return `<div class="table-frame">${labelledTable}</div>`;
+  let section = '';
+  return html.replace(/<h2\b[^>]*>[\s\S]*?<\/h2>|<table>[\s\S]*?<\/table>/g, (element) => {
+    if (element.startsWith('<h2')) {
+      section = plainText(element);
+      return element;
+    }
+    if (section !== recordingTitle) return reflowTable(element);
+    const table = element.replace(/<th(?=[\s>])/g, '<th scope="col"');
+    return `<div class="table-frame recorded-grid" role="region" aria-label="${escapeAttribute(section)}" tabindex="0">${table}</div>`;
   });
 }
