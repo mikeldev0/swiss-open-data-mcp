@@ -2,6 +2,7 @@
 import { repositoryUrl } from '@root/site.config';
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
+import DocsActionCatalog from '@/components/DocsActionCatalog.astro';
 import CopyPage from '@/components/CopyPage.astro';
 import DocPrompts from '@/components/DocPrompts.astro';
 import DocsLayout from '@/layouts/DocsLayout.astro';
@@ -101,9 +102,13 @@ const fallback = action && actionFallback(action, locale);
       data-install={slug === 'install' ? '' : undefined}
       data-action-list={slug === 'actions' ? '' : undefined}
     >
-      <DocPrompts locale={locale}>
-        <Content />
-      </DocPrompts>
+      {slug === 'actions' ? (
+        <DocsActionCatalog {locale} {headings} />
+      ) : (
+        <DocPrompts locale={locale}>
+          <Content />
+        </DocPrompts>
+      )}
     </div>
     <nav class="doc-pager" aria-label={text.pages}>
       {previous && (

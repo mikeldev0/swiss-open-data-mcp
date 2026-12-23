@@ -5,6 +5,7 @@ import { defaultLocale, localePath, type Locale } from '@/i18n/locales';
 import {
   actionFreshnessLabel,
   actionGuidance,
+  actionPurposes,
   actionSourceLabel,
   actionSummary,
   referenceLabel,
@@ -268,19 +269,35 @@ export function actionBody(doc: ActionDoc, locale: Locale = defaultLocale): stri
 export const markdownPage = (title: string, description: string, ...parts: string[]) =>
   `# ${title}\n\n${[description, ...parts].filter(Boolean).join('\n\n')}\n`;
 
+/** Shared rows for both the accessible catalogue and its Markdown twin. */
+export function catalogGroups(locale: Locale) {
+  return actionGroups.map((group) => ({
+    label: referenceLabel(group.label, locale),
+    rows: group.actions.map((action) => ({
+      tool: action.tool,
+      href: actionPath(action.tool, locale),
+      title: actionPurposes[action.tool]?.[locale],
+      answer: actionSummary(action, locale),
+      freshness: actionFreshnessLabel(action, locale),
+      status: action.freshness,
+      coverage: referenceLabel(action.coverage, locale),
+    })),
+  }));
+}
+
 /** The overview of every action, grouped as in the sidebar. */
 export function actionsIndexBody(locale: Locale = defaultLocale): string {
   const text = docsText[locale];
-  return actionGroups
+  return catalogGroups(locale)
     .map(
-      (group) =>
-        `## ${referenceLabel(group.label, locale)}\n\n${table(
+      ({ label, rows }) =>
+        `## ${label}\n\n${table(
           [text.action, text.answers, text.freshness, text.coverage],
-          group.actions.map((a) => [
-            `[\`${a.tool}\`](${actionPath(a.tool, locale)})`,
-            actionSummary(a, locale),
-            actionFreshnessLabel(a, locale),
-            referenceLabel(a.coverage, locale),
+          rows.map(({ tool, href, answer, freshness, coverage }) => [
+            `[\`${tool}\`](${href})`,
+            answer,
+            freshness,
+            coverage,
           ]),
         )}`,
     )
