@@ -844,6 +844,12 @@ body:has(dialog[open]) .to-top {
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
+.docs-search ul:empty {
+  padding: 0;
+}
+.docs-search ul:empty + footer {
+  display: none;
+}
 .docs-search li a {
   display: grid;
   gap: 2px;
@@ -879,9 +885,9 @@ body:has(dialog[open]) .to-top {
 }
 .docs-search-empty {
   margin: 0;
-  padding: 28px 16px;
-  text-align: center;
-  color: var(--faint);
+  padding: 16px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
   font-size: 14px;
 }
 .docs-search footer {
