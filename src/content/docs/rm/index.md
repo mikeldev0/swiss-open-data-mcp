@@ -18,7 +18,13 @@ order: 1
 - **App da chat:** suonda il mussavia per [Claude]({docs}/install/#claude), [ChatGPT]({docs}/install/#chatgpt) u [Meta Muse]({docs}/install/#meta-muse). Ti na dovras nagin terminal.
 - **Agent da programmar:** suonda las instrucziuns per il terminal per [Claude Code]({docs}/install/#claude-code) u [Codex]({docs}/install/#codex). Per ils auters clients, guarda il [mussavia d’installaziun]({docs}/install/).
 
-Suenter la connexiun, dumonda per exempel: «Tge trens partan da Zürich HB las proximas minutas?»
+Suenter la connexiun, dumonda per exempel:
+
+<!-- agent-prompt -->
+
+> Tge trens partan da Zürich HB las proximas minutas?
+
+<!-- /agent-prompt -->
 
 ## Per agents
 

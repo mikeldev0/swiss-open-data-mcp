@@ -48,4 +48,12 @@ Si ya tienes un archivo JSON o YAML, añade solo la entrada `swiss-open-data`.
 
 ## Comprueba la conexión
 
-En un chat nuevo, pide: «Usa {siteName} para buscar la localidad de Bern y cita la fuente. No busques en la web». Comprueba que se haya llamado a `{geoSearchTool}`. Si falla el proveedor, no instales otro conector.
+En un chat nuevo, pide:
+
+<!-- agent-prompt -->
+
+> Usa {siteName} para buscar la localidad de Bern y cita la fuente. No busques en la web
+
+<!-- /agent-prompt -->
+
+Comprueba que se haya llamado a `{geoSearchTool}`. Si falla el proveedor, no instales otro conector.

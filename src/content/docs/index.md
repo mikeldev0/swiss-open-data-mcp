@@ -18,7 +18,13 @@ order: 1
 - **Chat app:** open the setup guide for [Claude]({docs}/install/#claude), [ChatGPT]({docs}/install/#chatgpt) or [Meta Muse]({docs}/install/#meta-muse). No terminal needed.
 - **Coding client:** follow the command-line instructions for [Claude Code]({docs}/install/#claude-code) or [Codex]({docs}/install/#codex). The [installation guide]({docs}/install/) covers other clients.
 
-Once connected, ask: _What trains leave Zürich HB in the next few minutes?_
+Once connected, ask:
+
+<!-- agent-prompt -->
+
+> What trains leave Zürich HB in the next few minutes?
+
+<!-- /agent-prompt -->
 
 ## For agents
 

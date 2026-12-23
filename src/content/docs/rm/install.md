@@ -48,4 +48,12 @@ Sche ti has gia ina datoteca JSON u YAML, agiunta mo l’endata `swiss-open-data
 
 ## Controllar la connexiun
 
-Dumonda en in nov chat: «Tschertga la localitad Bern cun {siteName} ed inditgescha la funtauna. Na tschertga betg sin il web.» Controllescha sche l’app ha clamà `{geoSearchTool}`. En cas d’ina errur dal purschider na dovras ti betg in segund connector.
+Dumonda en in nov chat:
+
+<!-- agent-prompt -->
+
+> Tschertga la localitad Bern cun {siteName} ed inditgescha la funtauna. Na tschertga betg sin il web.
+
+<!-- /agent-prompt -->
+
+Controllescha sche l’app ha clamà `{geoSearchTool}`. En cas d’ina errur dal purschider na dovras ti betg in segund connector.

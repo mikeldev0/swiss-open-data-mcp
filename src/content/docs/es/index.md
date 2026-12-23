@@ -18,7 +18,13 @@ order: 1
 - **Aplicación de chat:** abre la guía de [Claude]({docs}/install/#claude), [ChatGPT]({docs}/install/#chatgpt) o [Meta Muse]({docs}/install/#meta-muse). No necesitas usar la terminal.
 - **Agente de programación:** sigue los pasos para conectar [Claude Code]({docs}/install/#claude-code) o [Codex]({docs}/install/#codex) desde la terminal. La [guía de instalación]({docs}/install/) incluye los demás clientes.
 
-Una vez conectado, prueba con «¿Qué trenes salen de Zürich HB en los próximos minutos?».
+Una vez conectado, prueba con esta pregunta:
+
+<!-- agent-prompt -->
+
+> ¿Qué trenes salen de Zürich HB en los próximos minutos?
+
+<!-- /agent-prompt -->
 
 ## Para agentes
 

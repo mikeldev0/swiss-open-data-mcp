@@ -375,7 +375,7 @@ body:has(dialog[open]) .to-top {
 }
 .doc-prompt-head [data-copy]:hover {
   color: var(--ink);
-  background: var(--panel);
+  background: transparent;
 }
 .doc-prompt-body {
   padding: 13px 15px 15px;

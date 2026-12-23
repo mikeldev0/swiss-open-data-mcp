@@ -18,7 +18,13 @@ order: 1
 - **Chat-App:** Öffne die Anleitung für [Claude]({docs}/install/#claude), [ChatGPT]({docs}/install/#chatgpt) oder [Meta Muse]({docs}/install/#meta-muse). Du brauchst kein Terminal.
 - **Coding-Agent:** Folge der Terminal-Anleitung für [Claude Code]({docs}/install/#claude-code) oder [Codex]({docs}/install/#codex). Weitere Clients findest du in der [Installationsanleitung]({docs}/install/).
 
-Sobald die Verbindung steht, frage zum Beispiel: «Welche Züge fahren in den nächsten Minuten ab Zürich HB?»
+Sobald die Verbindung steht, frage zum Beispiel:
+
+<!-- agent-prompt -->
+
+> Welche Züge fahren in den nächsten Minuten ab Zürich HB?
+
+<!-- /agent-prompt -->
 
 ## Für Agenten
 
