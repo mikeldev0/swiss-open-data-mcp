@@ -20,7 +20,7 @@ export const placesDescriptors: SourceDescriptor[] = [
     id: 'openplz',
     category: 'geography',
     name: 'OpenPLZ Switzerland',
-    url: 'https://openplzapi.org/en/switzerland',
+    url: 'https://www.openplzapi.org/en/switzerland/',
     tools: ['swiss_postal_codes'],
     operations: openPlzOperations,
     actionOrder: 0,
