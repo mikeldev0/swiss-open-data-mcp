@@ -19,6 +19,7 @@ const provider = (...payloads: JsonValue[]) =>
   vi.fn<Fetcher>(async () => Response.json(payloads.shift()));
 const query = (url: RequestInfo | URL | undefined) =>
   Object.fromEntries(new URL(String(url)).searchParams);
+const notFound: Fetcher = async () => Response.json({ status: 0 }, { status: 404 });
 describe('bounded provider filters', () => {
   it('uses the exact requested SNB months and retains JPY per 100 units', async () => {
     const api = provider({
@@ -142,6 +143,15 @@ describe('bounded provider filters', () => {
       end: '2025-04-30',
       offset: '1',
     });
+  });
+  it('explains an unknown or invalid barcode instead of asking to retry', async () => {
+    const invalid = provider({ code: '00000000', status: 0 });
+    await expect(run(foodOperations.product, { barcode: '00000000' }, invalid)).rejects.toThrow(
+      'no product with barcode 00000000',
+    );
+    await expect(
+      run(foodOperations.product, { barcode: '7610400012348' }, notFound),
+    ).rejects.toThrow('no product with barcode 7610400012348');
   });
   it('does not equate missing allergen reports with absence of allergens', async () => {
     const api = provider({ product: { code: '12345678', allergens_tags: [] } });

@@ -1,4 +1,8 @@
-import { federalVotesBase, firstFederalVoteYear } from '@/constants/providers';
+import {
+  federalVotesBase,
+  firstFederalVoteDate,
+  firstFederalVoteYear,
+} from '@/constants/providers';
 import { z } from 'zod';
 import { InputError, ProviderHttpError, type Api } from '@/mcp/http';
 import { isoDate } from '@/mcp/schema';
@@ -207,8 +211,8 @@ export const federalResults = operation(
   },
   {
     date: isoDate.refine(
-      (date) => date >= `${firstFederalVoteYear}-01-01`,
-      `Federal vote data starts in ${firstFederalVoteYear}.`,
+      (date) => date >= firstFederalVoteDate,
+      `Federal vote data starts on ${firstFederalVoteDate}.`,
     ),
     canton: z.enum(cantonCodes).optional(),
     municipality_id: z

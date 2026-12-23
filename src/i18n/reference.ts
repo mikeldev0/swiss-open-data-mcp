@@ -1233,13 +1233,22 @@ const terms: Translations = {
     rm: `Temp local ${swissTimeZone}, YYYY-MM-DD HH:mm (senza differenza UTC)`,
     es: `Hora local de ${swissTimeZone}, YYYY-MM-DD HH:mm (sin desfase UTC)`,
   },
-  'Stop name; supply exactly one of station or id': {
-    de: 'Haltestelle; entweder station oder id angeben',
-    fr: 'Nom de l’arrêt ; préciser soit station, soit id',
-    it: 'Nome della fermata; indica solo station o id',
-    rm: 'Num da la fermada; inditgescha mo station u id',
-    es: 'Nombre de parada; usa solo station o id',
-  },
+  'Stop name. City trams and buses often have their own stop, e.g. Bern, Bahnhof instead of Bern.':
+    {
+      de: 'Name der Haltestelle. Trams und Busse haben oft eine eigene Haltestelle, z. B. Bern, Bahnhof statt Bern.',
+      fr: 'Nom de l’arrêt. Les trams et bus urbains ont souvent leur propre arrêt, p. ex. Bern, Bahnhof au lieu de Bern.',
+      it: 'Nome della fermata. Tram e bus urbani hanno spesso una fermata propria, ad es. Bern, Bahnhof invece di Bern.',
+      rm: 'Num da la fermada. Trams e bus urbans han savens in’atgna fermada, p.ex. Bern, Bahnhof enstagl da Bern.',
+      es: 'Nombre de la parada. Los tranvías y autobuses urbanos suelen tener su propia parada, p. ej. Bern, Bahnhof en vez de Bern.',
+    },
+  'Stop name. City trams and buses often have their own stop, e.g. Bern, Bahnhof instead of Bern. Supply exactly one of station or id.':
+    {
+      de: 'Name der Haltestelle. Trams und Busse haben oft eine eigene Haltestelle, z. B. Bern, Bahnhof statt Bern. Entweder station oder id angeben.',
+      fr: 'Nom de l’arrêt. Les trams et bus urbains ont souvent leur propre arrêt, p. ex. Bern, Bahnhof au lieu de Bern. Préciser soit station, soit id.',
+      it: 'Nome della fermata. Tram e bus urbani hanno spesso una fermata propria, ad es. Bern, Bahnhof invece di Bern. Indica solo station o id.',
+      rm: 'Num da la fermada. Trams e bus urbans han savens in’atgna fermada, p.ex. Bern, Bahnhof enstagl da Bern. Inditgescha mo station u id.',
+      es: 'Nombre de la parada. Los tranvías y autobuses urbanos suelen tener su propia parada, p. ej. Bern, Bahnhof en vez de Bern. Usa solo station o id.',
+    },
   'Exact stop ID from transport locations': {
     de: 'Genaue Haltestellen-ID aus der Ortssuche',
     fr: 'Identifiant exact de l’arrêt issu de la recherche de lieux',

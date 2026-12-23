@@ -52,7 +52,7 @@
             "status": "ok"
           },
           "barometric_pressure_qfe": {
-            "value": 962.3,
+            "value": 962.2999999999999,
             "unit": "hPa",
             "status": "ok"
           },

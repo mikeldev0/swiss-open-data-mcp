@@ -75,7 +75,9 @@ async function latest(
   };
   for (const [field, label] of Object.entries(fields)) {
     const { value, status } = row.values[field] ?? {};
-    if (typeof value === 'number' && status === 'ok') observation[label] = value;
+    if (typeof value === 'number' && status === 'ok')
+      // Drop floating-point noise such as 982.0999999999999.
+      observation[label] = Number(value.toFixed(3));
   }
   return observation;
 }

@@ -37,6 +37,14 @@ describe('transport stop operations', () => {
     );
   });
 
+  it.each([
+    ['departures', { station: 'Nowhereville' }],
+    ['station_events', { id: '9999999', type: 'arrival' }],
+  ] as const)('reports an unknown stop instead of an empty board in %s', async (name, args) => {
+    const tool = use(name, { station: null, stationboard: [] });
+    await expect(tool.call(args)).rejects.toThrow('No public transport stop matches');
+  });
+
   it('accepts local date and time and appends the checked modes in repeated query parameters', async () => {
     const tool = use('departures', { station, stationboard: [] });
     await tool.call({
@@ -131,7 +139,7 @@ describe('transport stop operations', () => {
           ...station,
           type: 'station',
           coordinate: { x: 47.378, y: 8.54 },
-          distance: 23,
+          distance: 23.4580920151759,
         },
         { id: '8503001', name: 'Other stop' },
       ],

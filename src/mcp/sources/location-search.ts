@@ -1,5 +1,5 @@
 import { geoAdmin } from '@/mcp/geo';
-import type { Api } from '@/mcp/http';
+import { InputError, type Api } from '@/mcp/http';
 import { stripTags } from '@/lib/text';
 export const origins = {
   localities: 'gg25',
@@ -32,6 +32,10 @@ export async function searchLocations(
     sr: bbox_lv95 ? 2056 : undefined,
     limit,
   });
+  if (!results.length && kind === 'postal_codes' && !/^\d+$/.test(query))
+    throw new InputError(
+      'postal_codes matches postcode numbers only, e.g. 3011. To find a postcode by name, use swiss_postal_codes.',
+    );
   return results.map(({ attrs: a }) => ({
     label: a.label && stripTags(a.label),
     latitude: a.lat,

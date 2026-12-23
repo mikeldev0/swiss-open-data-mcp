@@ -87,7 +87,8 @@ async function readQuote(api: Api, base: string, quote: string) {
   const age = Date.now() / 1000 - latest.time;
   if (age > 3 * 3600 || age < -300) throw coinbaseUnavailable('Coinbase returned no recent price.');
   return {
-    price: latest.price,
+    // Drop floating-point noise; significant digits keep very small prices intact.
+    price: Number(latest.price.toPrecision(14)),
     change_24h_percent: dayChange(latest, baseline),
     updated: new Date(latest.time * 1000).toISOString(),
   };

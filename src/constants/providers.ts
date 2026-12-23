@@ -35,3 +35,5 @@ export const connectionDefaultLimit = 3;
 
 /** First year accepted by the FSO federal voting results adapter. */
 export const firstFederalVoteYear = 1981;
+/** Its first published voting day; the vote of 5 April 1981 has no file. */
+export const firstFederalVoteDate = '1981-06-14';

@@ -42,6 +42,14 @@ describe('optional filters keep upstream requests narrow', () => {
         .success,
     ).toBe(false);
   });
+  it('explains that postal_codes takes numbers when a name finds nothing', async () => {
+    const geo = geoAdminOperations.search;
+    await expect(
+      run(geo, { query: 'Bern', kind: 'postal_codes' }, { results: [] }),
+    ).rejects.toThrow('swiss_postal_codes');
+    const { data } = await run(geo, { query: '9999', kind: 'postal_codes' }, { results: [] });
+    expect(data).toEqual([]);
+  });
   it('preserves the postal query while requesting another page', async () => {
     const { query } = await run(openPlzOperations.localities, { postcode: '3000', page: 2 }, []);
     expect(Object.fromEntries(query)).toMatchObject({
