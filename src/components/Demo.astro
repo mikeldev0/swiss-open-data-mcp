@@ -52,9 +52,9 @@ const say = {
 
 <SectionContainer id="demo" title={text.demoTitle} intro={text.demoP}>
   <p class="municipal-listings">
-    {text.publicListings}
-    <a href={municipalListings.zurichCatalogueListing}>{text.zurichCatalogue}</a>
-    <span aria-hidden="true">·</span>
+    {text.publicListings}{' '}
+    <a href={municipalListings.zurichCatalogueListing}>{text.zurichCatalogue}</a>{' '}
+    <span aria-hidden="true">·</span>{' '}
     <a href={municipalListings.baselReuseListing}>{text.baselReuse}</a>
   </p>
   <div class="chat" data-demo data-labels={JSON.stringify(labels)} data-locale={intl}>
