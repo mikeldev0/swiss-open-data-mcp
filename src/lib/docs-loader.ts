@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import type { Loader, LoaderContext } from 'astro/loaders';
 import { parse as parseJsonc, type ParseError } from 'jsonc-parser';
 import { z } from 'zod';
-import { claudeListing, repositoryUrl, siteName } from '@root/site.config';
+import { claudeListing, municipalListings, repositoryUrl, siteName } from '@root/site.config';
 import { discoveryLimits } from '@/constants/discovery';
 import { llmsFullPath } from '@/constants/docs';
 import { externalRetention } from '@/constants/retention';
@@ -189,6 +189,7 @@ export function guideFacts(
     claudeUrl: new URL(endpointPath.claude, site).href,
     chatgptUrl: new URL(endpointPath.plugin, site).href,
     claudeListing,
+    ...municipalListings,
     chatgptSetup:
       'https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt',
     // Store reviews are dated observations, not live tool counts.

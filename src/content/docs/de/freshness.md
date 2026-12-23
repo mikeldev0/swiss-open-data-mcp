@@ -29,9 +29,9 @@ Angenommen, du fragst um 10:00 UTC ab. Parkhaus A meldete um 09:55 Uhr 8 freie P
 
 Lokale Quellen gelten nur für ihr Gebiet, etwa Basel-Stadt oder die Stadt Zürich. Stelle ihre Daten nicht als schweizweit gültig dar.
 
-Das offizielle Datenportal des Kantons Basel-Stadt [stellt Swiss Open Data MCP vor](https://data.bs.ch/explore/assets/swiss-open-data-mcp/) und zeigt, wie das Projekt den Datensatz zu öffentlichen Toiletten nutzt. Das Projekt ist vom Kanton unabhängig.
+Das offizielle Datenportal des Kantons Basel-Stadt [stellt Swiss Open Data MCP vor]({baselReuseListing}) und zeigt, wie das Projekt den Datensatz zu öffentlichen Toiletten nutzt. Das Projekt ist vom Kanton unabhängig.
 
-Open Data Zürich führt Swiss Open Data MCP auf seiner [Seite zu MCP-Servern für den OGD-Katalog der Stadt](https://www.stadt-zuerich.ch/de/politik-und-verwaltung/statistik-und-daten/open-government-data/anwendungen/anwendungen-2026/ckan-mcp-server.html) auf. Das Projekt ist von der Stadt unabhängig.
+Open Data Zürich führt Swiss Open Data MCP auf seiner [Seite zu MCP-Servern für den OGD-Katalog der Stadt]({zurichCatalogueListing}) auf. Das Projekt ist von der Stadt unabhängig.
 
 ## Quellen zitieren
 
