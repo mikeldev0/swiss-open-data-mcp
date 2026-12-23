@@ -42,7 +42,7 @@ export const environmentDescriptors: SourceDescriptor[] = [
     actionOrder: 8,
     search: {
       aliases:
-        'current weather|air temperature|wetter|lufttemperatur|météo|temperatura aria|meteo attuale|tiempo actual|temperatura aire',
+        'current weather|air temperature|wetter|lufttemperatur|météo|temperatura aria|meteo attuale|tiempo actual|tiempo en|temperatura aire',
       operations: {
         nearest_stations: {
           aliases:
@@ -194,7 +194,7 @@ export const environmentDescriptors: SourceDescriptor[] = [
     actionOrder: 14,
     search: {
       aliases:
-        'spot price|electricity price|strompreis|prix électricité|prezzo elettricità|precio electricidad|precio de la electricidad',
+        'spot price|electricity price|strompreis|prix électricité|prix de l’électricité|prezzo elettricità|prezzo dell’elettricità|precio electricidad|precio de la electricidad|precio de la luz',
       operations: {
         spot_price: { includeSourceAliases: true },
       },
