@@ -50,7 +50,11 @@ const page = (title: string, extra: Partial<SearchEntry> = {}): SearchEntry => (
 const pages = [
   page('Introduction', { description: 'What the server does and how to start.' }),
   page('Limits and errors', { terms: ['Rate limit', 'HTTP errors'] }),
-  page('swiss_departures', { section: 'Mobility', terms: ['station', 'limit'] }),
+  page('swiss_departures', {
+    label: 'Departures by stop',
+    section: 'Mobility',
+    terms: ['station', 'limit'],
+  }),
   page('swiss_station_events', { section: 'Mobility', description: 'Departures board' }),
 ];
 
@@ -202,6 +206,9 @@ it('finds guides by heading or keyword and actions by localized name or tool ID'
   for (const query of ['Meta Muse', 'instalar Claude']) {
     expect(searchDocs(entries, query)[0]?.path).toBe('/es/docs/install/');
   }
+  expect(entries.find((entry) => entry.title === 'swiss_departures')?.label).toBe(
+    'Próximas salidas por parada',
+  );
   for (const query of ['Próximas salidas por parada', 'swiss_departures']) {
     expect(searchDocs(entries, query)[0]?.path).toBe('/es/docs/actions/swiss_departures/');
   }

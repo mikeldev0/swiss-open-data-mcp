@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { markdownMediaType } from '@/constants/docs';
 import { docsText } from '@/i18n/docs';
+import { actionPurposes } from '@/i18n/reference';
 import { defaultLocale, locales, localeParam, type Locale } from '@/i18n/locales';
 import { actionDocs, docsPath, type ActionDoc } from '@/lib/docs';
 
@@ -11,6 +12,10 @@ const isAction = (entry: DocEntry) => entry.data.slug.startsWith('actions');
 /** The catalogue action an action page documents; undefined for guides. */
 export const actionDocFor = (entry: DocEntry): ActionDoc | undefined =>
   actionDocs.find((doc) => entry.data.slug === `actions/${doc.tool}`);
+
+/** Reader-facing name for an action; its stored title remains the exact MCP tool ID. */
+export const actionLabel = ({ data }: DocEntry) =>
+  data.slug.startsWith('actions/') ? actionPurposes[data.title]?.[data.locale] : undefined;
 
 /** Reading order: guides, the action overview, then each action as in the sidebar. */
 export async function docPages(locale: Locale = defaultLocale): Promise<DocEntry[]> {

@@ -3,6 +3,8 @@
 /** One docs page as the search sees it. */
 export interface SearchEntry {
   title: string;
+  /** Optional localized action name; title remains the exact, searchable tool identifier. */
+  label?: string;
   section: string;
   description: string;
   path: string;
