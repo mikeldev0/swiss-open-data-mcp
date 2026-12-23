@@ -1,7 +1,7 @@
 import { swissTimeZone } from '@/constants/swiss';
 import type { demoLabels } from '@/lib/demo';
 import { parkingFreshness, type DemoResult } from '@/lib/demo-query';
-import { parkingBar, profileFacts, voteBars, type Bar } from '@/lib/demo-visual';
+import { parkingBar, profileFacts, voteBars, wasteNames, type Bar } from '@/lib/demo-visual';
 
 type Labels = ReturnType<typeof demoLabels>;
 type Rows<Kind extends DemoResult['kind']> = Extract<DemoResult, { kind: Kind }>['rows'];
@@ -88,11 +88,6 @@ function commuteRows(trips: Rows<'commute'>, locale: string) {
 }
 
 function wasteRows(entries: Rows<'waste'>, locale: string, labels: Labels) {
-  const words = new Map([
-    ['waste', labels.bags],
-    ['cardboard', labels.cardboard],
-    ['organic', labels.organic],
-  ]);
   return entries.map((entry) =>
     row(
       [
@@ -102,7 +97,7 @@ function wasteRows(entries: Rows<'waste'>, locale: string, labels: Labels) {
           month: 'short',
           timeZone: 'UTC',
         }),
-        entry.waste.map((kind) => words.get(kind) ?? kind).join(' · '),
+        wasteNames(entry.waste, labels),
       ],
       true,
     ),

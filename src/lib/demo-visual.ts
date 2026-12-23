@@ -122,3 +122,16 @@ export function profileFacts(profile: Profile, labels: Labels, locale: string) {
     ] as const,
   };
 }
+
+/** Every kind OpenERZ publishes for the demo postcode; an unknown kind keeps its published name. */
+export function wasteNames(kinds: readonly string[], labels: Labels): string {
+  const words = new Map([
+    ['waste', labels.bags],
+    ['cardboard', labels.cardboard],
+    ['organic', labels.organic],
+    ['paper', labels.paper],
+    ['mobile', labels.mobile],
+    ['special', labels.special],
+  ]);
+  return kinds.map((kind) => words.get(kind) ?? kind).join(' · ');
+}
