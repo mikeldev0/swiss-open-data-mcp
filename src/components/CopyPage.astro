@@ -39,10 +39,10 @@ const links = [
       <LucideIcon name="chevron-down" />
     </summary>
     <div class="copy-menu-panel">
-      {links.map(({ href, label }) => (
+      {links.map(({ href, label, hint }) => (
         <a href={href}>
           {label}
-          <small>{href}</small>
+          <small>{hint}</small>
         </a>
       ))}
     </div>

@@ -36,10 +36,10 @@ const allPages = localePath(locale, llmsFullPath);
         <a href={markdownPath(path)}>{docs.markdown}</a>
       </li>
       <li>
-        <a href="/llms.txt">llms.txt</a>
+        <a href="/llms.txt">{docs.agentIndex}</a>
       </li>
       <li>
-        <a href={allPages}>{llmsFullPath.split('/').at(-1)}</a>
+        <a href={allPages}>{docs.allPages}</a>
       </li>
     </ul>
   </div>

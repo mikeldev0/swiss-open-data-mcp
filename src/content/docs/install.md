@@ -48,4 +48,12 @@ If you already have a JSON or YAML file, merge only the `swiss-open-data` entry.
 
 ## Check it works
 
-In a new chat, ask: _Use {siteName} to find the locality Bern and cite the source. Do not search the web._ Check that the app called `{geoSearchTool}`. A provider error is not a reason to install a second connector.
+In a new chat, ask:
+
+<!-- agent-prompt -->
+
+> Use {siteName} to find the locality Bern and cite the source. Do not search the web.
+
+<!-- /agent-prompt -->
+
+Check that the app called `{geoSearchTool}`. A provider error is not a reason to install a second connector.

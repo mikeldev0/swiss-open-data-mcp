@@ -186,12 +186,19 @@ body:has(dialog[open]) .to-top {
   letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
-.doc-tool code {
-  font-weight: 500;
-  font-size: 0.86em;
+.doc-heading {
+  min-width: 0;
+  max-width: 100%;
+}
+.doc-tool-id {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
 }
 /* Rounding every glyph can rewrap long IDs and inline code when JetBrains Mono arrives. */
-.doc-tool code,
+.doc-heading code,
 .prose :not(pre) > code {
   text-rendering: geometricPrecision;
 }
@@ -368,7 +375,7 @@ body:has(dialog[open]) .to-top {
 }
 .doc-prompt-head [data-copy]:hover {
   color: var(--ink);
-  background: var(--panel);
+  background: transparent;
 }
 .doc-prompt-body {
   padding: 13px 15px 15px;
@@ -388,6 +395,14 @@ body:has(dialog[open]) .to-top {
 }
 .prose :is(h2, h3) {
   scroll-margin-top: 80px;
+}
+.doc-disclosure > summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 10px;
+}
+.doc-disclosure > summary h3 {
+  display: inline;
 }
 .prose h3 {
   margin: 32px 0 8px;
@@ -972,6 +987,12 @@ body:has(dialog[open]) .to-top {
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
+.docs-search ul:empty {
+  padding: 0;
+}
+.docs-search ul:empty + footer {
+  display: none;
+}
 .docs-search li a {
   display: grid;
   gap: 2px;
@@ -1007,9 +1028,9 @@ body:has(dialog[open]) .to-top {
 }
 .docs-search-empty {
   margin: 0;
-  padding: 28px 16px;
-  text-align: center;
-  color: var(--faint);
+  padding: 16px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
   font-size: 14px;
 }
 .docs-search footer {

@@ -55,7 +55,6 @@ const text = docsText[locale];
       <span>{text.cancel}</span>
     </button>
   </form>
-  <ul id="docs-search-results" role="listbox" aria-label={text.results}></ul>
   <p
     class="docs-search-empty"
     data-missing={text.noResults}
@@ -63,6 +62,7 @@ const text = docsText[locale];
     role="status"
     hidden
   ></p>
+  <ul id="docs-search-results" role="listbox" aria-label={text.results}></ul>
   <footer>
     <span>
       <kbd>↑</kbd>

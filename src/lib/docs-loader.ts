@@ -1,5 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { JSONRPC_VERSION } from '@modelcontextprotocol/sdk/types.js';
+import type { JsonObject } from '@/lib/json';
 import type { Loader, LoaderContext } from 'astro/loaders';
 import { parse as parseJsonc, type ParseError } from 'jsonc-parser';
 import { z } from 'zod';
@@ -80,6 +82,10 @@ interface Page {
 
 const guidesDir = 'src/content/docs/';
 
+/** Keep each JSON fence inside its numbered Markdown step, including its closing fence. */
+const handshakeStep = (message: JsonObject) =>
+  jsonBlock({ jsonrpc: JSONRPC_VERSION, ...message }).replaceAll('\n', '\n   ');
+
 const rateWindow = z.object({ limit: z.int().positive(), period: z.int().positive() });
 const workerLimits = z.object({
   ratelimits: z.array(z.object({ name: z.string(), simple: rateWindow })),
@@ -149,13 +155,17 @@ export function guideFacts(
     acceptedMcpMedia: mcpAccept,
     preferredProtocol,
     supportedProtocols: supportedProtocols.map((version) => `\`${version}\``).join(', '),
-    handshakeMessages: [
-      '```text',
-      `{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"${preferredProtocol}","capabilities":{},"clientInfo":{"name":"docs","version":"1"}}}`,
-      '{"jsonrpc":"2.0","method":"notifications/initialized"}',
-      '{"jsonrpc":"2.0","id":2,"method":"tools/list"}',
-      '```',
-    ].join('\n'),
+    initializeRequest: handshakeStep({
+      id: 1,
+      method: 'initialize',
+      params: {
+        protocolVersion: preferredProtocol,
+        capabilities: {},
+        clientInfo: { name: 'docs', version: '1' },
+      },
+    }),
+    initializedNotification: handshakeStep({ method: 'notifications/initialized' }),
+    listToolsRequest: handshakeStep({ id: 2, method: 'tools/list' }),
     quickStart: command(setup.claude),
     codexStart: command(setup.codex),
     trainRecording: recordingSection(train, locale),
@@ -209,6 +219,9 @@ export function guideFacts(
 }
 
 const frontmatter = /^---\n[\s\S]*?\n---\n/;
+/** The website keeps its native disclosure; the Markdown twin keeps the heading and all steps. */
+const disclosure =
+  /^<details class="doc-disclosure">\s*<summary>\s*(### [^\n]+)\n\s*<\/summary>\s*([\s\S]*?)\s*<\/details>$/gm;
 
 type Rendered = Awaited<ReturnType<LoaderContext['renderMarkdown']>>;
 
@@ -234,7 +247,7 @@ async function guides(context: LoaderContext, locale: Locale, rate: RateWindow):
       return {
         id: file.replace(/\.md$/, ''),
         data: rendered.metadata?.frontmatter as Page['data'],
-        body: promptParts(text.replace(frontmatter, '').trim())
+        body: promptParts(text.replace(frontmatter, '').replace(disclosure, '$1\n\n$2').trim())
           .map((part) => part.text)
           .join(''),
         rendered,

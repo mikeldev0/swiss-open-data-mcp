@@ -3,7 +3,7 @@ import ArrowIcon from '@/icons/ArrowIcon.astro';
 
 interface Props {
   title: string;
-  links: { label: string; href: string; code?: boolean }[];
+  links: { label: string; href: string }[];
 }
 
 const { title, links } = Astro.props;
@@ -13,10 +13,10 @@ const external = (href: string) => href.startsWith('http');
 <nav aria-label={title}>
   <h2>{title}</h2>
   <ul>
-    {links.map(({ label, href, code }) => (
+    {links.map(({ label, href }) => (
       <li>
         <a href={href}>
-          {code ? <code>{label}</code> : <span>{label}</span>}
+          <span>{label}</span>
           {external(href) && <ArrowIcon direction="north-east" />}
         </a>
       </li>

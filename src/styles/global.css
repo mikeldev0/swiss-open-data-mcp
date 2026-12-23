@@ -1368,9 +1368,6 @@ h1 span::selection {
 .bottom a:hover {
   color: var(--ink);
 }
-.bottom code {
-  font-size: 12px;
-}
 .bottom .brand {
   color: var(--ink);
 }

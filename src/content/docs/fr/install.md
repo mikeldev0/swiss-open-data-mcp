@@ -48,4 +48,12 @@ Si vous avez déjà un fichier JSON ou YAML, ajoutez uniquement l’entrée `swi
 
 ## Vérifier la connexion
 
-Dans un nouveau chat, demandez : « Cherche la localité de Bern avec {siteName} et cite la source, sans recherche web. » Vérifiez que l’application a appelé `{geoSearchTool}`. Une panne du fournisseur ne justifie pas l’ajout d’un deuxième connecteur.
+Dans un nouveau chat, demandez :
+
+<!-- agent-prompt -->
+
+> Cherche la localité de Bern avec {siteName} et cite la source, sans recherche web.
+
+<!-- /agent-prompt -->
+
+Vérifiez que l’application a appelé `{geoSearchTool}`. Une panne du fournisseur ne justifie pas l’ajout d’un deuxième connecteur.

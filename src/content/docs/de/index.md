@@ -18,8 +18,14 @@ order: 1
 - **Chat-App:** Öffne die Anleitung für [Claude]({docs}/install/#claude), [ChatGPT]({docs}/install/#chatgpt) oder [Meta Muse]({docs}/install/#meta-muse). Du brauchst kein Terminal.
 - **Coding-Agent:** Folge der Terminal-Anleitung für [Claude Code]({docs}/install/#claude-code) oder [Codex]({docs}/install/#codex). Weitere Clients findest du in der [Installationsanleitung]({docs}/install/).
 
-Sobald die Verbindung steht, frage zum Beispiel: «Welche Züge fahren in den nächsten Minuten ab Zürich HB?»
+Sobald die Verbindung steht, frage zum Beispiel:
+
+<!-- agent-prompt -->
+
+> Welche Züge fahren in den nächsten Minuten ab Zürich HB?
+
+<!-- /agent-prompt -->
 
 ## Für Agenten
 
-Ersetze den letzten Schrägstrich einer Seite durch `.md`, um die Markdown-Version zu erhalten, etwa [{docs}/actions/{departuresTool}.md]({docs}/actions/{departuresTool}.md). [/llms.txt](/llms.txt) enthält den englischen Kurzindex, [{llmsFull}]({llmsFull}) alle Seiten auf Deutsch.
+Ersetze den letzten Schrägstrich einer Seitenadresse durch `.md`, um die Seite als Markdown zu lesen. Ein Beispiel ist die [Abfahrtsreferenz im Markdown-Format]({docs}/actions/{departuresTool}.md). Der [Index für Agenten](/llms.txt) ist auf Englisch. Die [vollständige Dokumentation auf Deutsch]({llmsFull}) steht in einer Datei.

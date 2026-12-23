@@ -3,6 +3,7 @@ title: 'MCP endpoints'
 description: 'Compare Lite, Full and the read-only profiles for Claude and ChatGPT.'
 section: Get started
 order: 3
+searchTerms: initialize notifications/initialized tools/list {mcpProtocolHeader}
 ---
 
 Lite and Full use Streamable HTTP (`POST`, JSON responses). They support the same {actions} actions, but `tools/list` returns different tools for each endpoint.
@@ -56,12 +57,27 @@ Neither profile includes the gateway, `{findActionsTool}` or feedback. For depar
 
 ## For HTTP clients
 
-Opening an endpoint in your browser sends `GET`. A **405** is expected, not an outage: these endpoints accept MCP messages over `POST`, return JSON for requests, and keep no persistent session or `GET` event stream. Chat apps and MCP SDKs handle the handshake for you.
+If you use Claude or another MCP client, it starts the connection for you. You can ask your question without sending the messages below. Opening the endpoint in a browser is not a connection test: the browser sends a `GET`, so a **405** is expected.
 
-For a read-only check, send each line below as a **separate POST** to `{liteUrl}` with `Content-Type: application/json` and `Accept: {acceptedMcpMedia}`:
+<details class="doc-disclosure">
+<summary>
 
-{handshakeMessages}
+### Advanced HTTP integration
 
-1. `initialize` returns `result.protocolVersion`. Supported revisions: {supportedProtocols}. If the revision you requested is not supported, the server proposes `{preferredProtocol}`. Continue only if your client supports the reply.
-2. From the second POST on, set `{mcpProtocolHeader}` to that returned revision. `notifications/initialized` has no `id`; expect HTTP 202 and an empty body.
-3. `tools/list` returns the tools for the endpoint you chose in `result.tools`; it does not call any of them.
+</summary>
+
+To check the connection yourself, send the three JSON messages below in order. Send each as a **separate POST** to `{liteUrl}`, with `Content-Type: application/json` and `Accept: {acceptedMcpMedia}`. The server returns JSON for requests and keeps no persistent session or `GET` event stream.
+
+1. **Agree on a protocol version.** `initialize` returns `result.protocolVersion`. Supported revisions: {supportedProtocols}. If the revision you requested is not supported, the server proposes `{preferredProtocol}`. Continue only if your client supports the reply.
+
+   {initializeRequest}
+
+2. **Confirm the client is ready.** From the second POST on, set `{mcpProtocolHeader}` to that returned revision. `notifications/initialized` has no `id`; expect HTTP 202 and an empty body.
+
+   {initializedNotification}
+
+3. **List the tools.** `tools/list` returns the tools for the endpoint you chose in `result.tools`; it does not call any of them.
+
+   {listToolsRequest}
+
+</details>

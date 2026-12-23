@@ -48,4 +48,12 @@ Hast du schon eine JSON- oder YAML-Datei, ergänze nur den Eintrag `swiss-open-d
 
 ## Verbindung prüfen
 
-Bitte in einem neuen Chat: «Suche den Ort Bern mit {siteName} und nenne die Quelle. Verwende keine Websuche.» Prüfe, ob die App `{geoSearchTool}` aufgerufen hat. Bei einem Fehler des Datenanbieters brauchst du keinen zweiten Connector.
+Bitte in einem neuen Chat:
+
+<!-- agent-prompt -->
+
+> Suche den Ort Bern mit {siteName} und nenne die Quelle. Verwende keine Websuche.
+
+<!-- /agent-prompt -->
+
+Prüfe, ob die App `{geoSearchTool}` aufgerufen hat. Bei einem Fehler des Datenanbieters brauchst du keinen zweiten Connector.

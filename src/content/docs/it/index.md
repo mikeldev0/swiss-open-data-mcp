@@ -18,8 +18,14 @@ order: 1
 - **App di chat:** segui la guida per [Claude]({docs}/install/#claude), [ChatGPT]({docs}/install/#chatgpt) o [Meta Muse]({docs}/install/#meta-muse). Non serve il terminale.
 - **Agente di programmazione:** segui le istruzioni da terminale per [Claude Code]({docs}/install/#claude-code) o [Codex]({docs}/install/#codex). Per gli altri client, consulta la [guida all’installazione]({docs}/install/).
 
-Una volta stabilita la connessione, chiedi ad esempio: «Quali treni partono da Zürich HB nei prossimi minuti?»
+Una volta stabilita la connessione, chiedi ad esempio:
+
+<!-- agent-prompt -->
+
+> Quali treni partono da Zürich HB nei prossimi minuti?
+
+<!-- /agent-prompt -->
 
 ## Per gli agenti
 
-Sostituisci la barra finale di una pagina con `.md` per ottenere la versione Markdown, ad esempio [{docs}/actions/{departuresTool}.md]({docs}/actions/{departuresTool}.md). [/llms.txt](/llms.txt) contiene l’indice in inglese e [{llmsFull}]({llmsFull}) tutte le pagine in italiano.
+Per leggere una pagina in Markdown, sostituisci la barra finale dell’indirizzo con `.md`. Per esempio, apri la [scheda delle partenze in Markdown]({docs}/actions/{departuresTool}.md). L’[indice per gli agenti](/llms.txt) è in inglese. La [documentazione completa in italiano]({llmsFull}) raccoglie tutte le pagine in un file.

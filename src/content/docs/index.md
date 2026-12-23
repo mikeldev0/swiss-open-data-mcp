@@ -18,8 +18,14 @@ order: 1
 - **Chat app:** open the setup guide for [Claude]({docs}/install/#claude), [ChatGPT]({docs}/install/#chatgpt) or [Meta Muse]({docs}/install/#meta-muse). No terminal needed.
 - **Coding client:** follow the command-line instructions for [Claude Code]({docs}/install/#claude-code) or [Codex]({docs}/install/#codex). The [installation guide]({docs}/install/) covers other clients.
 
-Once connected, ask: _What trains leave Zürich HB in the next few minutes?_
+Once connected, ask:
+
+<!-- agent-prompt -->
+
+> What trains leave Zürich HB in the next few minutes?
+
+<!-- /agent-prompt -->
 
 ## For agents
 
-Every page here has a Markdown twin: replace the final slash of its address with `.md`, for example [{docs}/actions/{departuresTool}.md]({docs}/actions/{departuresTool}.md). [/llms.txt](/llms.txt) is the short map and [{llmsFull}]({llmsFull}) holds every page in one file.
+To read any page as Markdown, replace the final slash in its address with `.md`. For example, open the [departures reference in Markdown]({docs}/actions/{departuresTool}.md). Use the [agent index](/llms.txt) to find a page or read the [complete documentation in English]({llmsFull}).
