@@ -22,4 +22,4 @@ Una volta stabilita la connessione, chiedi ad esempio: «Quali treni partono da 
 
 ## Per gli agenti
 
-Sostituisci la barra finale di una pagina con `.md` per ottenere la versione Markdown, ad esempio [{docs}/actions/{departuresTool}.md]({docs}/actions/{departuresTool}.md). [/llms.txt](/llms.txt) contiene l’indice in inglese e [{llmsFull}]({llmsFull}) tutte le pagine in italiano.
+Per leggere una pagina in Markdown, sostituisci la barra finale dell’indirizzo con `.md`. Per esempio, apri la [scheda delle partenze in Markdown]({docs}/actions/{departuresTool}.md). L’[indice per gli agenti](/llms.txt) è in inglese. La [documentazione completa in italiano]({llmsFull}) raccoglie tutte le pagine in un file.

@@ -22,4 +22,4 @@ Una vez conectado, prueba con «¿Qué trenes salen de Zürich HB en los próxim
 
 ## Para agentes
 
-Cambia la barra final de cualquier página por `.md` para obtener su versión Markdown, por ejemplo, [{docs}/actions/{departuresTool}.md]({docs}/actions/{departuresTool}.md). [/llms.txt](/llms.txt) ofrece un índice en inglés y [{llmsFull}]({llmsFull}) reúne todas las páginas en español.
+Para leer una página en Markdown, sustituye la barra final de su dirección por `.md`. Puedes probar con la [ficha de salidas en Markdown]({docs}/actions/{departuresTool}.md). El [índice para agentes](/llms.txt) está en inglés; la [documentación completa en español]({llmsFull}) reúne todas las páginas en un archivo.

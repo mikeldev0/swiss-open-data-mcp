@@ -22,4 +22,4 @@ Suenter la connexiun, dumonda per exempel: «Tge trens partan da Zürich HB las 
 
 ## Per agents
 
-Remplazza la stritga inclinada a la fin da l’adressa cun `.md` per survegnir la versiun Markdown, per exempel [{docs}/actions/{departuresTool}.md]({docs}/actions/{departuresTool}.md). [/llms.txt](/llms.txt) cuntegna l’index curt per englais e [{llmsFull}]({llmsFull}) tut las paginas per rumantsch.
+Per leger ina pagina sco Markdown, remplazza la stritga inclinada a la fin da sia adressa cun `.md`. In exempel è la [pagina da las partenzas en Markdown]({docs}/actions/{departuresTool}.md). L’[index per agents](/llms.txt) è per englais. La [documentaziun cumpletta per rumantsch]({llmsFull}) reunescha tut las paginas en ina datoteca.

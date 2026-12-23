@@ -22,4 +22,4 @@ Sobald die Verbindung steht, frage zum Beispiel: «Welche Züge fahren in den n�
 
 ## Für Agenten
 
-Ersetze den letzten Schrägstrich einer Seite durch `.md`, um die Markdown-Version zu erhalten, etwa [{docs}/actions/{departuresTool}.md]({docs}/actions/{departuresTool}.md). [/llms.txt](/llms.txt) enthält den englischen Kurzindex, [{llmsFull}]({llmsFull}) alle Seiten auf Deutsch.
+Ersetze den letzten Schrägstrich einer Seitenadresse durch `.md`, um die Seite als Markdown zu lesen. Ein Beispiel ist die [Abfahrtsreferenz im Markdown-Format]({docs}/actions/{departuresTool}.md). Der [Index für Agenten](/llms.txt) ist auf Englisch. Die [vollständige Dokumentation auf Deutsch]({llmsFull}) steht in einer Datei.

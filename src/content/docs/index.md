@@ -22,4 +22,4 @@ Once connected, ask: _What trains leave Zürich HB in the next few minutes?_
 
 ## For agents
 
-Every page here has a Markdown twin: replace the final slash of its address with `.md`, for example [{docs}/actions/{departuresTool}.md]({docs}/actions/{departuresTool}.md). [/llms.txt](/llms.txt) is the short map and [{llmsFull}]({llmsFull}) holds every page in one file.
+To read any page as Markdown, replace the final slash in its address with `.md`. For example, open the [departures reference in Markdown]({docs}/actions/{departuresTool}.md). Use the [agent index](/llms.txt) to find a page or read the [complete documentation in English]({llmsFull}).
