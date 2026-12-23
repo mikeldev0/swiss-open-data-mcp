@@ -1,3 +1,4 @@
+import { swissCoordinates } from '@/constants/swiss';
 import { z } from 'zod';
 import { geoAdmin } from '@/mcp/geo';
 import { InputError, ProviderHttpError, type Api } from '@/mcp/http';
@@ -5,13 +6,24 @@ import { operation } from '@/mcp/sources/operation';
 
 const swisstopo = 'Federal Office of Topography swisstopo';
 const attribution = `Height service: ${swisstopo}. Outside Switzerland, the service uses a combined model from neighbouring mapping agencies.`;
-const outsideSwitzerland =
-  'Use a point in Switzerland: WGS84 latitude 45.7 to 47.95 and longitude 5.85 to 10.55, or LV95 easting 2385000 to 2935000 and northing 974000 to 1404000.';
+const {
+  latitude: latRange,
+  longitude: lonRange,
+  easting: east,
+  northing: north,
+} = swissCoordinates;
+const outsideSwitzerland = `Use a point in Switzerland: WGS84 latitude ${latRange.min} to ${latRange.max} and longitude ${lonRange.min} to ${lonRange.max}, or LV95 easting ${east.min} to ${east.max} and northing ${north.min} to ${north.max}.`;
 
-const lv95East = z.number().min(2_385_000, outsideSwitzerland).max(2_935_000, outsideSwitzerland);
-const lv95North = z.number().min(974_000, outsideSwitzerland).max(1_404_000, outsideSwitzerland);
-const latitude = z.number().min(45.7, outsideSwitzerland).max(47.95, outsideSwitzerland);
-const longitude = z.number().min(5.85, outsideSwitzerland).max(10.55, outsideSwitzerland);
+const lv95East = z.number().min(east.min, outsideSwitzerland).max(east.max, outsideSwitzerland);
+const lv95North = z.number().min(north.min, outsideSwitzerland).max(north.max, outsideSwitzerland);
+const latitude = z
+  .number()
+  .min(latRange.min, outsideSwitzerland)
+  .max(latRange.max, outsideSwitzerland);
+const longitude = z
+  .number()
+  .min(lonRange.min, outsideSwitzerland)
+  .max(lonRange.max, outsideSwitzerland);
 // Keep the original value and units; the provider also returns heights as decimal strings.
 const height = z
   .object({ height: z.union([z.number(), z.string().regex(/^[+-]?\d+(?:\.\d+)?$/)]) })

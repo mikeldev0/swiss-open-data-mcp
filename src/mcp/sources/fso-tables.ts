@@ -1,4 +1,9 @@
-import { fsoCatalogueHost, statTabApiBase, statTabOrigin } from '@/constants/providers';
+import {
+  fsoCatalogueHost,
+  statTabApiBase,
+  statTabMaxCells,
+  statTabOrigin,
+} from '@/constants/providers';
 import { z } from 'zod';
 import {
   InputError,
@@ -58,7 +63,7 @@ interface TableData {
 const catalogue = `https://${fsoCatalogueHost}/hub/api/dam/assets`;
 const cubeArticleModel = 900033;
 /** Keeps a labelled answer well inside the result limit. */
-const maxCells = 200;
+const maxDimensions = 12;
 const valuesShown = 30;
 const tablePattern = /^px-x-\d{10}_\d{3}$/;
 
@@ -136,7 +141,7 @@ function describeTable(id: string, lang: string, meta: TableMetadata, filter?: s
         omitted_values: Math.max(0, values.length - valuesShown),
       };
     }),
-    next_step: `Call read_table with a selection of value codes for every required dimension; at most ${maxCells} cells.`,
+    next_step: `Call read_table with a selection of value codes for every required dimension; at most ${statTabMaxCells} cells.`,
     source: tablePage(lang, id),
   };
 }
@@ -217,9 +222,9 @@ function buildQuery(meta: TableMetadata, selection: Selection) {
       `Select values for the required dimensions ${missing.map(({ code }) => `"${code}"`).join(', ')}.`,
     );
   const cells = [...chosen.values()].reduce((product, codes) => product * codes.length, 1);
-  if (cells > maxCells)
+  if (cells > statTabMaxCells)
     throw new InputError(
-      `The selection has ${cells} cells; the limit is ${maxCells}. Select fewer values.`,
+      `The selection has ${cells} cells; the limit is ${statTabMaxCells}. Select fewer values.`,
     );
   return [...chosen].map(([variable, values]) => ({
     code: variable.code,
@@ -326,15 +331,21 @@ export const fsoTables = {
           'Demografische Komponente': ['16'],
         },
       },
-      description: `Read labelled values from one FSO STAT-TAB table for dimension value codes from find_table, up to ${maxCells} cells.`,
+      description: `Read labelled values from one FSO STAT-TAB table for dimension value codes from find_table, up to ${statTabMaxCells} cells.`,
       ...statTab,
       citationFor: ({ table: id, language: lang }) => tablePage(lang, id),
     },
     {
       table,
       selection: z
-        .record(z.string().min(1).max(200), z.array(z.string().min(1).max(40)).min(1).max(maxCells))
-        .refine((value) => Object.keys(value).length <= 12, 'Select at most 12 dimensions'),
+        .record(
+          z.string().min(1).max(200),
+          z.array(z.string().min(1).max(40)).min(1).max(statTabMaxCells),
+        )
+        .refine(
+          (value) => Object.keys(value).length <= maxDimensions,
+          `Select at most ${maxDimensions} dimensions`,
+        ),
       language,
     },
     (api, { table: id, selection, language: lang }) => readTable(api, id, lang, selection),

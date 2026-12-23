@@ -1,0 +1,8 @@
+{
+  "name": "docs-test",
+  "ratelimits": [
+    { "name": "OTHER_LIMITER", "namespace_id": "1", "simple": { "limit": 999, "period": 60 } },
+    // The second binding has a different window from the deployed config.
+    { "name": "RATE_LIMITER", "namespace_id": "2", "simple": { "limit": 137, "period": 10 } },
+  ],
+}

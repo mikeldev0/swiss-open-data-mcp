@@ -1,4 +1,4 @@
-import { federalVotesBase } from '@/constants/providers';
+import { federalVotesBase, firstFederalVoteYear } from '@/constants/providers';
 import { z } from 'zod';
 import { InputError, ProviderHttpError, type Api } from '@/mcp/http';
 import { isoDate } from '@/mcp/schema';
@@ -188,7 +188,7 @@ async function readVotingDay(api: Api, date: string) {
     // The file name is the voting day; any other date has no file.
     if (error instanceof ProviderHttpError && error.status === 404)
       throw new InputError(
-        `No federal popular vote results for ${date}. Voting days since 1981 are listed at ${federalVotesDataset}`,
+        `No federal popular vote results for ${date}. Voting days since ${firstFederalVoteYear} are listed at ${federalVotesDataset}`,
       );
     throw error;
   }
@@ -198,16 +198,18 @@ export const federalResults = operation(
   {
     tool: 'swiss_federal_vote_results',
     example: { date: '2024-06-09', canton: 'BE', language: 'en' },
-    description:
-      'Federal votes since 1981: national, cantonal and municipal results by proposal; a municipality must match the requested canton.',
-    coverage: 'Switzerland, federal popular votes since 1981',
+    description: `Federal votes since ${firstFederalVoteYear}: national, cantonal and municipal results by proposal; a municipality must match the requested canton.`,
+    coverage: `Switzerland, federal popular votes since ${firstFederalVoteYear}`,
     freshness: 'published',
     citation: federalVotesDataset,
     attribution:
       'Source: Federal Statistical Office (FSO), real-time data on federal popular votes. Commercial use requires permission from the FSO.',
   },
   {
-    date: isoDate.refine((date) => date >= '1981-01-01', 'Federal vote data starts in 1981.'),
+    date: isoDate.refine(
+      (date) => date >= `${firstFederalVoteYear}-01-01`,
+      `Federal vote data starts in ${firstFederalVoteYear}.`,
+    ),
     canton: z.enum(cantonCodes).optional(),
     municipality_id: z
       .number()

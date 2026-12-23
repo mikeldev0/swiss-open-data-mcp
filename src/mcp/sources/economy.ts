@@ -3,6 +3,8 @@ import type { JsonValue } from '@/lib/json';
 import { InputError, type Api } from '@/mcp/http';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
 
+const maxMonths = 24;
+
 interface Series {
   metadata: { key: string; unit?: string };
   header?: JsonValue;
@@ -32,7 +34,7 @@ const publicationLag = 3;
 const recent = <T>(values: T[], n: number) => values.slice(-n);
 const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
 const monthly = {
-  months: z.number().int().min(1).max(24).optional(),
+  months: z.number().int().min(1).max(maxMonths).optional(),
   from_month: month.optional(),
   to_month: month.optional(),
 };
@@ -47,7 +49,8 @@ function monthWindow({ months, from_month: from, to_month: to }: Window) {
   if (!from || !to || months !== undefined)
     throw new InputError('Supply both from_month and to_month instead of months.');
   const n = ordinal(to) - ordinal(from) + 1;
-  if (n < 1 || n > 24) throw new InputError('Choose an ordered range of up to 24 months.');
+  if (n < 1 || n > maxMonths)
+    throw new InputError(`Choose an ordered range of up to ${maxMonths} months.`);
   return { from, to, n };
 }
 const snb = { coverage: 'Switzerland', freshness: 'published' } as const;

@@ -1,3 +1,4 @@
+import { transportRetentionNotice } from '@/mcp/sources/transport-options';
 import type { JsonObject } from '@/lib/json';
 import { InitializeResultSchema } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
@@ -152,7 +153,7 @@ it.each([
   ['claude', false],
 ] as const)('states transport query retention on %s: %s', async (profile, stated) => {
   const { instructions } = (await initialize(profile, '2025-11-25')).result;
-  expect(instructions?.includes('Opendata.ch logs request URLs for 30 days')).toBe(stated);
+  expect(instructions?.includes(transportRetentionNotice)).toBe(stated);
 });
 
 const reply = () =>

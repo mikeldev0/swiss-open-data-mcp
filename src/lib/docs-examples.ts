@@ -1,11 +1,32 @@
+import { discoveryLimits } from '@/constants/discovery';
 import { executeExample } from '@/lib/docs-run';
 import type { RequestExample } from '@/lib/mcp-example';
 import { coreTools, feedbackTool, findActionsTool, queryTool } from '@/mcp/names';
 import { actions } from '@/mcp/sources';
+import { alemannicWikipediaOperations } from '@/mcp/sources/society';
+import { zefix } from '@/mcp/sources/zefix';
 
 export const findCompany = {
   name: findActionsTool,
-  arguments: { query: 'Firmenregister', limit: 3 },
+  arguments: { query: 'Firmenregister', limit: discoveryLimits.defaultActionMatches },
+};
+
+// The example explains this operation's limits, not pagination for all gateway tools.
+const wikiSearch = alemannicWikipediaOperations.search;
+const wikiLimit = wikiSearch.input.shape.limit.unwrap();
+const wikiOffset = wikiSearch.input.shape.offset.unwrap();
+
+function finiteBound(bound: number | null): number {
+  if (bound === null) throw new Error('The Wikipedia pagination guide requires a bounded schema.');
+  return bound;
+}
+
+export const wikipediaPagination = {
+  wikiTool: wikiSearch.tool,
+  wikiLimitMin: finiteBound(wikiLimit.minValue),
+  wikiLimitMax: finiteBound(wikiLimit.maxValue),
+  wikiOffsetMin: finiteBound(wikiOffset.minValue),
+  wikiOffsetMax: finiteBound(wikiOffset.maxValue),
 };
 
 const examples = new Map<string, RequestExample>();
@@ -25,7 +46,7 @@ for (const action of actions) {
 }
 examples.set(findActionsTool, { profile: 'lite', params: findCompany });
 
-export const queryCompany = examples.get('lite:swiss_company_lookup')!.params;
+export const queryCompany = examples.get(`lite:${zefix.search.tool}`)!.params;
 export const exampleById = (id: string) => examples.get(id);
 export const exampleIds = () => [...examples.keys()];
 export const exampleManifest = () => Object.fromEntries(examples);

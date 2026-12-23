@@ -10,3 +10,6 @@ export const maxResultChars = 100_000;
 
 /** How long the public endpoint asks clients to wait after a rate-limit response. */
 export const mcpRetryAfterSeconds = 60;
+
+/** Public tool error quoted by the docs and permitted by the response error policy. */
+export const resultTooLargeMessage = 'Result too large; lower the limit';

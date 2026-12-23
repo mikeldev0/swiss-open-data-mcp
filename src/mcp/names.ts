@@ -1,4 +1,7 @@
 /** Tool names, dependency-free so the browser prompt can import them too. */
+export const catalogSearchTool = 'swiss_catalog_search';
+export const datasetRecordsTool = 'swiss_open_dataset_records';
+export const departuresTool = 'swiss_departures';
 export const feedbackTool = 'swiss_send_feedback';
 export const findTool = 'swiss_find_sources';
 export const describeTool = 'swiss_describe_source';
@@ -11,7 +14,7 @@ export const coreTools = [
   'swiss_postal_codes',
   'swiss_geo_search',
   'swiss_elevation',
-  'swiss_departures',
+  departuresTool,
   'swiss_transport_connections',
 ];
 /** Tools that only read the built-in directory, never a provider. */

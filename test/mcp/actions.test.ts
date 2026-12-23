@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { discoveryLimits } from '@/constants/discovery';
 import { locales } from '@/i18n/locales';
 import { actionTitle } from '@/i18n/reference';
 import { findActions } from '@/mcp/discovery';
@@ -103,11 +104,11 @@ describe('action finder', () => {
     },
   );
 
-  it('returns at most three short cards by default, without schemas', async () => {
+  it('limits the default response to the first ranked cards, without schemas', async () => {
     const query = 'train fare, arrivals, departures and connections';
     const cards = await find(query);
-    expect((await find(query, 10)).length).toBeGreaterThan(3);
-    expect(cards).toHaveLength(3);
+    const available = await find(query, discoveryLimits.maxActionMatches);
+    expect(cards).toEqual(available.slice(0, discoveryLimits.defaultActionMatches));
     expect(JSON.stringify(cards)).not.toContain('"properties"');
     expect((await find('train'))[0]).toMatchObject({ coverage: 'Switzerland', freshness: 'live' });
     expect(await find(query, 1)).toEqual(cards.slice(0, 1));

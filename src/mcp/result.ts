@@ -1,4 +1,4 @@
-import { maxResultChars } from '@/constants/mcp';
+import { maxResultChars, resultTooLargeMessage } from '@/constants/mcp';
 import type { JsonValue } from '@/lib/json';
 import type { Freshness } from '@/mcp/sources/operation';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
@@ -67,7 +67,7 @@ export function result(source: string, data: ResultData, provenance?: Provenance
     ...(notice?.stale_reason && provenance?.freshness === 'live' && { freshness: 'published' }),
   };
   const text = JSON.stringify(structuredContent);
-  if (text.length > maxResultChars) throw new Error('Result too large; lower the limit');
+  if (text.length > maxResultChars) throw new Error(resultTooLargeMessage);
   return { content: [{ type: 'text', text }], structuredContent };
 }
 

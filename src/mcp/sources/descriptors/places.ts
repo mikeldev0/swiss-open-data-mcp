@@ -1,3 +1,4 @@
+import { catalogSearchTool, datasetRecordsTool } from '@/mcp/names';
 import { parkingTerms } from '@/mcp/sources/descriptors/phrases';
 import {
   openPlzOperations,
@@ -158,7 +159,7 @@ export const placesDescriptors: SourceDescriptor[] = [
     category: 'mobility',
     name: 'SBB open data',
     url: 'https://data.sbb.ch/',
-    tools: ['swiss_catalog_search', 'swiss_open_dataset_records'],
+    tools: [catalogSearchTool, datasetRecordsTool],
   },
   {
     id: 'charging',

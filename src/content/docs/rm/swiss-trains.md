@@ -1,11 +1,11 @@
 ---
 title: Urari dals trens svizzers cun Claude Code u Codex
-description: Chatta ils proxims trens da Zürich HB a Winterthur. Dumonda il binari, ils retards annunziads e la funtauna da l’urari.
+description: Chatta ils proxims trens da {trainOrigin} a {trainDestination}. Dumonda il binari, ils retards annunziads e la funtauna da l’urari.
 section: Exempels
 order: 7
 ---
 
-## Colliar Swiss Open Data MCP
+## Colliar {siteName}
 
 Sche ti has gia collià il server, pos ti sursiglir quest pass. Uschiglio exequescha il cumond per tes client en il terminal e cumenza ina nova sessiun. Ti na dovras nagina clav API.
 
@@ -17,13 +17,13 @@ Sche ti has gia collià il server, pos ti sursiglir quest pass. Uschiglio exeque
 
 {codexStart}
 
-## Dumandar las proximas trais colliaziuns
+## Dumandar las proximas {trainLimit} colliaziuns
 
-> Tschertga cun Swiss Open Data MCP las proximas trais colliaziuns da Zürich HB a Winterthur. Mussa las uras da partenza e d’arrivada en l’ura locala svizra, il binari ed ils retards annunziads. Agiunta in link a la funtauna.
+> Tschertga cun {siteName} las proximas {trainLimit} colliaziuns da {trainOrigin} a {trainDestination}. Mussa las uras da partenza e d’arrivada en l’ura locala svizra, il binari ed ils retards annunziads. Agiunta in link a la funtauna.
 
-Per in viadi tranter duas staziuns dovra [`swiss_transport_connections`]({docs}/actions/swiss_transport_connections/). Per la tavla da las partenzas d’ina singula staziun dovra [`swiss_departures`]({docs}/actions/swiss_departures/).
+Per in viadi tranter duas staziuns dovra [`{commuteTool}`]({docs}/actions/{commuteTool}/). Per la tavla da las partenzas d’ina singula staziun dovra [`{departuresTool}`]({docs}/actions/{departuresTool}/).
 
-Dovra nums u IDs da fermadas publicas enstagl d’adressas privatas u coordinatas. [Opendata.ch](https://transport.opendata.ch/privacy.html) conserva 30 dis ils URLs cumplets da las dumondas, inclus ils parameters. Il servetsch publitgescha durant 35 dis las glistas da las tavlas d’urari e da las colliaziuns dumandadas, senza las colliar cun las persunas che han fatg la dumonda. La demo dals trens dovra adina las medemas fermadas publicas: Zürich HB e Winterthur.
+Dovra nums u IDs da fermadas publicas enstagl d’adressas privatas u coordinatas. [Opendata.ch]({transportPrivacyUrl}) conserva {transportRequestDays} dis ils URLs cumplets da las dumondas, inclus ils parameters. Il servetsch publitgescha durant {transportPublicationDays} dis las glistas da las tavlas d’urari e da las colliaziuns dumandadas, senza las colliar cun las persunas che han fatg la dumonda. La demo dals trens dovra adina las medemas fermadas publicas: {trainOrigin} e {trainDestination}.
 
 {trainRecording}
 

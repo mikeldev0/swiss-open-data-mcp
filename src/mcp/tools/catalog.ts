@@ -1,3 +1,4 @@
+import { catalogSearchTool, datasetRecordsTool } from '@/mcp/names';
 import { z } from 'zod';
 import { InputError, type Api, type Params } from '@/mcp/http';
 import type { JsonValue } from '@/lib/json';
@@ -88,7 +89,7 @@ function matching<T>(total: number | undefined, datasets: T[]) {
 
 export function registerCatalog({ tool, api }: Registry): void {
   tool(
-    'swiss_catalog_search',
+    catalogSearchTool,
     'Search open data catalogues: national (opendata.swiss), city of Zürich, Basel, St. Gallen, Basel-Landschaft, Thurgau or SBB.',
     {
       portal: z.enum([...ckanPortals, ...odsPortals]).default('swiss'),
@@ -158,7 +159,7 @@ export function registerCatalog({ tool, api }: Registry): void {
     },
   );
   tool(
-    'swiss_open_dataset_records',
+    datasetRecordsTool,
     'Read, filter, count, group or export Basel, St. Gallen, Basel-Landschaft, Thurgau or SBB records; read Zürich rows and resources.',
     {
       portal: z.enum([...odsPortals, 'zurich']),

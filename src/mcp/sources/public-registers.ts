@@ -8,6 +8,7 @@ const fso = 'https://www.agvchapp.bfs.admin.ch/api/communes/snapshot';
 const sed = 'https://eida.ethz.ch/fdsnws/event/1/query';
 
 const day = 86_400_000;
+const maxSeismicDays = 367;
 const utcToday = () => new Date().toISOString().slice(0, 10);
 const swissDate = (date: string) => date.split('-').toReversed().join('-');
 const normalize = (name: string) =>
@@ -237,9 +238,9 @@ export const earthquakeOperations = {
       const end = Date.parse(to_date);
       const start = from_date ?? new Date(end - 29 * day).toISOString().slice(0, 10);
       const duration = (end - Date.parse(start)) / day;
-      if (duration < 0 || duration > 366 || to_date > utcToday()) {
+      if (duration < 0 || duration >= maxSeismicDays || to_date > utcToday()) {
         throw new InputError(
-          'Use an ordered UTC date range of at most 367 days, ending today or earlier.',
+          `Use an ordered UTC date range of at most ${maxSeismicDays} days, ending today or earlier.`,
         );
       }
       try {

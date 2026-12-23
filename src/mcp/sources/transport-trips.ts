@@ -1,3 +1,4 @@
+import { connectionDefaultLimit } from '@/constants/providers';
 import { commuteInput } from '@/constants/examples';
 import type { JsonValue } from '@/lib/json';
 import { z } from 'zod';
@@ -13,7 +14,6 @@ import { operation, type SourceOperations } from '@/mcp/sources/operation';
 import { transportBase, transportModes } from '@/mcp/sources/transport-options';
 
 const itineraryNumber = z.number().int().min(1).max(6);
-const defaultSearchLimit = 3;
 const tripParams = {
   from: term.describe(
     'Origin: prefer a public stop name or ID. Also accepts an address or WGS84 latitude,longitude.',
@@ -21,7 +21,7 @@ const tripParams = {
   to: term.describe(
     'Destination: prefer a public stop name or ID. Also accepts an address or WGS84 latitude,longitude.',
   ),
-  via: z.array(term).max(2).optional().describe('Up to two intermediate public stops, in order'),
+  via: z.array(term).max(2).optional().describe('Intermediate public stops, in order'),
   date: isoDate.optional().describe('Swiss local date (YYYY-MM-DD); supply with time'),
   time: z
     .string()
@@ -218,7 +218,7 @@ export const tripOperations = {
       coverage: 'Switzerland',
       freshness: 'live',
     },
-    { ...tripParams, limit: itineraryNumber.default(defaultSearchLimit) },
+    { ...tripParams, limit: itineraryNumber.default(connectionDefaultLimit) },
     async (api, { limit, ...params }) =>
       Promise.all((await findTrips(api, params, limit)).slice(0, limit).map(summarize)),
   ),
@@ -242,7 +242,7 @@ export const tripOperations = {
       search_limit: itineraryNumber
         .optional()
         .describe(
-          'Limit from the connections search (3 if omitted there). Required on a nonzero page.',
+          `Limit from the connections search (${connectionDefaultLimit} if omitted there). Required on a nonzero page.`,
         ),
       expected_itinerary_id: z
         .string()
@@ -254,7 +254,7 @@ export const tripOperations = {
       // The provider defines each page relative to its page size.
       if (params.page && (search_limit === undefined || expected_itinerary_id === undefined)) {
         throw new InputError(
-          'For a nonzero page, list connections again and pass its limit as search_limit (default 3) and the selected itinerary_id as expected_itinerary_id.',
+          `For a nonzero page, list connections again and pass its limit as search_limit (default ${connectionDefaultLimit}) and the selected itinerary_id as expected_itinerary_id.`,
         );
       }
       const limit = search_limit ?? itinerary_number;

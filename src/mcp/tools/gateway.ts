@@ -2,6 +2,7 @@ import type { JsonObject } from '@/lib/json';
 import { ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { McpError } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
+import { discoveryLimits } from '@/constants/discovery';
 import { sources } from '@/mcp/catalog';
 import { publicCitation, result, toolError } from '@/mcp/result';
 import type { Registry } from '@/mcp/server';
@@ -152,7 +153,15 @@ export function registerActionFinder({ tool }: Registry, profile: Profile): void
   tool(
     findActionsTool,
     'Find the Swiss data actions that answer a question: name, purpose, coverage, freshness and source.',
-    { query: term, limit: z.number().int().min(1).max(10).default(3) },
+    {
+      query: term,
+      limit: z
+        .number()
+        .int()
+        .min(1)
+        .max(discoveryLimits.maxActionMatches)
+        .default(discoveryLimits.defaultActionMatches),
+    },
     async ({ query, limit }) =>
       result(
         catalogue,
@@ -173,7 +182,7 @@ export function registerGateway(registry: Registry): void {
   const { tool } = registry;
   tool(
     findTool,
-    `Find up to five ranked Swiss data sources. Use browse:true to list all matching sources; then call ${describeTool} for live ones.`,
+    `Find up to ${discoveryLimits.maxSourceMatches} ranked Swiss data sources. Use browse:true to list all matching sources; then call ${describeTool} for live ones.`,
     {
       query: term.optional(),
       category: sourceCategory.optional(),

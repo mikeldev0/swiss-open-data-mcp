@@ -10,13 +10,13 @@ order: 6
 
 | Límite                             | Valor                                                                     |
 | ---------------------------------- | ------------------------------------------------------------------------- |
-| Solicitudes configuradas por IP    | {rateLimit} por minuto                                                    |
+| Solicitudes configuradas por IP    | {rateLimit} cada {rateLimitPeriod} s                                      |
 | Cuerpo de la solicitud             | {requestKiB} KiB; después, `413`                                          |
 | Tiempo de respuesta del proveedor  | {providerSeconds} s (consultas de tablas STAT-TAB: {tableQuerySeconds} s) |
 | Respuesta del proveedor            | {providerMB} MB (archivos de votaciones federales: {voteFileMB} MB)       |
 | Resultado estructurado serializado | {resultChars} unidades de código UTF-16                                   |
 
-Los cuatro perfiles MCP públicos comparten este límite. Las peticiones de varios clientes que salen por la misma IP se cuentan juntas. [Cloudflare](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) aplica el límite de forma aproximada en cada ubicación, no como una cuota mundial exacta por persona. Si recibes HTTP 429, espera el tiempo indicado en la cabecera de respuesta `Retry-After` (actualmente, {retryAfterSeconds} segundos).
+Los perfiles MCP públicos comparten este límite. Las peticiones de varios clientes que salen por la misma IP se cuentan juntas. [Cloudflare](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) aplica el límite de forma aproximada en cada ubicación, no como una cuota mundial exacta por persona. Si recibes HTTP 429, espera el tiempo indicado en la cabecera de respuesta `Retry-After` (actualmente, {retryAfterSeconds} segundos).
 
 El tiempo máximo se aplica a cada petición al proveedor, no a toda la llamada. La búsqueda de trayectos puede reintentarse ante fallos transitorios, pero nunca se repite la petición de tarifa.
 
@@ -26,7 +26,7 @@ El límite del resultado mide la longitud de `JSON.stringify(structuredContent)`
 
 Consulta el esquema de entrada de la acción elegida. Algunas acciones no admiten ni `limit` ni `offset`, otras solo admiten `limit` y los rangos permitidos varían. Si `total_matching_records` o `total_count` vale `null`, la fuente no da un total fiable.
 
-Por ejemplo, [`swiss_alemannic_wikipedia`](/es/docs/actions/swiss_alemannic_wikipedia/) admite `limit` de 1 a 10 y `offset` de 0 a 1000. Con `limit: 10`, pide las páginas en las posiciones 0, 10, 20 y así sucesivamente. Detente cuando una página traiga menos de 10 elementos o después de la posición 1000. Si esa última página está llena y el total es desconocido, puede haber más resultados: no pidas la posición 1010 ni presentes la lista como completa.
+Por ejemplo, [`{wikiTool}`]({docs}/actions/{wikiTool}/) admite `limit` de {wikiLimitMin} a {wikiLimitMax} y `offset` de {wikiOffsetMin} a {wikiOffsetMax}. Empieza en la posición {wikiOffsetMin}. Si una página trae menos resultados de los que has pedido, detente. Si está llena, suma `limit` a la posición actual y pide la siguiente página solo si la nueva posición sigue dentro del rango. Si la última página que puedes pedir está llena y no conoces el total, no des la lista por completa.
 
 ## Errores HTTP
 
@@ -36,7 +36,7 @@ Por ejemplo, [`swiss_alemannic_wikipedia`](/es/docs/actions/swiss_alemannic_wiki
 | `403`  | La cabecera `Origin` indica otro sitio.                                                    |
 | `405`  | El método no es `POST`.                                                                    |
 | `413`  | El cuerpo supera el límite.                                                                |
-| `429`  | Demasiadas solicitudes desde tu IP. Espera un minuto.                                      |
+| `429`  | Demasiadas solicitudes desde tu IP. Respeta `Retry-After`.                                 |
 | `503`  | El limitador de solicitudes del MCP no está disponible; la herramienta no se ha ejecutado. |
 
 ## Errores de herramienta
@@ -48,8 +48,8 @@ En la respuesta JSON-RPC, un campo `error` en el nivel superior indica un error 
 Ejemplos de errores de herramienta:
 
 - Si los argumentos no cumplen el esquema, corrígelos según el mensaje de validación y repite la llamada.
-- `Provider HTTP <status>`: el proveedor ha devuelto un error.
-- `Result too large; lower the limit`: el resultado es demasiado grande.
-- `The upstream data could not be retrieved. Retry later or visit the source directly.`: otros fallos, como un tiempo de espera agotado.
+- `{providerErrorExample}`: el proveedor ha devuelto un error.
+- `{resultTooLargeMessage}`: el resultado es demasiado grande.
+- `{upstreamUnavailableMessage}`: otros fallos, como un tiempo de espera agotado.
 
 El servidor nunca sustituye una respuesta fallida por datos inventados.

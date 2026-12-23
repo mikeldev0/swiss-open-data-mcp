@@ -1,4 +1,4 @@
-import { zurichParkingFeed } from '@/constants/providers';
+import { zurichParkingFeed, zurichParkingFreshHours } from '@/constants/providers';
 import { z } from 'zod';
 import { DataNotice } from '@/mcp/result';
 import { coords } from '@/mcp/schema';
@@ -6,7 +6,7 @@ import { metresBetween, optionalPoint, type Point } from '@/mcp/sources/distance
 import { operation } from '@/mcp/sources/operation';
 
 /** The feed time is the last report of a car park; quiet car parks can go a while unchanged. */
-const staleAfterMs = 3 * 60 * 60_000;
+const staleAfterMs = zurichParkingFreshHours * 60 * 60_000;
 
 // WGS84 points of the PLS car parks, keyed by the feed's pid, from the City of Zürich geodata
 // "Öffentlich zugängliche Parkhäuser" (CC0, link_pls field, 2026-12-21). Car parks the city
@@ -131,8 +131,7 @@ export const zurichParking = {
     {
       tool: 'swiss_zurich_parking',
       example: { latitude: 47.3779, longitude: 8.5403, only_open: true, limit: 3 },
-      description:
-        'Free spaces in Zürich city car parks (PLS guidance system), nearest first from a point; readings over 3 hours old are flagged.',
+      description: `Free spaces in Zürich city car parks (PLS guidance system), nearest first from a point; readings over ${zurichParkingFreshHours} hours old are flagged.`,
       coverage: 'City of Zürich, car parks in the PLS guidance system',
       freshness: 'live',
       citation: 'https://data.stadt-zuerich.ch/dataset/parkleitsystem',
@@ -162,7 +161,7 @@ export const zurichParking = {
       if (current.length) return data;
       return new DataNotice(
         data,
-        'No car park has reported in the last three hours. Do not present these counts as current.',
+        `No car park has reported in the last ${zurichParkingFreshHours} hours. Do not present these counts as current.`,
       );
     },
   ),

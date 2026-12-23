@@ -5,7 +5,7 @@ section: Premiers pas
 order: 1
 ---
 
-Swiss Open Data MCP est un serveur [Model Context Protocol](https://modelcontextprotocol.io). Une seule connexion permet à votre agent de consulter les horaires, les lieux, la météo, les cours d’eau, les statistiques de la BNS, le droit fédéral et les catalogues de données ouvertes. Aucun compte ni clé d’API nécessaire.
+{siteName} est un serveur [Model Context Protocol](https://modelcontextprotocol.io). Une seule connexion permet à votre agent de consulter les horaires, les lieux, la météo, les cours d’eau, les statistiques de la BNS, le droit fédéral et les catalogues de données ouvertes. Aucun compte ni clé d’API nécessaire.
 
 ## Fonctionnalités
 
@@ -22,4 +22,4 @@ Une fois la connexion établie, demandez par exemple : « Quels trains partent d
 
 ## Pour les agents
 
-Remplacez la barre oblique finale d’une adresse par `.md` pour accéder au Markdown, par exemple [{docs}/actions/swiss_departures.md]({docs}/actions/swiss_departures.md). [/llms.txt](/llms.txt) contient l’index en anglais et [{llmsFull}]({llmsFull}) toutes les pages en français.
+Remplacez la barre oblique finale d’une adresse par `.md` pour accéder au Markdown, par exemple [{docs}/actions/{departuresTool}.md]({docs}/actions/{departuresTool}.md). [/llms.txt](/llms.txt) contient l’index en anglais et [{llmsFull}]({llmsFull}) toutes les pages en français.

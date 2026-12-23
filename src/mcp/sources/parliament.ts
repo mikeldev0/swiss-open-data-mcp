@@ -1,3 +1,4 @@
+import { parliamentExample } from '@/constants/examples';
 import { z } from 'zod';
 import { InputError } from '@/mcp/http';
 import { resultLimit, term } from '@/mcp/schema';
@@ -69,9 +70,8 @@ function businessSummary(business: Business) {
 export const searchBusiness = operation(
   {
     tool: 'swiss_parliament_search',
-    example: { business_number: '19.050', language: 'DE', limit: 1 },
-    description:
-      'Search Federal Parliament business (motions, questions, bills) by title or business number, for example 19.050.',
+    example: parliamentExample,
+    description: `Search Federal Parliament business (motions, questions, bills) by title or business number, for example ${parliamentExample.business_number}.`,
     coverage: 'Federal Parliament',
     freshness: 'published',
     citation:

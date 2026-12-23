@@ -7,7 +7,8 @@ import { operation } from '@/mcp/sources/operation';
 
 const dataset = 'https://data.stadt-zuerich.ch/dataset/sid_wapo_wetterstationen';
 /** The 10-minute values arrive in batches; the newest was 62 to 95 minutes old on 2026-12-21. */
-const staleAfterMs = 3 * 60 * 60_000;
+const lakeFreshHours = 3;
+const staleAfterMs = lakeFreshHours * 60 * 60_000;
 
 const stations = {
   mythenquai: { name: 'Mythenquai', shore: 'west shore, Hafen Enge' },
@@ -111,7 +112,7 @@ export const zurichLakeWeather = {
       return observations.some((o) => o.stale)
         ? new DataNotice(
             data,
-            'At least one station reading is more than three hours old. Do not describe it as current conditions.',
+            `At least one station reading is more than ${lakeFreshHours} hours old. Do not describe it as current conditions.`,
           )
         : data;
     },

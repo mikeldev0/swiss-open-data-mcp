@@ -12,11 +12,11 @@ Per [Claude](#claude) e [ChatGPT](#chatgpt) suonda las instrucziuns qua sut, bet
 
 ## Apps da chat
 
-Dovra mo ina connexiun per app. Sche Swiss Open Data MCP è gia collià, controllescha ils utensils avant che agiuntar in’autra connexiun. [Cumpareglia ils profils]({docs}/endpoints/).
+Dovra mo ina connexiun per app. Sche {siteName} è gia collià, controllescha ils utensils avant che agiuntar in’autra connexiun. [Cumpareglia ils profils]({docs}/endpoints/).
 
 ### Claude
 
-Avra il [connector da la communitad Swiss Open Data MCP]({claudeListing}) en Claude. Controllescha ils utensils e tscherna **Connect** u **Install**. Eventualmain sto tes team l’emprim activar il connector. Ti na stos betg inserir in prompt u ina URL.
+Avra il [connector da la communitad {siteName}]({claudeListing}) en Claude. Controllescha ils utensils e tscherna **Connect** u **Install**. Eventualmain sto tes team l’emprim activar il connector. Ti na stos betg inserir in prompt u ina URL.
 
 Sche l’endata n’è betg disponibla e tes spazi da lavur permetta connectors persunalisads, agiunta empè da quai `{claudeUrl}` a maun. Per il terminal guarda [Claude Code](#claude-code).
 
@@ -26,7 +26,7 @@ Sche l’endata n’è betg disponibla e tes spazi da lavur permetta connectors 
 
 **Register ({directoryCheck}):** l’actualisaziun a la versiun {chatgptSubmittedVersion} era en examinaziun e n’era anc betg publitgada.
 
-Sche tes spazi da lavur [permetta servers MCP persunalisads]({chatgptSetup}), avra **Plugins → + → Add custom MCP server** en ChatGPT sin il web. Dovra il num **Swiss Open Data MCP** ed endatescha questa URL senza autentificaziun:
+Sche tes spazi da lavur [permetta servers MCP persunalisads]({chatgptSetup}), avra **Plugins → + → Add custom MCP server** en ChatGPT sin il web. Dovra il num **{siteName}** ed endatescha questa URL senza autentificaziun:
 
 ```text
 {chatgptUrl}
@@ -34,7 +34,7 @@ Sche tes spazi da lavur [permetta servers MCP persunalisads]({chatgptSetup}), av
 
 1. Legia l’avertiment. Sche ti es d’accord, tscherna **Create as a plugin** e controllescha ils utensils chattads. Quest punct d’access annunzia {chatgptTools} utensils da lectura.
 2. Tscherna **Install**. L’installaziun da tes plugin persunalisà na publitgescha betg quel en il register public.
-3. Avra in nov chat, scriva `@`, tscherna **Swiss Open Data MCP** e [controllescha la connexiun cun tschertgar Berna](#controllar-la-connexiun).
+3. Avra in nov chat, scriva `@`, tscherna **{siteName}** e [controllescha la connexiun cun tschertgar Berna](#controllar-la-connexiun).
 
 {chatApps}
 
@@ -48,4 +48,4 @@ Sche ti has gia ina datoteca JSON u YAML, agiunta mo l’endata `swiss-open-data
 
 ## Controllar la connexiun
 
-Dumonda en in nov chat: «Tschertga la localitad Bern cun Swiss Open Data MCP ed inditgescha la funtauna. Na tschertga betg sin il web.» Controllescha sche l’app ha clamà `swiss_geo_search`. En cas d’ina errur dal purschider na dovras ti betg in segund connector.
+Dumonda en in nov chat: «Tschertga la localitad Bern cun {siteName} ed inditgescha la funtauna. Na tschertga betg sin il web.» Controllescha sche l’app ha clamà `{geoSearchTool}`. En cas d’ina errur dal purschider na dovras ti betg in segund connector.

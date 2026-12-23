@@ -2,6 +2,7 @@
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import { docsPath } from '@/lib/docs';
+import { endpointPath } from '@/mcp/names';
 import { docsText } from '@/i18n/docs';
 import { localePath, type Locale } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
@@ -25,7 +26,7 @@ const home = localePath(locale, '/');
       {copy.title} <span>{copy.titleSub}</span>
     </h1>
     <p class="lead">
-      {copy.leadBefore} <code>/mcp</code>
+      {copy.leadBefore} <code>{endpointPath.lite}</code>
       {copy.leadAfter}
     </p>
     <a class="not-found-home" href={home}>

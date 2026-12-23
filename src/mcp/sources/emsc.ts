@@ -5,6 +5,7 @@ import type { Action } from '@/mcp/sources';
 import { operation } from '@/mcp/sources/operation';
 import { checkRange } from '@/mcp/sources/society-filters';
 
+const maxDays = 31;
 const bounds = { minlatitude: 45.8, minlongitude: 5.9, maxlatitude: 47.9, maxlongitude: 10.6 };
 
 const event = z.object({
@@ -30,10 +31,8 @@ const catalogue = z.object({
 const emscEvents = operation(
   {
     tool: 'swiss_emsc_seismic_events',
-    description:
-      'Find recent EMSC seismic events in and around Switzerland by UTC dates (up to 31 days) and minimum magnitude. Not the Swiss SED catalogue or an alert service.',
-    coverage:
-      'EMSC catalogue, WGS84 box 45.8–47.9°N, 5.9–10.6°E. Includes neighbouring countries; not exhaustive.',
+    description: `Find recent EMSC seismic events in and around Switzerland by UTC dates (up to ${maxDays} days) and minimum magnitude. Not the Swiss SED catalogue or an alert service.`,
+    coverage: `EMSC catalogue, WGS84 box ${bounds.minlatitude}–${bounds.maxlatitude}°N, ${bounds.minlongitude}–${bounds.maxlongitude}°E. Includes neighbouring countries; not exhaustive.`,
     freshness: 'published',
     citation: 'https://www.seismicportal.eu/fdsn-wsevent.html',
     attribution:
@@ -46,7 +45,7 @@ const emscEvents = operation(
     limit: resultLimit.describe('Maximum events, newest first.'),
   },
   async (api, { from_date, to_date, min_magnitude, limit }) => {
-    checkRange(from_date, to_date, 31);
+    checkRange(from_date, to_date, maxDays);
     if (to_date > new Date().toISOString().slice(0, 10))
       throw new InputError('Use past or current UTC dates.');
     const query = {

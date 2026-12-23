@@ -8,6 +8,7 @@ import {
   actionSourceLabel,
   actionSummary,
   referenceLabel,
+  trailBoundsDescription,
 } from '@/i18n/reference';
 import { sources } from '@/mcp/catalog';
 import { coreTools, describeTool, endpointPath, queryTool } from '@/mcp/names';
@@ -121,7 +122,7 @@ function limits(s: JsonSchema, text: DocsText): string[] {
 // Axis order and cross-coordinate limits are enforced by refinements, not JSON Schema.
 const boxDetails: Record<string, string | undefined> = {
   bbox_lv95: 'West, south, east, north in Swiss LV95 metres.',
-  bbox: 'West, south, east, north in WGS84; at most 0.5° per side.',
+  bbox: trailBoundsDescription,
 };
 
 export function params(action: Action, locale: Locale = defaultLocale): Param[] {
