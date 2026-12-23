@@ -19,8 +19,8 @@ personal information. Use public places, stops and organisations, not
 private addresses, personal journeys, other personal data or secrets.
 
 Cloudflare hosts the connector. Access uses HTTPS. The connecting IP
-address, which may be Muse's address, is used for rate limiting in a
-60-second window. This window is not a log-retention period.
+address, which may be Muse's address, is used for rate limiting. The
+review Worker's configured rate-limit window is not a log-retention period.
 
 Data sent to sources
 
@@ -60,12 +60,14 @@ to the source needed to answer each request:
   person's allergies. Wikimedia: Alemannic Wikipedia search terms and
   pagination. Both receive the public project contact header.
 
-The Opendata.ch Transport API keeps operational logs for 30 days,
-including the full request URL and parameters, time, connecting IP
-address, response status and user agent. Its public statistics display
-submitted station board and connection queries without linking them
-to callers; those lists are deleted after 35 days. Stop IDs and times
-can still reveal a planned journey.
+Opendata.ch logs the full request URL and its parameters, time,
+connecting IP address, response status and user agent. Its public
+statistics separately list the station board and connection queries as
+submitted, without linking them to a caller. Stop IDs and times can
+still reveal a planned journey. The operator sets separate retention
+periods for its logs and published lists. Read the current periods in
+the project's privacy guide or the provider's policy:
+https://swissdatamcp.ch/docs/privacy/
 https://transport.opendata.ch/privacy.html
 
 Retention and controls

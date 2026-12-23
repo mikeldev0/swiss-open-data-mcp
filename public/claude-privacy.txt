@@ -8,8 +8,9 @@ and limit abuse. Do not include private addresses, personal data or
 secrets; use public places and organisations for lookups.
 
 Cloudflare hosts the endpoint. The connecting IP address, which may be
-the caller service's address, is used for abuse limits in a 60-second
-window. Only the arguments needed to query each source are sent onward:
+the caller service's address, is used to enforce the rate-limit window
+documented at https://swissdatamcp.ch/docs/limits/. It is not a request
+history. Only the arguments needed to query each source are sent onward:
 
 - The Swiss federal geoportal receives geographical search terms,
   filters or coordinates for geographic and elevation lookups. For
@@ -47,12 +48,14 @@ window. Only the arguments needed to query each source are sent onward:
   for verification. Only verified public stop IDs and timetable
   parameters go to the Opendata.ch Transport API, not names,
   addresses or coordinates.
-  The Opendata.ch Transport API keeps operational logs for 30 days,
-  including the full request URL and parameters, time, connecting IP
-  address, response status and user agent. Its public statistics list
-  station board and connection queries as submitted, without linking
-  them to callers. It deletes these lists after 35 days. Stop IDs and
-  times can still reveal a planned journey. See
+  Opendata.ch logs the full request URL and its parameters, time,
+  connecting IP address, response status and user agent. Its public
+  statistics separately list the station board and connection queries
+  as submitted, without linking them to a caller. Stop IDs and times
+  can still reveal a planned journey. The operator sets separate
+  retention periods for its logs and published lists. Read the current
+  periods in the project's privacy guide or the provider's policy:
+  https://swissdatamcp.ch/docs/privacy/
   https://transport.opendata.ch/privacy.html
 - For municipality lookups the Federal Statistical Office (FSO)
   receives only the register date. We filter names, codes and cantons
@@ -84,9 +87,9 @@ milliseconds, endpoint HTTP status and upstream HTTP status when
 supplied. Cloudflare attaches the timestamp. The dataset does not
 contain prompts, arguments, result data, query text, IP addresses,
 request headers, caller or request identifiers, request URLs, intent
-labels or error text. Cloudflare retains the events for three months
-and may sample them; access to query these events is restricted to
-authorized account analytics readers. The isolated Muse review
+labels or error text. Cloudflare retains these events for a limited
+period and may sample them. Its current retention limit is linked
+below. Only authorized account analytics readers can query the data. The isolated Muse review
 Worker and ordinary website requests are not included. Eligible
 calls to the public MCP endpoints, including those from website
 demos or personal Muse connectors, are included. Cloudflare
