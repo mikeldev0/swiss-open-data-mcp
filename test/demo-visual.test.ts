@@ -2,7 +2,7 @@ import { readJsonAttribute } from '@/lib/json';
 import { describe, expect, it } from 'vitest';
 import { messages } from '@/i18n/messages';
 import { demoLabels, hike, readDemoLabels, votes } from '@/lib/demo';
-import { parkingBar, plotProfile, profileReading, voteBars } from '@/lib/demo-visual';
+import { parkingBar, plotProfile, profileReading, voteBars, wasteNames } from '@/lib/demo-visual';
 
 const labels = demoLabels(messages.en);
 
@@ -16,6 +16,14 @@ describe('visual demo answers', () => {
     expect(known).toMatchObject({ percent: 50, value: '40 / 80 free' });
     expect(unknown).toMatchObject({ percent: null, value: '77 free' });
     expect(silent).toMatchObject({ percent: null, value: '— free' });
+  });
+
+  it('translates every waste kind of the demo postcode and keeps unknown ones', () => {
+    const spanish = demoLabels(messages.es);
+    expect(wasteNames(['paper', 'waste', 'mobile', 'special'], spanish)).toBe(
+      'Papel · Bolsas de basura · Punto limpio móvil · Residuos especiales',
+    );
+    expect(wasteNames(['new_kind'], spanish)).toBe('new_kind');
   });
 
   it('names every recorded proposal and shows its outcome', () => {
