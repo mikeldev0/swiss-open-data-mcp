@@ -463,24 +463,152 @@ body:has(dialog[open]) .to-top {
 }
 /* Keep column widths readable only while the table is laid out in columns. */
 @media (width > 600px) {
-  .prose td:last-child {
+  .prose .table-frame:not(.recorded-grid) td:last-child {
     min-width: 14rem;
   }
-  /* In the action lists the answer is the long column, not the coverage at the end. */
-  .doc[data-page='actions'] :is(th, td) {
-    padding-inline: 10px;
-  }
-  .doc[data-page='actions'] td:nth-child(2) {
-    width: 60%;
-    min-width: 10rem;
-  }
-  .doc[data-page='actions'] td:last-child {
-    min-width: 0;
-  }
-  .prose td:first-child,
-  .prose td > code {
+  .prose .table-frame:not(.recorded-grid) td:first-child,
+  .prose .table-frame:not(.recorded-grid) td > code {
     white-space: nowrap;
     overflow-wrap: normal;
+  }
+}
+/* Snapshots stay comparable: preserve the header and scroll the frame, never the page. */
+.recorded-grid table {
+  font-variant-numeric: tabular-nums;
+}
+.recorded-grid :is(th, td) {
+  padding: 8px clamp(4px, 1.6vw, 14px);
+}
+.recorded-grid th {
+  background: var(--soft);
+  color: var(--muted);
+  line-height: 1.35;
+}
+.recorded-grid td {
+  color: var(--ink);
+}
+.recorded-grid:focus-visible,
+.catalog-table tr:has(.catalog-link:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* One catalogue per category, with the same links and rows on all screens. */
+.catalog-frame {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.catalog-table th {
+  background: var(--soft);
+  color: var(--muted);
+}
+.catalog-table :is(th, td) {
+  padding: 10px clamp(6px, 1vw, 12px);
+}
+.catalog-table td:first-child {
+  width: 28%;
+}
+.catalog-table td:nth-child(2) {
+  width: 40%;
+}
+.catalog-link {
+  display: inline-block;
+  text-decoration: none;
+}
+.catalog-link strong {
+  display: block;
+  line-height: 1.4;
+}
+.prose .catalog-link code {
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  text-decoration: none;
+}
+.catalog-table .tag {
+  white-space: normal;
+}
+.catalog-table .tag::before {
+  display: inline-block;
+  width: 0.4em;
+  height: 0.4em;
+  margin-inline-end: 0.4em;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 0.12em;
+  content: '';
+}
+.catalog-link:hover strong,
+.catalog-link:focus-visible strong {
+  text-decoration: underline;
+}
+@media (width <= 600px) {
+  .catalog-frame {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+  .catalog-table,
+  .catalog-table tbody {
+    display: block;
+  }
+  .catalog-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .catalog-table tbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: fit-content(65%) minmax(0, 1fr);
+    gap: 5px 12px;
+    padding: 16px 24px 16px 0;
+    border-block-start: 1px solid var(--line);
+  }
+  .catalog-table tbody tr:last-child {
+    border-block-end: 1px solid var(--line);
+  }
+  .catalog-table tbody tr::after {
+    content: '';
+    position: absolute;
+    inset: 50% 6px auto auto;
+    width: 7px;
+    height: 7px;
+    border: solid var(--muted);
+    border-width: 1.5px 1.5px 0 0;
+    transform: translateY(-50%) rotate(45deg);
+    pointer-events: none;
+  }
+  .catalog-table td {
+    display: block;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .catalog-table td:nth-child(-n + 2) {
+    grid-column: 1 / -1;
+    width: auto;
+  }
+  .catalog-table .catalog-link::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+  .catalog-link strong {
+    font-size: 1rem;
+  }
+  .catalog-freshness,
+  .catalog-coverage {
+    align-self: baseline;
+    font-size: 0.8rem;
+  }
+  .catalog-table .catalog-coverage {
+    border-inline-start: 1px solid var(--line);
+    padding-inline-start: 12px;
   }
 }
 /* Shiki writes both themes as variables; light-dark() follows the page's colour scheme. */
@@ -1145,49 +1273,48 @@ body:has(dialog[open]) .to-top {
   text-decoration-color: var(--accent);
 }
 
-/* Phones: tables become one card per row, each cell under its column's name (set at build time
-   by labelTableCells); the pager stacks. */
+/* Other reference tables reflow to labelled rows on phones. */
 @media (max-width: 600px) {
-  .prose .table-frame {
+  .prose .table-frame:not(.recorded-grid) {
     border: 0;
     border-radius: 0;
     overflow: visible;
   }
-  .prose table {
+  .prose .table-frame:not(.recorded-grid) table {
     display: block;
   }
-  .prose thead {
+  .prose .table-frame:not(.recorded-grid) thead {
     display: none;
   }
-  .prose tbody,
-  .prose tr,
-  .prose td {
+  .prose .table-frame:not(.recorded-grid) tbody,
+  .prose .table-frame:not(.recorded-grid) tr,
+  .prose .table-frame:not(.recorded-grid) td {
     display: block;
   }
-  .prose tr {
+  .prose .table-frame:not(.recorded-grid) tr {
     padding: 14px 0;
     border-top: 1px solid var(--line);
   }
-  .prose tr:last-child {
+  .prose .table-frame:not(.recorded-grid) tr:last-child {
     border-bottom: 1px solid var(--line);
   }
-  .prose td {
+  .prose .table-frame:not(.recorded-grid) td {
     padding: 4px 0;
     border: 0;
     overflow-wrap: anywhere;
   }
-  .prose td::before {
+  .prose .table-frame:not(.recorded-grid) td::before {
     content: attr(data-label);
     display: block;
     font-size: 12px;
     color: var(--faint);
   }
   /* The first cell names the row, so it leads without a label. */
-  .prose td:first-child {
+  .prose .table-frame:not(.recorded-grid) td:first-child {
     padding: 0 0 6px;
     color: var(--ink);
   }
-  .prose td:first-child::before {
+  .prose .table-frame:not(.recorded-grid) td:first-child::before {
     content: none;
   }
   .doc-meta {
