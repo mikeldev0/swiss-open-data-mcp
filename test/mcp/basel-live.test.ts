@@ -219,6 +219,42 @@ describe('Basel car parks', () => {
     });
   });
 
+  it.each([null, 'not a date'])(
+    'flags one car park published at %j as stale without losing the others',
+    async (published) => {
+      const results = carParks.results.map((park) =>
+        park.name === 'Centralbahn' ? { ...park, published } : park,
+      );
+      const client = await connect(async () => Response.json({ ...carParks, results }), 'full');
+      const res = await call(client, 'swiss_basel_parking', {});
+      expect(res.isError).toBeFalsy();
+      expect(res.structuredContent).toMatchObject({
+        freshness: 'live',
+        data: {
+          total_matching_records: 4,
+          current_car_parks: 1,
+          returned: 4,
+          car_parks: [
+            { name: 'Messe', stale: true },
+            { name: 'Post Basel', stale: false, published_utc: '2026-12-21T19:19:00.000Z' },
+            { name: 'Parkhaus', stale: true },
+            { name: 'Centralbahn', free: 215, stale: true, published_utc: null },
+          ],
+        },
+      });
+    },
+  );
+
+  it('does not call the counts live when no car park has a readable publication time', async () => {
+    const results = carParks.results.map((park) => ({ ...park, published: null }));
+    const client = await connect(async () => Response.json({ ...carParks, results }), 'full');
+    const res = await call(client, 'swiss_basel_parking', {});
+    expect(res.structuredContent).toMatchObject({
+      freshness: 'published',
+      data: { current_car_parks: 0, returned: 4 },
+    });
+  });
+
   it('sorts by distance, skips car parks without a position and requires both coordinates', async () => {
     const client = await connect(async () => Response.json(carParks), 'full');
     const res = await call(client, 'swiss_basel_parking', {

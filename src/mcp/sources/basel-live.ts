@@ -33,7 +33,8 @@ interface CarPark {
   name: string | null;
   address: string | null;
   status: string | null;
-  published: string;
+  /** Declared by the provider, but not guaranteed: read it with `publication()`. */
+  published: string | null;
   free: number | null;
   total: number | null;
   link: string | null;
@@ -141,6 +142,16 @@ function position(p: Point | null, here: Point | undefined): Position {
   return { latitude: p.lat, longitude: p.lon, ...distance };
 }
 
+/** Without a readable publication time a count cannot be shown to be current, so it is stale. */
+function publication(published: string | null) {
+  const time = Date.parse(published ?? '');
+  if (!Number.isFinite(time)) return { published_utc: null, stale: true };
+  return {
+    published_utc: new Date(time).toISOString(),
+    stale: Date.now() - time > parkingFreshMinutes * minuteMs,
+  };
+}
+
 function carPark(park: CarPark, here: Point | undefined) {
   return {
     name: park.name ?? park.title,
@@ -149,8 +160,7 @@ function carPark(park: CarPark, here: Point | undefined) {
     free: park.free,
     total: park.total,
     share_free: shareFree(park),
-    published_utc: new Date(park.published).toISOString(),
-    stale: ageOf(park.published) > parkingFreshMinutes * minuteMs,
+    ...publication(park.published),
     link: park.link,
     ...position(park.geo_point_2d, here),
   };
