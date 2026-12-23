@@ -1,7 +1,7 @@
 import { wasteInput } from '@/constants/examples';
 import { alemannicWikipediaUrl, openFoodFactsUrl } from '@/constants/providers';
 import { z } from 'zod';
-import { InputError } from '@/mcp/http';
+import { InputError, ProviderHttpError, type Api } from '@/mcp/http';
 import { resultLimit, term } from '@/mcp/schema';
 import { spotPrice } from '@/mcp/sources/electricity-prices';
 import { federalResults } from '@/mcp/sources/federal-votes';
@@ -11,7 +11,7 @@ import { checkRange, dateRange, pageOffset } from '@/mcp/sources/society-filters
 import { todayInZurich } from '@/mcp/sources/swiss-date';
 
 interface FoodProduct {
-  product: {
+  product?: {
     code: string;
     product_name?: string;
     brands?: string;
@@ -20,6 +20,23 @@ interface FoodProduct {
     allergens_tags?: string[];
     traces_tags?: string[];
   };
+}
+
+/** An unknown barcode is HTTP 404; an invalid one is HTTP 200 without a product. */
+async function readProduct(api: Api, barcode: string, fields: string) {
+  const missing = () =>
+    new InputError(`Open Food Facts has no product with barcode ${barcode}. Check the digits.`);
+  try {
+    const { product } = await api<FoodProduct>(
+      `${openFoodFactsUrl}api/v2/product/${barcode}.json`,
+      { fields },
+    );
+    if (!product) throw missing();
+    return product;
+  } catch (error) {
+    if (error instanceof ProviderHttpError && error.status === 404) throw missing();
+    throw error;
+  }
 }
 
 interface WasteCalendar {
@@ -106,13 +123,11 @@ export const foodOperations = {
     },
     { barcode: z.string().regex(/^\d{8,14}$/), include_allergens: z.boolean().default(false) },
     async (api, { barcode, include_allergens }) => {
-      const { product: p } = await api<FoodProduct>(
-        `${openFoodFactsUrl}api/v2/product/${barcode}.json`,
-        {
-          fields:
-            'code,product_name,brands,nutrition_grades,nutriments' +
-            (include_allergens ? ',allergens_tags,traces_tags' : ''),
-        },
+      const p = await readProduct(
+        api,
+        barcode,
+        'code,product_name,brands,nutrition_grades,nutriments' +
+          (include_allergens ? ',allergens_tags,traces_tags' : ''),
       );
       return {
         barcode: p.code,

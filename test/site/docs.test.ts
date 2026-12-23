@@ -59,7 +59,7 @@ describe('action docs', () => {
     expect(departures.find((p) => p.name === 'station')).toMatchObject({
       type: 'string',
       required: true,
-      details: 'length 1–100',
+      details: expect.stringMatching(/^Stop name\..*length 1–100$/),
     });
     expect(departures.find((p) => p.name === 'limit')).toMatchObject({
       type: 'integer',

@@ -1,6 +1,7 @@
 import { swissTimeZone } from '@/constants/swiss';
 import { departuresExample } from '@/constants/examples';
 import { z } from 'zod';
+import type { JsonValue } from '@/lib/json';
 import { InputError } from '@/mcp/http';
 import { departuresTool } from '@/mcp/names';
 import { coords, isoDate, resultLimit, term } from '@/mcp/schema';
@@ -13,6 +14,8 @@ const localDatetime = z
   .refine((value) => isoDate.safeParse(value.slice(0, 10)).success, 'Use a valid calendar date')
   .describe(`${swissTimeZone} local time, YYYY-MM-DD HH:mm (no UTC offset)`)
   .optional();
+const stopNameHint =
+  'Stop name. City trams and buses often have their own stop, e.g. Bern, Bahnhof instead of Bern.';
 const boardOptions = {
   datetime: localDatetime,
   transportations: transportModes,
@@ -62,6 +65,14 @@ const stationSummary = (value?: z.output<typeof station> | null) => ({
   name: value?.name,
 });
 
+/** The provider answers an unknown stop with a null station and no rows. */
+function parseBoard(raw: JsonValue) {
+  const result = board.parse(raw);
+  if (!result.station && !result.stationboard.length)
+    throw new InputError('No public transport stop matches. Check the stop name or ID.');
+  return result;
+}
+
 type BoardEntry = z.output<typeof board>['stationboard'][number];
 const eventType = z.enum(['departure', 'arrival']);
 type EventType = z.output<typeof eventType>;
@@ -101,9 +112,9 @@ export const stopOperations = {
       coverage: 'Switzerland',
       freshness: 'live',
     },
-    { station: term, ...boardOptions },
+    { station: term.describe(stopNameHint), ...boardOptions },
     async (api, { station: name, limit, datetime, transportations }) => {
-      const result = board.parse(
+      const result = parseBoard(
         await api(`${transportBase}/stationboard`, {
           station: name,
           limit,
@@ -136,7 +147,7 @@ export const stopOperations = {
       freshness: 'live',
     },
     {
-      station: term.describe('Stop name; supply exactly one of station or id').optional(),
+      station: term.describe(`${stopNameHint} Supply exactly one of station or id.`).optional(),
       id: term.describe('Exact stop ID from transport locations').optional(),
       type: eventType,
       show_cancelled: z.boolean().optional(),
@@ -146,7 +157,7 @@ export const stopOperations = {
       if ((name !== undefined) === (id !== undefined)) {
         throw new InputError('Supply exactly one of station or id.');
       }
-      const result = board.parse(
+      const result = parseBoard(
         await api(`${transportBase}/stationboard`, {
           station: name,
           id,
@@ -202,7 +213,7 @@ export const stopOperations = {
         score: location.score,
         latitude: location.coordinate?.x,
         longitude: location.coordinate?.y,
-        distance_m: location.distance,
+        distance_m: location.distance == null ? location.distance : Math.round(location.distance),
       }));
     },
   ),

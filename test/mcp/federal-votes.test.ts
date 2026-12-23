@@ -174,6 +174,8 @@ describe('federal popular vote results', () => {
     const missing = await call(client, 'swiss_federal_vote_results', { date: '2024-06-10' });
     expect(missing.isError).toBe(true);
     expect(missing.content[0]?.text).toContain('No federal popular vote results for 2024-06-10');
+    const early = await call(client, 'swiss_federal_vote_results', { date: '1981-04-05' });
+    expect(early.content[0]?.text).toContain('starts on 1981-06-14');
     expect(missing.content[0]?.text).toContain(federalVotesDataset);
 
     for (const params of [
