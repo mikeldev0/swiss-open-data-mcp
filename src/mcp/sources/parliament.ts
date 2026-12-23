@@ -1,5 +1,6 @@
 import { parliamentExample } from '@/constants/examples';
 import { z } from 'zod';
+import { decodeEntities } from '@/lib/text';
 import { InputError } from '@/mcp/http';
 import { resultLimit, term } from '@/mcp/schema';
 import { operation } from '@/mcp/sources/operation';
@@ -8,7 +9,7 @@ import { checkRange, dateRange, pageOffset } from '@/mcp/sources/society-filters
 interface Business {
   ID: number;
   BusinessShortNumber: string;
-  Title: string;
+  Title: string | null;
   BusinessTypeName: string;
   BusinessStatusText: string;
   SubmissionDate: string;
@@ -56,14 +57,14 @@ function businessFilter(input: SearchParams): string {
   return filters.join(' and ');
 }
 
-function businessSummary(business: Business) {
+function businessSummary(business: Business, language: SearchParams['language']) {
   return {
     number: business.BusinessShortNumber,
-    title: business.Title,
+    title: business.Title && decodeEntities(business.Title),
     type: business.BusinessTypeName,
     status: business.BusinessStatusText,
     submitted: odataDate(business.SubmissionDate),
-    link: `https://www.parlament.ch/de/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=${business.ID}`,
+    link: `https://www.parlament.ch/${language.toLowerCase()}/ratsbetrieb/suche-curia-vista/geschaeft?AffairId=${business.ID}`,
   };
 }
 
@@ -94,7 +95,7 @@ export const searchBusiness = operation(
       },
     );
     const businesses = Array.isArray(d) ? d : d.results;
-    const business = businesses.map(businessSummary);
+    const business = businesses.map((item) => businessSummary(item, input.language));
     const total = pageTotal.safeParse(Array.isArray(d) ? undefined : d['__count']);
     return {
       total_matching_records: total.data ?? null,

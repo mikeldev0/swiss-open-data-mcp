@@ -1,5 +1,6 @@
 import { zurichParkingFeed, zurichParkingFreshHours } from '@/constants/providers';
 import { z } from 'zod';
+import { decodeEntities } from '@/lib/text';
 import { DataNotice } from '@/mcp/result';
 import { coords } from '@/mcp/schema';
 import { metresBetween, optionalPoint, type Point } from '@/mcp/sources/distance';
@@ -61,19 +62,9 @@ type CarPark = {
   distance_m?: number;
 };
 
-const entities: Readonly<Record<string, string>> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-};
-const decode = (text: string) =>
-  text.replace(/&(amp|lt|gt|quot|apos);/g, (_, name: string) => entities[name] ?? '');
-
 function tag(item: string, name: string) {
   const match = new RegExp(`<${name}>([^<]*)</${name}>`).exec(item);
-  return match ? decode(match[1]!).trim() : undefined;
+  return match ? decodeEntities(match[1]!).trim() : undefined;
 }
 
 function readStatus(description: string) {
