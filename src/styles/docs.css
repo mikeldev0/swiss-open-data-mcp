@@ -323,6 +323,64 @@ body:has(dialog[open]) .to-top {
   margin-top: 8px;
   color: var(--ink);
 }
+.doc-prompt {
+  margin: 20px 0 24px;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.doc-prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 2px 12px;
+  border-radius: 11px 11px 0 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.doc-prompt-head > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+}
+.doc-prompt-head .lucide-icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.doc-prompt-head [data-copy] {
+  margin-inline-start: auto;
+  min-height: 44px;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+}
+.doc-prompt-head [data-copy]:hover {
+  color: var(--ink);
+  background: var(--panel);
+}
+.doc-prompt-body {
+  padding: 13px 15px 15px;
+}
+.doc-prompt-body blockquote,
+.doc-prompt-body p:first-child {
+  margin: 0;
+}
+.doc-prompt-body p:last-child {
+  margin-bottom: 0;
+}
+
 .prose h2 {
   margin: 48px 0 12px;
   font-size: 1.125rem;

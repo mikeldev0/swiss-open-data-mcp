@@ -19,7 +19,11 @@ Ist der Server schon verbunden, kannst du diesen Schritt überspringen. Sonst f�
 
 ## Nach den nächsten {trainLimit} Verbindungen fragen
 
+<!-- agent-prompt -->
+
 > Suche mit {siteName} die nächsten {trainLimit} Verbindungen von {trainOrigin} nach {trainDestination}. Zeige Abfahrt und Ankunft in Schweizer Ortszeit, das Gleis und gemeldete Verspätungen. Verlinke die Quelle.
+
+<!-- /agent-prompt -->
 
 Für eine Reise zwischen zwei Bahnhöfen verwende [`{commuteTool}`]({docs}/actions/{commuteTool}/). Für die Abfahrtstafel eines Bahnhofs genügt [`{departuresTool}`]({docs}/actions/{departuresTool}/).
 

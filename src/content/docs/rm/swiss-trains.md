@@ -19,7 +19,11 @@ Sche ti has gia collià il server, pos ti sursiglir quest pass. Uschiglio exeque
 
 ## Dumandar las proximas {trainLimit} colliaziuns
 
+<!-- agent-prompt -->
+
 > Tschertga cun {siteName} las proximas {trainLimit} colliaziuns da {trainOrigin} a {trainDestination}. Mussa las uras da partenza e d’arrivada en l’ura locala svizra, il binari ed ils retards annunziads. Agiunta in link a la funtauna.
+
+<!-- /agent-prompt -->
 
 Per in viadi tranter duas staziuns dovra [`{commuteTool}`]({docs}/actions/{commuteTool}/). Per la tavla da las partenzas d’ina singula staziun dovra [`{departuresTool}`]({docs}/actions/{departuresTool}/).
 

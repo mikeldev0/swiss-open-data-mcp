@@ -61,11 +61,17 @@ function selectSource(target: HTMLElement): void {
   target.select();
 }
 
+function copyText(target: HTMLElement): string {
+  if (isField(target)) return target.value;
+  // Rendered prose has paragraph breaks, unlike verbatim code where whitespace must be preserved.
+  return target.hasAttribute('data-copy-prose') ? target.innerText.trim() : target.textContent;
+}
+
 async function copy(button: HTMLButtonElement, feedback: HTMLElement | null): Promise<void> {
   const target = document.getElementById(button.dataset['copy'] ?? '');
   if (!target) return;
   try {
-    await navigator.clipboard.writeText(isField(target) ? target.value : target.textContent);
+    await navigator.clipboard.writeText(copyText(target));
     report(button, feedback, true);
   } catch {
     // Clipboard access can be refused; select the text so the user can copy it.

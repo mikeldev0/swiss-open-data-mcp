@@ -58,6 +58,7 @@ import {
 } from '@/lib/docs';
 import { commute } from '@/lib/demo';
 import { counts, resolveFacts } from '@/lib/facts';
+import { promptParts } from '@/lib/doc-prompts';
 import { labelTableCells } from '@/lib/table-labels';
 
 /** One docs page: its sidebar data and its Markdown body (without the title block). */
@@ -232,7 +233,9 @@ async function guides(context: LoaderContext, locale: Locale, rate: RateWindow):
       return {
         id: file.replace(/\.md$/, ''),
         data: rendered.metadata?.frontmatter as Page['data'],
-        body: text.replace(frontmatter, '').trim(),
+        body: promptParts(text.replace(frontmatter, '').trim())
+          .map((part) => part.text)
+          .join(''),
         rendered,
       };
     }),

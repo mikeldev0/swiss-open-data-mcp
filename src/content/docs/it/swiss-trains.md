@@ -19,7 +19,11 @@ Se hai già collegato il server, salta questo passaggio. Altrimenti esegui nel t
 
 ## Chiedi i prossimi {trainLimit} collegamenti
 
+<!-- agent-prompt -->
+
 > Usa {siteName} per trovare i prossimi {trainLimit} collegamenti da {trainOrigin} a {trainDestination}. Mostra gli orari di partenza e arrivo in ora locale svizzera, il binario e i ritardi segnalati. Aggiungi un link alla fonte.
+
+<!-- /agent-prompt -->
 
 Per un viaggio tra due stazioni usa [`{commuteTool}`]({docs}/actions/{commuteTool}/). Per il tabellone delle partenze di una sola stazione usa [`{departuresTool}`]({docs}/actions/{departuresTool}/).
 

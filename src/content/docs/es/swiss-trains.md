@@ -19,7 +19,11 @@ Si ya has conectado el servidor, sáltate este paso. Si no, ejecuta el comando d
 
 ## Pide las {trainLimit} próximas conexiones
 
+<!-- agent-prompt -->
+
 > Busca con {siteName} las {trainLimit} próximas conexiones de {trainOrigin} a {trainDestination}. Indica la salida y la llegada en hora local suiza, la vía y los retrasos comunicados. Incluye un enlace a la fuente.
+
+<!-- /agent-prompt -->
 
 Para un trayecto entre dos estaciones, usa [`{commuteTool}`]({docs}/actions/{commuteTool}/). Si solo quieres ver el panel de salidas de una estación, usa [`{departuresTool}`]({docs}/actions/{departuresTool}/).
 

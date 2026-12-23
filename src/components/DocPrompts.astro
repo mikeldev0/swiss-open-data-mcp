@@ -1,0 +1,42 @@
+---
+import CopyButton from '@/components/CopyButton.astro';
+import LucideIcon from '@/icons/LucideIcon.astro';
+import { docsText } from '@/i18n/docs';
+import { messages } from '@/i18n/messages';
+import type { Locale } from '@/i18n/locales';
+import { promptParts } from '@/lib/doc-prompts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = messages[locale];
+const docs = docsText[locale];
+// Keep Astro's final, escaped Markdown HTML (including image processing and inline formatting).
+const parts = promptParts(await Astro.slots.render('default'));
+---
+
+{parts.map(({ text: html, prompt }, i) =>
+  prompt ? (
+    <figure class="doc-prompt">
+      <figcaption class="doc-prompt-head">
+        <span>
+          <LucideIcon name="message-text" />
+          {docs.agentPrompt}
+        </span>
+        <CopyButton
+          target={`doc-prompt-${i}`}
+          label={docs.copyText}
+          text={text}
+          copiedMessage={text.copiedMsg}
+        >
+          <span class="sr">: {docs.agentPrompt}</span>
+        </CopyButton>
+      </figcaption>
+      <div class="doc-prompt-body" id={`doc-prompt-${i}`} data-copy-prose set:html={html} />
+    </figure>
+  ) : (
+    <Fragment set:html={html} />
+  ),
+)}
