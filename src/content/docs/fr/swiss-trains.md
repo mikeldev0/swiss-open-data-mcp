@@ -19,7 +19,11 @@ Si le serveur est déjà connecté, passez à l’étape suivante. Sinon, lancez
 
 ## Demander les {trainLimit} prochaines liaisons
 
+<!-- agent-prompt -->
+
 > Utilise {siteName} pour trouver les {trainLimit} prochaines liaisons de {trainOrigin} à {trainDestination}. Indique les heures de départ et d’arrivée en heure suisse, la voie et les retards signalés. Ajoute un lien vers la source.
+
+<!-- /agent-prompt -->
 
 Pour un trajet entre deux gares, utilisez [`{commuteTool}`]({docs}/actions/{commuteTool}/). Pour le tableau des départs d’une seule gare, utilisez [`{departuresTool}`]({docs}/actions/{departuresTool}/).
 

@@ -19,7 +19,11 @@ If you already connected the server, skip this step. Otherwise, run the command 
 
 ## Ask for the next {trainLimit} connections
 
+<!-- agent-prompt -->
+
 > Use {siteName} to find the next {trainLimit} connections from {trainOrigin} to {trainDestination}. Show departure and arrival times in Swiss local time, the platform and any reported delay. Link to the source.
+
+<!-- /agent-prompt -->
 
 For a trip between two stations, use [`{commuteTool}`]({docs}/actions/{commuteTool}/). For a departure board at one station, use [`{departuresTool}`]({docs}/actions/{departuresTool}/).
 
