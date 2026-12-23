@@ -1,15 +1,16 @@
 # Directory profiles
 
-`src/mcp/directory.ts` is the source of truth for the reviewed tool sets.
-Counts below describe this revision, not what a directory has approved or
-published.
+The [profile registry](../src/mcp/directory.ts) defines the tool sets for this
+revision. For deployed Claude and OpenAI tool counts, see the generated
+[endpoint comparison](https://swissdatamcp.ch/docs/endpoints/). A server
+profile does not establish what a directory has approved or published.
 
-| Profile     | Endpoint             | Tools | Notes                                                             |
-| ----------- | -------------------- | ----: | ----------------------------------------------------------------- |
-| Claude      | `/mcp/claude`        |    32 | Includes `swiss_zurich_toilets` with its labelled stale fallback. |
-| OpenAI      | `/mcp/openai`        |    31 | Same set without Zürich toilets; package version 2.2.0.           |
-| Preview     | preview Worker only  |    32 | Claude set without MET forecast, plus spot price. Not a listing.  |
-| Muse review | isolated Worker only |    25 | Off by default; see below.                                        |
+| Profile     | Endpoint             | Notes                                                                                                                      |
+| ----------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Claude      | `/mcp/claude`        | Includes `swiss_zurich_toilets` with its labelled stale fallback.                                                          |
+| OpenAI      | `/mcp/openai`        | Excludes Zürich toilets. See the [package manifest](../plugins/swiss-open-data/.codex-plugin/plugin.json) for its version. |
+| Preview     | preview Worker only  | Candidate set for separate review. Not a listing.                                                                          |
+| Muse review | isolated Worker only | Off by default; see below.                                                                                                 |
 
 No directory profile exposes feedback, telemetry input fields, a generic
 gateway or a write. Executed read-only tool calls and HTTP errors on hosted
@@ -23,8 +24,9 @@ a directory profile by default.
 - **Rhine at Basel** (`swiss_basel_rhine_level`) uses Basel-Stadt's
   [CC0 dataset 100089](https://data.bs.ch/explore/dataset/100089/):
   FOEN readings at Basel-Rheinhalle, not flood forecasts. The tool links
-  the dataset, reports measurement times, and flags readings older than
-  an hour. It does not expose a generic hydrology query.
+  the dataset, reports measurement times and flags stale readings using
+  the [adapter’s freshness cutoff](../src/mcp/sources/basel-live.ts). It
+  does not expose a generic hydrology query.
 - **Lake Zürich weather** (`swiss_zurich_lake_weather`) reads Mythenquai
   and Tiefenbrunnen. The [city's CC0 dataset](https://data.stadt-zuerich.ch/dataset/sid_wapo_wetterstationen)
   names [Tecdottir](https://tecdottir.metaodi.ch/swagger) as its JSON
@@ -35,8 +37,9 @@ a directory profile by default.
   Swiss passenger-stop ID and `arrival` or `departure`. The ID is checked
   against the Federal Office of Transport stop layer before the timetable
   request. [Opendata.ch](https://transport.opendata.ch/privacy.html) keeps
-  request logs for 30 days and may list submitted station-board and
-  connection queries publicly, without caller identity, for 35 days.
+  request logs and may list station-board and connection queries publicly
+  without caller identity; see the [privacy guide](https://swissdatamcp.ch/docs/privacy/)
+  for retention periods.
 - **EMSC events** (`swiss_emsc_seismic_events`) query a fixed box around
   Switzerland by UTC dates, minimum magnitude and limit. This is the
   EMSC-CSEM catalogue under CC BY 4.0, not the Swiss SED catalogue or an
@@ -64,7 +67,7 @@ FOEN refresh query:
 }
 ```
 
-Reject errors, incomplete rows, duplicate IDs or a full 500-row page.
+Reject errors, incomplete rows, duplicate IDs or a page that reaches the requested limit.
 Compare the sorted `id/name/water` records with the previous snapshot and
 update `retrieved` only after that check.
 
@@ -134,7 +137,7 @@ or with `brew install mcp-publisher`.
 
 ## Muse review Worker
 
-`wrangler.muse-review.jsonc` packages a separate 25-tool, read-only profile
+`wrangler.muse-review.jsonc` packages a separate read-only profile
 without the Astro site, forecast cache, feedback or tracing. It has no
 production route and is off by default. Do not enable it, issue a secret or
 send an endpoint until Meta confirms a supported reviewer-access method and

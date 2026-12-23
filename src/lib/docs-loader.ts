@@ -1,14 +1,20 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import type { Loader, LoaderContext } from 'astro/loaders';
-import { claudeListing } from '@root/site.config';
+import { parse as parseJsonc, type ParseError } from 'jsonc-parser';
+import { z } from 'zod';
+import { claudeListing, repositoryUrl, siteName } from '@root/site.config';
+import { discoveryLimits } from '@/constants/discovery';
 import { llmsFullPath } from '@/constants/docs';
+import { externalRetention } from '@/constants/retention';
 import {
   maxRequestBytes,
   maxResultChars,
   mcpAccept,
+  mcpProtocolHeader,
   mcpRetryAfterSeconds,
   preferredProtocol,
+  resultTooLargeMessage,
   supportedProtocols,
 } from '@/constants/mcp';
 import {
@@ -17,8 +23,22 @@ import {
   providerTimeoutMs,
   tableQueryTimeoutMs,
 } from '@/constants/providers';
-import { endpointPath } from '@/mcp/names';
-import { findCompany, queryCompany } from '@/lib/docs-examples';
+import {
+  catalogSearchTool,
+  datasetRecordsTool,
+  describeTool,
+  endpointPath,
+  feedbackTool,
+  findActionsTool,
+  findTool,
+  queryTool,
+} from '@/mcp/names';
+import { directoryTools } from '@/mcp/directory';
+import { geoAdminOperations } from '@/mcp/sources/places';
+import { stopOperations } from '@/mcp/sources/transport-stops';
+import { ProviderHttpError } from '@/mcp/http';
+import { upstreamUnavailableMessage } from '@/mcp/tool-failure';
+import { findCompany, queryCompany, wikipediaPagination } from '@/lib/docs-examples';
 import { docsText } from '@/i18n/docs';
 import { defaultLocale, locales, localePath, type Locale } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
@@ -37,7 +57,7 @@ import {
   recordingSection,
 } from '@/lib/docs';
 import { commute } from '@/lib/demo';
-import { counts } from '@/lib/facts';
+import { counts, resolveFacts } from '@/lib/facts';
 import { labelTableCells } from '@/lib/table-labels';
 
 /** One docs page: its sidebar data and its Markdown body (without the title block). */
@@ -59,18 +79,35 @@ interface Page {
 
 const guidesDir = 'src/content/docs/';
 
-/** Requests per minute per IP, read from the Worker's rate-limit binding. */
-async function rateLimit(root: URL): Promise<string> {
-  const config = await readFile(new URL('wrangler.jsonc', root), 'utf8');
-  return /"RATE_LIMITER".*?"limit":\s*(\d+)/.exec(config)?.[1] ?? '';
+const rateWindow = z.object({ limit: z.int().positive(), period: z.int().positive() });
+const workerLimits = z.object({
+  ratelimits: z.array(z.object({ name: z.string(), simple: rateWindow })),
+});
+type RateWindow = z.infer<typeof rateWindow>;
+
+/** Read the public binding from Wrangler JSONC, not from a similarly named limiter or a comment. */
+export async function readPublicRateLimit(root: URL): Promise<RateWindow> {
+  const text = await readFile(new URL('wrangler.jsonc', root), 'utf8');
+  const errors: ParseError[] = [];
+  const config: unknown = parseJsonc(text, errors, { allowTrailingComma: true });
+  if (errors.length) throw new Error('Invalid JSONC in wrangler.jsonc');
+  const binding = workerLimits.parse(config).ratelimits.find(({ name }) => name === 'RATE_LIMITER');
+  if (!binding) throw new Error('Public API documentation requires the RATE_LIMITER binding.');
+  return binding.simple;
 }
 
+const exclusiveTools = (profile: 'claude' | 'plugin', other: 'claude' | 'plugin') =>
+  [...directoryTools[profile].keys()]
+    .filter((name) => !directoryTools[other].has(name))
+    .map((name) => `\`${name}\``)
+    .join(', ') || '—';
+
 /** Values the guides quote, taken from the code so the prose cannot drift from the server. */
-async function facts(
+export function guideFacts(
   site: URL,
-  root: URL,
+  rate: RateWindow,
   locale: Locale,
-): Promise<Record<string, string | number>> {
+): Record<string, string | number> {
   const text = docsText[locale];
   const liteUrl = new URL(endpointPath.lite, site).href;
   const command = (template: string) =>
@@ -80,6 +117,30 @@ async function facts(
   const train = actionDocs.find((doc) => doc.tool === commute.tool);
   if (!train?.recording) throw new Error('The Swiss train guide needs the recorded connection.');
   return {
+    ...discoveryLimits,
+    ...externalRetention,
+    ...wikipediaPagination,
+    catalogSearchTool,
+    datasetRecordsTool,
+    geoSearchTool: geoAdminOperations.search.tool,
+    findActionsTool,
+    describeTool,
+    feedbackTool,
+    findTool,
+    queryTool,
+    mcpProtocolHeader,
+    repositoryUrl,
+    siteName,
+    departuresTool: stopOperations.departures.tool,
+    commuteTool: commute.tool,
+    claudeOnly: exclusiveTools('claude', 'plugin'),
+    chatgptOnly: exclusiveTools('plugin', 'claude'),
+    resultTooLargeMessage,
+    upstreamUnavailableMessage,
+    providerErrorExample: new ProviderHttpError(503).message,
+    trainOrigin: commute.input.from,
+    trainDestination: commute.input.to,
+    trainLimit: commute.input.limit,
     home: localePath(locale, '/'),
     docs: localePath(locale, '/docs'),
     llmsFull: localePath(locale, llmsFullPath),
@@ -101,10 +162,10 @@ async function facts(
     queryExample: jsonBlock(queryCompany),
     observationGuide: observationGuide[locale],
     envelope: jsonBlock({
-      source: 'https://transport.opendata.ch/',
+      source: commute.source,
       data: {},
-      coverage: 'Switzerland',
-      freshness: 'live',
+      coverage: commute.coverage,
+      freshness: commute.freshness,
     }),
     fullUrl: new URL(endpointPath.full, site).href,
     ...counts,
@@ -133,8 +194,9 @@ async function facts(
     directoryCheck: '2026-12-18',
     claudeListed: 30,
     chatgptSubmittedVersion: '2.0.0',
-    rateLimit: await rateLimit(root),
-    retryAfterSeconds: String(mcpRetryAfterSeconds),
+    rateLimit: rate.limit,
+    rateLimitPeriod: rate.period,
+    retryAfterSeconds: mcpRetryAfterSeconds,
     requestKiB: String(maxRequestBytes / 1024),
     providerSeconds: String(providerTimeoutMs / 1000),
     tableQuerySeconds: String(tableQueryTimeoutMs / 1000),
@@ -154,9 +216,9 @@ const labelled = (rendered: Rendered): Rendered => ({
   html: labelTableCells(rendered.html),
 });
 
-async function guides(context: LoaderContext, locale: Locale): Promise<Page[]> {
+async function guides(context: LoaderContext, locale: Locale, rate: RateWindow): Promise<Page[]> {
   const { config } = context;
-  const values = await facts(new URL(config.site ?? 'http://localhost'), config.root, locale);
+  const values = guideFacts(new URL(config.site ?? 'http://localhost'), rate, locale);
   const dir = new URL(guidesDir, config.root);
   const files = (await readdir(dir)).filter((file) => file.endsWith('.md'));
   return Promise.all(
@@ -165,7 +227,7 @@ async function guides(context: LoaderContext, locale: Locale): Promise<Page[]> {
         new URL(locale === defaultLocale ? file : `${locale}/${file}`, dir),
         'utf8',
       );
-      const text = raw.replace(/\{(\w+)\}/g, (match, key: string) => String(values[key] ?? match));
+      const text = resolveFacts(raw, values, `${locale}/${file}`);
       const rendered = labelled(await context.renderMarkdown(text));
       return {
         id: file.replace(/\.md$/, ''),
@@ -209,9 +271,10 @@ function actionPages(locale: Locale): Page[] {
 
 /** Reads every page first, then swaps the store at once, so a reload never serves half of it. */
 async function loadDocs(context: LoaderContext): Promise<void> {
+  const rate = await readPublicRateLimit(context.config.root);
   const entries: Parameters<LoaderContext['store']['set']>[0][] = [];
   for (const locale of locales) {
-    const pages = [...(await guides(context, locale)), ...actionPages(locale)];
+    const pages = [...(await guides(context, locale, rate)), ...actionPages(locale)];
     for (const page of pages) {
       const id = `${locale}/${page.id}`;
       const data = await context.parseData({ id, data: { ...page.data, locale, slug: page.id } });
@@ -227,20 +290,21 @@ async function loadDocs(context: LoaderContext): Promise<void> {
   for (const entry of entries) context.store.set(entry);
 }
 
-/** `astro dev` only: the loader reads guides itself, so it also has to watch them. */
+/** Files read outside the module graph also need to refresh the guides during development. */
 function watchGuides(context: LoaderContext): void {
   const { config, logger, watcher } = context;
   if (!watcher) return;
   const dir = fileURLToPath(new URL(guidesDir, config.root));
+  const workerConfig = fileURLToPath(new URL('wrangler.jsonc', config.root));
   // One reload at a time, so an older one cannot finish last.
   let reloading = Promise.resolve();
   const reload = (path: string) => {
-    if (!path.startsWith(dir) || !path.endsWith('.md')) return;
+    if (path !== workerConfig && !(path.startsWith(dir) && path.endsWith('.md'))) return;
     reloading = reloading
       .then(() => loadDocs(context))
       .catch((error: unknown) => logger.error(`Failed to reload the guides: ${String(error)}`));
   };
-  watcher.add(dir);
+  watcher.add([dir, workerConfig]);
   watcher.on('change', reload).on('add', reload).on('unlink', reload);
 }
 

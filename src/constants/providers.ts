@@ -26,3 +26,12 @@ export const zurichParkingFeed = 'https://www.pls-zh.ch/plsFeed/rss';
 export const zurichLakeWeatherBase = 'https://tecdottir.metaodi.ch/weather';
 export const alemannicWikipediaUrl = 'https://als.wikipedia.org/';
 export const openFoodFactsUrl = 'https://world.openfoodfacts.org/';
+
+/** Local limits shared with published action descriptions, not provider guarantees. */
+export const trailMaxSpanDegrees = 0.5;
+export const statTabMaxCells = 200;
+export const zurichParkingFreshHours = 3;
+export const connectionDefaultLimit = 3;
+
+/** First year accepted by the FSO federal voting results adapter. */
+export const firstFederalVoteYear = 1981;

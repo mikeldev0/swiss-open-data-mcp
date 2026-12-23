@@ -5,7 +5,7 @@ section: Primeros pasos
 order: 1
 ---
 
-Swiss Open Data MCP es un servidor del [Model Context Protocol](https://modelcontextprotocol.io). Conéctalo una vez para consultar horarios, lugares, el tiempo, ríos, estadísticas del Banco Nacional Suizo, legislación federal y catálogos de datos abiertos. No necesitas cuenta ni clave de API.
+{siteName} es un servidor del [Model Context Protocol](https://modelcontextprotocol.io). Conéctalo una vez para consultar horarios, lugares, el tiempo, ríos, estadísticas del Banco Nacional Suizo, legislación federal y catálogos de datos abiertos. No necesitas cuenta ni clave de API.
 
 ## Qué ofrece
 
@@ -22,4 +22,4 @@ Una vez conectado, prueba con «¿Qué trenes salen de Zürich HB en los próxim
 
 ## Para agentes
 
-Cambia la barra final de cualquier página por `.md` para obtener su versión Markdown, por ejemplo, [{docs}/actions/swiss_departures.md]({docs}/actions/swiss_departures.md). [/llms.txt](/llms.txt) ofrece un índice en inglés y [{llmsFull}]({llmsFull}) reúne todas las páginas en español.
+Cambia la barra final de cualquier página por `.md` para obtener su versión Markdown, por ejemplo, [{docs}/actions/{departuresTool}.md]({docs}/actions/{departuresTool}.md). [/llms.txt](/llms.txt) ofrece un índice en inglés y [{llmsFull}]({llmsFull}) reúne todas las páginas en español.

@@ -1,6 +1,8 @@
+import { swissTimeZone } from '@/constants/swiss';
 import { departuresExample } from '@/constants/examples';
 import { z } from 'zod';
 import { InputError } from '@/mcp/http';
+import { departuresTool } from '@/mcp/names';
 import { coords, isoDate, resultLimit, term } from '@/mcp/schema';
 import { operation, type SourceOperations } from '@/mcp/sources/operation';
 import { transportBase, transportModes } from '@/mcp/sources/transport-options';
@@ -9,7 +11,7 @@ const localDatetime = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2} (?:[01]\d|2[0-3]):[0-5]\d$/)
   .refine((value) => isoDate.safeParse(value.slice(0, 10)).success, 'Use a valid calendar date')
-  .describe('Europe/Zurich local time, YYYY-MM-DD HH:mm (no UTC offset)')
+  .describe(`${swissTimeZone} local time, YYYY-MM-DD HH:mm (no UTC offset)`)
   .optional();
 const boardOptions = {
   datetime: localDatetime,
@@ -93,7 +95,7 @@ function eventSummary(entry: BoardEntry, type: EventType) {
 export const stopOperations = {
   departures: operation(
     {
-      tool: 'swiss_departures',
+      tool: departuresTool,
       example: departuresExample,
       description: 'Get upcoming public transport departures from a Swiss station.',
       coverage: 'Switzerland',

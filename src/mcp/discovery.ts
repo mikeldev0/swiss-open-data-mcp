@@ -1,3 +1,4 @@
+import { discoveryLimits } from '@/constants/discovery';
 import { actionPurposes } from '@/i18n/reference';
 import { sources, type Source } from '@/mcp/catalog';
 import { actions, type Action } from '@/mcp/sources';
@@ -152,7 +153,7 @@ export function findSources({ query, category, live_only, browse }: DiscoveryFil
       (!category || category === item.category) && (!live_only || item.status === 'live'),
   );
   const ranked = rank(candidates, query);
-  return browse ? ranked : ranked.slice(0, 5);
+  return browse ? ranked : ranked.slice(0, discoveryLimits.maxSourceMatches);
 }
 
 /** The best actions for a question; every action is backed by a live operation. */

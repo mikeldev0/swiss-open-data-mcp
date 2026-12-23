@@ -11,7 +11,7 @@ import type { Messages } from '@/i18n/messages';
  * re-record rather than edit.
  */
 export const commute = {
-  question: 'How do I get from Zürich HB to Winterthur?',
+  question: `How do I get from ${commuteInput.from} to ${commuteInput.to}?`,
   tool: 'swiss_transport_connections',
   input: commuteInput,
   source: 'https://transport.opendata.ch/',
@@ -26,7 +26,7 @@ export const commute = {
 } as const;
 
 export const waste = {
-  question: 'When is rubbish collected in Zürich 8004?',
+  question: `When is rubbish collected in Zürich ${wasteInput.zip}?`,
   tool: 'swiss_zurich_waste_calendar',
   input: wasteInput,
   source: 'https://openerz.metaodi.ch/',

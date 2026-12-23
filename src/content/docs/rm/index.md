@@ -5,7 +5,7 @@ section: Emprims pass
 order: 1
 ---
 
-Swiss Open Data MCP è in server per il [Model Context Protocol](https://modelcontextprotocol.io). Suenter la connexiun po tes agent consultar uraris, lieus, l’aura, flums, statisticas da la Banca naziunala svizra, dretg federal e catalogs da datas avertas. Ti na dovras ni in conto ni ina clav API.
+{siteName} è in server per il [Model Context Protocol](https://modelcontextprotocol.io). Suenter la connexiun po tes agent consultar uraris, lieus, l’aura, flums, statisticas da la Banca naziunala svizra, dretg federal e catalogs da datas avertas. Ti na dovras ni in conto ni ina clav API.
 
 ## Tge che ti survegns
 
@@ -22,4 +22,4 @@ Suenter la connexiun, dumonda per exempel: «Tge trens partan da Zürich HB las 
 
 ## Per agents
 
-Remplazza la stritga inclinada a la fin da l’adressa cun `.md` per survegnir la versiun Markdown, per exempel [{docs}/actions/swiss_departures.md]({docs}/actions/swiss_departures.md). [/llms.txt](/llms.txt) cuntegna l’index curt per englais e [{llmsFull}]({llmsFull}) tut las paginas per rumantsch.
+Remplazza la stritga inclinada a la fin da l’adressa cun `.md` per survegnir la versiun Markdown, per exempel [{docs}/actions/{departuresTool}.md]({docs}/actions/{departuresTool}.md). [/llms.txt](/llms.txt) cuntegna l’index curt per englais e [{llmsFull}]({llmsFull}) tut las paginas per rumantsch.

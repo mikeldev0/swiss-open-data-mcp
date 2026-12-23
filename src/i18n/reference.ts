@@ -1,9 +1,17 @@
 import type { JsonObject } from '@/lib/json';
 import { docsText } from '@/i18n/docs';
 import { messages } from '@/i18n/messages';
-import { bulletinExample, forecastExample } from '@/constants/examples';
+import { bulletinExample, forecastExample, parliamentExample } from '@/constants/examples';
 import type { ActionDoc } from '@/lib/docs';
-import type { Locale } from '@/i18n/locales';
+import { languageTags, type Locale } from '@/i18n/locales';
+import { swissTimeZone } from '@/constants/swiss';
+import {
+  connectionDefaultLimit,
+  firstFederalVoteYear,
+  statTabMaxCells,
+  trailMaxSpanDegrees,
+  zurichParkingFreshHours,
+} from '@/constants/providers';
 import type { Action } from '@/mcp/sources';
 
 // Translations are for readers only. Never change tool IDs, the wire schema or recorded data.
@@ -615,18 +623,18 @@ const summaries: Translations = {
     es: 'Precios diarios de la electricidad en Suiza: último intervalo de entrega transcurrido y estadísticas del periodo publicado.',
   },
   swiss_parliament_search: {
-    de: 'Geschäfte des Bundesparlaments nach Titel oder Geschäftsnummer (z. B. 19.050) suchen.',
-    fr: 'Rechercher des objets du Parlement fédéral par titre ou numéro d’objet, par exemple 19.050.',
-    it: 'Cerca gli oggetti del Parlamento federale per titolo o numero, ad esempio 19.050.',
-    rm: 'Tschertga fatschentas dal parlament federal tenor titel u numer, per exempel 19.050.',
-    es: 'Busca asuntos del Parlamento federal por título o por número de expediente, por ejemplo 19.050.',
+    de: `Geschäfte des Bundesparlaments nach Titel oder Geschäftsnummer (z. B. ${parliamentExample.business_number}) suchen.`,
+    fr: `Rechercher des objets du Parlement fédéral par titre ou numéro d’objet, par exemple ${parliamentExample.business_number}.`,
+    it: `Cerca gli oggetti del Parlamento federale per titolo o numero, ad esempio ${parliamentExample.business_number}.`,
+    rm: `Tschertga fatschentas dal parlament federal tenor titel u numer, per exempel ${parliamentExample.business_number}.`,
+    es: `Busca asuntos del Parlamento federal por título o por número de expediente, por ejemplo ${parliamentExample.business_number}.`,
   },
   swiss_federal_vote_results: {
-    de: 'Resultate eidgenössischer Volksabstimmungen seit 1981: nationale, kantonale und kommunale Resultate je Vorlage. Wenn beide Filter gesetzt sind, muss die Gemeinde im Abstimmungsdatensatz zum gewählten Kanton gehören.',
-    fr: 'Résultats des votations fédérales depuis 1981 : résultats nationaux, cantonaux et communaux par objet. Si les deux filtres sont renseignés, la commune doit relever du canton sélectionné dans les résultats publiés.',
-    it: 'Risultati delle votazioni federali dal 1981: risultati nazionali, cantonali e comunali per oggetto. Se si specificano entrambi i filtri, il comune deve appartenere al Cantone selezionato nei risultati pubblicati.',
-    rm: 'Resultats da las votaziuns federalas dapi il 1981: resultats naziunals, chantunals e communals per project. Sche omadus filters vegnan inditgads, sto la vischnanca appartegnair al chantun tschernì tenor la publicaziun.',
-    es: 'Resultados de las votaciones federales desde 1981: resultados nacionales, cantonales y municipales por objeto. Si usas ambos filtros, el municipio debe figurar en el cantón seleccionado en los resultados publicados.',
+    de: `Resultate eidgenössischer Volksabstimmungen seit ${firstFederalVoteYear}: nationale, kantonale und kommunale Resultate je Vorlage. Wenn beide Filter gesetzt sind, muss die Gemeinde im Abstimmungsdatensatz zum gewählten Kanton gehören.`,
+    fr: `Résultats des votations fédérales depuis ${firstFederalVoteYear} : résultats nationaux, cantonaux et communaux par objet. Si les deux filtres sont renseignés, la commune doit relever du canton sélectionné dans les résultats publiés.`,
+    it: `Risultati delle votazioni federali dal ${firstFederalVoteYear}: risultati nazionali, cantonali e comunali per oggetto. Se si specificano entrambi i filtri, il comune deve appartenere al Cantone selezionato nei risultati pubblicati.`,
+    rm: `Resultats da las votaziuns federalas dapi il ${firstFederalVoteYear}: resultats naziunals, chantunals e communals per project. Sche omadus filters vegnan inditgads, sto la vischnanca appartegnair al chantun tschernì tenor la publicaziun.`,
+    es: `Resultados de las votaciones federales desde ${firstFederalVoteYear}: resultados nacionales, cantonales y municipales por objeto. Si usas ambos filtros, el municipio debe figurar en el cantón seleccionado en los resultados publicados.`,
   },
   swiss_crypto_quote: {
     de: 'Neuesten Coinbase-Referenzkurs und die 24-Stunden-Änderung einer Kryptowährung nach Coinbase-Kürzel und Währung abrufen.',
@@ -727,11 +735,11 @@ const summaries: Translations = {
     es: 'Financiación pública anual de la sanidad por fuente según la OFS. Omite el año para consultar los filtros y unidades.',
   },
   swiss_zurich_parking: {
-    de: 'Freie Plätze in den Parkhäusern des Parkleitsystems der Stadt Zürich (PLS), mit Punkt die nächsten zuerst; Werte älter als drei Stunden sind als veraltet markiert.',
-    fr: 'Places libres dans les parkings du système de guidage de la ville de Zurich (PLS), les plus proches d’abord si un point est donné ; les valeurs de plus de trois heures sont signalées comme périmées.',
-    it: 'Posti liberi nei parcheggi del sistema di guida della città di Zurigo (PLS), i più vicini prima se si indica un punto; i valori più vecchi di tre ore sono segnalati come non aggiornati.',
-    rm: 'Plazzas libras en las chasas da parcar dal sistem da guida da la citad da Turitg (PLS), cun in punct las pli vischinas l’emprim; valurs pli veglias che trais uras èn marcadas sco betg actualas.',
-    es: 'Plazas libres en los aparcamientos del sistema de guiado de la ciudad de Zúrich (PLS), los más cercanos primero si se da un punto; las lecturas de más de tres horas se marcan como desactualizadas.',
+    de: `Freie Plätze in den Parkhäusern des Parkleitsystems der Stadt Zürich (PLS), mit Punkt die nächsten zuerst; Werte älter als ${zurichParkingFreshHours} Stunden sind als veraltet markiert.`,
+    fr: `Places libres dans les parkings du système de guidage de la ville de Zurich (PLS), les plus proches d’abord si un point est donné ; les valeurs de plus de ${zurichParkingFreshHours} heures sont signalées comme périmées.`,
+    it: `Posti liberi nei parcheggi del sistema di guida della città di Zurigo (PLS), i più vicini prima se si indica un punto; i valori più vecchi di ${zurichParkingFreshHours} ore sono segnalati come non aggiornati.`,
+    rm: `Plazzas libras en las chasas da parcar dal sistem da guida da la citad da Turitg (PLS), cun in punct las pli vischinas l’emprim; valurs pli veglias che ${zurichParkingFreshHours} uras èn marcadas sco betg actualas.`,
+    es: `Plazas libres en los aparcamientos del sistema de guiado de la ciudad de Zúrich (PLS), los más cercanos primero si se da un punto; las lecturas de más de ${zurichParkingFreshHours} horas se marcan como desactualizadas.`,
   },
   swiss_zurich_lake_weather: {
     de: 'Neueste Wasser- und Lufttemperatur, Wind, Luftdruck und Luftfeuchte am Zürichsee von den zwei Stationen der Wasserschutzpolizei (Mythenquai, Tiefenbrunnen); ein bis zwei Stunden verzögert veröffentlicht.',
@@ -748,15 +756,19 @@ const summaries: Translations = {
     es: 'Busca tablas STAT-TAB de la OFS por palabras del tema (sin lugares ni años), o lista con un ID de tabla sus dimensiones y códigos de valores para read_table.',
   },
   swiss_fso_read_table: {
-    de: 'Beschriftete Werte einer BFS-Tabelle aus STAT-TAB für Wertcodes aus find_table lesen, höchstens 200 Zellen.',
-    fr: 'Lire les valeurs étiquetées d’un tableau STAT-TAB de l’OFS pour des codes de valeurs issus de find_table, 200 cellules au plus.',
-    it: 'Legge i valori etichettati di una tabella STAT-TAB dell’UST per codici di valori da find_table, al massimo 200 celle.',
-    rm: 'Leger las valurs cun etichetta d’ina tabella STAT-TAB da l’UST per codes da valur da find_table, maximalmain 200 cellas.',
-    es: 'Lee valores etiquetados de una tabla STAT-TAB de la OFS para códigos de valores de find_table, hasta 200 celdas.',
+    de: `Beschriftete Werte einer BFS-Tabelle aus STAT-TAB für Wertcodes aus find_table lesen, höchstens ${statTabMaxCells} Zellen.`,
+    fr: `Lire les valeurs étiquetées d’un tableau STAT-TAB de l’OFS pour des codes de valeurs issus de find_table, ${statTabMaxCells} cellules au plus.`,
+    it: `Legge i valori etichettati di una tabella STAT-TAB dell’UST per codici di valori da find_table, al massimo ${statTabMaxCells} celle.`,
+    rm: `Leger las valurs cun etichetta d’ina tabella STAT-TAB da l’UST per codes da valur da find_table, maximalmain ${statTabMaxCells} cellas.`,
+    es: `Lee valores etiquetados de una tabla STAT-TAB de la OFS para códigos de valores de find_table, hasta ${statTabMaxCells} celdas.`,
   },
 };
 
 // Shared labels, coverage and descriptions from the catalogue and its Zod schemas.
+const trailSpan = (locale: Locale) =>
+  trailMaxSpanDegrees.toLocaleString(languageTags[locale], { maximumSignificantDigits: 21 });
+export const trailBoundsDescription = `West, south, east, north in WGS84; at most ${trailSpan('en')}° per side.`;
+
 const terms: Translations = {
   'Swiss Federal Commercial Registry Office (Zefix/LINDAS)': {
     de: 'Eidgenössisches Amt für das Handelsregister (Zefix/LINDAS)',
@@ -796,19 +808,19 @@ const terms: Translations = {
     rm: 'Num da la vischnanca, facultativamain cun il chantun inditgà en la tschertga, p. ex. Zürich (ZH).',
     es: 'Nombre del municipio, opcionalmente con el cantón indicado en la búsqueda, p. ej. Zürich (ZH).',
   },
-  'Swiss civil date YYYY-MM-DD. Defaults to today in Europe/Zurich.': {
-    de: 'Schweizer Kalenderdatum YYYY-MM-DD. Standard: heute in Europe/Zurich.',
-    fr: 'Date locale suisse YYYY-MM-DD. Par défaut : aujourd’hui en Europe/Zurich.',
-    it: 'Data locale svizzera YYYY-MM-DD. Per impostazione predefinita: oggi in Europe/Zurich.',
-    rm: 'Data locala svizra YYYY-MM-DD. Senza indicaziun: oz en Europe/Zurich.',
-    es: 'Fecha local suiza YYYY-MM-DD. Por defecto: hoy en Europe/Zurich.',
+  [`Swiss civil date YYYY-MM-DD. Defaults to today in ${swissTimeZone}.`]: {
+    de: `Schweizer Kalenderdatum YYYY-MM-DD. Standard: heute in ${swissTimeZone}.`,
+    fr: `Date locale suisse YYYY-MM-DD. Par défaut : aujourd’hui en ${swissTimeZone}.`,
+    it: `Data locale svizzera YYYY-MM-DD. Per impostazione predefinita: oggi in ${swissTimeZone}.`,
+    rm: `Data locala svizra YYYY-MM-DD. Senza indicaziun: oz en ${swissTimeZone}.`,
+    es: `Fecha local suiza YYYY-MM-DD. Por defecto: hoy en ${swissTimeZone}.`,
   },
-  'Local clock hour 0–23 in Europe/Zurich.': {
-    de: 'Ortsstunde 0–23 in Europe/Zurich.',
-    fr: 'Heure locale de 0 à 23 dans Europe/Zurich.',
-    it: 'Ora locale da 0 a 23 in Europe/Zurich.',
-    rm: 'Ura locala da 0 fin 23 en Europe/Zurich.',
-    es: 'Hora local de 0 a 23 en Europe/Zurich.',
+  [`Local clock hour in ${swissTimeZone}.`]: {
+    de: `Ortsstunde in ${swissTimeZone}.`,
+    fr: `Heure locale dans ${swissTimeZone}.`,
+    it: `Ora locale in ${swissTimeZone}.`,
+    rm: `Ura locala en ${swissTimeZone}.`,
+    es: `Hora local en ${swissTimeZone}.`,
   },
 
   'Last local hour, inclusive, on the same date. Omit for a single hour.': {
@@ -1108,12 +1120,12 @@ const terms: Translations = {
     rm: 'Simbol da Coinbase, per exempel BTC u BCH. Ils identificaturs anteriurs da las criptovalutas principalas, sco sol-solana, funcziunan era.',
     es: 'Símbolo de Coinbase, p. ej. BTC o BCH. También sirven los identificadores anteriores de las principales criptomonedas, como sol-solana.',
   },
-  'Switzerland, federal popular votes since 1981': {
-    de: 'Schweiz, eidgenössische Volksabstimmungen seit 1981',
-    fr: 'Suisse, votations populaires fédérales depuis 1981',
-    it: 'Svizzera, votazioni popolari federali dal 1981',
-    rm: 'Svizra, votaziuns federalas dal pievel dapi il 1981',
-    es: 'Suiza, votaciones populares federales desde 1981',
+  [`Switzerland, federal popular votes since ${firstFederalVoteYear}`]: {
+    de: `Schweiz, eidgenössische Volksabstimmungen seit ${firstFederalVoteYear}`,
+    fr: `Suisse, votations populaires fédérales depuis ${firstFederalVoteYear}`,
+    it: `Svizzera, votazioni popolari federali dal ${firstFederalVoteYear}`,
+    rm: `Svizra, votaziuns federalas dal pievel dapi il ${firstFederalVoteYear}`,
+    es: `Suiza, votaciones populares federales desde ${firstFederalVoteYear}`,
   },
   'WGS84; use with longitude instead of LV95': {
     de: 'WGS84; zusammen mit longitude anstelle von LV95 verwenden',
@@ -1214,12 +1226,12 @@ const terms: Translations = {
     rm: 'Lingua da las inscripziuns, senza translatar ils nums uffizials.',
     es: 'Idioma de las etiquetas; los nombres oficiales no se traducen.',
   },
-  'Europe/Zurich local time, YYYY-MM-DD HH:mm (no UTC offset)': {
-    de: 'Ortszeit Europe/Zurich, YYYY-MM-DD HH:mm (ohne UTC-Versatz)',
-    fr: 'Heure locale Europe/Zurich, YYYY-MM-DD HH:mm (sans décalage UTC)',
-    it: 'Ora locale Europe/Zurich, YYYY-MM-DD HH:mm (senza scarto UTC)',
-    rm: 'Temp local Europe/Zurich, YYYY-MM-DD HH:mm (senza differenza UTC)',
-    es: 'Hora local de Europe/Zurich, YYYY-MM-DD HH:mm (sin desfase UTC)',
+  [`${swissTimeZone} local time, YYYY-MM-DD HH:mm (no UTC offset)`]: {
+    de: `Ortszeit ${swissTimeZone}, YYYY-MM-DD HH:mm (ohne UTC-Versatz)`,
+    fr: `Heure locale ${swissTimeZone}, YYYY-MM-DD HH:mm (sans décalage UTC)`,
+    it: `Ora locale ${swissTimeZone}, YYYY-MM-DD HH:mm (senza scarto UTC)`,
+    rm: `Temp local ${swissTimeZone}, YYYY-MM-DD HH:mm (senza differenza UTC)`,
+    es: `Hora local de ${swissTimeZone}, YYYY-MM-DD HH:mm (sin desfase UTC)`,
   },
   'Stop name; supply exactly one of station or id': {
     de: 'Haltestelle; entweder station oder id angeben',
@@ -1264,12 +1276,12 @@ const terms: Translations = {
       rm: 'Destinaziun: preferescha il num u l’ID d’ina fermada publica. Accepta er in’adressa u ladezza,lungezza WGS84.',
       es: 'Destino: usa preferiblemente el nombre o ID de una parada pública. También admite una dirección o latitud,longitud WGS84.',
     },
-  'Up to two intermediate public stops, in order': {
-    de: 'Bis zu zwei öffentliche Zwischenhalte in Reihenfolge',
-    fr: 'Jusqu’à deux arrêts publics intermédiaires dans l’ordre',
-    it: 'Fino a due fermate pubbliche intermedie in ordine',
-    rm: 'Fin a duas fermadas publicas intermediaras en urden',
-    es: 'Hasta dos paradas públicas intermedias en orden',
+  'Intermediate public stops, in order': {
+    de: 'Öffentliche Zwischenhalte in Reihenfolge',
+    fr: 'Arrêts publics intermédiaires dans l’ordre',
+    it: 'Fermate pubbliche intermedie in ordine',
+    rm: 'Fermadas publicas intermediaras en urden',
+    es: 'Paradas públicas intermedias en orden',
   },
   'Swiss local date (YYYY-MM-DD); supply with time': {
     de: 'Schweizer Datum (YYYY-MM-DD), mit time angeben',
@@ -1313,13 +1325,14 @@ const terms: Translations = {
     rm: 'Posiziun dal resultat a partir dad 1. Senza ID vegn selecziunà in resultat da l’emprima pagina d’ina nova tschertga.',
     es: 'Posición del resultado, desde 1. Sin ID, selecciona un resultado de la primera página de una nueva búsqueda.',
   },
-  'Limit from the connections search (3 if omitted there). Required on a nonzero page.': {
-    de: 'Limit aus der Verbindungssuche (3 ohne Angabe). Pflicht, wenn page ungleich 0 ist.',
-    fr: 'Limite de la recherche de trajets (3 par défaut). Obligatoire si page est différent de 0.',
-    it: 'Limite della ricerca dei collegamenti (3 se omesso). Obbligatorio se page è diverso da 0.',
-    rm: 'Limit da la tschertga da colliaziuns (3 senza indicaziun). Obligatori sche page n’è betg 0.',
-    es: 'Límite de la búsqueda de trayectos (3 si no lo indicaste). Obligatorio si page no es 0.',
-  },
+  [`Limit from the connections search (${connectionDefaultLimit} if omitted there). Required on a nonzero page.`]:
+    {
+      de: `Limit aus der Verbindungssuche (${connectionDefaultLimit} ohne Angabe). Pflicht, wenn page ungleich 0 ist.`,
+      fr: `Limite de la recherche de trajets (${connectionDefaultLimit} par défaut). Obligatoire si page est différent de 0.`,
+      it: `Limite della ricerca dei collegamenti (${connectionDefaultLimit} se omesso). Obbligatorio se page è diverso da 0.`,
+      rm: `Limit da la tschertga da colliaziuns (${connectionDefaultLimit} senza indicaziun). Obligatori sche page n’è betg 0.`,
+      es: `Límite de la búsqueda de trayectos (${connectionDefaultLimit} si no lo indicaste). Obligatorio si page no es 0.`,
+    },
   'Itinerary ID from the connections result. Required on a nonzero page.': {
     de: 'Itinerary-ID aus der Verbindungssuche. Pflicht, wenn page ungleich 0 ist.',
     fr: 'Identifiant du trajet issu de la recherche. Obligatoire si page est différent de 0.',
@@ -1383,12 +1396,12 @@ const terms: Translations = {
     rm: 'Vest, sid, ost, nord en coordinatas svizras LV95 (meters).',
     es: 'Oeste, sur, este, norte en coordenadas suizas LV95 (metros).',
   },
-  'West, south, east, north in WGS84; at most 0.5° per side.': {
-    de: 'West, Süd, Ost, Nord in WGS84; höchstens 0,5° pro Seite.',
-    fr: 'Ouest, sud, est, nord en WGS84 ; 0,5° au maximum par côté.',
-    it: 'Ovest, sud, est, nord in WGS84; al massimo 0,5° per lato.',
-    rm: 'Vest, sid, ost, nord en WGS84; maximalmain 0,5° per vart.',
-    es: 'Oeste, sur, este, norte en WGS84; máximo 0,5° por lado.',
+  [trailBoundsDescription]: {
+    de: `West, Süd, Ost, Nord in WGS84; höchstens ${trailSpan('de')}° pro Seite.`,
+    fr: `Ouest, sud, est, nord en WGS84 ; ${trailSpan('fr')}° au maximum par côté.`,
+    it: `Ovest, sud, est, nord in WGS84; al massimo ${trailSpan('it')}° per lato.`,
+    rm: `Vest, sid, ost, nord en WGS84; maximalmain ${trailSpan('rm')}° per vart.`,
+    es: `Oeste, sur, este, norte en WGS84; máximo ${trailSpan('es')}° por lado.`,
   },
   'West, south, east, north in WGS84; Switzerland and neighbouring regions.': {
     de: 'West, Süd, Ost, Nord in WGS84; Schweiz und Nachbarregionen.',
@@ -1605,12 +1618,12 @@ export const actionGuidance: Record<string, Guidance> = {
   swiss_weather_forecast: {
     input: forecastExample,
     note: {
-      en: 'For 15:00 through 18:00 in Zürich, use the example below. Omit `end_hour` for 15:00 only. Set `date` to tomorrow if needed. `missing_hours` lists past or unavailable hours, including the spring clock change. In autumn a local hour can have two UTC times. Missing precipitation does not mean zero. Extract from MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
-      de: 'Das Beispiel zeigt 15 bis 18 Uhr in Zürich. Ohne `end_hour` gilt nur 15 Uhr. Bei Bedarf unter `date` das morgige Datum angeben. `missing_hours` nennt vergangene oder fehlende Stunden, auch beim Wechsel zur Sommerzeit. Im Herbst kann eine Ortsstunde zwei UTC-Zeiten haben. Fehlende Niederschlagsdaten bedeuten nicht null. Auszug von MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
-      fr: 'L’exemple couvre la période de 15 h à 18 h à Zurich. Omettez `end_hour` pour obtenir uniquement la prévision de 15 h. Si besoin, indiquez la date de demain dans `date`. `missing_hours` liste les heures passées ou indisponibles, y compris au passage à l’heure d’été. En automne, une heure locale peut correspondre à deux heures UTC. Une valeur de précipitations manquante ne signifie pas zéro. Extrait de MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
-      it: 'L’esempio copre la fascia dalle 15 alle 18 a Zurigo. Ometti `end_hour` per la sola previsione delle 15. Se necessario, indica la data di domani in `date`. `missing_hours` elenca le ore passate o non disponibili, anche al passaggio all’ora legale. In autunno un’ora locale può corrispondere a due orari UTC. Un valore mancante delle precipitazioni non equivale a zero. Estratto di MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
-      rm: 'L’exempel mussa las uras da las 15 fin las 18 a Turitg. Senza `end_hour` survegns ti mo la previsiun per las 15. Sche necessari, inditgescha la data da damaun en `date`. `missing_hours` inditgescha las uras passadas u mancantas, era tar il midament a l’ura da stad. L’atun po ina ura locala correspunder a duas uras UTC. Ina valur da precipitaziuns che manca na signifitga betg nulla. Extract da MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
-      es: 'El ejemplo cubre de 15:00 a 18:00 en Zúrich, ambas incluidas. Omite `end_hour` para consultar solo las 15:00. Si hace falta, indica la fecha de mañana en `date`. `missing_hours` recoge las horas pasadas o sin datos, incluida la que se salta en primavera. En otoño, una hora local puede aparecer con dos horas UTC distintas. Si falta el dato de precipitación, no significa que sea cero. Extracto de MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      en: 'The example below requests a range. Omit `end_hour` to request only the starting hour. Set `date` to tomorrow if needed. `missing_hours` lists past or unavailable hours, including the spring clock change. In autumn a local hour can have two UTC times. Missing precipitation does not mean zero. Extract from MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      de: 'Das Beispiel fragt einen Zeitraum ab. Ohne `end_hour` gilt nur die Startstunde. Bei Bedarf unter `date` das morgige Datum angeben. `missing_hours` nennt vergangene oder fehlende Stunden, auch beim Wechsel zur Sommerzeit. Im Herbst kann eine Ortsstunde zwei UTC-Zeiten haben. Fehlende Niederschlagsdaten bedeuten nicht null. Auszug von MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      fr: 'L’exemple couvre une plage horaire. Omettez `end_hour` pour obtenir uniquement la prévision de la première heure. Si besoin, indiquez la date de demain dans `date`. `missing_hours` liste les heures passées ou indisponibles, y compris au passage à l’heure d’été. En automne, une heure locale peut correspondre à deux heures UTC. Une valeur de précipitations manquante ne signifie pas zéro. Extrait de MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      it: 'L’esempio copre una fascia oraria. Ometti `end_hour` per ottenere solo la previsione dell’ora iniziale. Se necessario, indica la data di domani in `date`. `missing_hours` elenca le ore passate o non disponibili, anche al passaggio all’ora legale. In autunno un’ora locale può corrispondere a due orari UTC. Un valore mancante delle precipitazioni non equivale a zero. Estratto di MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      rm: 'L’exempel mussa in interval. Senza `end_hour` survegns ti mo la previsiun per l’emprima ura. Sche necessari, inditgescha la data da damaun en `date`. `missing_hours` inditgescha las uras passadas u mancantas, era tar il midament a l’ura da stad. L’atun po ina ura locala correspunder a duas uras UTC. Ina valur da precipitaziuns che manca na signifitga betg nulla. Extract da MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
+      es: 'El ejemplo consulta un intervalo. Omite `end_hour` para consultar solo la hora de inicio. Si hace falta, indica la fecha de mañana en `date`. `missing_hours` recoge las horas pasadas o sin datos, incluida la que se salta en primavera. En otoño, una hora local puede aparecer con dos horas UTC distintas. Si falta el dato de precipitación, no significa que sea cero. Extracto de MET Norway ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).',
     },
   },
 };

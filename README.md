@@ -13,7 +13,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-Streamable_HTTP-a93422)](https://modelcontextprotocol.io/)
 [![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-a93422)](https://registry.modelcontextprotocol.io/?q=io.github.mikeldev0%2Fswiss-open-data-mcp)
-[![Astro](https://img.shields.io/badge/Astro-7-ff5d01?logo=astro&logoColor=white)](https://astro.build/)
+[![Astro](https://img.shields.io/badge/Astro-ff5d01?logo=astro&logoColor=white)](https://astro.build/)
 [![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/mikeldev0)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers/)
 
@@ -39,13 +39,13 @@ Switzerland publishes a lot of useful public data, but every provider has its ow
 
 **Why use it**
 
-| ✅                           |                                                                                              |
-| ---------------------------- | -------------------------------------------------------------------------------------------- |
-| **Free, no account, no key** | Add one URL and start asking.                                                                |
-| **Cited results**            | Every answer links to its source and says if the data is `live`, `published` or `estimated`. |
-| **Bounded data reads**       | Fixed provider hosts, Zod-validated input, capped time, size and requests per IP.            |
-| **Small context footprint**  | Lite loads extra source schemas only when the agent asks for them.                           |
-| **Source directory**         | Browse both connected and catalogue-only sources via `swiss://sources/{id}`.                 |
+| ✅                           |                                                                                                     |
+| ---------------------------- | --------------------------------------------------------------------------------------------------- |
+| **Free, no account, no key** | Add one URL and start asking.                                                                       |
+| **Cited results**            | Data results include a source and a freshness label; catalogue searches describe available actions. |
+| **Bounded data reads**       | Fixed provider hosts, Zod-validated input, capped time, size and requests per IP.                   |
+| **Small context footprint**  | Lite loads extra source schemas only when the agent asks for them.                                  |
+| **Source directory**         | Browse both connected and catalogue-only sources via `swiss://sources/{id}`.                        |
 
 ## Quick start
 
@@ -54,7 +54,7 @@ Switzerland publishes a lot of useful public data, but every provider has its ow
 
 **Using a chat app?** Choose one setup: [Claude directory connector](https://swissdatamcp.ch/docs/install/#claude), [ChatGPT custom plugin](https://swissdatamcp.ch/docs/install/#chatgpt) or [Meta Muse Custom Connector](https://swissdatamcp.ch/docs/install/#meta-muse). A manual connection is not a public listing. The Claude and ChatGPT profiles are read-only subsets, not Full. Check the tools available in your chat before adding a second connection.
 
-**Or add it by hand** (1 minute):
+**Or add it by hand:**
 
 **Claude Code** — First check `claude mcp list`; add the server only if missing. Use Lite unless `/context` confirms deferred or on-demand MCP tools in the current session and this server does not have an `alwaysLoad` override. The Tool Search setting alone does not prove that tools are deferred.
 
@@ -101,7 +101,7 @@ codex mcp add swiss-open-data --url https://swissdatamcp.ch/mcp
 | `/mcp`      | **Default for compatible Streamable HTTP MCP clients.** Long-tail sources go through `swiss_find_sources` → `swiss_describe_source` → `swiss_query_source`.          |
 | `/mcp/full` | Your client loads tools on demand (Claude Code Tool Search, OpenCode Code Mode, Codex deferred tools, Antigravity lazy loading). Every action is its own typed tool. |
 
-Both share the same validators, adapters and limits. The six-second timeout applies to each provider request, not the whole tool call. Only the journey search (`GET /connections`) retries transient network errors, timeouts and HTTP 502/503/504 without `Retry-After`: up to three attempts total, with 200 ms and 400 ms pauses. A fare lookup can retry its journey search, never the price request. Use the optional `swiss_send_feedback` tool only with explicit user approval.
+Both share validators, adapters and [request limits](https://swissdatamcp.ch/docs/limits/). The timeout applies to each provider request, not the whole tool call. A journey search can retry transient failures under the [transport retry policy](src/mcp/sources/transport-trips.ts); a fare lookup can retry its journey search, never the price request. Use the optional `swiss_send_feedback` tool only with explicit user approval.
 
 <details>
 <summary><b>Client compatibility: setup tested vs. documented only</b></summary>
@@ -139,20 +139,20 @@ Both share the same validators, adapters and limits. The six-second timeout appl
 
 ## Tools
 
-Tools on Lite. Full exposes the individual actions instead of the source gateway:
+These are examples of tools on Lite. Full exposes individual actions; the [endpoint guide](https://swissdatamcp.ch/docs/endpoints/) lists the current Lite core tools.
 
-| Tool                                              | What it does                                                                                   |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `swiss_postal_codes`                              | Localities by postcode or name                                                                 |
-| `swiss_geo_search`                                | Localities and addresses on the federal geoportal                                              |
-| `swiss_elevation`                                 | Terrain altitude at LV95 coordinates                                                           |
-| `swiss_departures`, `swiss_transport_connections` | Departures, trip planning, via stops and arrival-time search                                   |
-| `swiss_catalog_search`                            | Search opendata.swiss, Zürich, Basel, St. Gallen, Basel-Landschaft, Thurgau and SBB catalogues |
-| `swiss_open_dataset_records`                      | Read records from an Opendatasoft portal or the Zürich CKAN DataStore                          |
-| `swiss_find_actions`                              | Find matching actions; 3 cards by default, up to 10 with `limit`                               |
-| `swiss_find_sources`                              | Search the source directory                                                                    |
-| `swiss_describe_source`                           | One source's link, terms, operations and JSON Schemas                                          |
-| `swiss_query_source`                              | Run one operation of a live source                                                             |
+| Tool                                              | What it does                                                                                            |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `swiss_postal_codes`                              | Localities by postcode or name                                                                          |
+| `swiss_geo_search`                                | Localities and addresses on the federal geoportal                                                       |
+| `swiss_elevation`                                 | Terrain altitude at LV95 coordinates                                                                    |
+| `swiss_departures`, `swiss_transport_connections` | Departures, trip planning, via stops and arrival-time search                                            |
+| `swiss_catalog_search`                            | Search opendata.swiss, Zürich, Basel, St. Gallen, Basel-Landschaft, Thurgau and SBB catalogues          |
+| `swiss_open_dataset_records`                      | Read records from an Opendatasoft portal or the Zürich CKAN DataStore                                   |
+| `swiss_find_actions`                              | Find matching actions; see the [gateway guide](https://swissdatamcp.ch/docs/gateway/) for result limits |
+| `swiss_find_sources`                              | Search the source directory                                                                             |
+| `swiss_describe_source`                           | One source's link, terms, operations and JSON Schemas                                                   |
+| `swiss_query_source`                              | Run one operation of a live source                                                                      |
 
 ### Plan a trip and quote one itinerary
 
@@ -169,14 +169,14 @@ On `/mcp/full` these are named tools. On `/mcp`, discover the extra actions with
 - **Catalogues:** page through CKAN or Opendatasoft results. Use the supported portal filters, and select, compare or sort Opendatasoft fields by their published types. No raw query expressions are accepted.
 - **Everyday and geography:** filter published waste calendars and shared vehicles; search federal maps by type and area; look up the official municipality code on a specified date. A municipality match is not a procedure or a registration service.
 - **Environment:** choose measurement variables and dates where the source publishes them. Seismic events are observations, not forecasts or alerts.
-- **Zürich toilets:** `swiss_zurich_toilets` filters the [city’s published ZüriWC layers](https://data.stadt-zuerich.ch/dataset/geo_zueri_wc) (CC0) locally. The edge reuses validated layers for five minutes, never locations supplied by callers or filtered answers. If a refresh times out, a previous copy less than one hour old may be returned when the provider permits it. Preserve its `stale_reason` warning and check the [city map](https://www.stadt-zuerich.ch/zueriwc). Cache hits report `fetched_at` and `cache_age_seconds`, not live opening status.
-- **Avalanches:** `swiss_avalanche_bulletin` (`slf.bulletin`) accepts WGS84 coordinates, e.g. `{"latitude":46.802,"longitude":9.835,"language":"en"}`. The point stays local. The server extracts the active regional warning from [WSL Institute for Snow and Avalanche Research SLF](https://www.slf.ch/) [GeoJSON v3](https://aws.slf.ch/api/bulletin/caaml) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The public feed may be cached for one minute. Keep every rating, subdivision, time, aspect and elevation together. Check the returned language (German fallback), validity and [full bulletin](https://whiterisk.ch/en/conditions). Do not interpret missing data, missing ratings or errors as low danger. Not a route assessment. [Send observations to SLF](https://pro.slf.ch/reply/public/).
+- **Zürich toilets:** `swiss_zurich_toilets` filters the [city’s published ZüriWC layers](https://data.stadt-zuerich.ch/dataset/geo_zueri_wc) (CC0) locally. The edge caches validated layers, never locations supplied by callers or filtered answers. If a refresh times out, the [layer cache](src/mcp/sources/zurich-wc.ts) may return an earlier copy still within its retention window, subject to the provider’s cache directives. Preserve its `stale_reason` warning and check the [city map](https://www.stadt-zuerich.ch/zueriwc). Cache hits report `fetched_at` and `cache_age_seconds`, not live opening status.
+- **Avalanches:** `swiss_avalanche_bulletin` (`slf.bulletin`) accepts WGS84 coordinates, e.g. `{"latitude":46.802,"longitude":9.835,"language":"en"}`. The point stays local. The server extracts the active regional warning from [WSL Institute for Snow and Avalanche Research SLF](https://www.slf.ch/) [GeoJSON v3](https://aws.slf.ch/api/bulletin/caaml) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The [provider cache policy](src/mcp/provider-policy.ts) sets the lifetime for the public feed. Keep every rating, subdivision, time, aspect and elevation together. Check the returned language (German fallback), validity and [full bulletin](https://whiterisk.ch/en/conditions). Do not interpret missing data, missing ratings or errors as low danger. Not a route assessment. [Send observations to SLF](https://pro.slf.ch/reply/public/).
 - **Economy and public records:** query a published SNB time window, electricity spot prices, household tariffs separately, parliamentary business, federal popular vote results by voting day, or Fedlex act metadata and dated consolidations. A Fedlex result is not a finding that a law is in force. FSO health financing is a specific annual series; for population, housing or employment, find an FSO STAT-TAB table and read selected values from it.
 
 Source coverage, terms and availability differ. An empty result is not proof that there are no services, hazards, or records outside the provider’s coverage.
 
 <details>
-<summary><b>Live sources reached through <code>swiss_query_source</code></b></summary>
+<summary><b>Examples of live sources reached through <code>swiss_query_source</code></b></summary>
 
 | Area            | Sources                                                                                                                                                              |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -191,9 +191,9 @@ Source coverage, terms and availability differ. An empty result is not proof tha
 
 **Forecast vs observation.** For “Will it rain in Zürich tomorrow at 18:00?”, use `swiss_weather_forecast` on Full, or query `met-norway.hourly_forecast` on Lite: `{"locality":"Zürich","date":"YYYY-MM-DD","hour":18}`. Supply a real date or omit it for today. This is a **model forecast** for the public municipality centre, not an observation or a MeteoSwiss product. The output cites MET Norway and gives the provider’s update timestamp and exact valid UTC time(s). Clock hours use Europe/Zurich; an autumn clock change can yield two values. When the model only publishes six-hour steps, missing hours are not interpolated and missing precipitation is not zero. For measured conditions, `swiss_weather_now` fetches the latest available observation for a MeteoSwiss station. `time_utc` is the measurement time, not the time of the request. If the timestamp is too old or too far in the future, the result is marked `published` with `stale_reason`, not current conditions.
 
-For several hours in one call, pass `{"locality":"Zürich","hour":15,"end_hour":18}` and add a future `date` if needed. Both endpoints include the final hour, on the same Swiss date (`0 ≤ hour ≤ end_hour ≤ 23`). Split overnight requests by date. Each returned slot has a `local_hour` and a distinct `valid_at_utc`. The range’s `missing_hours` lists past or unavailable hours, including the skipped spring hour. The repeated autumn hour can appear twice. Omitting `end_hour` keeps the single-hour response unchanged. A range uses the same cached forecast as one hour.
+For several hours in one call, pass `{"locality":"Zürich","hour":15,"end_hour":18}` and add a future `date` if needed. `end_hour` is inclusive and must not precede `hour` on the same Swiss date. See the [forecast parameters](https://swissdatamcp.ch/docs/actions/swiss_weather_forecast/) for the accepted range. Split overnight requests by date. Each returned slot has a `local_hour` and a distinct `valid_at_utc`. The range’s `missing_hours` lists past or unavailable hours, including the skipped spring hour. The repeated autumn hour can appear twice. Omitting `end_hour` keeps the single-hour response unchanged. A range uses the same cached forecast as one hour.
 
-[MET Norway Locationforecast](https://api.met.no/weatherapi/locationforecast/2.0/documentation) uses a global forecast for Switzerland; do not rely on it for street-level or Alpine microclimates. Forecast data: [CC BY 4.0, Norwegian Meteorological Institute](https://creativecommons.org/licenses/by/4.0/); locality search: [Swiss federal geoportal](https://docs.geo.admin.ch/access-data/search.html). Every profile that exposes forecasts uses one named SQLite Durable Object for worldwide coordination. The first deployment applies the `weather-v1` migration and creates the `WEATHER_FORECAST` binding to the `WeatherForecast` namespace. [Workers Free supports SQLite Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/); quotas apply. No API key is needed. The object stores public forecast data by truncated municipality coordinates, not user identifiers. It coalesces identical requests, waits at least three hours or longer provider expiry, uses conditional requests, caps MET traffic below 20 requests per second and pauses on HTTP 429. It follows at most one HTTPS redirect within the same product and coordinates, with the original six-second deadline and an additional slot in the shared request budget. A MET Norway HTTP 203 is reported as a product-version warning, without returning its data. If storage or the provider fails, it returns an error rather than serving an expired forecast or bypassing limits.
+[MET Norway Locationforecast](https://api.met.no/weatherapi/locationforecast/2.0/documentation) uses a global forecast for Switzerland; do not rely on it for street-level or Alpine microclimates. Forecast data: [CC BY 4.0, Norwegian Meteorological Institute](https://creativecommons.org/licenses/by/4.0/); locality search: [Swiss federal geoportal](https://docs.geo.admin.ch/access-data/search.html). Every profile that exposes forecasts uses one named SQLite Durable Object for worldwide coordination. The first deployment applies the `weather-v1` migration and creates the `WEATHER_FORECAST` binding to the `WeatherForecast` namespace. [Workers Free supports SQLite Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/); quotas apply. No API key is needed. The object stores public forecast data by truncated municipality coordinates, not user identifiers. The [forecast cache](src/mcp/forecast-cache.ts) coalesces identical requests, enforces both its minimum refresh interval and the provider’s expiry, and uses conditional requests. It limits traffic across profiles and pauses on HTTP 429. A permitted redirect must stay within the same HTTPS product and coordinates; it consumes another slot in the shared request budget without extending the original deadline. A MET Norway HTTP 203 is reported as a product-version warning, without returning its data. If storage or the provider fails, it returns an error rather than serving an expired forecast or bypassing limits.
 
 The [MET Norway terms](https://docs.api.met.no/doc/TermsOfService) apply to the whole application, not each client or deployment. Use one live egress Worker and one named Durable Object for this application. Local tests and a separate preview must use synthetic fixtures, with no production binding or direct MET requests. An independent Worker namespace has a separate counter and is not an allowed second live egress under the same application identity. Versions of the live Worker must retain the same namespace and object name.
 
@@ -204,7 +204,7 @@ The full directory, including sources without a live integration, is derived fro
 
 ## Self-hosting
 
-**Requirements:** Node.js 24 (`nvm use 24`) and a Cloudflare account for deployment.
+**Requirements:** use the Node.js version in [`.nvmrc`](.nvmrc) (`nvm use` in the checkout). Deployment also requires a Cloudflare account.
 
 ```bash
 git clone https://github.com/mikeldev0/swiss-open-data-mcp.git
@@ -213,7 +213,7 @@ npm ci
 npm run dev
 ```
 
-The site runs at `http://localhost:4321/` and the MCP endpoint at `http://localhost:4321/mcp`. `astro dev` uses `workerd`, the same runtime as production.
+Open the local address printed by `npm run dev`; append `/mcp` to its origin for the Lite endpoint. `astro dev` uses `workerd`, the same runtime as production.
 
 To deploy:
 
@@ -258,7 +258,7 @@ test/                     # Vitest suites and provider fixtures
 | `npm run smoke`  | Run the reviewed docs examples against production (`SMOKE_URL`)    |
 | `npm run format` | Prettier                                                           |
 
-Husky runs lint-staged on commit, commitlint on the message, and lint, type checks and tests before each push. The [Verify workflow](.github/workflows/ci.yml) runs `npm run verify` for the public Worker, then checks the isolated Muse review Worker separately with `npx wrangler deploy --dry-run --config wrangler.muse-review.jsonc`. Neither dry-run deploys. The Verify tests use provider fixtures. The Smoke workflow runs `npm run smoke` daily and on demand to catch providers that reject the deployment, which recorded responses cannot.
+Husky runs lint-staged on commit, commitlint on the message, and lint, type checks and tests before each push. The [Verify workflow](.github/workflows/ci.yml) runs `npm run verify` for the public Worker, then checks the isolated Muse review Worker separately with `npx wrangler deploy --dry-run --config wrangler.muse-review.jsonc`. Neither dry-run deploys. The Verify tests use provider fixtures. The [Smoke workflow](.github/workflows/smoke.yml) runs `npm run smoke` on its configured schedule and on demand to catch providers that reject the deployment, which recorded responses cannot.
 
 > [!NOTE]
 > Contributions are welcome, especially new Swiss sources. See [ways to make a first contribution](CONTRIBUTING.md#your-first-contribution). Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) first. Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
@@ -269,12 +269,12 @@ The [MIT licence](LICENSE) covers only the code. Each data source keeps its own 
 
 The service does not store a query history or log query contents. It forwards only the relevant input to the upstream provider. Hosted ordinary calls are not sent to Braintrust.
 
-The four hosted public MCP endpoints send technical events to Cloudflare Workers Analytics Engine for reliability diagnostics. We record executed registered read-only tool calls and HTTP errors, not every request. Successful calls are counted only to measure error rates and latency, not for marketing or visitor tracking. Successful protocol initialization, tools/list and settings requests, and SDK validation failures that return HTTP 200 without executing a registered tool, are not recorded. Each event contains its kind (tool or transport), registered tool name where applicable, server-owned catalogue source identifier where resolved, public MCP profile, fixed outcome and error category (including upstream failure class), elapsed milliseconds, endpoint HTTP status and upstream HTTP status when supplied. Cloudflare attaches the timestamp. The dataset does not contain prompts, arguments, result data, query text, IP addresses, request headers, caller or request identifiers, request URLs, intent labels or error text. Cloudflare retains the events for [three months](https://developers.cloudflare.com/analytics/analytics-engine/limits/) and [may sample them](https://developers.cloudflare.com/analytics/analytics-engine/sampling/); access to query these events is restricted to authorized account analytics readers. The isolated Muse review Worker and ordinary website requests are not included. Eligible calls to the public MCP endpoints, including those from website demos or personal Muse connectors, are included. Cloudflare infrastructure, upstream providers and clients may separately process or retain network metadata under their own policies.
+The hosted public MCP endpoints send technical events to Cloudflare Workers Analytics Engine for reliability diagnostics. We record executed registered read-only tool calls and HTTP errors, not every request. Successful calls are counted only to measure error rates and latency, not for marketing or visitor tracking. Successful protocol initialization, tools/list and settings requests, and SDK validation failures that return HTTP 200 without executing a registered tool, are not recorded. Each event contains its kind (tool or transport), registered tool name where applicable, server-owned catalogue source identifier where resolved, public MCP profile, fixed outcome and error category (including upstream failure class), elapsed milliseconds, endpoint HTTP status and upstream HTTP status when supplied. Cloudflare attaches the timestamp. The dataset does not contain prompts, arguments, result data, query text, IP addresses, request headers, caller or request identifiers, request URLs, intent labels or error text. Cloudflare applies its [retention limits](https://developers.cloudflare.com/analytics/analytics-engine/limits/) and [may sample events](https://developers.cloudflare.com/analytics/analytics-engine/sampling/); access to query these events is restricted to authorized account analytics readers. The isolated Muse review Worker and ordinary website requests are not included. Eligible calls to the public MCP endpoints, including those from website demos or personal Muse connectors, are included. Cloudflare infrastructure, upstream providers and clients may separately process or retain network metadata under their own policies.
 
 On hosted Lite and Full, explicitly approved feedback goes to Braintrust EU with the target tool, issue category, optional symptom and intent labels, timing, profile and a random report ID. The operator may receive the tool, issue, reported symptom, time and report ID by email. Self-hosters can opt into [category-only Braintrust traces and feedback](docs/telemetry.md). The Claude and OpenAI directory profiles do not offer feedback or Braintrust tracing.
 
 > [!WARNING]
-> Do not send sensitive information. For transport, use public stop names or IDs rather than private addresses or coordinates. [Opendata.ch](https://transport.opendata.ch/privacy.html) keeps complete request URLs for 30 days and publishes lists of requested station boards and connections for 35 days without linking them to callers. Check the original source before relying on time-sensitive data.
+> Do not send sensitive information. For transport, use public stop names or IDs rather than private addresses or coordinates. [Opendata.ch](https://transport.opendata.ch/privacy.html) keeps complete request URLs and publishes lists of requested station boards and connections without linking them to callers. See the [privacy guide](https://swissdatamcp.ch/docs/privacy/) for retention periods. Check the original source before relying on time-sensitive data.
 
 ## Support
 

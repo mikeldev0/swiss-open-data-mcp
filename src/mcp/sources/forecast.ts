@@ -116,8 +116,8 @@ export const hourlyForecast = operation(
       ),
     date: isoDate
       .optional()
-      .describe('Swiss civil date YYYY-MM-DD. Defaults to today in Europe/Zurich.'),
-    hour: clockHour.describe('Local clock hour 0–23 in Europe/Zurich.'),
+      .describe(`Swiss civil date YYYY-MM-DD. Defaults to today in ${swissTimeZone}.`),
+    hour: clockHour.describe(`Local clock hour in ${swissTimeZone}.`),
     end_hour: clockHour
       .optional()
       .describe('Last local hour, inclusive, on the same date. Omit for a single hour.'),

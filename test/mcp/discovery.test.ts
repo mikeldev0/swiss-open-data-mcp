@@ -1,5 +1,6 @@
 import type { JsonObject } from '@/lib/json';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { discoveryLimits } from '@/constants/discovery';
 import { sources } from '@/mcp/catalog';
 import { call, connect, noUpstream } from '@test/helpers';
 
@@ -83,13 +84,15 @@ describe('source discovery through the registered MCP tool', () => {
     ]);
   });
 
-  it('returns five by default; browse lists all; filters stay active', async () => {
-    expect(await find()).toHaveLength(5);
-    const live = await find({ live_only: true });
-    expect(live.map((source) => source.status)).toEqual(Array(5).fill('live'));
-    expect(await find({ query: 'data' })).toHaveLength(5);
-    expect((await find({ query: 'data', browse: true })).length).toBeGreaterThan(5);
+  it('limits ranked results by default; browse lists all; filters stay active', async () => {
     const all = await find({ browse: true });
+    const max = discoveryLimits.maxSourceMatches;
+    expect(await find()).toEqual(all.slice(0, max));
+    expect(await find({ live_only: true })).toEqual(
+      all.filter(({ status }) => status === 'live').slice(0, max),
+    );
+    const matching = await find({ query: 'data', browse: true });
+    expect(await find({ query: 'data' })).toEqual(matching.slice(0, max));
     expect(all).toMatchObject(sources.map(({ id, url }) => ({ id, url })));
     const group = await find({ category: 'nature', live_only: true, browse: true });
     expect(group.map((s) => s.id)).toEqual(

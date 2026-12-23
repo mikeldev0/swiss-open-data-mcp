@@ -1,3 +1,5 @@
+import { swissCoordinates } from '@/constants/swiss';
+import { trailMaxSpanDegrees } from '@/constants/providers';
 import { z } from 'zod';
 import { stripTags } from '@/lib/text';
 import { origins, searchLocations } from '@/mcp/sources/location-search';
@@ -28,8 +30,8 @@ function searchCredit(kind: keyof typeof origins): string {
   return `swissBOUNDARIES3D (${layer}): ${swisstopo} (https://www.swisstopo.admin.ch/en/landscape-model-swissboundaries3d)`;
 }
 
-const lv95East = z.number().min(2_385_000).max(2_935_000);
-const lv95North = z.number().min(974_000).max(1_404_000);
+const lv95East = z.number().min(swissCoordinates.easting.min).max(swissCoordinates.easting.max);
+const lv95North = z.number().min(swissCoordinates.northing.min).max(swissCoordinates.northing.max);
 const searchBounds = z
   .tuple([lv95East, lv95North, lv95East, lv95North])
   .refine(([w, s, e, n]) => w < e && s < n, 'Use west,south,east,north in Swiss LV95 metres.');
@@ -154,8 +156,8 @@ export const geoLayerOperations = {
     },
     {
       bbox: bounds.refine(
-        ([w, s, e, n]) => e - w <= 0.5 && n - s <= 0.5,
-        'Search an area no larger than half a degree per side.',
+        ([w, s, e, n]) => e - w <= trailMaxSpanDegrees && n - s <= trailMaxSpanDegrees,
+        `Search an area no larger than ${trailMaxSpanDegrees}° per side.`,
       ),
       language: z.enum(['de', 'fr', 'it', 'en']).default('en'),
       limit: resultLimit,

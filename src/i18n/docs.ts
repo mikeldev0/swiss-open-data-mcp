@@ -1,3 +1,4 @@
+import { endpointPath } from '@/mcp/names';
 import type { Locale } from '@/i18n/locales';
 
 const en = {
@@ -44,8 +45,8 @@ const en = {
     'Browse Swiss public data by topic. Each action lists its source, parameters and a request example or template.',
   overview:
     "{count} actions, each tested against its public provider. Every page is generated from the server's own catalogue.",
-  coreTool: 'Core tool on /mcp and /mcp/full',
-  ownTool: 'Own tool on /mcp/full',
+  coreTool: `Core tool on ${endpointPath.lite} and ${endpointPath.full}`,
+  ownTool: `Own tool on ${endpointPath.full}`,
   parameters: 'Parameters',
   none: 'None.',
   yes: 'yes',
@@ -130,8 +131,8 @@ export const docsText: Record<Locale, DocsText> = {
       'Durchsuche öffentliche Daten der Schweiz nach Thema. Zu jeder Aktion findest du die Quelle, die Parameter und eine Beispielanfrage.',
     overview:
       '{count} Aktionen, alle beim jeweiligen öffentlichen Anbieter getestet. Die Seiten entstehen direkt aus dem Serverkatalog.',
-    coreTool: 'Basiswerkzeug auf /mcp und /mcp/full',
-    ownTool: 'Eigenes Werkzeug auf /mcp/full',
+    coreTool: `Basiswerkzeug auf ${endpointPath.lite} und ${endpointPath.full}`,
+    ownTool: `Eigenes Werkzeug auf ${endpointPath.full}`,
     parameters: 'Parameter',
     none: 'Keine.',
     yes: 'ja',
@@ -213,8 +214,8 @@ export const docsText: Record<Locale, DocsText> = {
       'Explorez les données publiques suisses par thème. Chaque action indique sa source, ses paramètres et un exemple de requête.',
     overview:
       '{count} actions testées auprès de leurs fournisseurs publics. Chaque page est générée à partir du catalogue du serveur.',
-    coreTool: 'Outil de base sur /mcp et /mcp/full',
-    ownTool: 'Outil dédié sur /mcp/full',
+    coreTool: `Outil de base sur ${endpointPath.lite} et ${endpointPath.full}`,
+    ownTool: `Outil dédié sur ${endpointPath.full}`,
     parameters: 'Paramètres',
     none: 'Aucun.',
     yes: 'oui',
@@ -294,8 +295,8 @@ export const docsText: Record<Locale, DocsText> = {
       'Esplora i dati pubblici svizzeri per tema. Per ogni azione trovi la fonte, i parametri e un esempio di richiesta.',
     overview:
       '{count} azioni verificate con i rispettivi fornitori pubblici. Ogni pagina è generata dal catalogo del server.',
-    coreTool: 'Strumento di base su /mcp e /mcp/full',
-    ownTool: 'Strumento dedicato su /mcp/full',
+    coreTool: `Strumento di base su ${endpointPath.lite} e ${endpointPath.full}`,
+    ownTool: `Strumento dedicato su ${endpointPath.full}`,
     parameters: 'Parametri',
     none: 'Nessuno.',
     yes: 'sì',
@@ -375,8 +376,8 @@ export const docsText: Record<Locale, DocsText> = {
       'Tschertga datas publicas svizras tenor tema. Mintga acziun inditgescha la funtauna, ils parameters ed in exempel da dumonda.',
     overview:
       '{count} acziuns, tuttas testadas tar lur purschiders publics. Las paginas vegnan generadas dal catalog dal server.',
-    coreTool: 'Utensil da basa sin /mcp e /mcp/full',
-    ownTool: 'Agen utensil sin /mcp/full',
+    coreTool: `Utensil da basa sin ${endpointPath.lite} e ${endpointPath.full}`,
+    ownTool: `Agen utensil sin ${endpointPath.full}`,
     parameters: 'Parameters',
     none: 'Nagins.',
     yes: 'gea',
@@ -456,8 +457,8 @@ export const docsText: Record<Locale, DocsText> = {
       'Explora los datos públicos de Suiza por tema. Cada acción incluye su fuente, los parámetros y un ejemplo de consulta.',
     overview:
       '{count} acciones probadas con sus proveedores públicos. Cada página se genera a partir del catálogo del servidor.',
-    coreTool: 'Herramienta básica en /mcp y /mcp/full',
-    ownTool: 'Herramienta propia en /mcp/full',
+    coreTool: `Herramienta básica en ${endpointPath.lite} y ${endpointPath.full}`,
+    ownTool: `Herramienta propia en ${endpointPath.full}`,
     parameters: 'Parámetros',
     none: 'Ninguno.',
     yes: 'sí',

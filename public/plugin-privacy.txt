@@ -10,7 +10,8 @@ Location searches can reveal personal information. Use a public landmark
 rather than a home address. Do not send secrets or information about people.
 
 Cloudflare hosts the service. The connecting IP address (which may be the
-client service's address) is used for rate limiting in a 60-second window.
+client service's address) is used to enforce the rate-limit window
+documented at https://swissdatamcp.ch/docs/limits/.
 
 The Swiss federal geoportal receives the search terms and filters
 needed to look up places, elevation, trail notices and federal map
@@ -54,12 +55,14 @@ geo.admin.ch for verification. Only verified public stop IDs and timetable param
 go to the Opendata.ch Transport API, not names, addresses or
 coordinates.
 
-The Opendata.ch Transport API keeps operational logs for 30 days,
-including the full request URL and parameters, time, connecting IP
-address, response status and user agent. Its public statistics list
-station board and connection queries as submitted, without linking
-them to callers. It deletes these lists after 35 days. Stop IDs and
-times can still reveal a planned journey. See
+Opendata.ch logs the full request URL and its parameters, time,
+connecting IP address, response status and user agent. Its public
+statistics separately list the station board and connection queries as
+submitted, without linking them to a caller. Stop IDs and times can
+still reveal a planned journey. The operator sets separate retention
+periods for its logs and published lists. Read the current periods in
+the project's privacy guide or the provider's policy:
+https://swissdatamcp.ch/docs/privacy/
 https://transport.opendata.ch/privacy.html
 
 This endpoint sends technical events to Cloudflare Workers Analytics
@@ -77,9 +80,9 @@ milliseconds, endpoint HTTP status and upstream HTTP status when
 supplied. Cloudflare attaches the timestamp. The dataset does not
 contain prompts, arguments, result data, query text, IP addresses,
 request headers, caller or request identifiers, request URLs, intent
-labels or error text. Cloudflare retains the events for three months
-and may sample them; access to query these events is restricted to
-authorized account analytics readers. The isolated Muse review
+labels or error text. Cloudflare retains these events for a limited
+period and may sample them. Its current retention limit is linked
+below. Only authorized account analytics readers can query the data. The isolated Muse review
 Worker and ordinary website requests are not included. Eligible
 calls to the public MCP endpoints, including those from website
 demos or personal Muse connectors, are included. Cloudflare

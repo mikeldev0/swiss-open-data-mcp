@@ -1,6 +1,6 @@
 # Working on Swiss Open Data MCP
 
-One Astro 7 project on Cloudflare Workers: four public MCP endpoints, a static multilingual landing page and generated documentation. TypeScript everywhere, `strictest` config.
+One Astro project on Cloudflare Workers: public MCP endpoints, a static multilingual landing page and generated documentation. TypeScript everywhere, `strictest` config.
 
 ## Principles
 
@@ -8,7 +8,7 @@ One Astro 7 project on Cloudflare Workers: four public MCP endpoints, a static m
 - Keep the MCP server framework-free in `src/mcp/`. The `/mcp` and `/mcp/full` routes pass the request, rate limiter, metrics and tracer to `handlePublicMcp`. The full route selects the full profile. The directory routes `/mcp/openai` and `/mcp/claude` only expose reviewed actions without a tracer, feedback or generic gateway.
 - When a schema or registration changes, compare `tools/list`, validation and a representative call across Lite, Full and both directories. Keep preview operations opt-in. Describe when to use a tool and how it differs from nearby choices. Test discovery with a realistic user question.
 - Transport safeguards live in `src/mcp/handler.ts`, the provider client in `src/mcp/http.ts`, per-provider rules in `src/mcp/provider-policy.ts`, MCP result shapes in `src/mcp/result.ts`, tool registration in `src/mcp/server.ts` and error policy in `src/mcp/tool-failure.ts`.
-- Keep the tool list short; it is loaded into every agent's context. Add a long-tail source as an operation in `src/mcp/sources/`, not as a new tool. Register the source once in `src/mcp/sources/descriptors/`. Its catalogue status and Full/Lite routes are derived; check six-language copy and the approved public example with the schema. Keep directory approval separate. Tool names use the `swiss_` prefix.
+- Keep the tool list short; it is loaded into every agent's context. Add a long-tail source as an operation in `src/mcp/sources/`, not as a new tool. Register the source once in `src/mcp/sources/descriptors/`. Its catalogue status and Full/Lite routes are derived; check the copy in every supported locale and the approved public example with the schema. Keep directory approval separate. Tool names use the `swiss_` prefix.
 - The directory of sources is not a list of working integrations. Add an operation only after you have verified it against the public endpoint. Never replace a failed response with made-up data.
 - Import through the aliases in `tsconfig.json`, never with relative paths: `@/` is `src/` (`@/components/Hero.astro`, `@/lib/docs`, `@/mcp/http`), `@test/` is `test/` and `@root/` is the project root (`@root/site.config`).
 - Keep genuinely shared constants in domain-specific modules under `src/constants/` (or an existing cohesive domain module such as `site.config.ts`). Keep single-use values beside the behavior they describe; avoid global barrels and moving every literal. Only use environment variables for deployment-specific configuration, not fixed protocol contracts or provider rules.
@@ -19,6 +19,8 @@ One Astro 7 project on Cloudflare Workers: four public MCP endpoints, a static m
 
 - Keep `docs/` small and current: user or operator documentation that is still true, plus assets it references. Do not add agent process notes, historical proposals, one-off checklists or per-tool diary files; put decisions and evidence in the PR or issue, and keep only the durable rule or source constraint in code or the relevant existing doc. Scripts belong in `scripts/`, not `docs/`.
 
+- In guides, quote adjustable limits, defaults and contract values through the named substitutions in `src/lib/docs-loader.ts`. Use the schema, deployment configuration or shared runtime constant as the source, not a second literal in each translation. For Markdown outside the guide generator, link to the generated reference instead. Keep dated observations and deliberately chosen example inputs distinct from runtime rules.
+
 ## Site
 
 - Compose Astro pages in visual order like `src/pages/[...locale].astro`. Extract meaningful blocks that obscure a section’s outline, even if used once (`Actions` and `ActionItem`). Use PascalCase in `src/components/` and `SectionContainer` for sections with headings.
@@ -26,7 +28,7 @@ One Astro 7 project on Cloudflare Workers: four public MCP endpoints, a static m
 - Share head defaults through `HeadBase`. Keep page-specific metadata in `Layout` and `DocsLayout`.
 - Translate homepage copy in `src/i18n/messages.ts`. Every locale must match the English keys. Derive counts from `src/lib/facts.ts` and action references from the catalogue. English guides live in `src/content/docs/`; keep the same filenames and placeholders under `<locale>/`. Translate docs UI in `src/i18n/docs.ts` and action summaries and labels in `src/i18n/reference.ts`. Keep tool names and example payloads unchanged.
 - When docs generation changes, check the same action in HTML, its Markdown twin, the search index and `llms-full.txt`.
-- To highlight a newly published tool, append its ID in `src/lib/new-actions.ts`. After seven days, replace the list and use the first new tool’s UTC publication time. Never reset the clock for later additions or fixes.
+- To highlight a newly published tool, append its ID in `src/lib/new-actions.ts`. When the badge expires (see `remainingMs` in that module), replace the list and use the first new tool’s UTC publication time. Never reset the clock for later additions or fixes.
 - Keep Muse review in the disabled, authenticated standalone Worker. Only `/mcp`, `/mcp/full`, `/mcp/openai`, `/mcp/claude`, `/health` and the OpenAI domain-verification route run on demand (`export const prerender = false`). Prerender the rest.
 - `siteUrl` in `site.config.ts` is the single source for canonical URLs, hreflang, the sitemap and `llms.txt`.
 - The Content-Security-Policy lives in `public/_headers`; `scripts/csp.ts` fills in the inline hashes at build time. Do not use inline event handlers; add a source to the policy before loading anything from another origin.
@@ -34,8 +36,8 @@ One Astro 7 project on Cloudflare Workers: four public MCP endpoints, a static m
 
 ## Tooling
 
-- Node 24 (`nvm use 24`, see `.nvmrc`). Prefer existing tools. Pin necessary dependencies exactly, commit the lockfile and install with `npm ci`.
-- Oxlint enforces cyclomatic complexity ≤ 10, block depth ≤ 3, parameters ≤ 4, nested callbacks ≤ 3 and zero warnings. Do not relax type or lint checks. Name helpers after their purpose rather than splitting only to satisfy the linter.
+- Use the Node version from `.nvmrc` (`nvm use`). Prefer existing tools. Pin necessary dependencies exactly, commit the lockfile and install with `npm ci`.
+- Keep complexity, block depth, arity and callback nesting within the limits in `.oxlintrc.json`; lint must pass without warnings. Do not relax type or lint checks. Name helpers after their purpose rather than splitting only to satisfy the linter.
 - `any` is an error. `unknown` is right for caught errors and external data; narrow or validate it before use. Lint is type-aware, so `npm run lint` generates the Worker and Astro types first; type-aware rules skip `.astro` files.
 - Test observable success and failure paths in `test/` with deterministic provider fixtures. Extend an existing case rather than repeating it; identify the remaining coverage before removing a test.
 - Before a change is ready, run `npm run verify` (lint, format check, `astro check`, Vitest, build and public Worker dry-run). CI separately dry-runs the isolated Muse review Worker. Neither check deploys.

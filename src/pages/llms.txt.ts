@@ -5,7 +5,7 @@ import { docsSearchPath, llmsFullPath } from '@/constants/docs';
 import { stripTags } from '@/lib/text';
 import { locales } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
-import { endpointPath } from '@/mcp/names';
+import { endpointPath, findActionsTool, queryTool } from '@/mcp/names';
 import { actionPath, markdownPath } from '@/lib/docs';
 import { guideSections, pagePath } from '@/lib/docs-pages';
 import { actions } from '@/mcp/sources';
@@ -27,11 +27,11 @@ export const GET: APIRoute = async ({ site }) => {
 - Requests are rate-limited per IP; results are capped and include a source link.
 - Data keeps each provider's licence and terms. Check original sources before relying on live departures.
 
-## Read-only tools on /mcp
+## Read-only tools on ${endpointPath.lite}
 
 ${tools.map((tool) => `- \`${tool.name}\`: ${tool.description}`).join('\n')}
 
-## Actions (tools on /mcp/full; on /mcp through swiss_find_actions and swiss_query_source)
+## Actions (tools on ${endpointPath.full}; on ${endpointPath.lite} through ${findActionsTool} and ${queryTool})
 
 ${actions
   .map(

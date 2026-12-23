@@ -12,7 +12,7 @@ const minuteMs = 60_000;
 // BAFU publishes 5-minute readings with a delay of about 20 minutes.
 const rhineStaleAfterMs = 60 * minuteMs;
 // The car park guidance system updates every minute.
-const parkingStaleAfterMs = 30 * minuteMs;
+const parkingFreshMinutes = 30;
 
 const rhineDataset = `https://data.bs.ch/explore/dataset/${baselRhineDatasetId}/`;
 const rhineReading = z.object({
@@ -150,7 +150,7 @@ function carPark(park: CarPark, here: Point | undefined) {
     total: park.total,
     share_free: shareFree(park),
     published_utc: new Date(park.published).toISOString(),
-    stale: ageOf(park.published) > parkingStaleAfterMs,
+    stale: ageOf(park.published) > parkingFreshMinutes * minuteMs,
     link: park.link,
     ...position(park.geo_point_2d, here),
   };
@@ -202,7 +202,7 @@ const parking = operation(
     if (current) return data;
     return new DataNotice(
       data,
-      'No car park has published an update in the last 30 minutes. Do not describe these counts as current.',
+      `No car park has published an update in the last ${parkingFreshMinutes} minutes. Do not describe these counts as current.`,
     );
   },
 );

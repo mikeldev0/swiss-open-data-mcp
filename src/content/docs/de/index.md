@@ -5,7 +5,7 @@ section: Erste Schritte
 order: 1
 ---
 
-Swiss Open Data MCP ist ein Server für das [Model Context Protocol](https://modelcontextprotocol.io). Einmal verbunden, kann dein Agent Fahrpläne, Orte, Wetter, Flussdaten, SNB-Statistiken, Bundesrecht und offene Datenkataloge abfragen. Du brauchst weder ein Konto noch einen API-Schlüssel.
+{siteName} ist ein Server für das [Model Context Protocol](https://modelcontextprotocol.io). Einmal verbunden, kann dein Agent Fahrpläne, Orte, Wetter, Flussdaten, SNB-Statistiken, Bundesrecht und offene Datenkataloge abfragen. Du brauchst weder ein Konto noch einen API-Schlüssel.
 
 ## Überblick
 
@@ -22,4 +22,4 @@ Sobald die Verbindung steht, frage zum Beispiel: «Welche Züge fahren in den n�
 
 ## Für Agenten
 
-Ersetze den letzten Schrägstrich einer Seite durch `.md`, um die Markdown-Version zu erhalten, etwa [{docs}/actions/swiss_departures.md]({docs}/actions/swiss_departures.md). [/llms.txt](/llms.txt) enthält den englischen Kurzindex, [{llmsFull}]({llmsFull}) alle Seiten auf Deutsch.
+Ersetze den letzten Schrägstrich einer Seite durch `.md`, um die Markdown-Version zu erhalten, etwa [{docs}/actions/{departuresTool}.md]({docs}/actions/{departuresTool}.md). [/llms.txt](/llms.txt) enthält den englischen Kurzindex, [{llmsFull}]({llmsFull}) alle Seiten auf Deutsch.

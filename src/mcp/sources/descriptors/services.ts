@@ -1,3 +1,4 @@
+import { catalogSearchTool, datasetRecordsTool } from '@/mcp/names';
 import { parkingTerms } from '@/mcp/sources/descriptors/phrases';
 import {
   wasteOperations,
@@ -92,7 +93,7 @@ export const servicesDescriptors: SourceDescriptor[] = [
     category: 'data',
     name: 'Swiss public data catalogue',
     url: 'https://opendata.swiss/',
-    tools: ['swiss_catalog_search'],
+    tools: [catalogSearchTool],
     search: {
       aliases:
         'national datasets|datenkatalog|catalogue national|catalogo nazionale|catálogo nacional|catalogs da datas avertas',
@@ -103,14 +104,14 @@ export const servicesDescriptors: SourceDescriptor[] = [
     category: 'data',
     name: 'Basel-Landschaft data',
     url: 'https://data.bl.ch/',
-    tools: ['swiss_catalog_search', 'swiss_open_dataset_records'],
+    tools: [catalogSearchTool, datasetRecordsTool],
   },
   {
     id: 'thurgau',
     category: 'data',
     name: 'Thurgau data',
     url: 'https://data.tg.ch/',
-    tools: ['swiss_catalog_search', 'swiss_open_dataset_records'],
+    tools: [catalogSearchTool, datasetRecordsTool],
   },
   {
     id: 'zug',
@@ -123,7 +124,7 @@ export const servicesDescriptors: SourceDescriptor[] = [
     category: 'local',
     name: 'Zürich datasets: dogs, fountains, benches, trees, WCs and pools',
     url: 'https://data.stadt-zuerich.ch/',
-    tools: ['swiss_catalog_search', 'swiss_open_dataset_records'],
+    tools: [catalogSearchTool, datasetRecordsTool],
     operations: zurichOperations,
     actionOrder: 6,
     search: {
@@ -138,7 +139,7 @@ export const servicesDescriptors: SourceDescriptor[] = [
     category: 'local',
     name: 'Basel datasets: dogs, WCs, Rhine level, car parks, roadworks and markets',
     url: 'https://data.bs.ch/',
-    tools: ['swiss_catalog_search', 'swiss_open_dataset_records'],
+    tools: [catalogSearchTool, datasetRecordsTool],
     operations: baselOperations,
     actionOrder: 7,
     search: {
@@ -162,7 +163,7 @@ export const servicesDescriptors: SourceDescriptor[] = [
     category: 'local',
     name: 'St. Gallen datasets including dog waste bins',
     url: 'https://daten.stadt.sg.ch/',
-    tools: ['swiss_catalog_search', 'swiss_open_dataset_records'],
+    tools: [catalogSearchTool, datasetRecordsTool],
   },
   {
     id: 'overpass',

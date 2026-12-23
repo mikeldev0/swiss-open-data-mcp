@@ -1,5 +1,6 @@
 import { httpAccessPath, siteName } from '@root/site.config';
-import { endpointPath } from '@/mcp/names';
+import { departuresExample } from '@/constants/examples';
+import { departuresTool, endpointPath, findActionsTool } from '@/mcp/names';
 
 /**
  * Agent clients the site writes an install prompt for. Every command and setting here comes from
@@ -235,8 +236,8 @@ export function installPrompt(agent: Agent, origin: string): string {
 3. ${existingConnection(agent, lite, full)}
 4. Otherwise add it: ${fill(agent.add, chosen)}.${fallbackHelp(agent, origin)}
 5. ${agent.reload}
-6. Discover swiss_find_actions on that connection and call it with {"query":"swiss_departures"}. Confirm the connection only if the built-in catalogue returns the swiss_departures action. Do not use web search.
-7. Separately, call swiss_departures with station "Zürich HB" and limit 3. Report departures, source link and freshness, or the live check failure. A provider outage does not invalidate the connection. Do not reconfigure or retry on failure.
+6. Discover ${findActionsTool} on that connection and call it with {"query":"${departuresTool}"}. Confirm the connection only if the built-in catalogue returns the ${departuresTool} action. Do not use web search.
+7. Separately, call ${departuresTool} with station ${JSON.stringify(departuresExample.station)} and limit ${departuresExample.limit}. Report departures, source link and freshness, or the live check failure. A provider outage does not invalidate the connection. Do not reconfigure or retry on failure.
 
 Privacy: filter configuration and CLI diagnostics locally. When reporting configuration, disclose only the Swiss Open Data connection status and its public endpoint${publicStatus}. Never print full settings, unrelated URLs, request headers, tokens, or environment variables. Still report the public verification results, redacted errors, and follow-up steps requested above.
 Rules: ${rules}${clientRules}${optionalTip}`;

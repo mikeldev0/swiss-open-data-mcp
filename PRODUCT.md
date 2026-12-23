@@ -21,11 +21,11 @@ One endpoint, no API key, no account. Actions come from one tested catalogue, an
 
 ## Operating Context
 
-The visitor reads the page on a laptop or phone, then switches to their agent to paste the prompt. Prompts are long text that must be copied whole. The page is static, prerendered and works without JavaScript; JavaScript adds copying, motion and an optional read-only demo refresh. The three recorded answers remain available without JavaScript.
+The visitor reads the page on a laptop or phone, then switches to their agent to paste the prompt. Prompts are long text that must be copied whole. The page is static, prerendered and works without JavaScript; JavaScript adds copying, motion and an optional read-only demo refresh. The [recorded answers](src/lib/demo.ts) remain available without JavaScript.
 
 ## Capabilities and Constraints
 
-- Six locales: English, German, French, Italian, Romansh, Spanish. Every key must exist in every locale.
+- Every translation key must exist in every [supported locale](src/i18n/locales.ts).
 - Counters come from the running server at build time; never round up or pad.
 - Municipal sources cover only their city (Basel-Stadt, Zürich); never imply national coverage.
 - Fedlex supports exact SR or ELI lookups and dated versions by ELI, not full-text search or legal status checks.
@@ -38,7 +38,7 @@ Name: Swiss Open Data MCP. Domain: swissdatamcp.ch. Proposition (English): "Swis
 
 ## Evidence on Hand
 
-- The homepage starts with three sourced examples recorded on 2026-12-10 (trains, Zürich waste, SNB exchange rates). Only an explicit refresh replaces an example with a new MCP result. The time checked is not the publication date of the underlying data.
+- The original train, Zürich waste and SNB exchange-rate examples were recorded on 2026-12-10. Each saved demo carries its own recording date and source. Only an explicit refresh replaces an example with a new MCP result. The time checked is not the publication date of the underlying data.
 - No testimonials, user counts or benchmarks exist. Do not invent them.
 
 ## Product Principles

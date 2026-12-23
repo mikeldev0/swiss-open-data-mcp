@@ -77,7 +77,7 @@ describe('Zürich car parks', () => {
     const res = await parking({});
     expect(JSON.parse(res.content[0]!.text)).toMatchObject({
       freshness: 'published',
-      stale_reason: expect.stringContaining('three hours'),
+      stale_reason: expect.stringContaining('3 hours'),
     });
   });
 
@@ -152,7 +152,7 @@ describe('Lake Zürich weather', () => {
     const res = await call(client, 'swiss_zurich_lake_weather', { station: 'tiefenbrunnen' });
     expect(JSON.parse(res.content[0]!.text)).toMatchObject({
       freshness: 'published',
-      stale_reason: expect.stringContaining('three hours'),
+      stale_reason: expect.stringContaining('3 hours'),
       data: { observations: [{ station: 'Tiefenbrunnen', stale: true }] },
     });
   });

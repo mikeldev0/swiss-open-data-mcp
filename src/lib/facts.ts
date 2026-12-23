@@ -39,12 +39,24 @@ export const counts = {
   sources: sources.length,
 };
 
-/** Fills catalogue totals in translated copy. */
-const fill = (value: string) =>
-  value.replace(/\{(\w+)\}/g, (_, name: keyof typeof counts) => String(counts[name]));
+/** Substitute only named copy tokens; leave JSON, regex quantifiers and Unicode properties intact. */
+export function resolveFacts(
+  text: string,
+  values: Record<string, string | number>,
+  filename: string,
+) {
+  return text.replace(/(?<!\\[pP])\{([A-Za-z]\w*)\}/g, (_, key: string) => {
+    if (!Object.hasOwn(values, key))
+      throw new Error(`Unknown documentation token {${key}} in ${filename}`);
+    return String(values[key]);
+  });
+}
 
+/** Fills catalogue totals in translated homepage copy. */
 export function localize(text: Messages): Messages {
-  return Object.fromEntries(Object.entries(text).map(([k, v]) => [k, fill(v)])) as Messages;
+  return Object.fromEntries(
+    Object.entries(text).map(([key, value]) => [key, resolveFacts(value, counts, key)]),
+  ) as Messages;
 }
 
 export const faq = (text: Messages) =>

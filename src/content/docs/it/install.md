@@ -12,11 +12,11 @@ Per [Claude](#claude) e [ChatGPT](#chatgpt) segui le istruzioni qui sotto, non i
 
 ## App di chat
 
-Usa una sola connessione per app. Se Swiss Open Data MCP è già connesso, controlla gli strumenti prima di aggiungere un’altra connessione. [Confronta i profili]({docs}/endpoints/).
+Usa una sola connessione per app. Se {siteName} è già connesso, controlla gli strumenti prima di aggiungere un’altra connessione. [Confronta i profili]({docs}/endpoints/).
 
 ### Claude
 
-Apri il [connettore della community Swiss Open Data MCP]({claudeListing}) in Claude. Controlla gli strumenti e scegli **Connetti** o **Installa**. Il tuo team potrebbe dover abilitare prima il connettore. Non devi incollare né un prompt né un URL.
+Apri il [connettore della community {siteName}]({claudeListing}) in Claude. Controlla gli strumenti e scegli **Connetti** o **Installa**. Il tuo team potrebbe dover abilitare prima il connettore. Non devi incollare né un prompt né un URL.
 
 Se la scheda non è disponibile e il tuo spazio di lavoro consente connettori personalizzati, aggiungi invece `{claudeUrl}` a mano. Per il terminale vedi [Claude Code](#claude-code).
 
@@ -26,7 +26,7 @@ Se la scheda non è disponibile e il tuo spazio di lavoro consente connettori pe
 
 **Directory ({directoryCheck}):** l’aggiornamento alla versione {chatgptSubmittedVersion} era in fase di revisione e non era ancora stato pubblicato.
 
-Se il tuo spazio di lavoro [consente server MCP personalizzati]({chatgptSetup}), apri **Plugin → + → Add custom MCP server** in ChatGPT sul web. Usa il nome **Swiss Open Data MCP** e inserisci questo URL senza autenticazione:
+Se il tuo spazio di lavoro [consente server MCP personalizzati]({chatgptSetup}), apri **Plugin → + → Add custom MCP server** in ChatGPT sul web. Usa il nome **{siteName}** e inserisci questo URL senza autenticazione:
 
 ```text
 {chatgptUrl}
@@ -34,7 +34,7 @@ Se il tuo spazio di lavoro [consente server MCP personalizzati]({chatgptSetup}),
 
 1. Leggi l’avviso. Se accetti, scegli **Create as a plugin** e verifica gli strumenti rilevati. Questo endpoint offre {chatgptTools} strumenti di sola lettura.
 2. Scegli **Install**. Installare il plugin personalizzato non lo pubblica nella directory pubblica.
-3. Apri una nuova chat, digita `@`, seleziona **Swiss Open Data MCP** e [verifica la connessione cercando Berna](#verifica-la-connessione).
+3. Apri una nuova chat, digita `@`, seleziona **{siteName}** e [verifica la connessione cercando Berna](#verifica-la-connessione).
 
 {chatApps}
 
@@ -48,4 +48,4 @@ Se hai già un file JSON o YAML, aggiungi solo la voce `swiss-open-data`.
 
 ## Verifica la connessione
 
-In una nuova chat chiedi: «Cerca la località di Bern con Swiss Open Data MCP e cita la fonte, senza cercare sul web». Verifica che l’app abbia chiamato `swiss_geo_search`. Un errore del fornitore non richiede un secondo connettore.
+In una nuova chat chiedi: «Cerca la località di Bern con {siteName} e cita la fonte, senza cercare sul web». Verifica che l’app abbia chiamato `{geoSearchTool}`. Un errore del fornitore non richiede un secondo connettore.
