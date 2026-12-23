@@ -396,6 +396,14 @@ body:has(dialog[open]) .to-top {
 .prose :is(h2, h3) {
   scroll-margin-top: 80px;
 }
+.doc-disclosure > summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 10px;
+}
+.doc-disclosure > summary h3 {
+  display: inline;
+}
 .prose h3 {
   margin: 32px 0 8px;
   font-size: 1rem;

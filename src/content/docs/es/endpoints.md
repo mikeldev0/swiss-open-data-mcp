@@ -3,6 +3,7 @@ title: 'Puntos de acceso MCP'
 description: 'Compara Lite, Full y los perfiles de solo lectura para Claude y ChatGPT.'
 section: Primeros pasos
 order: 3
+searchTerms: initialize notifications/initialized tools/list {mcpProtocolHeader}
 ---
 
 Lite y Full usan Streamable HTTP (`POST` con respuestas JSON). Permiten las mismas {actions} acciones, pero la lista de herramientas que devuelve `tools/list` es distinta.
@@ -52,12 +53,27 @@ Ninguno de los dos incluye la pasarela, `{findActionsTool}` ni el envío de come
 
 ## Para clientes HTTP
 
-Al abrir un punto de acceso en el navegador se envía un `GET`. El **405** es normal, no indica una caída: estos puntos de acceso aceptan mensajes MCP por `POST`, responden a las peticiones con JSON y no mantienen sesiones persistentes ni un flujo de eventos por `GET`. Las aplicaciones de chat y los SDK de MCP se encargan de la conexión.
+Si usas Claude u otro cliente MCP, la aplicación inicia la conexión por ti. Puedes hacer tu pregunta sin enviar ninguno de los mensajes de abajo. Abrir el punto de acceso en un navegador no sirve para probar la conexión: el navegador envía un `GET` y es normal recibir un **405**.
 
-Para una prueba de solo lectura, envía cada línea como un **POST independiente** a `{liteUrl}`, con las cabeceras `Content-Type: application/json` y `Accept: {acceptedMcpMedia}`:
+<details class="doc-disclosure">
+<summary>
 
-{handshakeMessages}
+### Integración HTTP avanzada
 
-1. `initialize` devuelve `result.protocolVersion`. Versiones compatibles: {supportedProtocols}. Si el servidor no admite la versión solicitada, propone `{preferredProtocol}`. Continúa solo si tu cliente admite la versión que has recibido.
-2. A partir del segundo POST, usa esa versión en `{mcpProtocolHeader}`. `notifications/initialized` no lleva `id`; la respuesta esperada es HTTP 202 sin cuerpo.
-3. `tools/list` devuelve en `result.tools` las herramientas del punto de acceso elegido sin ejecutar ninguna.
+</summary>
+
+Para comprobar la conexión por tu cuenta, envía los tres mensajes JSON siguientes en orden. Cada uno va en un **POST independiente** a `{liteUrl}`, con las cabeceras `Content-Type: application/json` y `Accept: {acceptedMcpMedia}`. El servidor responde en JSON a las peticiones y no mantiene una sesión persistente ni un flujo de eventos por `GET`.
+
+1. **Acuerda la versión del protocolo.** `initialize` devuelve `result.protocolVersion`. Versiones compatibles: {supportedProtocols}. Si el servidor no admite la versión solicitada, propone `{preferredProtocol}`. Continúa solo si tu cliente admite la versión que has recibido.
+
+   {initializeRequest}
+
+2. **Confirma que el cliente está listo.** A partir del segundo POST, usa esa versión en `{mcpProtocolHeader}`. `notifications/initialized` no lleva `id`; la respuesta esperada es HTTP 202 sin cuerpo.
+
+   {initializedNotification}
+
+3. **Consulta las herramientas.** `tools/list` devuelve en `result.tools` las herramientas del punto de acceso elegido sin ejecutar ninguna.
+
+   {listToolsRequest}
+
+</details>

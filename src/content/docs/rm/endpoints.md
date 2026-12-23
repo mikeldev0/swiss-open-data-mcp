@@ -3,6 +3,7 @@ title: 'Puncts d’access MCP'
 description: 'Cumpareglia Lite, Full ed ils profils da lectura per Claude e ChatGPT.'
 section: Emprims pass
 order: 3
+searchTerms: initialize notifications/initialized tools/list {mcpProtocolHeader}
 ---
 
 Lite e Full dovran Streamable HTTP (`POST` cun respostas JSON). Els porschan las medemas {actions} acziuns, ma `tools/list` las preschenta a moda differenta.
@@ -52,12 +53,27 @@ Omadus profils excludan la porta d’access, `{findActionsTool}` e la tramessa d
 
 ## Per clients HTTP
 
-Sch’ins avra in punct d’access en il navigatur, trametta quel ina dumonda `GET`. La resposta **405** è normala e na signifitga betg ch’il servetsch na funcziunia betg: quests puncts d’access acceptan messadis MCP via `POST`, respundan a dumondas cun JSON e n’utiliseschan ni ina sessiun persistenta ni in fluss d’eveniments via `GET`. Las apps da chat ed ils SDK da MCP s’occupan da l’inizialisaziun.
+Sche ti dovras Claude u in auter client MCP, fa il client la connexiun per tai. Ti pos far tia dumonda senza trametter sez ils messadis qua sut. Avrir il punct d’access en il navigatur na testa betg la connexiun: il navigatur trametta ina dumonda `GET`, perquai è la resposta **405** normala.
 
-Per ina prova da lectura, trametta mintga lingia sutvart sco **POST separà** a `{liteUrl}`, cun `Content-Type: application/json` ed `Accept: {acceptedMcpMedia}`:
+<details class="doc-disclosure">
+<summary>
 
-{handshakeMessages}
+### Integraziun HTTP avanzada
 
-1. `initialize` returna `result.protocolVersion`. Versiuns sustegnidas: {supportedProtocols}. Sche la versiun dumandada n’è betg sustegnida, propona il server `{preferredProtocol}`. Cuntinuescha mo sche tes client sustegna la versiun returnada.
-2. A partir dal segund POST, metta la versiun returnada en `{mcpProtocolHeader}`. `notifications/initialized` n’ha nagina `id`; la resposta è HTTP 202 senza cuntegn.
-3. `tools/list` returna en `result.tools` ils utensils dal punct d’access tschernì senza exequir in da quels.
+</summary>
+
+Per controllar sez la connexiun, trametta ils trais messadis JSON qua sut in suenter l’auter. Trametta mintga messadi cun in **POST separà** a `{liteUrl}`, cun `Content-Type: application/json` ed `Accept: {acceptedMcpMedia}`. Il server respunda a las dumondas cun JSON e na mantegna ni ina sessiun persistenta ni in fluss d’eveniments via `GET`.
+
+1. **Fixar la versiun dal protocol.** `initialize` returna `result.protocolVersion`. Versiuns sustegnidas: {supportedProtocols}. Sche la versiun dumandada n’è betg sustegnida, propona il server `{preferredProtocol}`. Cuntinuescha mo sche tes client sustegna la versiun returnada.
+
+   {initializeRequest}
+
+2. **Confermar ch’il client è pront.** A partir dal segund POST, metta la versiun returnada en `{mcpProtocolHeader}`. `notifications/initialized` n’ha nagina `id`; la resposta è HTTP 202 senza cuntegn.
+
+   {initializedNotification}
+
+3. **Glistar ils utensils.** `tools/list` returna en `result.tools` ils utensils dal punct d’access tschernì senza exequir in da quels.
+
+   {listToolsRequest}
+
+</details>
