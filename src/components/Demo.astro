@@ -1,5 +1,5 @@
 ---
-import { municipalListings } from '@root/site.config';
+import { claudeListing, municipalListings } from '@root/site.config';
 import type { Locale } from '@/i18n/locales';
 import type { Messages } from '@/i18n/messages';
 import { commute, demoLabels, hike, money, parking, votes, waste } from '@/lib/demo';
@@ -55,7 +55,8 @@ const say = {
     {text.publicListings}{' '}
     <a href={municipalListings.zurichCatalogueListing}>{text.zurichCatalogue}</a>{' '}
     <span aria-hidden="true">·</span>{' '}
-    <a href={municipalListings.baselReuseListing}>{text.baselReuse}</a>
+    <a href={municipalListings.baselReuseListing}>{text.baselReuse}</a>{' '}
+    <span aria-hidden="true">·</span> <a href={claudeListing}>{text.claudeDirectory}</a>
   </p>
   <div class="chat" data-demo data-labels={JSON.stringify(labels)} data-locale={intl}>
     <div class="chat-head">
