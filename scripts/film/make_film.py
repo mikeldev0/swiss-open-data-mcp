@@ -22,8 +22,20 @@ from PIL import Image, ImageDraw, ImageFont
 
 W, H, FPS = 1200, 676, 30  # even height for yuv420p
 ROOT = Path(__file__).resolve().parents[2]
-FONTS = ROOT / "public" / "fonts"
+FONTS = ROOT / "src" / "assets" / "fonts"
 LUCIDE = (ROOT / "src" / "icons" / "LucideIcon.astro").read_text()
+# Lucide's brain (licenses/lucide.txt): the film shows it, but the site no longer does.
+BRAIN = (
+    '<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" />'
+    '<path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" />'
+    '<path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" />'
+    '<path d="M17.599 6.5a3 3 0 0 0 .399-1.375" />'
+    '<path d="M6.003 5.125A3 3 0 0 0 6.401 6.5" />'
+    '<path d="M3.477 10.896a4 4 0 0 1 .585-.396" />'
+    '<path d="M19.938 10.5a4 4 0 0 1 .585.396" />'
+    '<path d="M6 18a4 4 0 0 1-1.967-.516" />'
+    '<path d="M19.967 17.484A4 4 0 0 1 18 18" />'
+)
 
 # DESIGN.md, dark values.
 BG, PANEL, RAISED, LINE = "#08090a", "#0f1011", "#16171a", "#1e1f22"
@@ -131,8 +143,8 @@ def svg_image(markup, size):
 
 @lru_cache(maxsize=None)
 def lucide(name, size, colour):
-    """The site's own Lucide icon (src/icons/LucideIcon.astro), in `colour`."""
-    body = re.search(r"\n  '?%s'?:\s*'([^']*)'" % re.escape(name), LUCIDE).group(1)
+    """A Lucide icon, from the site (src/icons/LucideIcon.astro) unless only the film uses it, in `colour`."""
+    body = BRAIN if name == "brain" else re.search(r"\n  '?%s'?:\s*'([^']*)'" % re.escape(name), LUCIDE).group(1)
     return svg_image(f'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" '
                      f'fill="none" stroke="{colour}" stroke-width="2" stroke-linecap="round" '
                      f'stroke-linejoin="round">{body}</svg>', size)
