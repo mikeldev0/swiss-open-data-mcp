@@ -44,8 +44,8 @@
   "dependencies": {
     "@astrojs/cloudflare": "14.4.10",
     "@astrojs/sitemap": "3.7.8",
-    "@modelcontextprotocol/sdk": "1.32.2",
-    "astro": "7.5.1",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "astro": "7.5.2",
     "prismjs": "1.30.0",
     "zod": "4.6.7"
   },
@@ -56,15 +56,15 @@
     "@types/prismjs": "1.26.6",
     "husky": "9.1.7",
     "jsonc-parser": "3.3.1",
-    "lint-staged": "17.7.0",
+    "lint-staged": "17.7.1",
     "oxlint": "1.98.0",
-    "oxlint-tsgolint": "7.0.2008",
+    "oxlint-tsgolint": "7.1.2000",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "sharp": "0.35.6",
     "typescript": "6.0.3",
     "vitest": "5.1.2",
-    "wrangler": "4.173.1"
+    "wrangler": "4.176.0"
   },
   "overrides": {
     "css-what": "8.1.0"
