@@ -23,7 +23,7 @@ Use this for the `swiss-open-data-mcp` Worker serving `swissdatamcp.ch`, not the
 
 **Stop** if a Durable Object class or namespace was added, removed or renamed across the boundary, a required binding/resource changed or no longer exists, or you cannot prove the older code can read the stored state. Cloudflare can reject a rollback across class lifecycle changes; successful rollback would still not restore storage. Do not delete, recreate or force a migration to get the old code to run. Use a forward fix compatible with the current state and treat any data recovery as a separate task.
 
-For a local rehearsal, review the target checkout and run its usual CI checks or `npm run verify` there with fixtures and no production bindings. Its Wrangler dry-run only validates packaging; it does not simulate a Cloudflare rollback or check stored data. There is no `wrangler rollback --dry-run` flag.
+For a local rehearsal, review the target checkout and run its usual CI checks or `npm run verify` there with no production bindings (tests use no mocks or fixtures). Its Wrangler dry-run only validates packaging; it does not simulate a Cloudflare rollback or check stored data. There is no `wrangler rollback --dry-run` flag.
 
 ## Authorized rollback only
 

@@ -20,6 +20,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Reject mocks and fixtures
+        run: node scripts/check-no-mocks.mjs
       - run: npm ci
       - run: npm run verify
       - run: npx wrangler deploy --dry-run --config wrangler.muse-review.jsonc

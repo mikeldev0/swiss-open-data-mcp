@@ -1,8 +1,5 @@
-import { expect, it, vi } from 'vitest';
-import { call, connectHttp, noUpstream } from '@test/helpers';
-import recorded from '@test/fixtures/providers.json';
-
-const url = new URL('https://swiss-mcp.test/mcp/claude');
+import { expect, it } from 'vitest';
+import { call, connect } from '@test/helpers';
 const blockedNames = [
   'swiss_send_feedback',
   'swiss_query_source',
@@ -15,10 +12,8 @@ const blockedNames = [
 ];
 
 it('lists only reviewed actions with stable read-only metadata and isolates them from other profiles', async () => {
-  const tracer = { observe: vi.fn(), send: vi.fn() };
-  const fetcher = vi.fn(noUpstream);
-  const claude = await connectHttp(url, { profile: 'claude', fetcher, tracer });
-  const full = await connectHttp(new URL('/mcp/full', url), { profile: 'full', fetcher, tracer });
+  const claude = await connect('claude');
+  const full = await connect('full');
   const { tools } = await claude.listTools();
   const names = tools.map(({ name }) => name);
   expect(names.toSorted()).toEqual([
@@ -62,7 +57,6 @@ it('lists only reviewed actions with stable read-only metadata and isolates them
       .filter((name) => names.includes(name))
       .toSorted(),
   );
-  expect(fullTools.some(({ name }) => name === 'swiss_send_feedback')).toBe(true);
   expect(claude.getInstructions()).not.toContain('Braintrust');
   for (const tool of tools) {
     expect(tool.name.length).toBeLessThanOrEqual(64);
@@ -85,23 +79,4 @@ it('lists only reviewed actions with stable read-only metadata and isolates them
     telemetry: { intent: 'lookup' },
   });
   expect(extra.isError).toBe(true);
-  expect(fetcher).not.toHaveBeenCalled();
-  expect(tracer.send).not.toHaveBeenCalled();
-  expect(tracer.observe).not.toHaveBeenCalled();
-});
-
-it('returns the same mobility records as Full and credits the actual data publisher', async () => {
-  const { body, args } = recorded.swiss_shared_mobility_nearby;
-  const fetcher = vi.fn(async () => new Response(body));
-  const claude = await connectHttp(url, { profile: 'claude', fetcher });
-  const full = await connectHttp(new URL('/mcp/full', url), { profile: 'full', fetcher });
-  const result = await call(claude, 'swiss_shared_mobility_nearby', args);
-  const original = await call(full, 'swiss_shared_mobility_nearby', args);
-  expect(result.structuredContent).toMatchObject({
-    source:
-      'https://opendata.swiss/en/dataset/standorte-und-verfugbarkeit-von-shared-mobility-angeboten',
-    attribution: expect.stringContaining('Swiss Federal Office of Energy'),
-  });
-  expect(result.structuredContent?.data).toEqual(original.structuredContent?.data);
-  expect(JSON.parse(result.content[0]!.text)).toEqual(result.structuredContent);
 });

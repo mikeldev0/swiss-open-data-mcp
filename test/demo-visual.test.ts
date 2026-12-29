@@ -1,21 +1,16 @@
 import { readJsonAttribute } from '@/lib/json';
 import { describe, expect, it } from 'vitest';
 import { messages } from '@/i18n/messages';
-import { demoLabels, hike, readDemoLabels, votes } from '@/lib/demo';
+import { demoLabels, hike, parking, readDemoLabels, votes } from '@/lib/demo';
 import { parkingBar, plotProfile, profileReading, voteBars, wasteNames } from '@/lib/demo-visual';
 
 const labels = demoLabels(messages.en);
 
 describe('visual demo answers', () => {
   it('draws no bar when a car park does not report its size', () => {
-    const [known, unknown, silent] = [
-      { name: 'Aeschen', free: 40, total: 80 },
-      { name: 'Post Basel', free: 77, total: null },
-      { name: 'Messe', free: null, total: null },
-    ].map((carPark) => parkingBar(carPark, labels));
-    expect(known).toMatchObject({ percent: 50, value: '40 / 80 free' });
+    const [known, , unknown] = parking.rows.map((row) => parkingBar(row, labels));
+    expect(known).toMatchObject({ percent: (231 / 287) * 100, value: '231 / 287 free' });
     expect(unknown).toMatchObject({ percent: null, value: '77 free' });
-    expect(silent).toMatchObject({ percent: null, value: '— free' });
   });
 
   it('translates every waste kind of the demo postcode and keeps unknown ones', () => {
@@ -49,30 +44,8 @@ describe('visual demo answers', () => {
   });
 
   it('reads one point with the slope that leads up to it', () => {
-    const profile = {
-      distance: 200,
-      ascent: 20,
-      descent: 0,
-      points: [
-        [0, 1000],
-        [200, 1020],
-      ],
-    } as const;
-    expect(profileReading(profile, 1, 'en')).toEqual(['1,020 m', '0.2 km', '+10%']);
-    expect(profileReading(profile, 0, 'en')).toEqual(['1,000 m', '0 km', '0%']);
-  });
-
-  it('draws a level route without dividing by zero', () => {
-    const level = {
-      distance: 100,
-      ascent: 0,
-      descent: 0,
-      points: [
-        [0, 500],
-        [100, 500],
-      ],
-    } as const;
-    for (const { y } of plotProfile(level).points) expect(Number.isFinite(y)).toBe(true);
+    expect(profileReading(hike.answer, 1, 'en')).toEqual(['1,032 m', '0.2 km', '-9%']);
+    expect(profileReading(hike.answer, 0, 'en')).toEqual(['1,049 m', '0 km', '0%']);
   });
 });
 

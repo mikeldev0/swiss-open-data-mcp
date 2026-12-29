@@ -95,7 +95,7 @@ function guardResponse(request: Request) {
   return undefined;
 }
 
-/** Hosted public routes require a live limiter; direct fixtures may deliberately omit it. */
+/** Hosted public routes require a live limiter; direct callers may deliberately omit it. */
 export async function handlePublicMcp(
   request: Request,
   context: McpContext & { rateLimiter: RateLimit | undefined },

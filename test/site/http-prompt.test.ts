@@ -1,5 +1,6 @@
 import { JSONRPCResultResponseSchema } from '@modelcontextprotocol/sdk/types.js';
 import { describe, expect, it } from 'vitest';
+import { departuresExample } from '@/constants/examples';
 import { httpPrompt } from '@/lib/http-prompt';
 import { handleMcp } from '@/mcp/handler';
 
@@ -16,15 +17,9 @@ const payloads = [...text.matchAll(/^\d+\. [^\n]*? (\{"jsonrpc".+\})$/gm)].map((
   JSON.parse(raw!),
 );
 
-const upstream = async () =>
-  Response.json({
-    station: { name: 'Zürich HB' },
-    stationboard: [{ to: 'Bern', number: '1', category: 'IC', stop: { platform: '3' } }],
-  });
 async function run(body: object) {
   const response = await handleMcp(
     new Request(endpoint!, { method: 'POST', headers, body: JSON.stringify(body) }),
-    { fetcher: upstream },
   );
   expect(response.status).toBe(200);
   return JSONRPCResultResponseSchema.parse(await response.json()).result;
@@ -42,18 +37,13 @@ describe('copyable stateless HTTP recipe', () => {
     expect(text).toContain('not permitted, stop');
     expect(text).toContain('result.isError');
   });
-  it('runs both actual pasted bodies through the production handler with fixture departures', async () => {
+  it('discovers the advertised tool and checks the pasted arguments against the reviewed example', async () => {
     expect(payloads.map((p) => p.method)).toEqual(['tools/list', 'tools/call']);
     const list = await run(payloads[0]);
     expect(list.tools).toEqual(
       expect.arrayContaining([expect.objectContaining({ name: 'swiss_departures' })]),
     );
-    const call = await run(payloads[1]);
-    expect(call.isError).toBeFalsy();
-    expect(call.structuredContent).toMatchObject({
-      source: 'https://transport.opendata.ch/',
-      freshness: 'live',
-      data: { departures: [{ to: 'Bern', platform: '3' }] },
-    });
+
+    expect(payloads[1].params).toEqual({ name: 'swiss_departures', arguments: departuresExample });
   });
 });

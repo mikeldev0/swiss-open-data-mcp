@@ -1,36 +1,19 @@
 import { parseJson, type JsonObject } from '@/lib/json';
-import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { handleMcp, type McpContext } from '@/mcp/handler';
 import { onTestFinished } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { z } from 'zod';
-import type { Fetcher } from '@/mcp/http';
-import type { Profile } from '@/mcp/names';
-import { makeServer } from '@/mcp/server';
+import { makeServer, type ServerProfile } from '@/mcp/server';
 
-/** Open an in-memory client for the current test and close it even on failure. */
-export async function connect(fetcher: Fetcher, profile: Profile = 'lite'): Promise<Client> {
+/** Open an in-memory client against the real server; discovery makes no upstream calls. */
+export async function connect(profile: ServerProfile = 'lite'): Promise<Client> {
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'test', version: '1' });
-  await makeServer(fetcher, profile).connect(serverSide);
+  await makeServer(fetch, profile).connect(serverSide);
   onTestFinished(() => client.close());
   await client.connect(clientSide);
   return client;
 }
-
-export async function connectHttp(url: URL, context: McpContext & { fetcher: Fetcher }) {
-  const client = new Client({ name: 'private-client', version: '1' });
-  onTestFinished(() => client.close());
-  await client.connect(
-    new StreamableHTTPClientTransport(url, {
-      fetch: (input, init) => handleMcp(new Request(input, init), context),
-    }),
-  );
-  return client;
-}
-
-export const noUpstream: Fetcher = () => Promise.reject(new Error('no upstream call expected'));
 
 /** The shape every tool of this server returns: text plus { source, data }. */
 const toolOutput = z.object({

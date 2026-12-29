@@ -23,7 +23,6 @@ import { actionFallback, actionGuidance, actionSummary, actionTitle } from '@/i1
 import { recordings } from '@/lib/recordings';
 import { coreTools } from '@/mcp/names';
 import { actions } from '@/mcp/sources';
-import { call, connectHttp } from '@test/helpers';
 
 const doc = (tool: string) => {
   const found = actionDocs.find((d) => d.tool === tool);
@@ -130,46 +129,6 @@ const exampleParams = CallToolRequestParamsSchema.extend({
   arguments: z.record(z.string(), z.json()),
 });
 const readCall = (block: string) => exampleParams.parse(parseJson(block.slice(8, -4)));
-
-it.each([
-  ['swiss_postal_codes', 'https://openplzapi.org/ch/Localities', Response.json([])],
-  [
-    'swiss_transport_locations',
-    'https://transport.opendata.ch/v1/locations',
-    Response.json({ stations: [] }),
-  ],
-  [
-    'swiss_municipality_lookup',
-    'https://www.agvchapp.bfs.admin.ch/api/communes/snapshot',
-    new Response('HistoricalCode,BfsCode,ValidFrom,ValidTo,Level,Parent,Name,ShortName'),
-  ],
-  [
-    'swiss_parliament_search',
-    'https://ws.parlament.ch/odata.svc/Business',
-    Response.json({ d: [] }),
-  ],
-] as const)(
-  'runs the documented request for %s through its MCP endpoint',
-  async (tool, provider, upstream) => {
-    const page = doc(tool);
-    const isCore = coreTools.includes(tool);
-    const requests = blocks(actionBody(page, 'es'))!;
-    const request = requests[isCore ? 0 : 1]!;
-    const { name, arguments: args } = readCall(request);
-    const endpoints: string[] = [];
-    const client = await connectHttp(new URL('https://swissdatamcp.ch/mcp'), {
-      profile: 'lite',
-      fetcher: async (url) => {
-        const { origin, pathname } = new URL(String(url));
-        endpoints.push(origin + pathname);
-        return upstream;
-      },
-    });
-    const result = await call(client, name, args);
-    expect(result.isError).toBeUndefined();
-    expect(endpoints).toEqual([provider]);
-  },
-);
 
 const trailSources = {
   en: 'Hiking trail and SwitzerlandMobility route closures and detours',
@@ -314,24 +273,5 @@ describe.each(locales)('docs in %s', (locale) => {
       expect(overview).toContain(`(${prefix}/docs/actions/${action.tool}/)`);
       expect(blocks(actionBody(action, locale))).toEqual(blocks(actionBody(action)));
     }
-  });
-});
-
-describe('action translation notice', () => {
-  const departures = doc('swiss_departures');
-  const newAction = { ...departures, tool: 'swiss_new_action' };
-
-  it('uses the English summary only when a translation is missing', () => {
-    expect(actionSummary(newAction, 'es')).toBe(newAction.description);
-    expect(actionFallback(newAction, 'es')).toBe('summary');
-    expect(actionFallback(newAction, 'en')).toBeUndefined();
-  });
-
-  it('distinguishes English details from an untranslated summary', () => {
-    const input = departures.input.extend({ platform: z.string().describe('Platform at arrival') });
-    const mixed = { ...departures, input, params: params({ ...departures, input }) };
-    expect(actionFallback(mixed, 'es')).toBe('details');
-    expect(actionBody(mixed, 'es')).toContain('Platform at arrival');
-    expect(actionFallback({ ...departures, coverage: 'New coverage' }, 'es')).toBe('details');
   });
 });

@@ -71,7 +71,10 @@ export default defineConfig({
   // No sessions are used; this keeps the adapter from provisioning a KV namespace.
   session: false,
   // The site uses no astro:assets images, so skip the image runtime in the Worker.
-  adapter: cloudflare({ imageService: 'passthrough' }),
+  // Vitest renders in Node. Keep the site settings without booting a development Worker.
+  ...(process.env['VITEST']
+    ? {}
+    : { adapter: cloudflare({ imageService: 'passthrough', inspectorPort: 0 }) }),
   i18n: {
     locales: [...locales],
     defaultLocale,

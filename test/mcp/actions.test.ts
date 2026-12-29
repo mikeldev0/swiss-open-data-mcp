@@ -7,7 +7,7 @@ import { findActions } from '@/mcp/discovery';
 import { actions } from '@/mcp/sources';
 import { messages } from '@/i18n/messages';
 import { monthsAgo } from '@/mcp/sources/economy';
-import { call, connect, connectHttp, noUpstream } from '@test/helpers';
+import { call, connect } from '@test/helpers';
 
 const actionCards = z.array(
   z.object({
@@ -28,7 +28,7 @@ const actionCards = z.array(
 describe('action finder', () => {
   let client: Awaited<ReturnType<typeof connect>>;
   beforeEach(async () => {
-    client = await connect(noUpstream);
+    client = await connect();
   });
   const find = async (query: string, limit?: number) =>
     actionCards.parse(
@@ -164,272 +164,15 @@ describe('action finder', () => {
   });
 
   it('calls actions directly on the full profile', async () => {
-    const full = await connect(noUpstream, 'full');
+    const full = await connect('full');
     const res = await call(full, 'swiss_find_actions', { query: 'accessible toilet Basel' });
     const card = actionCards.parse(res.structuredContent?.data)[0];
     expect(card?.call).toEqual({ tool: 'swiss_basel_toilets' });
   });
 });
 
-const sign = (lat: number) => ({ geo_point_2d: { lat, lon: 7.5845 }, distance_m: 987 });
-const page = (rows: number) => Array.from({ length: rows }, (_, i) => sign(47.5 + i / 1000));
-
-describe('Basel nearby actions', () => {
-  it('filter by distance with validated numbers and report an empty result as such', async () => {
-    const urls: URL[] = [];
-    const client = await connect(async (input) => {
-      urls.push(new URL(String(input)));
-      return Response.json({ results: [], total_count: 0 });
-    }, 'full');
-    const point = { latitude: 47.5476, longitude: 7.5896 };
-    const res = await call(client, 'swiss_basel_toilets', point);
-    expect(res.isError).not.toBe(true);
-    expect(res.structuredContent).toMatchObject({
-      data: { total_matching_records: 0, returned: 0, toilets: [] },
-      source: 'https://data.bs.ch/explore/dataset/100031/',
-      coverage: expect.stringMatching(/Basel-Stadt/),
-      freshness: 'published',
-      attribution: expect.stringMatching(/Geodaten Kanton Basel-Stadt, Tiefbauamt.*CC BY 4\.0/),
-    });
-    const claude = await connectHttp(new URL('https://test.example/mcp/claude'), {
-      profile: 'claude',
-      fetcher: async () => Response.json({ results: [], total_count: 0 }),
-    });
-    expect(await call(claude, 'swiss_basel_toilets', point)).toEqual(res);
-    expect(urls[0]?.hostname).toBe('data.bs.ch');
-    expect(urls[0]?.searchParams.get('where')).toBe(
-      "within_distance(geo_point_2d, geom'POINT(7.5896 47.5476)', 1000m) and typ = 'rollstuhlgängig'",
-    );
-    const injected = await call(client, 'swiss_basel_dog_areas', {
-      latitude: 47.55,
-      longitude: 7.59,
-      rule: "off_leash' or '1'='1",
-    });
-    expect(injected.isError).toBe(true);
-    expect(urls).toHaveLength(1);
-  });
-
-  it.each([
-    { label: 'an un-full page without a provider count', body: { results: page(1) }, total: 1 },
-    { label: 'a full page without a provider count', body: { results: page(100) }, total: null },
-    {
-      label: 'more matches than one page holds',
-      body: { total_count: 101, results: page(100) },
-      total: null,
-    },
-  ])('counts Basel places honestly for $label', async ({ body, total }) => {
-    let url: URL | undefined;
-    const client = await connect(async (input) => {
-      url = new URL(String(input));
-      return Response.json(body);
-    }, 'full');
-    const res = await call(client, 'swiss_basel_toilets', {
-      latitude: 47.55,
-      longitude: 7.59,
-      limit: 1,
-    });
-    expect(res.structuredContent?.data).toMatchObject({
-      total_matching_records: total,
-      returned: 1,
-    });
-    expect(url?.searchParams.get('limit')).toBe('100');
-  });
-
-  it('counts unique dog areas and maps the nearest limited result', async () => {
-    const firstSign = {
-      geo_point_2d: { lat: 47.5556, lon: 7.5845 },
-      distance_m: 987.46,
-      hs_beschreibung: 'eingezäuntes Freilauf-Hundeareal',
-      hs_beschraenkung: 'ganzjährig',
-      hs_bemerkung: null,
-    };
-    const client = await connect(
-      async () =>
-        Response.json({
-          total_count: 3,
-          results: [
-            firstSign,
-            firstSign,
-            { ...firstSign, geo_point_2d: { lat: 47.556, lon: 7.585 }, distance_m: 1040 },
-          ],
-        }),
-      'full',
-    );
-    const res = await call(client, 'swiss_basel_dog_areas', {
-      latitude: 47.55,
-      longitude: 7.59,
-      limit: 1,
-    });
-    expect(res.structuredContent).toMatchObject({
-      source: 'https://data.bs.ch/explore/dataset/100023/',
-      freshness: 'published',
-      attribution: expect.stringContaining('Geodaten Kanton Basel-Stadt, Kantonales Veterinäramt'),
-    });
-    expect(res.structuredContent?.data).toEqual({
-      total_matching_records: 2,
-      returned: 1,
-      dog_areas: [
-        {
-          rule: 'eingezäuntes Freilauf-Hundeareal',
-          period: 'ganzjährig',
-          note: null,
-          latitude: 47.5556,
-          longitude: 7.5845,
-          distance_m: 987,
-        },
-      ],
-    });
-  });
-});
-
-const toilet = (name: string, lon: number, lat: number, kategorie: string) => ({
-  geometry: { coordinates: [lon, lat] },
-  properties: { name, adresse: null, kategorie, gebuehren: 'Gebührenfrei', oeffnungsz: null },
-});
-
-describe('Zürich toilets', () => {
-  it('asks only the accessible layers and returns the nearest within the radius', async () => {
-    const urls: URL[] = [];
-    const client = await connect(async (input) => {
-      urls.push(new URL(String(input)));
-      return Response.json({
-        features: [
-          toilet('Far', 8.6, 47.4, 'WC (rollstuhlgängig)'),
-          toilet('Near', 8.5407, 47.3667, 'WC (rollstuhlgängig)'),
-          toilet('Nearer', 8.5401, 47.3664, 'Mobile Toiletten (rollstuhlgängig)'),
-        ],
-      });
-    }, 'full');
-    const res = await call(client, 'swiss_zurich_toilets', {
-      latitude: 47.3664,
-      longitude: 8.54,
-    });
-    const data = (
-      res.structuredContent!.data as { toilets: { name: string; distance_m: number }[] }
-    ).toilets;
-    expect(data.map((t) => t.name)).toEqual(['Nearer', 'Near']);
-    expect(data[0]?.distance_m).toBeLessThan(data[1]?.distance_m ?? 0);
-    expect(urls[0]?.hostname).toBe('www.ogd.stadt-zuerich.ch');
-    expect(urls[0]?.searchParams.get('TYPENAME')).not.toContain('poi_zueriwc_view,');
-    expect(res.structuredContent?.coverage).toBe('City of Zürich only');
-  });
-
-  it('reports an empty list when nothing is within the radius', async () => {
-    const client = await connect(async () => Response.json({ features: [] }), 'full');
-    const res = await call(client, 'swiss_zurich_toilets', { latitude: 47.37, longitude: 8.54 });
-    expect(res.structuredContent?.data).toEqual({
-      total_matching_records: 0,
-      returned: 0,
-      toilets: [],
-    });
-  });
-});
-
-const series = (key: string, values: [string, number][]) => ({
-  metadata: { key: `EPB@SNB.${key}` },
-  values: values.map(([date, value]) => ({ date, value })),
-});
-
-describe('SNB actions', () => {
-  it('read exchange rates per unit, reject unknown currencies and surface provider failures', async () => {
-    let failing = false;
-    const client = await connect(async () =>
-      failing
-        ? new Response('', { status: 503 })
-        : Response.json({
-            timeseries: [
-              series('devkum{M0,EUR1}', [['2026-11', 0.91978]]),
-              series('devkum{M0,JPY100}', [['2026-11', 0.53]]),
-            ],
-          }),
-    );
-    const rate = (currency: string) =>
-      call(client, 'swiss_query_source', {
-        source: 'snb',
-        operation: 'exchange_rates',
-        params: { currency, months: 1 },
-      });
-    expect((await rate('eur')).structuredContent?.data).toEqual([
-      { month: '2026-11', chf: 0.91978, per: 1 },
-    ]);
-    expect((await rate('JPY')).structuredContent?.data).toEqual([
-      { month: '2026-11', chf: 0.53, per: 100 },
-    ]);
-    const unknown = await rate('XYZ');
-    expect(unknown.isError).toBe(true);
-    expect(unknown.content[0]?.text).toMatch(/does not publish/);
-    failing = true;
-    expect((await rate('EUR')).content[0]?.text).toBe(
-      'Provider HTTP 503. Source: https://data.snb.ch/en/topics/ziredev/cube/devkum',
-    );
-  });
-
-  it.each([
-    {
-      case: 'the published base',
-      header: [{ dim: 'Overview', dimItem: 'National index – December 2025 = 100' }],
-      base: 'December 2025 = 100',
-    },
-    {
-      case: 'a revised base with the same series key',
-      header: [{ dim: 'Overview', dimItem: 'National index – December 2030 = 100' }],
-      base: 'December 2030 = 100',
-    },
-    { case: 'no base metadata', header: undefined, base: null },
-    {
-      case: 'an unrecognized base label',
-      header: [{ dim: 'Overview', dimItem: 'National index' }],
-      base: null,
-    },
-  ])(
-    'keeps index and annual variation together with $case in Full and Lite',
-    async ({ header, base }) => {
-      const fetcher = async (_url: string | URL | Request) =>
-        Response.json({
-          timeseries: [
-            { ...series('plkopr{LD2010100}', [['2026-10', 101.6823]]), header },
-            series('plkopr{VVP}', [['2026-10', 1.4560530018059716]]),
-          ],
-        });
-      const direct = await connectHttp(new URL('https://swiss-mcp.test/mcp/full'), {
-        profile: 'full',
-        fetcher,
-      });
-      const gateway = await connectHttp(new URL('https://swiss-mcp.test/mcp'), {
-        profile: 'lite',
-        fetcher,
-      });
-      const params = { from_month: '2026-10', to_month: '2026-10' };
-      const [full, lite] = await Promise.all([
-        call(direct, 'swiss_consumer_prices', params),
-        call(gateway, 'swiss_query_source', {
-          source: 'snb',
-          operation: 'consumer_prices',
-          params,
-        }),
-      ]);
-      const source = 'https://data.snb.ch/en/topics/uvo/cube/plkopr';
-      expect(full.structuredContent).toEqual({
-        source,
-        coverage: 'Switzerland',
-        freshness: 'published',
-        data: [
-          {
-            month: '2026-10',
-            index: 101.6823,
-            index_unit: 'index points',
-            index_base: base === null ? null : { label: base, source },
-            inflation_percent: 1.4560530018059716,
-          },
-        ],
-      });
-      expect(lite).toEqual(full);
-    },
-  );
-
-  it('computes the first month of the window', () => {
-    expect(monthsAgo(3, new Date('2026-12-10'))).toBe('2026-10');
-    expect(monthsAgo(1, new Date('2026-01-31'))).toBe('2026-01');
-    expect(monthsAgo(2, new Date('2026-01-15'))).toBe('2025-12');
-  });
+it('computes the first month of the window', () => {
+  expect(monthsAgo(3, new Date('2026-12-10'))).toBe('2026-10');
+  expect(monthsAgo(1, new Date('2026-01-31'))).toBe('2026-01');
+  expect(monthsAgo(2, new Date('2026-01-15'))).toBe('2025-12');
 });

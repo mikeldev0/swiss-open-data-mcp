@@ -195,7 +195,7 @@ For several hours in one call, pass `{"locality":"Zürich","hour":15,"end_hour":
 
 [MET Norway Locationforecast](https://api.met.no/weatherapi/locationforecast/2.0/documentation) uses a global forecast for Switzerland; do not rely on it for street-level or Alpine microclimates. Forecast data: [CC BY 4.0, Norwegian Meteorological Institute](https://creativecommons.org/licenses/by/4.0/); locality search: [Swiss federal geoportal](https://docs.geo.admin.ch/access-data/search.html). Every profile that exposes forecasts uses one named SQLite Durable Object for worldwide coordination. The first deployment applies the `weather-v1` migration and creates the `WEATHER_FORECAST` binding to the `WeatherForecast` namespace. [Workers Free supports SQLite Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/); quotas apply. No API key is needed. The object stores public forecast data by truncated municipality coordinates, not user identifiers. The [forecast cache](src/mcp/forecast-cache.ts) coalesces identical requests, enforces both its minimum refresh interval and the provider’s expiry, and uses conditional requests. It limits traffic across profiles and pauses on HTTP 429. A permitted redirect must stay within the same HTTPS product and coordinates; it consumes another slot in the shared request budget without extending the original deadline. A MET Norway HTTP 203 is reported as a product-version warning, without returning its data. If storage or the provider fails, it returns an error rather than serving an expired forecast or bypassing limits.
 
-The [MET Norway terms](https://docs.api.met.no/doc/TermsOfService) apply to the whole application, not each client or deployment. Use one live egress Worker and one named Durable Object for this application. Local tests and a separate preview must use synthetic fixtures, with no production binding or direct MET requests. An independent Worker namespace has a separate counter and is not an allowed second live egress under the same application identity. Versions of the live Worker must retain the same namespace and object name.
+The [MET Norway terms](https://docs.api.met.no/doc/TermsOfService) apply to the whole application, not each client or deployment. Use one live egress Worker and one named Durable Object for this application. Test forecast discovery and input validation locally. Check live forecasts only through production. Keep separate previews free of production bindings and direct MET requests. An independent Worker namespace has a separate counter and is not an allowed second live egress under the same application identity. Versions of the live Worker must retain the same namespace and object name.
 
 The full directory, including sources without a live integration, is derived from [typed source descriptors](src/mcp/sources/descriptors/). The [agent guide](https://swissdatamcp.ch/llms.txt) lists the available endpoints, tools and actions.
 
@@ -246,7 +246,7 @@ src/
 public/                   # Static assets served as-is, including brand images and favicons
 docs/                     # Maintainer and operator docs, including the rollback runbook
 scripts/                  # Build and media scripts
-test/                     # Vitest suites and provider fixtures
+test/                     # Vitest suites (no mocks or fixtures) and production smoke checks
 ```
 
 | Command          | What it does                                                       |
@@ -258,7 +258,7 @@ test/                     # Vitest suites and provider fixtures
 | `npm run smoke`  | Run the reviewed docs examples against production (`SMOKE_URL`)    |
 | `npm run format` | Prettier                                                           |
 
-Husky runs lint-staged on commit, commitlint on the message, and lint, type checks and tests before each push. The [Verify workflow](.github/workflows/ci.yml) runs `npm run verify` for the public Worker, then checks the isolated Muse review Worker separately with `npx wrangler deploy --dry-run --config wrangler.muse-review.jsonc`. Neither dry-run deploys. The Verify tests use provider fixtures. The [Smoke workflow](.github/workflows/smoke.yml) runs `npm run smoke` on its configured schedule and on demand to catch providers that reject the deployment, which recorded responses cannot.
+Husky runs lint-staged on commit, commitlint on the message, and lint, type checks and tests before each push. The [Verify workflow](.github/workflows/ci.yml) runs `npm run verify` for the public Worker, then checks the isolated Muse review Worker separately with `npx wrangler deploy --dry-run --config wrangler.muse-review.jsonc`. Neither dry-run deploys. The Verify tests use real code and catalogues only; mocks and fixtures are banned and checked by `scripts/check-no-mocks.mjs`. The [Smoke workflow](.github/workflows/smoke.yml) runs `npm run smoke` on its configured schedule and on demand to catch providers that reject the deployment, which local tests cannot.
 
 > [!NOTE]
 > Contributions are welcome, especially new Swiss sources. See [ways to make a first contribution](CONTRIBUTING.md#your-first-contribution). Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) first. Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
