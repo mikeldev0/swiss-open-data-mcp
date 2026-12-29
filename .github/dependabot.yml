@@ -4,6 +4,13 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # @astrojs/check must support TypeScript 7 first (#215).
+      - dependency-name: typescript
+        versions: ['7.x']
+      # The public Worker needs a separate deployment migration (#221).
+      - dependency-name: '@astrojs/cloudflare'
+        versions: ['15.x']
     groups:
       dependencies:
         patterns: ['*']
