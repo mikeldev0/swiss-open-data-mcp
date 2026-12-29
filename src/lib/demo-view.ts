@@ -76,9 +76,9 @@ function topicStrip(controls: HTMLElement, topics: HTMLButtonElement[]) {
   function followLayout() {
     delete controls.dataset['indicator'];
     placeIndicator();
-    void controls.offsetWidth;
-    controls.dataset['indicator'] = '';
+    // Measure the strip while the indicator is hidden, before restoring transitions.
     hintMore();
+    controls.dataset['indicator'] = '';
   }
   strip.addEventListener('scroll', hintMore, { passive: true });
   // A late font resizes the topics, not the full-width row, so watch both.
