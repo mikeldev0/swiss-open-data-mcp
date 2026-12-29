@@ -5,22 +5,26 @@ import type { Messages } from '@/i18n/messages';
 import { sources } from '@/mcp/catalog';
 import { directoryTools } from '@/mcp/directory';
 import { makeServer } from '@/mcp/server';
-import type { Profile } from '@/mcp/names';
+import { feedbackTool, type Profile } from '@/mcp/names';
 import { actions } from '@/mcp/sources';
 
 /** The tool lists come from the server itself, so the site cannot drift from it. */
 async function listTools(profile: Profile): Promise<Tool[]> {
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'site-build', version: '1.0.0' });
-  // Include the optional report tool in discovery. The build never sends a report.
-  await makeServer(fetch, profile, { send: async () => false }).connect(serverSide);
-  await client.connect(clientSide);
-  const { tools } = await client.listTools();
-  await client.close();
-  return tools;
+  await makeServer(fetch, profile).connect(serverSide);
+  try {
+    await client.connect(clientSide);
+    return (await client.listTools()).tools;
+  } finally {
+    await client.close();
+  }
 }
 
 const [lite, full] = await Promise.all([listTools('lite'), listTools('full')]);
+// The optional write tool is registered only when the Worker has a tracer.
+const withFeedback = (listed: Tool[]) =>
+  new Set([...listed.map(({ name }) => name), feedbackTool]).size;
 const readOnly = (tool: Tool) => tool.annotations?.readOnlyHint === true;
 export const tools = lite.filter(readOnly);
 export const fullTools = full.filter(readOnly);
@@ -32,8 +36,8 @@ export const counts = {
   claudeTools: directoryTools.claude.size,
   chatgptTools: directoryTools.plugin.size,
   fullUtilities: fullTools.length - actions.length,
-  toolsWithFeedback: lite.length,
-  fullToolsWithFeedback: full.length,
+  toolsWithFeedback: withFeedback(lite),
+  fullToolsWithFeedback: withFeedback(full),
   actions: actions.length,
   live: liveSources.length,
   sources: sources.length,

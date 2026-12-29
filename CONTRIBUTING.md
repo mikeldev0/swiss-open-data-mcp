@@ -6,7 +6,7 @@ Thanks for helping. Issues and pull requests are welcome.
 
 - **No code:** [suggest a dataset](https://github.com/mikeldev0/swiss-open-data-mcp/issues/new?template=source.yml) by giving one example question and linking the provider. You can also suggest a correction to [a translation](src/i18n/messages.ts).
 - **Small code change:** verify the operation against production with `npm run smoke`; mocks and fixtures are banned, so do not add simulated provider cases.
-- **First adapter:** follow one existing operation in [`src/mcp/sources/`](src/mcp/sources/). Include a real question, the provider’s documentation and reuse terms, an example response with units, and tests for success and failure.
+- **First adapter:** follow one existing operation in [`src/mcp/sources/`](src/mcp/sources/). Include a real question, the provider’s documentation and reuse terms, a reviewed example input, expected units and tests for validation and discovery.
 
 ## Setup
 
@@ -16,7 +16,7 @@ Thanks for helping. Issues and pull requests are welcome.
 
 ## Making a change
 
-- Keep each pull request to one change, with tests for success and failure paths. Mock providers.
+- Keep each pull request to one change. Cover success and failure paths with pure functions, input validation and real catalogue entries. Run provider checks only through the live smoke suite.
 - Git hooks install with `npm ci`: staged files are linted and formatted on commit, messages are checked with commitlint, and lint, type checks and tests run before each push. [CI](.github/workflows/ci.yml) runs the full `npm run verify` and a separate dry-run for the isolated Muse review Worker.
 - Use [Conventional Commit](https://www.conventionalcommits.org/) subjects in English.
 

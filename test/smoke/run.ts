@@ -23,35 +23,21 @@ function pause(ms: number, signal: AbortSignal) {
   });
 }
 
-export async function runSmoke(
-  fetcher: typeof fetch,
-  { ids = smokeIds, log = console.log, budgetMs = smokeBudgetMs } = {},
-) {
-  const deadline = new AbortController();
-  const { signal } = deadline;
-  const timer = setTimeout(
-    () => deadline.abort(new Error('Smoke run exhausted its time budget')),
-    budgetMs,
-  );
-  const boundedFetch: typeof fetch = (path, init) => {
+export async function runSmoke(base: URL) {
+  const signal = AbortSignal.timeout(smokeBudgetMs);
+  const deployment: typeof fetch = (path, init) => {
     signal.throwIfAborted();
-    return fetcher(path, {
-      ...init,
+    // Browser examples use same-origin mode and relative paths. Node needs an absolute URL.
+    const { mode: _browserOnly, ...rest } = init ?? {};
+    return fetch(new URL(String(path), base), {
+      ...rest,
       signal: init?.signal ? AbortSignal.any([signal, init.signal]) : signal,
     });
   };
   const spacing = () => pause(spacingMs, signal);
-  try {
-    const first = await smokeFailures(ids, boundedFetch, spacing, (message) =>
-      log(`[smoke first] ${message}`),
-    );
-    if (!first.size) return first;
-    // One slow answer is not an outage: STAT-TAB asks callers to repeat an uncached query.
-    await pause(retryAfterMs, signal);
-    return await smokeFailures([...first.keys()], boundedFetch, spacing, (message) =>
-      log(`[smoke retry] ${message}`),
-    );
-  } finally {
-    clearTimeout(timer);
-  }
+  const first = await smokeFailures(smokeIds, deployment, spacing, 'first');
+  if (!first.size) return first;
+  // STAT-TAB asks callers to repeat an uncached query. Retry only failed cases.
+  await pause(retryAfterMs, signal);
+  return smokeFailures([...first.keys()], deployment, spacing, 'retry');
 }

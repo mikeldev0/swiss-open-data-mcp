@@ -1,23 +1,18 @@
-import { expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
 import { locales, languageTags } from '@/i18n/locales';
 import { actionBody, actionDocs } from '@/lib/docs';
 
-// Change the limit only in this test: both the schema and every generated page should follow.
-vi.mock('@/constants/providers', async (original) => ({
-  ...(await original<typeof import('@/constants/providers')>()),
-  trailMaxSpanDegrees: 0.75,
-}));
-
+import { trailMaxSpanDegrees as span } from '@/constants/providers';
 it('documents the area that a trail query actually accepts in every language', () => {
   const trails = actionDocs.find((action) => action.tool === 'swiss_trail_closures')!;
-  expect(trails.input.safeParse({ bbox: [7, 46, 7.75, 46.75] }).success).toBe(true);
+  expect(trails.input.safeParse({ bbox: [7, 46, 7 + span, 46 + span] }).success).toBe(true);
   for (const bbox of [
-    [7, 46, 7.76, 46.75],
-    [7, 46, 7.75, 46.76],
+    [7, 46, 7 + span + 0.01, 46 + span],
+    [7, 46, 7 + span, 46 + span + 0.01],
   ]) {
     expect(trails.input.safeParse({ bbox }).success).toBe(false);
   }
   for (const locale of locales) {
-    expect(actionBody(trails, locale)).toContain(`${(0.75).toLocaleString(languageTags[locale])}°`);
+    expect(actionBody(trails, locale)).toContain(`${span.toLocaleString(languageTags[locale])}°`);
   }
 });

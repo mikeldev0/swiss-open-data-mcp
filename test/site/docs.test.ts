@@ -275,22 +275,3 @@ describe.each(locales)('docs in %s', (locale) => {
     }
   });
 });
-
-describe('action translation notice', () => {
-  const departures = doc('swiss_departures');
-  const newAction = { ...departures, tool: 'swiss_new_action' };
-
-  it('uses the English summary only when a translation is missing', () => {
-    expect(actionSummary(newAction, 'es')).toBe(newAction.description);
-    expect(actionFallback(newAction, 'es')).toBe('summary');
-    expect(actionFallback(newAction, 'en')).toBeUndefined();
-  });
-
-  it('distinguishes English details from an untranslated summary', () => {
-    const input = departures.input.extend({ platform: z.string().describe('Platform at arrival') });
-    const mixed = { ...departures, input, params: params({ ...departures, input }) };
-    expect(actionFallback(mixed, 'es')).toBe('details');
-    expect(actionBody(mixed, 'es')).toContain('Platform at arrival');
-    expect(actionFallback({ ...departures, coverage: 'New coverage' }, 'es')).toBe('details');
-  });
-});

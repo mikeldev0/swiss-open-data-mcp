@@ -3,11 +3,10 @@ import { onTestFinished } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { z } from 'zod';
-import type { Profile } from '@/mcp/names';
-import { makeServer } from '@/mcp/server';
+import { makeServer, type ServerProfile } from '@/mcp/server';
 
 /** Open an in-memory client against the real server; discovery makes no upstream calls. */
-export async function connect(profile: Profile = 'lite'): Promise<Client> {
+export async function connect(profile: ServerProfile = 'lite'): Promise<Client> {
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'test', version: '1' });
   await makeServer(fetch, profile).connect(serverSide);

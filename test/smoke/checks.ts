@@ -4,25 +4,16 @@ import { mcpAccept, mcpProtocolHeader, preferredProtocol } from '@/constants/mcp
 import { exampleById, exampleIds, runExample } from '@/lib/docs-examples';
 import { isJsonObject, parseJson, type JsonObject } from '@/lib/json';
 import { ExampleToolError } from '@/lib/mcp-example';
-import { endpointPath, feedbackTool, queryTool } from '@/mcp/names';
+import { fullTools, tools as liteTools } from '@/lib/facts';
+import { directoryTools } from '@/mcp/directory';
+import { endpointPath, feedbackTool } from '@/mcp/names';
 
 const postalTool = 'swiss_postal_codes';
-const catalogueTool = 'swiss_catalog_search';
-const rhineTool = 'swiss_basel_rhine_level';
-const zurichToilets = 'swiss_zurich_toilets';
 const profiles = [
-  { path: endpointPath.lite, includes: [queryTool], excludes: [rhineTool] },
-  { path: endpointPath.full, includes: [catalogueTool, rhineTool], excludes: [queryTool] },
-  {
-    path: endpointPath.claude,
-    includes: [zurichToilets],
-    excludes: [catalogueTool, queryTool, feedbackTool],
-  },
-  {
-    path: endpointPath.plugin,
-    includes: [],
-    excludes: [zurichToilets, catalogueTool, queryTool, feedbackTool],
-  },
+  { path: endpointPath.lite, names: liteTools.map((tool) => tool.name), feedback: true },
+  { path: endpointPath.full, names: fullTools.map((tool) => tool.name), feedback: true },
+  { path: endpointPath.claude, names: [...directoryTools.claude.keys()], feedback: false },
+  { path: endpointPath.plugin, names: [...directoryTools.plugin.keys()], feedback: false },
 ];
 
 async function request(path: string, fetcher: typeof fetch, method: string, params?: JsonObject) {
@@ -47,21 +38,21 @@ async function request(path: string, fetcher: typeof fetch, method: string, para
 type Pause = () => Promise<void>;
 
 async function checkProfile(
-  { path, includes, excludes }: (typeof profiles)[number],
+  { path, names, feedback }: (typeof profiles)[number],
   fetcher: typeof fetch,
   pause: Pause,
 ) {
   const { tools } = ListToolsResultSchema.parse(await request(path, fetcher, 'tools/list'));
-  const names = tools.map(({ name }) => name);
-  for (const name of [postalTool, ...includes])
-    expect(names, `tools/list did not advertise ${name}`).toContain(name);
-  for (const name of excludes)
-    expect(names, `tools/list unexpectedly advertised ${name}`).not.toContain(name);
-  expect(tools.find(({ name }) => name === postalTool)?.annotations).toMatchObject({
-    readOnlyHint: true,
-    destructiveHint: false,
-  });
-
+  // The optional feedback write is never called. Directory profiles must not expose it.
+  const reads = tools.filter((tool) => !feedback || tool.name !== feedbackTool);
+  expect(reads.map((tool) => tool.name).toSorted(), path).toEqual(names.toSorted());
+  for (const tool of reads) {
+    expect(tool.annotations, tool.name).toMatchObject({
+      readOnlyHint: true,
+      destructiveHint: false,
+    });
+  }
+  console.log(`[smoke] ${path} advertised ${reads.length} read-only tools`);
   // One stable positive lookup per profile; unlike live searches, 8001 cannot legitimately be empty.
   await pause();
   const result = CallToolResultSchema.parse(
@@ -95,11 +86,11 @@ export async function smokeFailures(
   ids: string[],
   fetcher: typeof fetch,
   pause: Pause,
-  log?: (message: string) => void,
+  attempt: 'first' | 'retry',
 ) {
   const failures = new Map<string, string>();
   for (const id of ids) {
-    log?.(`start ${caseLabel(id)}`);
+    console.log(`[smoke ${attempt}] start ${caseLabel(id)}`);
     try {
       const profile = profiles.find(({ path }) => path === id);
       if (profile) await checkProfile(profile, fetcher, pause);
@@ -108,7 +99,7 @@ export async function smokeFailures(
       const detail = error instanceof ExampleToolError && error.toolText;
       const reason = detail || (error instanceof Error ? error.message : String(error));
       failures.set(id, reason);
-      log?.(`fail ${caseLabel(id)}: ${JSON.stringify(reason)}`);
+      console.log(`[smoke ${attempt}] fail ${caseLabel(id)}: ${JSON.stringify(reason)}`);
     }
     await pause();
   }
