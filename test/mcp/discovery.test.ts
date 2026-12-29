@@ -2,12 +2,12 @@ import type { JsonObject } from '@/lib/json';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { discoveryLimits } from '@/constants/discovery';
 import { sources } from '@/mcp/catalog';
-import { call, connect, noUpstream } from '@test/helpers';
+import { call, connect } from '@test/helpers';
 
 describe('source discovery through the registered MCP tool', () => {
   let client: Awaited<ReturnType<typeof connect>>;
   beforeEach(async () => {
-    client = await connect(noUpstream);
+    client = await connect();
   });
   async function find(args: JsonObject = {}) {
     const res = await call(client, 'swiss_find_sources', args);

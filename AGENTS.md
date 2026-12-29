@@ -13,7 +13,7 @@ One Astro project on Cloudflare Workers: public MCP endpoints, a static multilin
 - Import through the aliases in `tsconfig.json`, never with relative paths: `@/` is `src/` (`@/components/Hero.astro`, `@/lib/docs`, `@/mcp/http`), `@test/` is `test/` and `@root/` is the project root (`@root/site.config`).
 - Keep genuinely shared constants in domain-specific modules under `src/constants/` (or an existing cohesive domain module such as `site.config.ts`). Keep single-use values beside the behavior they describe; avoid global barrels and moving every literal. Only use environment variables for deployment-specific configuration, not fixed protocol contracts or provider rules.
 - Validate tool arguments once with Zod (`.strict()` objects for operations). For provider JSON, `api<T>()` checks transport and body limits and parses JSON, but the generic does not validate any fields. Check the fields you rely on at the provider boundary (see `forecastModel` in `src/mcp/sources/forecast.ts`); use the validated type downstream without repeating guards. Keep casts to the SDK boundary and explain them.
-- Keep provider hosts fixed, secrets out of Git and user data out of logs. Keep the time, body, result and rate limits. Inject `fetch` for deterministic tests.
+- Keep provider hosts fixed, secrets out of Git and user data out of logs. Keep the time, body, result and rate limits.
 
 ## Documentation
 
@@ -40,7 +40,7 @@ One Astro project on Cloudflare Workers: public MCP endpoints, a static multilin
 - Use the Node version from `.nvmrc` (`nvm use`). Prefer existing tools. Pin necessary dependencies exactly, commit the lockfile and install with `npm ci`.
 - Keep complexity, block depth, arity and callback nesting within the limits in `.oxlintrc.json`; lint must pass without warnings. Do not relax type or lint checks. Name helpers after their purpose rather than splitting only to satisfy the linter.
 - `any` is an error. `unknown` is right for caught errors and external data; narrow or validate it before use. Lint is type-aware, so `npm run lint` generates the Worker and Astro types first; type-aware rules skip `.astro` files.
-- Test observable success and failure paths in `test/` with deterministic provider fixtures. Extend an existing case rather than repeating it; identify the remaining coverage before removing a test.
+- Mocks, stubs and fixtures are banned (`scripts/check-no-mocks.mjs`, run by `npm test`): never simulate provider responses, modules, timers or fetchers in tests. Test pure logic and real catalogues locally, and provider behavior against production with `npm run smoke`. Extend an existing case rather than repeating it; identify the remaining coverage before removing a test.
 - Before a change is ready, run `npm run verify` (lint, format check, `astro check`, Vitest, build and public Worker dry-run). CI separately dry-runs the isolated Muse review Worker. Neither check deploys.
 - Keep commits atomic, in English, with Conventional Commit subjects. Husky enforces this: `pre-commit` runs lint-staged (oxlint and Prettier on staged files), `commit-msg` runs commitlint, and `pre-push` runs lint, `astro check` and tests (CI also builds and dry-runs the Worker). Before publishing through a connector or other path that bypasses Git hooks, run `sh .husky/pre-push` from the repository root and report any check the environment prevents; do not assume the hook ran. The CI Verify workflow must also pass before merging.
 
