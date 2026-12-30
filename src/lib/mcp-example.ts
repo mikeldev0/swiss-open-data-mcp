@@ -21,6 +21,12 @@ const slowTools: Readonly<Record<string, number>> = {
 };
 
 function exampleTimeout({ name, arguments: args }: RequestExample['params']) {
+  // The Swiss day fallback gets its own six-second provider budget.
+  if (
+    name === 'swiss_electricity_spot_price' ||
+    (name === queryTool && args['source'] === 'energy-charts' && args['operation'] === 'spot_price')
+  )
+    return 14000;
   // Lite routes the same STAT-TAB operation through the generic gateway.
   const action =
     name === queryTool && args['source'] === 'bfs' && args['operation'] === 'read_table'

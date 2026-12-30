@@ -162,7 +162,7 @@ export const zurichOperations = {
       const rows = nearbyZurichToilets(feed, { lat: latitude, lon: longitude }, radius_m, limit);
       if (fetchedAt === undefined) return rows;
       const warning = stale
-        ? 'City feed timeout. These cached listings are not current. Check the city map: https://www.stadt-zuerich.ch/zueriwc'
+        ? 'City feed temporarily unavailable. These cached listings are not current. Check the city map: https://www.stadt-zuerich.ch/zueriwc'
         : undefined;
       return new CachedData(rows, fetchedAt, warning);
     },

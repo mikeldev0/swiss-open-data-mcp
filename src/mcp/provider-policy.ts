@@ -28,7 +28,7 @@ import { version } from '@root/package.json';
 import { repositoryUrl } from '@root/site.config';
 
 export type TextFormat = 'text' | 'text-latin1';
-export type Format = 'json' | 'publication' | TextFormat;
+export type Format = 'json' | 'publication' | 'rss' | TextFormat;
 
 export const providerAgent = `SwissOpenDataMCP/${version}`;
 /** Fixed publications that have no smaller variant; every other provider keeps maxProviderBytes. */
@@ -41,6 +41,7 @@ export function bodyLimit(url: string) {
 }
 
 export function providerAccept(url: string, format: Format) {
+  if (format === 'rss') return 'application/rss+xml, application/xml, text/xml, text/plain';
   if (format === 'text' || format === 'text-latin1') return 'text/plain';
   if (url.startsWith(`${fedlexSparqlUrl}?`)) {
     return fedlexSparqlFormat;
@@ -91,6 +92,7 @@ const edgeCacheSeconds: readonly (readonly [prefix: string, seconds: number])[] 
   [`${baselDatasetApi}/${baselRhineDatasetId}/records?`, 120],
   [`${pollenFilesBase}/`, 600],
   [zurichParkingFeed, 60],
+  ['https://www.smard.de/app/chart_data/259/DE/259_DE_quarterhour_', 300],
   [`${zurichLakeWeatherBase}/`, 300],
   // Closed votes never change; on a voting day the counts update every few minutes.
   [federalVotesBase, 300],
@@ -111,3 +113,21 @@ export const postTimeouts: readonly (readonly [allowed: RegExp, timeoutMs: numbe
     tableQueryTimeoutMs,
   ],
 ];
+
+export function cacheSeconds(headers: Headers, maxRetentionSeconds: number) {
+  const control = headers.get('cache-control') ?? '';
+  if (
+    headers.has('set-cookie') ||
+    headers.get('vary')?.includes('*') ||
+    headers.has('expires') ||
+    /private|no-store|no-cache/i.test(control)
+  )
+    return 0;
+  const age = Number(headers.get('age'));
+  if (!Number.isSafeInteger(age) || age < 0) return 0;
+  const limits = [...control.matchAll(/max-?age\s*=\s*"?(\d+)/gi)];
+  return Math.max(
+    0,
+    Math.min(maxRetentionSeconds, ...limits.map(([, seconds]) => Number(seconds))) - age,
+  );
+}
