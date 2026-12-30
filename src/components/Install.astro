@@ -1,5 +1,5 @@
 ---
-import { claudeListing, httpAccessId } from '@root/site.config';
+import { chatgptListing, claudeListing, httpAccessId } from '@root/site.config';
 import type { Locale } from '@/i18n/locales';
 import type { Messages } from '@/i18n/messages';
 import LucideIcon from '@/icons/LucideIcon.astro';
@@ -33,8 +33,8 @@ const linked = [
     name: 'ChatGPT',
     // OpenAI's mark, as Codex uses.
     logo: '/agents/codex.svg',
-    label: text.setupChatgpt,
-    href: `${guide}#chatgpt`,
+    label: text.openChatgpt,
+    href: chatgptListing,
   },
 ] as const;
 const groups: [string, Pick<Agent, 'id' | 'name' | 'logo'>[]][] = [

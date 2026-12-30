@@ -1,4 +1,4 @@
-import { claudeListing, municipalListings, siteUrl } from '@root/site.config';
+import { chatgptListing, claudeListing, municipalListings, siteUrl } from '@root/site.config';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
 import { actionPath, docsPath } from '@/lib/docs';
@@ -32,7 +32,7 @@ describe.each(locales)('landing page (%s)', (locale) => {
     expect(html).toContain('swiss_zurich_waste_calendar');
     expect(html).toContain(`href="${docsPath('', locale)}"`);
     const listings = /<p class="municipal-listings"[^>]*>[\s\S]*?<\/p>/.exec(html)?.[0];
-    for (const url of [...Object.values(municipalListings), claudeListing])
+    for (const url of [...Object.values(municipalListings), claudeListing, chatgptListing])
       expect(listings).toContain(`href="${url}"`);
     const footer = /<footer class="bottom"[^>]*>[\s\S]*?<\/footer>/.exec(html)?.[0];
     expect(html.match(/<footer\b/g)).toHaveLength(1);

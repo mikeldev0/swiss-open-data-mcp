@@ -52,7 +52,7 @@ Switzerland publishes a lot of useful public data, but every provider has its ow
 > [!TIP]
 > **Fastest:** open [swissdatamcp.ch](https://swissdatamcp.ch), pick your agent, press **Copy install prompt** and paste it into the agent. The prompt asks the agent to try the documented setup and report what it can verify. It never installs software or asks for credentials.
 
-**Using a chat app?** Choose one setup: [Claude directory connector](https://swissdatamcp.ch/docs/install/#claude), [ChatGPT custom plugin](https://swissdatamcp.ch/docs/install/#chatgpt) or [Meta Muse Custom Connector](https://swissdatamcp.ch/docs/install/#meta-muse). A manual connection is not a public listing. The Claude and ChatGPT profiles are read-only subsets, not Full. Check the tools available in your chat before adding a second connection.
+**Using a chat app?** Choose one setup: [Claude directory connector](https://swissdatamcp.ch/docs/install/#claude), [ChatGPT directory plugin](https://swissdatamcp.ch/docs/install/#chatgpt) or [Meta Muse Custom Connector](https://swissdatamcp.ch/docs/install/#meta-muse). A manual connection is not a public listing. The Claude and ChatGPT profiles are read-only subsets, not Full. Check the tools available in your chat before adding a second connection.
 
 **Or add it by hand:**
 

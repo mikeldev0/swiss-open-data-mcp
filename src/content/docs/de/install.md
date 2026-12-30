@@ -24,7 +24,9 @@ Ist der Eintrag nicht verfügbar und erlaubt dein Arbeitsbereich eigene Connecto
 
 ### ChatGPT
 
-**Verzeichnis ({directoryCheck}):** Das Update auf Version {chatgptSubmittedVersion} war in Prüfung und noch nicht veröffentlicht.
+Öffne [Swiss Open Data im ChatGPT-Verzeichnis]({chatgptListing}), um es mit deinem Chat zu verbinden. Die veröffentlichte Plugin-Version ist {chatgptListedVersion}.
+
+**Manuelle Einrichtung (Alternative)**
 
 Wenn dein Arbeitsbereich [eigene MCP-Server erlaubt]({chatgptSetup}), öffne in ChatGPT im Web **Plugins → + → Add custom MCP server**. Gib **{siteName}** als Namen ein und verwende diese URL ohne Authentifizierung:
 

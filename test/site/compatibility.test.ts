@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
-import { siteUrl } from '@root/site.config';
+import { chatgptListing, siteUrl } from '@root/site.config';
 import Install from '@/components/Install.astro';
 import { locales, localePath } from '@/i18n/locales';
 import { messages } from '@/i18n/messages';
@@ -48,7 +48,9 @@ describe.each(locales)('installer compatibility (%s)', (locale) => {
     expect(chatGroup).toContain(text.claudeChat);
     expect(chatGroup).toContain('src="/agents/meta-muse.png"');
     expect(chatGroup).toContain('id="agent-chatgpt"');
-    expect(html).toContain(text.setupChatgpt);
+    const chatgptLink = html.split('data-agent="chatgpt" href="')[1]?.split('</a>')[0];
+    expect(chatgptLink).toContain(`${chatgptListing}"`);
+    expect(chatgptLink).toContain(text.openChatgpt);
     for (const agent of agents) {
       const prompt = html
         .split('data-agent="')
