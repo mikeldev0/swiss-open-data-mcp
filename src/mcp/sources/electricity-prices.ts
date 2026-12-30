@@ -1,5 +1,13 @@
 import { energyChartsPriceUrl, energyChartsSource } from '@/constants/providers';
-import { InputError, ProviderHttpError, SourceUnavailableError, type Api } from '@/mcp/http';
+import { DataNotice } from '@/mcp/result';
+import { swissDay } from '@/mcp/sources/smard';
+import {
+  InputError,
+  transientReadError,
+  ProviderHttpError,
+  SourceUnavailableError,
+  type Api,
+} from '@/mcp/http';
 import { operation } from '@/mcp/sources/operation';
 import { checkRange, dateRange } from '@/mcp/sources/society-filters';
 
@@ -94,6 +102,26 @@ export const spotPrice = operation(
   async (api, { start, end }) => {
     if (!!start !== !!end) throw new InputError('Specify both start and end, or neither.');
     checkRange(start, end, 31);
-    return summarizePrices(await readPrices(api, start, end));
+    try {
+      return summarizePrices(await readPrices(api, start, end));
+    } catch (error) {
+      // A single Swiss day cannot replace a caller's requested date range.
+      if (start || !transientReadError(error)) throw error;
+      return fallbackDay(api);
+    }
   },
 );
+
+async function fallbackDay(api: Api) {
+  const day = await swissDay(api).catch(() => undefined);
+  if (!day)
+    throw energyChartsUnavailable(
+      'No verified Swiss interval prices available from Energy-Charts or SMARD. Daily averages only: https://www.bfe-ogd.ch/ogd106_preise_strom_boerse.csv',
+    );
+  return DataNotice.fromSource({ day: day.day, ...summarizePrices(day.curve) }, day.url, {
+    coverage: 'Swiss bidding zone, current Europe/Zurich delivery day only',
+    freshness: 'published',
+    attribution:
+      'Bundesnetzagentur | SMARD.de (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Energy-Charts unavailable. Swiss quarter-hours selected and summarized by Swiss Open Data MCP.',
+  });
+}

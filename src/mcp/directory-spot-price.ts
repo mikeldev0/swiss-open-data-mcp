@@ -1,4 +1,4 @@
-import { swissTimeZone } from '@/constants/swiss';
+import { coversDay } from '@/mcp/sources/smard';
 import { energyChartsPriceUrl, energyChartsSource } from '@/constants/providers';
 import { z } from 'zod';
 import { CachedData } from '@/mcp/result';
@@ -23,24 +23,6 @@ const publication = z.strictObject({
 });
 
 type Curve = z.infer<typeof publication>;
-const zurich = new Intl.DateTimeFormat('sv-SE', { timeZone: swissTimeZone });
-const dayOf = (seconds: number) => zurich.format(seconds * 1000);
-
-// A complete Swiss delivery day has 92, 96 or 100 quarter-hours across clock changes.
-function coversDay({ price, unix_seconds: times }: Curve, day: string) {
-  const first = times[0];
-  const last = times.at(-1);
-  if (!first || !last || price.length !== times.length) return false;
-  return (
-    dayOf(first - 1) !== day &&
-    dayOf(first) === day &&
-    dayOf(last) === day &&
-    dayOf(last + 900) !== day &&
-    first % 900 === 0 &&
-    times.every((time, index) => time === first + index * 900)
-  );
-}
-
 async function verifiedDay(api: Api, day: string) {
   const { data } = await api(
     energyChartsPriceUrl,

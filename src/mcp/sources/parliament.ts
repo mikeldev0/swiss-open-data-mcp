@@ -1,7 +1,7 @@
 import { parliamentExample } from '@/constants/examples';
 import { z } from 'zod';
 import { decodeEntities } from '@/lib/text';
-import { InputError } from '@/mcp/http';
+import { InputError, ProviderHttpError, SourceUnavailableError } from '@/mcp/http';
 import { resultLimit, term } from '@/mcp/schema';
 import { operation } from '@/mcp/sources/operation';
 import { checkRange, dateRange, pageOffset } from '@/mcp/sources/society-filters';
@@ -93,7 +93,15 @@ export const searchBusiness = operation(
         $select: 'ID,BusinessShortNumber,Title,BusinessTypeName,BusinessStatusText,SubmissionDate',
         $format: 'json',
       },
-    );
+    ).catch((error: unknown) => {
+      if (error instanceof ProviderHttpError && error.status === 403)
+        throw new SourceUnavailableError(
+          'Parliament declined the request (HTTP 403). No search results verified. Retry later or check Curia Vista.',
+          'https://www.parlament.ch/en/ratsbetrieb/curia-vista',
+          'Provider',
+        );
+      throw error;
+    });
     const businesses = Array.isArray(d) ? d : d.results;
     const business = businesses.map((item) => businessSummary(item, input.language));
     const total = pageTotal.safeParse(Array.isArray(d) ? undefined : d['__count']);

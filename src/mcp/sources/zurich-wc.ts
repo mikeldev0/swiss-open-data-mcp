@@ -1,7 +1,8 @@
+import { cacheSeconds } from '@/mcp/provider-policy';
 import { parseJson, type JsonValue } from '@/lib/json';
 import { z } from 'zod';
 import { siteUrl } from '@root/site.config';
-import { isProviderTimeout, readBoundedBody, type Api } from '@/mcp/http';
+import { transientReadError, readBoundedBody, type Api } from '@/mcp/http';
 import { maxProviderBytes } from '@/constants/providers';
 import { coords } from '@/mcp/schema';
 
@@ -66,21 +67,6 @@ async function cachedFeed(cache: Cache, key: string, accessible: boolean) {
   return feed.features.length ? { feed, fetchedAt, expiresAt } : undefined;
 }
 
-function cacheSeconds(headers: Headers) {
-  const control = headers.get('cache-control') ?? '';
-  if (
-    headers.has('set-cookie') ||
-    headers.get('vary')?.includes('*') ||
-    headers.has('expires') ||
-    /private|no-store|no-cache/i.test(control)
-  )
-    return 0;
-  const age = Number(headers.get('age'));
-  if (!Number.isSafeInteger(age) || age < 0) return 0;
-  const limits = [...control.matchAll(/max-?age\s*=\s*"?(\d+)/gi)];
-  return Math.min(maxRetentionSeconds, ...limits.map(([, seconds]) => Number(seconds) - age));
-}
-
 async function loadFeed(
   api: Api,
   group: keyof typeof layers,
@@ -101,7 +87,7 @@ async function loadFeed(
     'publication',
   );
   const feed = validated(data, group === 'accessible');
-  const lifetime = cacheSeconds(headers);
+  const lifetime = cacheSeconds(headers, maxRetentionSeconds);
   if (!cache) return feed;
   if (feed.features.length && lifetime >= freshSeconds) {
     const fetchedAt = Date.now();
@@ -141,7 +127,7 @@ export async function zurichFeed(api: Api, accessible: boolean): Promise<Publica
   try {
     return { feed: await loadFeed(api, group, cache, key) };
   } catch (error) {
-    if (isProviderTimeout(error) && hit && Date.now() < hit.expiresAt)
+    if (transientReadError(error) && hit && Date.now() < hit.expiresAt)
       return { ...hit, stale: true };
     throw error;
   }

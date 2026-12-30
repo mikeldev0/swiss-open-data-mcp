@@ -1,7 +1,9 @@
 import { zurichParkingFeed, zurichParkingFreshHours } from '@/constants/providers';
 import { z } from 'zod';
 import { decodeEntities } from '@/lib/text';
-import { DataNotice } from '@/mcp/result';
+import { transientReadError, SourceUnavailableError, type Api } from '@/mcp/http';
+import { cacheSeconds } from '@/mcp/provider-policy';
+import { CachedData, DataNotice } from '@/mcp/result';
 import { coords } from '@/mcp/schema';
 import { metresBetween, optionalPoint, type Point } from '@/mcp/sources/distance';
 import { operation } from '@/mcp/sources/operation';
@@ -117,6 +119,33 @@ function nearestFirst(carParks: CarPark[], here: Point) {
     .toSorted((a, b) => (a.distance_m ?? Infinity) - (b.distance_m ?? Infinity));
 }
 
+// Keep only the public RSS in this isolate. Recompute freshness and distance on every read.
+let previous: { text: string; fetchedAt: number; expiresAt: number } | undefined;
+async function parkingFeed(api: Api) {
+  const publication = await api(zurichParkingFeed, {}, 'rss').catch((error: unknown) => {
+    if (!transientReadError(error)) throw error;
+    return undefined;
+  });
+  const now = Date.now();
+  if (publication) {
+    const { text, headers } = publication;
+    const all = readParkingFeed(text, now);
+    const ttl = cacheSeconds(headers, 300);
+    previous =
+      ttl > 0
+        ? { text, fetchedAt: now - Number(headers.get('age')) * 1000, expiresAt: now + ttl * 1000 }
+        : undefined;
+    return { all };
+  }
+  if (previous && previous.fetchedAt <= now && now < previous.expiresAt)
+    return { all: readParkingFeed(previous.text, now), fetchedAt: previous.fetchedAt };
+  throw new SourceUnavailableError(
+    'Zürich parking feed unavailable. No free-space counts verified.',
+    'https://www.pls-zh.ch/',
+    'Provider',
+  );
+}
+
 export const zurichParking = {
   free_spaces: operation(
     {
@@ -137,7 +166,7 @@ export const zurichParking = {
     },
     async (api, { latitude, longitude, only_open, limit }) => {
       const here = optionalPoint(latitude, longitude);
-      const all = readParkingFeed(await api(zurichParkingFeed, {}, 'text'));
+      const { all, fetchedAt } = await parkingFeed(api);
       const current = all.filter((park) => !park.stale);
       const matching = only_open
         ? current.filter((park) => park.status === 'open' && park.free !== null)
@@ -149,6 +178,12 @@ export const zurichParking = {
         returned: car_parks.length,
         car_parks,
       };
+      if (fetchedAt !== undefined)
+        return new CachedData(
+          data,
+          fetchedAt,
+          'PLS unavailable. Cached parking reports only. Check availability before travelling.',
+        );
       if (current.length) return data;
       return new DataNotice(
         data,

@@ -38,6 +38,11 @@ export function isProviderTimeout(error: unknown) {
   return error instanceof Error && error.name === 'TimeoutError';
 }
 
+export function transientReadError(error: unknown) {
+  if (error instanceof ProviderHttpError) return [502, 503, 504].includes(error.status);
+  return isProviderTimeout(error) || error instanceof TypeError;
+}
+
 export class ProviderBodyError extends Error {
   constructor(readonly kind: 'empty' | 'too_large') {
     super(
@@ -59,6 +64,7 @@ export class SourceUnavailableError extends Error {
 
 type ProviderFormats = {
   json: JsonValue;
+  rss: { text: string; headers: Headers };
   publication: { data: JsonValue; headers: Headers };
 } & Record<TextFormat, string>;
 
@@ -66,6 +72,7 @@ type ProviderFormats = {
 export interface Api {
   forecast: (lat: number, lon: number) => Promise<ForecastRead>;
   <T = JsonValue>(base: string, params?: Params): Promise<T>;
+  (base: string, params: Params, format: 'rss'): Promise<ProviderFormats['rss']>;
   /** Full JSON publication with provider headers for cache policy, never HTTP partial content. */
   (base: string, params: Params, format: 'publication'): Promise<ProviderFormats['publication']>;
   (base: string, params: Params, format: TextFormat): Promise<string>;
@@ -149,13 +156,17 @@ export function discardBody(body: Pick<ReadableStream<Uint8Array>, 'cancel'> | n
   void body?.cancel().catch(() => undefined);
 }
 
+function acceptedStatus(response: Response, format: Format) {
+  return format === 'publication' || format === 'rss' ? response.status === 200 : response.ok;
+}
+
 async function readProvider<F extends Format>(
   response: Response,
   format: F,
   maxBytes: number,
 ): Promise<ProviderFormats[F]>;
 async function readProvider(response: Response, format: Format, maxBytes: number) {
-  if (!response.ok || (format === 'publication' && response.status !== 200)) {
+  if (!acceptedStatus(response, format)) {
     discardBody(response.body);
     throw new ProviderHttpError(response.status, response.headers.get('Retry-After'));
   }
@@ -167,6 +178,7 @@ async function readProvider(response: Response, format: Format, maxBytes: number
     format === 'text-latin1' ? 'windows-1252' : undefined,
   );
   if (text === null) throw new ProviderBodyError('too_large');
+  if (format === 'rss') return { text, headers: response.headers };
   if (format === 'publication') return { data: parseJson(text), headers: response.headers };
   return format === 'json' ? parseJson(text) : text;
 }
