@@ -24,7 +24,9 @@ If the listing is unavailable and your workspace allows custom connectors, add `
 
 ### ChatGPT
 
-**Directory check ({directoryCheck}):** the update to version {chatgptSubmittedVersion} was in review and had not been published.
+Open [Swiss Open Data in the ChatGPT directory]({chatgptListing}) to connect it to your chat. The published plugin is version {chatgptListedVersion}.
+
+**Manual setup (alternative)**
 
 If your workspace [allows custom MCP servers]({chatgptSetup}), open **Plugins → + → Add custom MCP server** in ChatGPT on the web. Name it **{siteName}** and enter this URL without authentication:
 

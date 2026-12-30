@@ -24,7 +24,9 @@ Si la fiche est inaccessible et que votre espace de travail autorise les connect
 
 ### ChatGPT
 
-**Répertoire ({directoryCheck}) :** la mise à jour vers la version {chatgptSubmittedVersion} était en cours d’examen et n’avait pas encore été publiée.
+Ouvrez [Swiss Open Data dans le répertoire de ChatGPT]({chatgptListing}) pour le connecter à votre chat. La version publiée du plugin est la {chatgptListedVersion}.
+
+**Configuration manuelle (alternative)**
 
 Si votre espace de travail [autorise les serveurs MCP personnalisés]({chatgptSetup}), ouvrez **Plugins → + → Add custom MCP server** dans ChatGPT sur le web. Nommez le serveur **{siteName}** et entrez cette URL sans authentification :
 

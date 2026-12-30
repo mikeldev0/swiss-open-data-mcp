@@ -5,7 +5,13 @@ import type { JsonObject } from '@/lib/json';
 import type { Loader, LoaderContext } from 'astro/loaders';
 import { parse as parseJsonc, type ParseError } from 'jsonc-parser';
 import { z } from 'zod';
-import { claudeListing, municipalListings, repositoryUrl, siteName } from '@root/site.config';
+import {
+  chatgptListing,
+  claudeListing,
+  municipalListings,
+  repositoryUrl,
+  siteName,
+} from '@root/site.config';
 import { discoveryLimits } from '@/constants/discovery';
 import { llmsFullPath } from '@/constants/docs';
 import { externalRetention } from '@/constants/retention';
@@ -199,13 +205,14 @@ export function guideFacts(
     claudeUrl: new URL(endpointPath.claude, site).href,
     chatgptUrl: new URL(endpointPath.plugin, site).href,
     claudeListing,
+    chatgptListing,
     ...municipalListings,
     chatgptSetup:
       'https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt',
     // Store reviews are dated observations, not live tool counts.
     directoryCheck: '2026-12-18',
     claudeListed: 30,
-    chatgptSubmittedVersion: '2.0.0',
+    chatgptListedVersion: '2.0.0',
     rateLimit: rate.limit,
     rateLimitPeriod: rate.period,
     retryAfterSeconds: mcpRetryAfterSeconds,

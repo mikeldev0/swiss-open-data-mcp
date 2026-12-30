@@ -24,7 +24,9 @@ Sche l’endata n’è betg disponibla e tes spazi da lavur permetta connectors 
 
 ### ChatGPT
 
-**Register ({directoryCheck}):** l’actualisaziun a la versiun {chatgptSubmittedVersion} era en examinaziun e n’era anc betg publitgada.
+Avra [Swiss Open Data en il register da ChatGPT]({chatgptListing}) per colliar il plugin cun tes chat. La versiun publitgada dal plugin è {chatgptListedVersion}.
+
+**Configuraziun manuala (alternativa)**
 
 Sche tes spazi da lavur [permetta servers MCP persunalisads]({chatgptSetup}), avra **Plugins → + → Add custom MCP server** en ChatGPT sin il web. Dovra il num **{siteName}** ed endatescha questa URL senza autentificaziun:
 

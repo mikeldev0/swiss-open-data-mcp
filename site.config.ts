@@ -5,6 +5,8 @@ export const repositoryUrl = 'https://github.com/mikeldev0/swiss-open-data-mcp';
 export const supportUrl = 'https://www.buymeacoffee.com/mikeldev0';
 export const authorUrl = 'https://www.mikeldev.com';
 export const claudeListing = 'https://claude.ai/directory/connectors/swiss-open-data-mcp';
+export const chatgptListing =
+  'https://chatgpt.com/plugins/plugin_asdk_app_6b21b648c2f081918189de875c7e7d74';
 export const sitemapPath = '/sitemap-index.xml';
 export const httpAccessId = 'http-access';
 export const httpAccessPath = `/#${httpAccessId}`;

@@ -24,7 +24,9 @@ Se la scheda non è disponibile e il tuo spazio di lavoro consente connettori pe
 
 ### ChatGPT
 
-**Directory ({directoryCheck}):** l’aggiornamento alla versione {chatgptSubmittedVersion} era in fase di revisione e non era ancora stato pubblicato.
+Apri [Swiss Open Data nella directory di ChatGPT]({chatgptListing}) per collegarlo alla tua chat. La versione pubblicata del plugin è la {chatgptListedVersion}.
+
+**Configurazione manuale (alternativa)**
 
 Se il tuo spazio di lavoro [consente server MCP personalizzati]({chatgptSetup}), apri **Plugin → + → Add custom MCP server** in ChatGPT sul web. Usa il nome **{siteName}** e inserisci questo URL senza autenticazione:
 
